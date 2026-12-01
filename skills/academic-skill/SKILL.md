@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Skole og studier på norsk og engelsk. Fagtekst, stil, kilder, læring, eksamen, Office, presentasjoner, pikselkunst/pixel art, draw.io, UML, spillutvikling/game development. Unnta generell koding.
+  Skole og studier på norsk og engelsk. Fagtekst, stil, kilder, læring, eksamen, Office, presentasjoner, enkel kode/refactoring uten hardkoding, pikselkunst/pixel art, draw.io, UML, spillutvikling.
 ---
 
 # Akademisk veiledning
@@ -26,6 +26,7 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Pikselkunst | Ikon, sprite, spriteark eller GIF-løkke | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) og [pikselveiledning](references/pikselkunst.md) |
 | Draw.io | Redigerbar `.drawio`-fil, flytskjema eller metodekart | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) |
 | UML | Klasse-, sekvens-, tilstands- eller aktivitetsdiagram i PlantUML eller Mermaid | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) og [UML-notasjon](references/uml-notasjon.md) |
+| Enkel programmering | Skrive lesbar kode, forenkle en funksjon eller erstatte hardkodede verdier | [Enkel programmering](references/enkel-programmering.md) |
 | Spillutvikling | Planlegge, bygge, feilsøke eller teste et spill. Spillmotor, mekanikk, nivå, spillgrafikk, lyd, flerspiller eller spillutgivelse. | [Spillutvikling](references/spillutvikling/arbeidsflyt.md) |
 | Office-filer | Arbeid med Word, Excel eller PowerPoint | [Office-filer](references/office-filer.md) |
 | Sluttkontroll | Kontroll av ferdig leveranse eller sammenligning av original og revisjon | [Sluttkontroll](references/sluttkontroll.md), også [kildekontroll](references/kildekontroll.md) ved motstridende belegg |
@@ -33,6 +34,8 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 Hvis brukeren nevner `academic-pixel-art`, `academic-drawio` eller `academic-uml` i bestillingen, følg den tilhørende visuelle arbeidsflyten med verktøyene og eksemplene i denne skillmappen.
 
 Bruk spillutviklingsruten for spillfaglige spørsmål og konkrete spillprosjekter. Velg pikselkunst direkte når bestillingen gjelder en enkeltstående sprite eller et ikon. Kombiner med oppgaveforståelse, kildekontroll eller UML når en spilloppgave også krever det. Småprat og salg faller utenfor fagområdet.
+
+Bruk programmeringsveiledningen ved kodeoppgaver i skole eller studier, ved bestillinger om enklere kode og mindre hardkoding og når brukeren velger Academic Skill for å skrive eller endre kode. Bruk den sammen med spillveiledningen ved implementering. Enkeltstående syntaksspørsmål trenger ingen egen arbeidsflyt.
 
 Kombiner arbeidsmåtene oppgaven trenger. Skal brukeren holde et foredrag basert på et utdrag, bruk først kildekontroll til å avgjøre hva utdraget støtter. Bygg deretter disposisjonen på de støttede påstandene. Bruk Office-veiledningen hvis brukeren også bestiller en presentasjonsfil.
 

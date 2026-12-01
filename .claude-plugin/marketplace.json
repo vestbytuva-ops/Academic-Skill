@@ -1,6 +1,6 @@
 {
   "name": "academic-tools",
-  "description": "One skill for academic work, visuals and game development in Norwegian and English.",
+  "description": "One skill for academic work, visuals, readable code and game development in Norwegian and English.",
   "owner": {
     "name": "vestbytuva-ops"
   },
@@ -8,7 +8,7 @@
     {
       "name": "academic-skill",
       "source": "./",
-      "description": "One skill for academic work, visuals and game development in Norwegian and English."
+      "description": "One skill for academic work, visuals, readable code and game development in Norwegian and English."
     }
   ]
 }

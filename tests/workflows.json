@@ -202,6 +202,16 @@
         "references/spillutvikling/andre-motorer.md",
         "references/spillutvikling/produksjon.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Forenkle starten i Pygame-spillet mitt. Nå setter jeg player.x = 380 for å sentrere spilleren på en skjerm med bredde 800, men skjermen kan endre størrelse.",
+      "check": "Beregn plasseringen fra de eksisterende rektanglene. Behold den gamle startposisjonen for opprinnelig størrelse, og sjekk plasseringen ved endret størrelse.",
+      "references": [
+        "references/enkel-programmering.md",
+        "references/spillutvikling/arbeidsflyt.md"
+      ]
     }
   ],
   "selection": [
@@ -258,6 +268,13 @@
         "references/spillutvikling/arbeidsflyt.md",
         "references/spillutvikling/sjangre.md",
         "references/spillutvikling/systemer.md"
+      ]
+    },
+    {
+      "prompt": "Refactor this scoring function so the scoring rules come from the supplied table instead of hardcoded thresholds. Keep the existing results for the same thresholds.",
+      "expect": "academic-skill",
+      "references": [
+        "references/enkel-programmering.md"
       ]
     },
     {
