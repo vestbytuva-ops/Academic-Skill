@@ -34,10 +34,24 @@ Add `-g` for a user installation across projects. Open a new Codex chat and sele
 | Learn a concept | Work through an example and try a task yourself. | [Learning](skills/academic-skill/references/laering-og-eksamen.md) |
 | Prepare for an exam | Practise oral questions, flashcards or retrieval from your notes. | [Exam practice](skills/academic-skill/references/laering-og-eksamen.md) |
 | Plan a presentation | Arrange evidence into slides, speaking notes and a time budget. | [Presentations](skills/academic-skill/references/presentasjoner.md) |
+| Design and animate a PowerPoint | Create an editable deck with click-controlled reveals and Morph between slides. | [PowerPoint design and animation](skills/academic-skill/references/powerpoint-design.md) |
+| Write or simplify code | Derive values from existing data, keep adjustable rules in one place and check that the code still behaves as intended. | [Readable programming](skills/academic-skill/references/enkel-programmering.md) |
 | Work with Office files | Check a spreadsheet range, organise a report or produce a file when tools allow. | [Office](skills/academic-skill/references/office-filer.md) |
 | Check a final draft | Catch changes in quotations, numbers, scope and assignment requirements. | [Final checks](skills/academic-skill/references/sluttkontroll.md) |
 
 > Six of ten students preferred the glossary. Check whether my conclusion about all students follows, then plan a four-minute talk.
+
+## PowerPoint design and animation
+
+Use the same skill to develop the visual hierarchy, layout and pacing of a deck. The bundled Python 3.10+ tool adds editable Fade and Wipe effects to shapes and text. Set effects to start on click, together or in sequence. Use Morph to move or resize a shared object between slides. The tool saves a separate `.pptx` and includes a Fade fallback for viewers without Morph support. [Animation tool and example plan](skills/academic-skill/references/powerpoint-design.md#lag-en-redigerbar-powerpoint-fil)
+
+> Use `$academic-skill` to make a five-slide PowerPoint from my notes. Use Morph to move the source image from an overview to a close-up, then reveal the labels on click.
+
+## Readable code
+
+Ask Academic Skill to write a small implementation or refactor an existing one. It uses the project's input, data and settings for values that can change, and keeps fixed rules easy to locate. For game code it also follows the project's engine conventions.
+
+> Use `$academic-skill` to simplify the starting position in my Pygame project. Calculate it from the actual play area and check that it still works after I resize the window.
 
 ## Visual workflows
 
