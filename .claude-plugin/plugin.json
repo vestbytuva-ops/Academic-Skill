@@ -1,7 +1,7 @@
 {
   "name": "academic-skill",
   "version": "4.6.0",
-  "description": "One skill for academic work, visuals and game development in Norwegian and English.",
+  "description": "One skill for academic work, visuals, readable code and game development in Norwegian and English.",
   "author": {
     "name": "vestbytuva-ops",
     "url": "https://github.com/vestbytuva-ops"
@@ -14,6 +14,8 @@
     "research",
     "Norwegian",
     "English",
+    "programming",
+    "powerpoint",
     "game-development"
   ]
 }

@@ -83,7 +83,13 @@ def generated_files():
 
 
 def distributions(generated):
-    paths = {MAIN / rel for rel in ("SKILL.md", "scripts/sjekk_uttrykk.py", "evals/evals.json")}
+    paths = {MAIN / rel for rel in (
+        "SKILL.md",
+        "scripts/sjekk_uttrykk.py",
+        "scripts/animate_powerpoint.py",
+        "assets/powerpoint-animasjonsplan.json",
+        "evals/evals.json",
+    )}
     paths.update(path for path in (MAIN / "references").rglob("*")
                  if path.is_file() and path.suffix in {".md", ".txt"})
     paths.update(path for path in generated if path.is_relative_to(MAIN))

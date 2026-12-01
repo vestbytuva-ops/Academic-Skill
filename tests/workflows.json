@@ -202,6 +202,27 @@
         "references/spillutvikling/andre-motorer.md",
         "references/spillutvikling/produksjon.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Forenkle starten i Pygame-spillet mitt. Nå setter jeg player.x = 380 for å sentrere spilleren på en skjerm med bredde 800, men skjermen kan endre størrelse.",
+      "check": "Beregn plasseringen fra de eksisterende rektanglene. Behold den gamle startposisjonen for opprinnelig størrelse, og sjekk plasseringen ved endret størrelse.",
+      "references": [
+        "references/enkel-programmering.md",
+        "references/spillutvikling/arbeidsflyt.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Build an editable PowerPoint for a live talk. Morph the source image from my overview to a detail slide, then reveal the labels together on one click.",
+      "check": "Use two adjacent slides with the same named image, a Morph transition on the destination, and labels in a shared click group. Check the exported deck and distinguish static review from slideshow playback.",
+      "references": [
+        "references/powerpoint-design.md",
+        "references/presentasjoner.md",
+        "references/office-filer.md"
+      ]
     }
   ],
   "selection": [
@@ -258,6 +279,21 @@
         "references/spillutvikling/arbeidsflyt.md",
         "references/spillutvikling/sjangre.md",
         "references/spillutvikling/systemer.md"
+      ]
+    },
+    {
+      "prompt": "Refactor this scoring function so the scoring rules come from the supplied table instead of hardcoded thresholds. Keep the existing results for the same thresholds.",
+      "expect": "academic-skill",
+      "references": [
+        "references/enkel-programmering.md"
+      ]
+    },
+    {
+      "prompt": "Lag en animert PowerPoint av figuren min. Vis delene i riktig rekkefølge når jeg klikker under framføringen.",
+      "expect": "academic-skill",
+      "references": [
+        "references/powerpoint-design.md",
+        "references/presentasjoner.md"
       ]
     },
     {

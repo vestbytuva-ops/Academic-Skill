@@ -27,10 +27,24 @@ Legg til `-g` hvis du vil bruke den i alle prosjektene dine. Åpne en ny Codex-c
 | Lære et begrep | Få et eksempel og en oppgave du kan prøve selv. | [Læringsveiledning](skills/academic-skill/references/laering-og-eksamen.md) |
 | Øve til eksamen | Tren muntlig med ett spørsmål om gangen eller lag øvingskort fra notatene. | [Eksamensøving](skills/academic-skill/references/laering-og-eksamen.md) |
 | Forberede en presentasjon | Fordel taletiden, velg lysbilder og knytt talepunktene til belegget. | [Presentasjoner](skills/academic-skill/references/presentasjoner.md) |
+| Designe og animere PowerPoint | Lag en redigerbar presentasjon med klikkstyrte effekter og Morph mellom lysbilder. | [PowerPoint-design og animasjon](skills/academic-skill/references/powerpoint-design.md) |
+| Skrive eller forenkle kode | Beregn verdier fra eksisterende data, samle regler som kan endres, og sjekk at koden oppfører seg som ønsket. | [Enkel programmering](skills/academic-skill/references/enkel-programmering.md) |
 | Arbeide med Office | Behandle et celleutdrag, et Word-dokument eller en presentasjon med tilgjengelige verktøy. | [Office-filer](skills/academic-skill/references/office-filer.md) |
 | Kontrollere sluttproduktet | Sjekk at tall, sitater og henvisninger stemmer og at oppgaven er besvart. | [Sluttkontroll](skills/academic-skill/references/sluttkontroll.md) |
 
 > Vi har fire minutter. Hjelp meg å sjekke hva undersøkelsen viser og lage en disposisjon med talepunkter.
+
+## PowerPoint-design og animasjon
+
+Bruk samme skill til å forme typografi, komposisjon og tempo. Skriptet som følger med, kjører med Python 3.10 eller nyere og legger redigerbare Fade- og Wipe-effekter på former og tekst. Start effektene på klikk, samtidig eller etter hverandre. Morph kan flytte eller skalere et felles objekt mellom lysbilder. Skriptet lagrer en egen `.pptx`-fil med en Fade-overgang for visning uten Morph-støtte. [Animasjonsverktøy og eksempelplan](skills/academic-skill/references/powerpoint-design.md#lag-en-redigerbar-powerpoint-fil)
+
+> Bruk `$academic-skill` til å lage en PowerPoint med fem lysbilder fra notatene mine. Bruk Morph til å flytte kildebildet fra en oversikt til et nærbilde, og vis etikettene på klikk.
+
+## Enkel programmering
+
+Be Academic Skill skrive en liten løsning eller forenkle eksisterende kode. Den bruker inndata, data og innstillinger fra prosjektet for verdier som kan endre seg. Faste regler skal være lette å finne. Når oppgaven gjelder spillkode, bruker den også veiledningen for spillmotoren.
+
+> Bruk `$academic-skill` til å forenkle startposisjonen i Pygame-prosjektet mitt. Beregn den fra det faktiske spillområdet og sjekk at det fungerer når jeg endrer vindusstørrelsen.
 
 ## Visuelle arbeidsmåter
 

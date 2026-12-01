@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "academic-skill",
   "version": "4.6.0",
-  "description": "One skill for academic work, visuals and game development in Norwegian and English.",
+  "description": "One skill for academic work, visuals, readable code and game development in Norwegian and English.",
   "author": {
     "name": "vestbytuva-ops",
     "url": "https://github.com/vestbytuva-ops"
@@ -15,14 +15,16 @@
     "research",
     "Norwegian",
     "English",
+    "programming",
+    "powerpoint",
     "game-development"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Academic Skill",
-        "shortDescription": "Study, write and check sources",
-        "longDescription": "Work from a brief and a rubric, revise in your own voice, check sources, practise for an exam, or prepare presentations and Office files. Use the same skill for pixel art, editable draw.io diagrams, UML and game development. Get help with an original prototype, a mechanic, an engine-specific implementation or a game build. Academic Skill responds in Norwegian or English. File creation depends on the tools available in your session.",
+        "shortDescription": "Study, write, present and code",
+        "longDescription": "Work from a brief and a rubric, revise in your own voice, check sources or practise for an exam. Design editable PowerPoint slides with click-driven reveals and Morph transitions. Use the same skill for Office files, pixel art, editable draw.io diagrams, UML and game development. Write readable code, replace hardcoded values or build an original game using your engine's conventions. Academic Skill responds in Norwegian or English. File creation depends on the tools available in your session.",
         "developerName": "vestbytuva-ops",
         "category": "Productivity",
         "capabilities": [],

@@ -9,4 +9,6 @@ Tilpass hovedpoeng, detaljnivå og ordvalg til problemstillingen, målgruppen og
 
 Summer sekundene før du leverer. Gi figurer aksetitler og enheter dersom du har data. Ved manglende filverktøy, lever lysbildetekst og talepunkter som kan kopieres.
 
+Les [PowerPoint-design og animasjon](powerpoint-design.md) når brukeren ber om visuell utforming av lysbildene, en PowerPoint-fil eller bevegelse under framføringen.
+
 **Eksempel.** Til fire minutter kan du bruke 45 sekunder på spørsmålet, 2 minutter og 15 sekunder på ett belagt hovedfunn og 1 minutt på begrensning og konklusjon. Fordel overgangene innenfor de tre delene.

@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Skole og studier på norsk og engelsk. Fagtekst, stil, kilder, læring, eksamen, Office, presentasjoner, pikselkunst/pixel art, draw.io, UML, spillutvikling/game development. Unnta generell koding.
+  Skole/studier på norsk og engelsk. Fagtekst, kilder, læring, eksamen, Office, PowerPoint-animasjon, enkel kode/refactoring uten hardkoding, pikselkunst/pixel art, draw.io, UML og spillutvikling.
 ---
 
 # Akademisk veiledning
@@ -23,9 +23,11 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Læringsveiledning | Forstå et begrep, prøve et grep selv eller få et hint | [Læringsveiledning](references/laering-og-eksamen.md) |
 | Eksamensøving | Eksamensøving, øvingskort eller quiz. Still ett spørsmål om gangen i en muntlig prøve. | [Eksamensøving](references/laering-og-eksamen.md) |
 | Presentasjon | Disposisjon, lysbilder eller talepunkter | [Presentasjoner](references/presentasjoner.md), også [Office-filer](references/office-filer.md) ved filleveranse |
+| PowerPoint-design | Designe eller revidere en PowerPoint, lage en redigerbar `.pptx` eller animere lysbilder med klikk, Fade, Wipe eller Morph | [PowerPoint-design og animasjon](references/powerpoint-design.md) og [presentasjoner](references/presentasjoner.md) |
 | Pikselkunst | Ikon, sprite, spriteark eller GIF-løkke | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) og [pikselveiledning](references/pikselkunst.md) |
 | Draw.io | Redigerbar `.drawio`-fil, flytskjema eller metodekart | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) |
 | UML | Klasse-, sekvens-, tilstands- eller aktivitetsdiagram i PlantUML eller Mermaid | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) og [UML-notasjon](references/uml-notasjon.md) |
+| Enkel programmering | Skrive lesbar kode, forenkle en funksjon eller erstatte hardkodede verdier | [Enkel programmering](references/enkel-programmering.md) |
 | Spillutvikling | Planlegge, bygge, feilsøke eller teste et spill. Spillmotor, mekanikk, nivå, spillgrafikk, lyd, flerspiller eller spillutgivelse. | [Spillutvikling](references/spillutvikling/arbeidsflyt.md) |
 | Office-filer | Arbeid med Word, Excel eller PowerPoint | [Office-filer](references/office-filer.md) |
 | Sluttkontroll | Kontroll av ferdig leveranse eller sammenligning av original og revisjon | [Sluttkontroll](references/sluttkontroll.md), også [kildekontroll](references/kildekontroll.md) ved motstridende belegg |
@@ -34,6 +36,10 @@ Hvis brukeren nevner `academic-pixel-art`, `academic-drawio` eller `academic-uml
 
 Bruk spillutviklingsruten for spillfaglige spørsmål og konkrete spillprosjekter. Velg pikselkunst direkte når bestillingen gjelder en enkeltstående sprite eller et ikon. Kombiner med oppgaveforståelse, kildekontroll eller UML når en spilloppgave også krever det. Småprat og salg faller utenfor fagområdet.
 
+Bruk programmeringsveiledningen ved kodeoppgaver i skole eller studier, ved bestillinger om enklere kode og mindre hardkoding og når brukeren velger Academic Skill for å skrive eller endre kode. Bruk den sammen med spillveiledningen ved implementering. Enkeltstående syntaksspørsmål trenger ingen egen arbeidsflyt.
+
 Kombiner arbeidsmåtene oppgaven trenger. Skal brukeren holde et foredrag basert på et utdrag, bruk først kildekontroll til å avgjøre hva utdraget støtter. Bygg deretter disposisjonen på de støttede påstandene. Bruk Office-veiledningen hvis brukeren også bestiller en presentasjonsfil.
+
+Bruk PowerPoint-veiledningen når brukeren ber om lysbildedesign, animasjon eller en ferdig PowerPoint-fil. Hvis animasjon er bestilt, legg den inn i den endelige filen når verktøyene støtter det. Bruk disposisjonsruten alene ved bestilling av talepunkter eller manus.
 
 Les [engelsk akademisk skriving](references/english.md) når en engelskspråklig leveranse krever sjanger-, språk- eller sitatkonvensjoner. Bruk engelske fagbegreper og den sitatstilen oppgaven krever. Les [norsk skole](references/norsk-skole.md) bare når en norskspråklig bestilling gjelder norsk grunnskole, videregående eller norsk læreplan. Bruk de vanlige fagreferansene ved ukjent skolenivå, universitetsarbeid og engelskspråklige leveranser.

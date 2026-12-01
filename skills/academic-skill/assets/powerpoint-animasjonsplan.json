@@ -1,0 +1,27 @@
+{
+  "slides": [
+    {
+      "slide": 1,
+      "animations": [
+        {"target": "Spørsmål", "start": "with-previous", "duration_ms": 420}
+      ]
+    },
+    {
+      "slide": 2,
+      "transition": {"effect": "morph", "duration_ms": 750},
+      "animations": [
+        {"target": "Måleserie", "effect": "wipe-from-left", "duration_ms": 550},
+        {"target": "Måleenhet", "start": "with-previous", "delay_ms": 180},
+        {"target": "Funn", "start": "after-previous", "delay_ms": 120}
+      ]
+    },
+    {
+      "slide": 3,
+      "transition": {"effect": "fade", "duration_ms": 500},
+      "animations": [
+        {"target": "Foreløpig utsagn", "effect": "fade-out", "duration_ms": 260},
+        {"target": "Avgrenset konklusjon", "start": "after-previous", "duration_ms": 360}
+      ]
+    }
+  ]
+}

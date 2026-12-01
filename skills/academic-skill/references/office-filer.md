@@ -6,7 +6,7 @@ Bruk filen eller utdraget bestillingen gjelder. Gjør rede for hvilket avsnitt, 
 | --- | --- |
 | Word | Finn riktig avsnitt, tabell eller kommentar. Bevar nødvendig struktur, formatering, kildehenvisninger og sitater. |
 | Excel | Bekreft ark, celleområde, kolonner, formler og enheter. Knytt beregninger til konkrete celler. Håndter blanke eller manglende verdier før du regner. |
-| PowerPoint | Finn riktig lysbilde, figur og talernotat. Kontroller lesbarhet, rekkefølge, enheter og samsvar med tallgrunnlaget. |
+| PowerPoint | Finn riktig lysbilde, figur og talernotat. Kontroller lesbarhet, rekkefølge, enheter og samsvar med tallgrunnlaget. Bruk [PowerPoint-design og animasjon](powerpoint-design.md) ved utforming og animasjon. |
 
 I Claude.ai, se etter opplastede filer i `/mnt/user-data/uploads/` når katalogen er tilgjengelig. Legg bestilte filleveranser i `/mnt/user-data/outputs/`, og hold mellomfiler adskilt fra det som skal leveres. I lokale agenter, bruk de faktiske stiene i prosjektet. Bruk verktøyene og tilgangen som finnes i økten.
 
