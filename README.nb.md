@@ -14,6 +14,13 @@ npx skills add https://github.com/vestbytuva-ops/Academic-Skill --skill academic
 
 Legg til `-g` hvis du vil bruke den i alle prosjektene dine. Åpne en ny Codex-chat og velg **Academic Skill** med `$academic-skill`. Har du en lokal versjon, kan du bytte ut nettadressen med stien til prosjektmappen. [Andre plattformer og oppgradering fra versjon 3](docs/Compatibility.md)
 
+## Installer i Claude
+
+Velg pakken for v4.6.0 som passer til menyvalget ditt i Claude. Last ned ZIP-filen og last den opp der.
+
+- **Skills → Upload a skill** · [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v4.6.0/academic-skill.zip)
+- **Plugins → Upload a plugin** · [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v4.6.0/academic-skill-claude-plugin.zip)
+
 ## Hva kan du be om?
 
 | Oppgave | Hva du kan få hjelp med | Veiledning |

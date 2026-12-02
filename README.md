@@ -19,7 +19,14 @@ To install this checkout, run `npx skills add . --skill academic-skill -a codex 
 npx skills add https://github.com/vestbytuva-ops/Academic-Skill --skill academic-skill -a codex --copy -y
 ```
 
-Add `-g` for a user installation across projects. Open a new Codex chat and select **Academic Skill** with `$academic-skill`. To install a local version before it reaches the default branch, replace the URL with the path to your checkout. For Claude and other clients, see the [platform guide](docs/Compatibility.md).
+Add `-g` for a user installation across projects. Open a new Codex chat and select **Academic Skill** with `$academic-skill`. To install a local version before it reaches the default branch, replace the URL with the path to your checkout. For other clients, see the [platform guide](docs/Compatibility.md).
+
+## Install in Claude
+
+Download the v4.6.0 ZIP that matches your upload option in Claude, then upload that file.
+
+- **Skills → Upload a skill** · [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v4.6.0/academic-skill.zip)
+- **Plugins → Upload a plugin** · [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v4.6.0/academic-skill-claude-plugin.zip)
 
 ## What you can ask for
 
