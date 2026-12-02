@@ -44,6 +44,7 @@ Download the v4.6.0 ZIP that matches your upload option in Claude, then upload t
 | Design and animate a PowerPoint | Create an editable deck with click-controlled reveals and Morph between slides. | [PowerPoint design and animation](skills/academic-skill/references/powerpoint-design.md) |
 | Write or simplify code | Derive values from existing data, keep adjustable rules in one place and check that the code still behaves as intended. | [Readable programming](skills/academic-skill/references/enkel-programmering.md) |
 | Work with Office files | Check a spreadsheet range, organise a report or produce a file when tools allow. | [Office](skills/academic-skill/references/office-filer.md) |
+| Prepare a PDF or printed handout | Fit the layout to how readers will use it, from reading a report to writing on a worksheet. Check page breaks and grayscale legibility after export. | [PDF and print layout](skills/academic-skill/references/pdf-og-utskrift.md) |
 | Check a final draft | Catch changes in quotations, numbers, scope and assignment requirements. | [Final checks](skills/academic-skill/references/sluttkontroll.md) |
 
 > Six of ten students preferred the glossary. Check whether my conclusion about all students follows, then plan a four-minute talk.
@@ -75,6 +76,8 @@ Use the same Academic Skill command to plan, build or test an original game. The
 > Use Academic Skill to build one small platforming level in my Godot project. Use the project's existing input actions and check that I can restart after a fall.
 
 ## Build and validate
+
+The PDF and print workflow is available on `main`. For Claude, build the ZIPs from this branch to include the workflow.
 
 From the repository root, with Python 3.10 or newer:
 

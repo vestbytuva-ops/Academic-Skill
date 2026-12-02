@@ -1,0 +1,112 @@
+/* For a stand-alone HTML document. The print dialog selects the paper size. */
+@page {
+  margin: 19mm 21mm 20mm;
+}
+
+body {
+  margin: 0;
+  color: #202020;
+  background: white;
+  font: 11.5pt/1.45 Georgia, "Times New Roman", serif;
+}
+
+@media screen {
+  body {
+    max-width: 46rem;
+    margin: 0 auto;
+    padding: 1.5rem;
+  }
+}
+
+h1, h2, h3 {
+  line-height: 1.16;
+  break-after: avoid;
+}
+
+h1 {
+  margin: 0 0 0.55em;
+  font-size: 25pt;
+}
+
+h2, h3 {
+  margin: 1.3em 0 0.4em;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+h2 { font-size: 15pt; }
+h3 { font-size: 12pt; }
+
+p, ul, ol {
+  margin: 0 0 0.65em;
+  orphans: 3;
+  widows: 3;
+}
+
+ul, ol { padding-inline-start: 1.5em; }
+li + li { margin-top: 0.2em; }
+
+blockquote {
+  margin: 0.8em 0 0.8em 1.5em;
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  overflow-wrap: anywhere;
+}
+
+figure, table { margin: 1em 0; }
+figure { break-inside: avoid; }
+img, svg { max-width: 100%; }
+img { height: auto; }
+
+caption, figcaption {
+  color: #404040;
+  font: 10pt/1.35 Arial, Helvetica, sans-serif;
+  text-align: start;
+}
+
+caption {
+  margin-bottom: 0.4em;
+  break-after: avoid;
+}
+
+figcaption {
+  margin-top: 0.35em;
+  break-before: avoid;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10.5pt;
+}
+
+thead {
+  display: table-header-group;
+  border-bottom: 1pt solid #555;
+}
+
+tr { break-inside: avoid; }
+
+th, td {
+  padding: 0.35em 0.5em;
+  border-bottom: 0.5pt solid #aaa;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.number {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Apply to an empty block immediately after a writing prompt. */
+.answer-space {
+  min-height: 25mm;
+  margin-bottom: 0.85em;
+  border-bottom: 0.7pt solid #777;
+  break-before: avoid;
+  break-inside: avoid;
+}

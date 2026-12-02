@@ -37,6 +37,7 @@ Velg pakken for v4.6.0 som passer til menyvalget ditt i Claude. Last ned ZIP-fil
 | Designe og animere PowerPoint | Lag en redigerbar presentasjon med klikkstyrte effekter og Morph mellom lysbilder. | [PowerPoint-design og animasjon](skills/academic-skill/references/powerpoint-design.md) |
 | Skrive eller forenkle kode | Beregn verdier fra eksisterende data, samle regler som kan endres, og sjekk at koden oppfører seg som ønsket. | [Enkel programmering](skills/academic-skill/references/enkel-programmering.md) |
 | Arbeide med Office | Behandle et celleutdrag, et Word-dokument eller en presentasjon med tilgjengelige verktøy. | [Office-filer](skills/academic-skill/references/office-filer.md) |
+| Lage en PDF eller et ark til utskrift | Gi rapporten en lesbar tekstspalte eller arbeidsarket plass til håndskrift. Kontroller sideskift og lesbarhet i gråtoner etter eksport. | [PDF og utskrift](skills/academic-skill/references/pdf-og-utskrift.md) |
 | Kontrollere sluttproduktet | Sjekk at tall, sitater og henvisninger stemmer og at oppgaven er besvart. | [Sluttkontroll](skills/academic-skill/references/sluttkontroll.md) |
 
 > Vi har fire minutter. Hjelp meg å sjekke hva undersøkelsen viser og lage en disposisjon med talepunkter.
@@ -68,5 +69,7 @@ Bruk samme Academic Skill-kommando til å planlegge, bygge eller teste et eget s
 > Bruk `$academic-skill` til å bygge én spillbar bane i Godot-prosjektet mitt. Bruk de eksisterende kontrollene og sjekk at jeg kan starte på nytt etter et fall.
 
 ## Bygg filer til Claude
+
+Arbeidsflyten for PDF og utskrift ligger på `main`. Bygg ZIP-filene fra denne grenen for å få den med i Claude.
 
 Kjør `python tools/build.py` fra prosjektmappen. Velg `dist/academic-skill.zip` i **Upload a skill** eller `dist/academic-skill-claude-plugin.zip` i **Upload a plugin**. Begge inneholder én ferdighet med alle arbeidsmåtene. Flytt de ferdige filene til en mappe ved siden av repoet før du pakker prosjektmappen i Windows. [Bygging og testing](README.md#build-and-validate) · [Utgivelse](docs/Release.md)

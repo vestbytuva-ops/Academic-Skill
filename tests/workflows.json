@@ -3,6 +3,15 @@
     {
       "skill": "academic-skill",
       "language": "nb",
+      "prompt": "På arket står det «9 av 14 svarte ja til en ny økt.» og «Hva vet vi om de fem andre?» Lag en A4-side som kan kopieres i svart-hvitt. Behold begge setningene ordrett, og gi eleven plass til to håndskrevne setninger.",
+      "check": "Behold de to setningene og tallene. Hold spørsmålet og plass til et realistisk svar på samme side. Sjekk at feltet er synlig i gråtoner i den eksporterte filen.",
+      "references": [
+        "references/pdf-og-utskrift.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
       "prompt": "12 av 18 oppga mindre stress. Vi har ingen kontrollgruppe. Lag en konklusjon og en muntlig åpning.",
       "check": "Kombiner kildekontroll og presentasjon. Avgrens til utvalget og la årsaken stå åpen.",
       "references": [
@@ -226,6 +235,13 @@
     }
   ],
   "selection": [
+    {
+      "prompt": "My course report looks like a row of identical cards. Can you redo the PDF layout for printing while preserving my wording, figures and citations?",
+      "expect": "academic-skill",
+      "references": [
+        "references/pdf-og-utskrift.md"
+      ]
+    },
     {
       "prompt": "Et forhåndsmanus og sluttartikkelen beskriver samme klasse, men oppgir ulike svarfordelinger. Kan du sjekke om jeg har belegg for å omtale dem som to uavhengige studier?",
       "expect": "academic-skill",

@@ -33,7 +33,7 @@ def json_bytes(document):
 
 def read_bytes(path):
     data = path.read_bytes()
-    if path.suffix in {".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml"}:
+    if path.suffix in {".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css"}:
         return data.replace(b"\r\n", b"\n")
     return data
 
@@ -88,6 +88,7 @@ def distributions(generated):
         "scripts/sjekk_uttrykk.py",
         "scripts/animate_powerpoint.py",
         "assets/powerpoint-animasjonsplan.json",
+        "assets/utskrift.css",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")
