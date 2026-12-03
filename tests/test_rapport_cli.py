@@ -1,0 +1,48 @@
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
+sys.path.insert(0, str(SKILL / "scripts"))
+import lag_rapport
+
+
+class ReportCommandTests(unittest.TestCase):
+    def setUp(self):
+        self.data = json.loads((SKILL / "assets/rapport-eksempel.json").read_text(encoding="utf-8"))
+
+    def test_rejects_invalid_or_unrepresentable_observations(self):
+        for value in (None, True, "0", float("nan"), float("inf"), 12345678901234567):
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "Row 1"):
+                lag_rapport.validate({**self.data, "rows": [["First", value, 0]]})
+        for rows in ([], [["Missing value", 1]], [[None, 1, 2]]):
+            with self.subTest(rows=rows), self.assertRaises(ValueError):
+                lag_rapport.validate({**self.data, "rows": rows})
+
+    def test_failed_export_preserves_destination_and_removes_partial_files(self):
+        source = SKILL / "assets/rapport-eksempel.json"
+        with tempfile.TemporaryDirectory() as directory:
+            single = Path(directory) / "existing.pdf"
+            single.write_bytes(b"old PDF")
+            bundle = Path(directory) / "new-bundle"
+
+            def fail_on_pdf(path, data):
+                path.write_bytes(b"partial result")
+                if path.suffix == ".pdf":
+                    raise ValueError("export error")
+
+            with patch.object(lag_rapport, "write_format", side_effect=fail_on_pdf):
+                for target in (single, bundle):
+                    with self.assertRaisesRegex(ValueError, "export error"):
+                        lag_rapport.generate(source, target)
+            self.assertEqual(single.read_bytes(), b"old PDF")
+            self.assertEqual(list(Path(directory).iterdir()), [single])
+
+    def test_decimal_input_is_checked_before_binary_rounding(self):
+        for token in ("1.00000000000000001", "1e-400", "1e400"):
+            with self.subTest(token=token), self.assertRaises(ValueError):
+                json.loads(token, parse_float=lag_rapport.read_decimal)
+        self.assertEqual(json.loads("-1.25", parse_float=lag_rapport.read_decimal), -1.25)

@@ -265,6 +265,26 @@ class AcademicPackages(unittest.TestCase):
                     self.assertIn(error, result.stderr)
                     self.assertFalse(output.exists())
 
+    def test_report_generator_runs_from_both_upload_archives(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                output = root / "report"
+                subprocess.run(
+                    [sys.executable, "-B", "-X", "utf8", str(skill / "scripts/lag_rapport.py"),
+                     str(skill / "assets/rapport-eksempel.json"), str(output)],
+                    cwd=root, check=True, capture_output=True,
+                )
+                self.assertEqual({p.name for p in output.iterdir()}, {"rapport.docx", "rapport.xlsx", "rapport.pdf"})
+                for name, part in (("rapport.docx", "word/document.xml"), ("rapport.xlsx", "xl/workbook.xml")):
+                    with ZipFile(output / name) as package:
+                        self.assertIsNone(package.testzip())
+                        self.assertIn(part, package.namelist())
+                self.assertTrue((output / "rapport.pdf").read_bytes().startswith(b"%PDF-"))
+
     def test_reproducible_build_and_rejection_of_stale_or_missing_resources(self):
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory) / "checkout"
@@ -307,8 +327,8 @@ class AcademicPackages(unittest.TestCase):
             for path in case["files"]:
                 self.assertTrue((MAIN / path).is_file(), path)
         trials = document(ROOT / "tests/workflows.json")
-        self.assertEqual(len(trials["explicit"]), 24)
-        self.assertEqual(len(trials["selection"]), 13)
+        self.assertEqual(len(trials["explicit"]), 25)
+        self.assertEqual(len(trials["selection"]), 14)
         self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 3)
         self.assertEqual({row["language"] for row in trials["explicit"]}, {"nb", "nn", "en"})
         covered = set()

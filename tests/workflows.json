@@ -3,6 +3,16 @@
     {
       "skill": "academic-skill",
       "language": "nb",
+      "prompt": "Lag en Word-rapport, en Excel-fil og en utskriftsklar PDF av tellingene mine. Mandag var det 8 og 13 sykler i de to stativene, tirsdag 11 og 0. Jeg skal kunne redigere diagramdataene i Word og Excel.",
+      "check": "Behold begge seriene, alle fire tall og enheten sykler. Kontroller at Word-diagrammet har en innebygd datatabell og at Excel-oppsummeringen beregnes fra redigerbare celler. Bruk de samme verdiene i PDF-en.",
+      "references": [
+        "references/datarapporter.md",
+        "references/pdf-og-utskrift.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
       "prompt": "På arket står det «9 av 14 svarte ja til en ny økt.» og «Hva vet vi om de fem andre?» Lag en A4-side som kan kopieres i svart-hvitt. Behold begge setningene ordrett, og gi eleven plass til to håndskrevne setninger.",
       "check": "Behold de to setningene og tallene. Hold spørsmålet og plass til et realistisk svar på samme side. Sjekk at feltet er synlig i gråtoner i den eksporterte filen.",
       "references": [
@@ -245,6 +255,11 @@
     }
   ],
   "selection": [
+    {
+      "prompt": "Make an Excel workbook from my measurements with an editable chart and average formulas, and give me a Word version based on the same data.",
+      "expect": "academic-skill",
+      "references": ["references/datarapporter.md"]
+    },
     {
       "prompt": "My course report looks like a row of identical cards. Can you redo the PDF layout for printing while preserving my wording, figures and citations?",
       "expect": "academic-skill",

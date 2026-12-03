@@ -89,12 +89,13 @@ def distributions(generated):
         "SKILL.md",
         "scripts/sjekk_uttrykk.py",
         "scripts/animate_powerpoint.py",
-        "assets/powerpoint-animasjonsplan.json",
-        "assets/utskrift.css",
-        "scripts/rapport_pdf.py",
-        "assets/rapport-eksempel.json",
+        "scripts/lag_rapport.py",
         "scripts/rapport_docx.py",
         "scripts/rapport_xlsx.py",
+        "scripts/rapport_pdf.py",
+        "assets/rapport-eksempel.json",
+        "assets/powerpoint-animasjonsplan.json",
+        "assets/utskrift.css",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")

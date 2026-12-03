@@ -1,5 +1,7 @@
 # Arbeid med Office-filer
 
+Bruk [datarapportverktøyet](datarapporter.md) når brukeren vil lage nye Word- eller Excel-filer fra en talltabell, eventuelt med en PDF av de samme dataene. Ved redigering av en eksisterende arbeidsbok eller et dokument, ta utgangspunkt i originalfilen og dens struktur.
+
 Bruk filen eller utdraget bestillingen gjelder. Gjør rede for hvilket avsnitt, ark eller lysbilde du faktisk har kunnet se når tilgangen er avgrenset.
 
 | Materiale | Sjekk før tolkning eller redigering |

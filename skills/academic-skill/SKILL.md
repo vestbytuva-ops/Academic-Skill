@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Skole/studier (NO/EN). Fagtekst, kilder, læring, eksamen, Office, PDF/utskrift, PowerPoint-animasjon, kode/refactoring, pikselkunst/pixel art, draw.io, UML/klassediagram/class diagram, spillutvikling.
+  Studier NO/EN. Fagtekst, kilder, læring, eksamen, Word/Excel/PDF, utskrift, PowerPoint-animasjon, kode/refactoring, pikselkunst/pixel art, draw.io, UML/klassediagram/class diagram, spillutvikling.
 ---
 
 # Akademisk veiledning
@@ -30,6 +30,7 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Enkel programmering | Skrive lesbar kode, forenkle en funksjon eller erstatte hardkodede verdier | [Enkel programmering](references/enkel-programmering.md) |
 | Spillutvikling | Planlegge, bygge, feilsøke eller teste et spill. Spillmotor, mekanikk, nivå, spillgrafikk, lyd, flerspiller eller spillutgivelse. | [Spillutvikling](references/spillutvikling/arbeidsflyt.md) |
 | Office-filer | Arbeid med Word, Excel eller PowerPoint | [Office-filer](references/office-filer.md) |
+| Datarapport | Lage en tallrapport, et regneark med formler eller et redigerbart diagram i Word eller Excel fra en datatabell | [Datarapporter i Word, Excel og PDF](references/datarapporter.md) |
 | PDF og utskrift | Lage en PDF, et arbeidsark eller en annen utskriftsklar fil, eller gi et eksisterende dokument et mindre malpreget uttrykk | [PDF og utskrift](references/pdf-og-utskrift.md) |
 | Sluttkontroll | Kontroll av ferdig leveranse eller sammenligning av original og revisjon | [Sluttkontroll](references/sluttkontroll.md), også [kildekontroll](references/kildekontroll.md) ved motstridende belegg |
 
