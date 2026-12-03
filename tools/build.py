@@ -91,6 +91,7 @@ def distributions(generated):
         "scripts/animate_powerpoint.py",
         "assets/powerpoint-animasjonsplan.json",
         "assets/utskrift.css",
+        "scripts/rapport_xlsx.py",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")
