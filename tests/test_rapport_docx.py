@@ -4,7 +4,9 @@ from importlib import util
 from io import BytesIO
 from pathlib import Path
 import posixpath
+import sys
 import unittest
+from unittest.mock import patch
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
@@ -44,7 +46,8 @@ class WordReportTests(unittest.TestCase):
     def test_document_chart_and_workbook_share_labels_ranges_and_values(self):
         spec = util.spec_from_file_location("rapport_docx", SCRIPTS / "rapport_docx.py")
         module = util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
+            spec.loader.exec_module(module)
         buffer = BytesIO()
         module.write_docx(buffer, DATA)
         with ZipFile(buffer) as package:

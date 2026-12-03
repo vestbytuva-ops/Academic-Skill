@@ -1,7 +1,52 @@
 """Write a native Excel report from an already validated report specification."""
 
+from copy import copy
+from pathlib import Path
+from shutil import copyfileobj
 from statistics import mean
+from tempfile import TemporaryDirectory
 from textwrap import wrap
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
+
+
+XLSX_CHART = "xl/charts/chart1.xml"
+CHART_NS = "{http://schemas.openxmlformats.org/drawingml/2006/chart}"
+
+
+def preserve_chart_labels(chart, rows):
+    """Keep numeric-looking labels as text while retaining their cell references."""
+    references = chart.findall(f".//{CHART_NS}cat/{CHART_NS}numRef")
+    for reference in references:
+        reference.tag = CHART_NS + "strRef"
+        cache = reference.find(CHART_NS + "numCache")
+        if cache is None:
+            continue
+        cache.tag = CHART_NS + "strCache"
+        format_code = cache.find(CHART_NS + "formatCode")
+        if format_code is not None:
+            cache.remove(format_code)
+        for point in cache.findall(CHART_NS + "pt"):
+            point.find(CHART_NS + "v").text = rows[int(point.get("idx"))][0]
+    return bool(references)
+
+
+def _preserve_workbook_labels(path, rows):
+    path = Path(path)
+    with TemporaryDirectory(dir=path.parent) as directory:
+        replacement = Path(directory) / path.name
+        with ZipFile(path) as workbook:
+            chart = ET.fromstring(workbook.read(XLSX_CHART))
+            if not preserve_chart_labels(chart, rows):
+                return
+            with ZipFile(replacement, "w") as revised:
+                for member in workbook.infolist():
+                    if member.filename == XLSX_CHART:
+                        revised.writestr(copy(member), ET.tostring(chart, encoding="utf-8", xml_declaration=True))
+                    else:
+                        with workbook.open(member) as source, revised.open(copy(member), "w") as output:
+                            copyfileobj(source, output)
+        replacement.replace(path)
 
 
 def merged_text(sheet, row, last_column, text, style):
@@ -101,3 +146,5 @@ def write_xlsx(path, data):
         chart_row = header_row + len(series) + 2
         summary.insert_chart(chart_row, 0, chart)
         summary.print_area(0, 0, chart_row + 17, 3)
+
+    _preserve_workbook_labels(path, rows)
