@@ -91,6 +91,8 @@ def distributions(generated):
         "scripts/animate_powerpoint.py",
         "assets/powerpoint-animasjonsplan.json",
         "assets/utskrift.css",
+        "scripts/rapport_pdf.py",
+        "assets/rapport-eksempel.json",
         "scripts/rapport_docx.py",
         "scripts/rapport_xlsx.py",
         "evals/evals.json",

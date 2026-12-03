@@ -1,0 +1,16 @@
+{
+  "title": "Når brukes lesesalen?",
+  "summary": "I denne øvingsuken var det flest opptatte plasser onsdag ettermiddag. Det var flere opptatte plasser klokken 14 enn klokken 09 på fire av fem dager.",
+  "category": "Ukedag",
+  "unit": "Opptatte plasser",
+  "series": ["Kl. 09", "Kl. 14"],
+  "rows": [
+    ["Mandag", 12, 19],
+    ["Tirsdag", 16, 21],
+    ["Onsdag", 14, 25],
+    ["Torsdag", 18, 16],
+    ["Fredag", 9, 13]
+  ],
+  "source": "Konstruerte øvingsdata. To tellinger per dag i én uke.",
+  "language": "nb"
+}
