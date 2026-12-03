@@ -1,0 +1,56 @@
+{
+  "title": "Digitale kurssamlinger",
+  "classes": [
+    {
+      "name": "Samling",
+      "position": [40, 40],
+      "attributes": [{"name": "navn", "type": "String", "visibility": "-"}],
+      "operations": [{"name": "tellSeksjoner", "returns": "Integer", "visibility": "+"}]
+    },
+    {
+      "name": "Kursressurs",
+      "position": [385, 40],
+      "abstract": true,
+      "attributes": [
+        {"name": "tittel", "type": "String", "visibility": "-"},
+        {"name": "revidert", "type": "Boolean", "visibility": "#"}
+      ],
+      "operations": [
+        {
+          "name": "endreTittel",
+          "visibility": "+",
+          "parameters": [{"name": "nyTittel", "type": "String"}],
+          "returns": "void"
+        }
+      ]
+    },
+    {
+      "name": "Redaktør",
+      "position": [860, 40],
+      "attributes": [{"name": "navn", "type": "String", "visibility": "-"}],
+      "operations": [{"name": "harTilgang", "returns": "Boolean", "visibility": "~"}]
+    },
+    {
+      "name": "Seksjon",
+      "position": [40, 270],
+      "attributes": [{"name": "overskrift", "type": "String", "visibility": "-"}]
+    },
+    {
+      "name": "Artikkel",
+      "position": [335, 270],
+      "attributes": [{"name": "ordAntall", "type": "Integer", "visibility": "-"}]
+    },
+    {
+      "name": "Videoleksjon",
+      "position": [620, 270],
+      "attributes": [{"name": "varighetSekunder", "type": "Integer", "visibility": "-"}]
+    }
+  ],
+  "relations": [
+    {"kind": "inheritance", "from": "Artikkel", "to": "Kursressurs"},
+    {"kind": "inheritance", "from": "Videoleksjon", "to": "Kursressurs"},
+    {"kind": "association", "from": "Redaktør", "to": "Kursressurs", "from_count": "0..1", "to_count": "0..*", "label": "oppfølging"},
+    {"kind": "aggregation", "from": "Samling", "to": "Kursressurs", "from_count": "0..*", "to_count": "1..*", "label": "samler"},
+    {"kind": "composition", "from": "Samling", "to": "Seksjon", "from_count": "1", "to_count": "1..*", "label": "består av"}
+  ]
+}

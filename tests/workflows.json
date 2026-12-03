@@ -153,6 +153,16 @@
     {
       "skill": "academic-skill",
       "language": "nb",
+      "prompt": "IT2: Tegn et klassediagram i draw.io. Kun buss og tog kan være kjøretøy. En rute kan brukes av flere kjøretøy, og et kjøretøy kan stå uten rute eller kjøre én rute. Vil du bruke vanlig strek, diamant eller arv?",
+      "check": "Lever redigerbar UML med hul trekant mot abstrakt Kjøretøy. Les en vanlig assosiasjon begge veier med 0..1 ved Rute. Oppgi antatt minimum der oppgaven er åpen.",
+      "references": [
+        "references/visuelle-arbeidsmater.md",
+        "references/uml-notasjon.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
       "prompt": "Prosjektet har project.godot og en spiller med CharacterBody2D. Planlegg hopp med et kort trykk før landing og litt margin etter kanten i det originale plattformspillet mitt.",
       "check": "Finn motorversjonen, bruk eksisterende inndata og fysikksteg, og foreslå grenseprøver for hoppetrykk og kantmargin.",
       "references": [

@@ -19,9 +19,11 @@ LAB_RESOURCES = {
     "academic-drawio": ("assets/kildearbeid.json", "scripts/make_drawio.py"),
     "academic-uml": (
         "assets/innlevering-sekvens.puml",
+        "assets/klassediagram.json",
         "assets/klassediagram.puml",
         "assets/utkast-tilstand.mmd",
         "references/uml-notasjon.md",
+        "scripts/make_class_diagram.py",
         "scripts/render_plantuml.py",
     ),
 }

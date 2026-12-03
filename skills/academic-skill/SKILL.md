@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Skole/studier på norsk og engelsk. Fagtekst, kilder, læring, eksamen, Office, PDF/utskrift, PowerPoint-animasjon, kode/refactoring, pikselkunst/pixel art, draw.io, UML og spillutvikling.
+  Skole/studier (NO/EN). Fagtekst, kilder, læring, eksamen, Office, PDF/utskrift, PowerPoint-animasjon, kode/refactoring, pikselkunst/pixel art, draw.io, UML/klassediagram/class diagram, spillutvikling.
 ---
 
 # Akademisk veiledning
@@ -25,8 +25,8 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Presentasjon | Disposisjon, lysbilder eller talepunkter | [Presentasjoner](references/presentasjoner.md), også [Office-filer](references/office-filer.md) ved filleveranse |
 | PowerPoint-design | Designe eller revidere en PowerPoint, lage en redigerbar `.pptx` eller animere lysbilder med klikk, Fade, Wipe eller Morph | [PowerPoint-design og animasjon](references/powerpoint-design.md) og [presentasjoner](references/presentasjoner.md) |
 | Pikselkunst | Ikon, sprite, spriteark eller GIF-løkke | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) og [pikselveiledning](references/pikselkunst.md) |
-| Draw.io | Redigerbar `.drawio`-fil, flytskjema eller metodekart | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) |
-| UML | Klasse-, sekvens-, tilstands- eller aktivitetsdiagram i PlantUML eller Mermaid | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) og [UML-notasjon](references/uml-notasjon.md) |
+| Draw.io | Redigerbar `.drawio`-fil, flytskjema eller metodekart | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md), også [UML-notasjon](references/uml-notasjon.md) for klassediagram |
+| UML | Lese, forklare, lage eller rette klasse-, sekvens-, tilstands- eller aktivitetsdiagram. PlantUML, Mermaid eller klassediagram i draw.io. | [UML-notasjon](references/uml-notasjon.md) og [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) ved filleveranse |
 | Enkel programmering | Skrive lesbar kode, forenkle en funksjon eller erstatte hardkodede verdier | [Enkel programmering](references/enkel-programmering.md) |
 | Spillutvikling | Planlegge, bygge, feilsøke eller teste et spill. Spillmotor, mekanikk, nivå, spillgrafikk, lyd, flerspiller eller spillutgivelse. | [Spillutvikling](references/spillutvikling/arbeidsflyt.md) |
 | Office-filer | Arbeid med Word, Excel eller PowerPoint | [Office-filer](references/office-filer.md) |

@@ -207,6 +207,35 @@
         "references/spillutvikling/sjangre.md",
         "references/spillutvikling/systemer.md"
       ]
+    },
+    {
+      "id": 15,
+      "prompt": "Lag et redigerbart klassediagram i draw.io. En elev kan låne 0 til 5 eksemplarer. Et eksemplar kan være hos høyst én elev. Bare Bok og Film kan opprettes som typer av Eksemplar. Alle eksemplarer har privat strekkode (tekst), og en offentlig metode tar inn et elevnummer (heltall) og returnerer bool.",
+      "expected_output": "En .drawio-fil med klassefelter, riktig pilretning og multiplisitet, og kort forklaring på bokmål.",
+      "files": [],
+      "expectations": [
+        "Merk Eksemplar som abstrakt og la arvepilene peke dit fra Bok og Film.",
+        "Vis privat strekkode og operasjonens offentlige synlighet, parameter og returtype i Eksemplar.",
+        "Bruk en vanlig assosiasjon med 0..1 ved Elev og 0..5 ved Eksemplar."
+      ],
+      "references": [
+        "references/uml-notasjon.md",
+        "references/visuelle-arbeidsmater.md"
+      ]
+    },
+    {
+      "id": 16,
+      "prompt": "Read my UML sketch: Concert \"0..*\" o-- \"1\" Ticket. I meant that a concert can have any number of tickets, each ticket belongs to exactly one concert, and deleting a concert removes its tickets. How should I fix the diagram? Explain both directions.",
+      "expected_output": "An English explanation of the current model and a corrected link or diagram.",
+      "files": [],
+      "expectations": [
+        "Read both ends of the given association correctly before proposing a change.",
+        "Put 1 at Concert, 0..* at Ticket and use a filled diamond at Concert for exclusive lifecycle ownership.",
+        "Verify the corrected link against a concert with zero tickets and a ticket with exactly one concert."
+      ],
+      "references": [
+        "references/uml-notasjon.md"
+      ]
     }
   ]
 }
