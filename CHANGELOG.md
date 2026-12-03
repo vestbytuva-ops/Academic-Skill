@@ -1,5 +1,10 @@
 # Endringslogg
 
+## Neste utgivelse
+
+- Utvidet UML-arbeidsflyten for lesing, tegning og kontroll av klassediagrammer. Den dekker synlighet, signaturer, abstrakte klasser, arv, assosiasjon, aggregasjon, komposisjon og multiplisitet ved begge ender. [UML-veiledning](skills/academic-skill/references/uml-notasjon.md)
+- La til modellkontroll og redigerbar eksport fra samme JSON-modell til PlantUML, Mermaid og draw.io i begge installasjonspakkene.
+
 ## 27. november 2026 · 4.6.0
 
 - La til spillutvikling i `academic-skill`. Egen veiledning dekker motorvalg, mekanikk, sjangre, grafikk, lyd, spillsystemer, prototyping og utgivelse. [Spillutvikling](skills/academic-skill/references/spillutvikling/arbeidsflyt.md)

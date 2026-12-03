@@ -1,6 +1,6 @@
 # Academic UML
 
-Lag et UML-diagram til en oppgave i IT, systemutvikling eller teknisk dokumentasjon. Kildeformatet er PlantUML eller Mermaid, slik at diagrammet kan oppdateres når oppgaven eller systemet endrer seg.
+Les, lag eller kontroller UML-diagrammer til en oppgave i IT, systemutvikling eller teknisk dokumentasjon. Klassediagrammer kan eksporteres som redigerbar PlantUML, Mermaid eller draw.io.
 
 > Bruk $academic-uml. Lag et sekvensdiagram som viser hvordan en elev leverer en oppgave. Vis både godkjent og ugyldig fil.
 
@@ -9,6 +9,7 @@ Lag et UML-diagram til en oppgave i IT, systemutvikling eller teknisk dokumentas
 | Eksempel | Hva det viser |
 | --- | --- |
 | [Klassediagram](assets/klassediagram.puml) | Forholdet mellom en rapport, henvisningene og kildene |
+| [Modell for digitale kurssamlinger](assets/klassediagram.json) | Klasseboks, synlighet, abstraksjon, arv, assosiasjon, aggregasjon, komposisjon og multiplisitet |
 | [Sekvensdiagram](assets/innlevering-sekvens.puml) | Meldinger og to mulige utfall når en elev leverer en fil |
 | [Tilstandsdiagram](assets/utkast-tilstand.mmd) | Hvordan en fagtekst går fra utkast til vurdering og ferdig tekst |
 

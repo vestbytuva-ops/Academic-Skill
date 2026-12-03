@@ -10,7 +10,7 @@ Velg et motiv, pikselmål, en palett og ønsket bakgrunn. Bruk en lokal referans
 
 Trekk ut trinn, aktører og forbindelser fra materialet. Bruk korte handlingsfraser i prosessnoder, spørsmål i beslutninger og tydelige vilkår på pilene ut av hver beslutning. Merk antakelser som påvirker diagrammet.
 
-Lag en JSON-modell med tittel, noder og piler som i eksemplet. Bruk Python til å lage en redigerbar `.drawio`-fil fra modellen. Kjør fra skillmappen og sett inn egne stier til modell og utfil. [JSON-eksempel](../assets/kildearbeid.json) · [Draw.io-generator](../scripts/make_drawio.py)
+For flytskjema, lag en JSON-modell med tittel, noder og piler som i eksemplet. Bruk Python til å lage en redigerbar `.drawio`-fil fra modellen. For et klassediagram i draw.io, følg [UML-arbeidsflyten](uml-notasjon.md#generer-og-kontroller-diagrammet) slik at klassefelter, arvepiler, diamanter og antall blir egne redigerbare elementer. [JSON-eksempel for flytskjema](../assets/kildearbeid.json) · [Flytskjemagenerator](../scripts/make_drawio.py)
 
 ```sh
 python scripts/make_drawio.py assets/kildearbeid.json kildearbeid.drawio
@@ -18,8 +18,8 @@ python scripts/make_drawio.py assets/kildearbeid.json kildearbeid.drawio
 
 Ved endring av en eksisterende fil, arbeid på en kopi og bevar sider, posisjoner, stiler og koblinger som skal videreføres. Bruk editoren ved flere sider, lag eller svømmebaner. Åpne filen i draw.io når det er mulig. Kontroller ellers XML-strukturen, piler og node-ID-er, og oppgi hva som er visuelt kontrollert.
 
-## UML i PlantUML eller Mermaid
+## UML i PlantUML, Mermaid eller draw.io
 
-Avgrens systemet og velg diagramtype etter spørsmålet. Skriv en redigerbar `.puml`- eller `.mmd`-fil. Kontroller navn, pilretning, multiplisitet eller meldingsrekkefølge mot oppgaven. [UML-notasjon](uml-notasjon.md) · [Klassediagram](../assets/klassediagram.puml) · [Sekvensdiagram](../assets/innlevering-sekvens.puml) · [Tilstandsdiagram](../assets/utkast-tilstand.mmd)
+Avgrens systemet og velg diagramtype etter spørsmålet. For klassediagrammer, følg veiledningen for lesing, modellering eller kontroll. Skriv en redigerbar `.puml`-, `.mmd`- eller `.drawio`-fil når brukeren ber om det. Kontroller navn, symboler og multiplisitet mot oppgaven. For sekvens- og tilstandsdiagrammer, kontroller også meldingsrekkefølge eller vilkår for overganger. [UML-notasjon](uml-notasjon.md) · [Klassediagram](../assets/klassediagram.puml) · [Sekvensdiagram](../assets/innlevering-sekvens.puml) · [Tilstandsdiagram](../assets/utkast-tilstand.mmd)
 
 Ved ønsket SVG eller PNG, bruk den lokale PlantUML-eksporten med Java og en tilgjengelig PlantUML-JAR, eller en Mermaid-renderer for Mermaid. Lever diagramkilden også når en renderer mangler. [PlantUML-eksport](../scripts/render_plantuml.py)

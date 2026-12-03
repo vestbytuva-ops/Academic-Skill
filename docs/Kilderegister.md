@@ -71,3 +71,7 @@ Formatgrunnlaget er Agent Skills med navn og beskrivelse i YAML, en inngang i `S
 ## 11. gamedev-skills/awesome-gamedev-agent-skills
 
 Revisjon `c6ca6c41c839b68319ffc08430b99ab768debc32`. Samlingen dekker spillmotorer, fagområder, sjangre og utgivelsesprosesser. Academic Skill bruker nyskrevne veiledninger på bokmål, organisert etter motor og brukeroppgave, med egne eksempler og kontroller. Apache 2.0 og opphavsmerknaden følger spillveiledningen i begge pakkene. [Kildesamling](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/c6ca6c41c839b68319ffc08430b99ab768debc32) · [Spillveiledning](../skills/academic-skill/references/spillutvikling/arbeidsflyt.md) · [Opphav](../skills/academic-skill/references/spillutvikling/NOTICE.txt) · [Lisens](../skills/academic-skill/references/spillutvikling/LICENSE.txt)
+
+## 12. Lucid Software · UML class diagrams
+
+Videoens gjennomgang av klasse og instans, attributter, operasjoner og synlighet ligger til grunn for veiledningen om klassebokser. Delene om arv, abstrakte klasser, assosiasjon, aggregasjon, komposisjon og multiplisitet er brukt til modellvalg og kontrollspørsmål. Det gjennomgående eksemplet i pakken handler om digitale kurssamlinger. Tolkningen av komposisjon følger UML 2.5.1, særlig avsnitt 9.5.3. [Video](https://www.youtube.com/watch?v=6XrL5jXmTwM) · [OMG UML 2.5.1](https://www.omg.org/spec/UML/2.5.1) · [UML-veiledning](../skills/academic-skill/references/uml-notasjon.md)

@@ -38,6 +38,7 @@ Velg pakken for v4.6.0 som passer til menyvalget ditt i Claude. Last ned ZIP-fil
 | Skrive eller forenkle kode | Beregn verdier fra eksisterende data, samle regler som kan endres, og sjekk at koden oppfører seg som ønsket. | [Enkel programmering](skills/academic-skill/references/enkel-programmering.md) |
 | Arbeide med Office | Behandle et celleutdrag, et Word-dokument eller en presentasjon med tilgjengelige verktøy. | [Office-filer](skills/academic-skill/references/office-filer.md) |
 | Lage en PDF eller et ark til utskrift | Gi rapporten en lesbar tekstspalte eller arbeidsarket plass til håndskrift. Kontroller sideskift og lesbarhet i gråtoner etter eksport. | [PDF og utskrift](skills/academic-skill/references/pdf-og-utskrift.md) |
+| Lese, tegne eller vurdere et UML-klassediagram | Forklar klassefeltene og forbindelsene, sjekk multiplisitet begge veier eller lag en redigerbar modell. | [UML-klassediagrammer](skills/academic-skill/references/uml-notasjon.md) |
 | Kontrollere sluttproduktet | Sjekk at tall, sitater og henvisninger stemmer og at oppgaven er besvart. | [Sluttkontroll](skills/academic-skill/references/sluttkontroll.md) |
 
 > Vi har fire minutter. Hjelp meg å sjekke hva undersøkelsen viser og lage en disposisjon med talepunkter.
@@ -60,6 +61,10 @@ Velg `$academic-skill` i Codex eller `/academic-skill` ved egen skillinstallasjo
 
 > Gjør metodenotatene mine om til et redigerbart flytskjema i draw.io. Vis hva som skjer når en kilde må sjekkes nærmere.
 
+For klassediagrammer sjekker Academic Skill synlighet, metodesignaturer, abstraksjon og forskjellen på assosiasjon, aggregasjon og komposisjon. Python-verktøyet som følger med, kontrollerer modellen og lager PlantUML, Mermaid eller en redigerbar draw.io-fil. [UML-arbeidsflyt og eksempel](skills/academic-skill/references/uml-notasjon.md#generer-og-kontroller-diagrammet)
+
+> Bruk `$academic-skill` til å lese dette klassediagrammet, sjekke multiplisiteten i begge retninger og tegne en rettet versjon i draw.io.
+
 Du kan også installere hver prototype for seg. [Visuelle ferdigheter](labs/README.md)
 
 ## Spillutvikling
@@ -70,6 +75,6 @@ Bruk samme Academic Skill-kommando til å planlegge, bygge eller teste et eget s
 
 ## Bygg filer til Claude
 
-Arbeidsflyten for PDF og utskrift ligger på `main`. Bygg ZIP-filene fra denne grenen for å få den med i Claude.
+Arbeidsflytene for PDF, utskrift og UML ligger på `main`. Bygg ZIP-filene fra denne grenen for å få med de nyeste versjonene i Claude.
 
 Kjør `python tools/build.py` fra prosjektmappen. Velg `dist/academic-skill.zip` i **Upload a skill** eller `dist/academic-skill-claude-plugin.zip` i **Upload a plugin**. Begge inneholder én ferdighet med alle arbeidsmåtene. Flytt de ferdige filene til en mappe ved siden av repoet før du pakker prosjektmappen i Windows. [Bygging og testing](README.md#build-and-validate) · [Utgivelse](docs/Release.md)

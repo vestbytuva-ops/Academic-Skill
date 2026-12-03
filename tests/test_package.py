@@ -201,6 +201,70 @@ class AcademicPackages(unittest.TestCase):
                                  "assets/utkast-tilstand.mmd"):
                     self.assertTrue((skill / resource).is_file(), resource)
 
+    def test_class_diagram_formats_from_both_upload_archives(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                location = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(location)
+                skill = location / prefix
+                command = [sys.executable, "-B", str(skill / "scripts/make_class_diagram.py"),
+                           str(skill / "assets/klassediagram.json")]
+                for suffix in ("puml", "mmd", "drawio"):
+                    subprocess.run(command + [str(location / f"kurs.{suffix}")], check=True, capture_output=True)
+
+                plantuml = (location / "kurs.puml").read_text(encoding="utf-8")
+                mermaid = (location / "kurs.mmd").read_text(encoding="utf-8")
+                self.assertIn('abstract class "Kursressurs" as UML_C2', plantuml)
+                self.assertIn('class UML_C2["Kursressurs"] {\n  <<abstract>>', mermaid)
+                self.assertIn("+endreTittel(nyTittel: String): void", plantuml)
+                self.assertIn("+endreTittel(nyTittel: String) void", mermaid)
+                self.assertIn("UML_C5 --|> UML_C2", plantuml)
+                self.assertIn("UML_C2 <|-- UML_C5", mermaid)
+                for relation in ('UML_C3 "0..1" -- "0..*" UML_C2',
+                                 'UML_C1 "0..*" o-- "1..*" UML_C2', 'UML_C1 "1" *-- "1..*" UML_C4'):
+                    self.assertIn(relation, plantuml)
+                    self.assertIn(relation, mermaid)
+
+                graph = ElementTree.parse(location / "kurs.drawio")
+                cells = {cell.get("id"): cell for cell in graph.findall(".//mxCell")}
+                self.assertIn("fontStyle=3", cells["UML_C2"].get("style"))
+                inherit = cells["relation-1"]
+                self.assertEqual((inherit.get("source"), inherit.get("target")), ("UML_C5", "UML_C2"))
+                self.assertIn("endArrow=block;endFill=0", inherit.get("style"))
+                self.assertIn("startArrow=none;endArrow=none", cells["relation-3"].get("style"))
+                self.assertIn("startArrow=diamond;startFill=0", cells["relation-4"].get("style"))
+                self.assertIn("startArrow=diamond;startFill=1", cells["relation-5"].get("style"))
+                self.assertEqual(cells["relation-3-from"].get("value"), "0..1")
+                self.assertEqual(cells["relation-3-to"].get("value"), "0..*")
+                self.assertLess(float(cells["relation-3-from"].find("mxGeometry").get("x")), 0)
+                self.assertGreater(float(cells["relation-3-to"].find("mxGeometry").get("x")), 0)
+
+    def test_class_diagram_rejects_invalid_models_before_export(self):
+        command = [sys.executable, "-B", str(MAIN / "scripts/make_class_diagram.py")]
+        classes = [{"name": "A"}, {"name": "B"}]
+        edge = {"kind": "inheritance", "from": "A", "to": "B"}
+        cases = [
+            ([dict(edge, to="Ukjent")], "registrerte klasser"),
+            ([dict(edge, to_count="1")], "arv har ingen multiplisitet"),
+            ([edge, dict(edge, **{"from": "B", "to": "A"})], "sirkel"),
+            ([dict(edge, kind="association", to_count="5..2")], "nedre grense"),
+            ([dict(edge, kind="composition", from_count="1..*")], "høyst 1"),
+        ]
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "model.json"
+            output = Path(directory) / "diagram.drawio"
+            source.write_text(json.dumps({"classes": classes}), encoding="utf-8")
+            subprocess.run(command + [str(source)], check=True, capture_output=True)
+            for relations, error in cases:
+                with self.subTest(error=error):
+                    source.write_text(json.dumps({"classes": classes, "relations": relations}), encoding="utf-8")
+                    result = subprocess.run(command + [str(source), str(output)],
+                                            capture_output=True, encoding="utf-8", env=dict(os.environ, PYTHONUTF8="1"))
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(error, result.stderr)
+                    self.assertFalse(output.exists())
+
     def test_reproducible_build_and_rejection_of_stale_or_missing_resources(self):
         with tempfile.TemporaryDirectory() as directory:
             checkout = Path(directory) / "checkout"
@@ -235,7 +299,7 @@ class AcademicPackages(unittest.TestCase):
         available = {p.relative_to(MAIN).as_posix() for p in (MAIN / "references").rglob("*.md")}
         suite = document(MAIN / "evals/evals.json")
         self.assertEqual(suite["skill_name"], NAME)
-        self.assertEqual({case["id"] for case in suite["evals"]}, set(range(1, 15)))
+        self.assertEqual({case["id"] for case in suite["evals"]}, set(range(1, 17)))
         for case in suite["evals"]:
             self.assertTrue(case["prompt"] and case["expected_output"] and case["expectations"])
             self.assertEqual(bool(case["references"]), case.get("expect_skill", NAME) == NAME)
@@ -243,7 +307,7 @@ class AcademicPackages(unittest.TestCase):
             for path in case["files"]:
                 self.assertTrue((MAIN / path).is_file(), path)
         trials = document(ROOT / "tests/workflows.json")
-        self.assertEqual(len(trials["explicit"]), 23)
+        self.assertEqual(len(trials["explicit"]), 24)
         self.assertEqual(len(trials["selection"]), 13)
         self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 3)
         self.assertEqual({row["language"] for row in trials["explicit"]}, {"nb", "nn", "en"})

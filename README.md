@@ -45,6 +45,7 @@ Download the v4.6.0 ZIP that matches your upload option in Claude, then upload t
 | Write or simplify code | Derive values from existing data, keep adjustable rules in one place and check that the code still behaves as intended. | [Readable programming](skills/academic-skill/references/enkel-programmering.md) |
 | Work with Office files | Check a spreadsheet range, organise a report or produce a file when tools allow. | [Office](skills/academic-skill/references/office-filer.md) |
 | Prepare a PDF or printed handout | Fit the layout to how readers will use it, from reading a report to writing on a worksheet. Check page breaks and grayscale legibility after export. | [PDF and print layout](skills/academic-skill/references/pdf-og-utskrift.md) |
+| Read, draw or review a UML class diagram | Explain the members and relationships, check multiplicities in both directions, or generate an editable class diagram. | [UML class diagrams](skills/academic-skill/references/uml-notasjon.md) |
 | Check a final draft | Catch changes in quotations, numbers, scope and assignment requirements. | [Final checks](skills/academic-skill/references/sluttkontroll.md) |
 
 > Six of ten students preferred the glossary. Check whether my conclusion about all students follows, then plan a four-minute talk.
@@ -67,6 +68,10 @@ Select `$academic-skill` in Codex or `/academic-skill` in a standalone Claude Co
 
 > Turn my methods notes into an editable draw.io flowchart with a branch for sources that need checking.
 
+For UML class diagrams, Academic Skill checks visibility, operation signatures, abstraction and the difference between ordinary associations, aggregation and composition. The included Python tool validates a class model and exports it to PlantUML, Mermaid or editable draw.io. [Class diagram workflow and example](skills/academic-skill/references/uml-notasjon.md#generer-og-kontroller-diagrammet)
+
+> Use `$academic-skill` to read this UML class diagram, check both multiplicities on each association, and draw a corrected version in draw.io.
+
 You can also install each prototype separately. [Visual skills lab](labs/README.md)
 
 ## Game development
@@ -77,7 +82,7 @@ Use the same Academic Skill command to plan, build or test an original game. The
 
 ## Build and validate
 
-The PDF and print workflow is available on `main`. For Claude, build the ZIPs from this branch to include the workflow.
+The PDF, print and updated UML workflows are available on `main`. For Claude, build the ZIPs from this branch to include them.
 
 From the repository root, with Python 3.10 or newer:
 
