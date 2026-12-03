@@ -2,6 +2,8 @@
 
 ## Neste utgivelse
 
+- La til en datarapport som bruker samme tallgrunnlag til redigerbare Word-diagrammer, Excel-ark med formler og utskriftsklar PDF. [Rapportgeneratoren](skills/academic-skill/references/datarapporter.md)
+
 - Utvidet UML-arbeidsflyten for lesing, tegning og kontroll av klassediagrammer. Den dekker synlighet, signaturer, abstrakte klasser, arv, assosiasjon, aggregasjon, komposisjon og multiplisitet ved begge ender. [UML-veiledning](skills/academic-skill/references/uml-notasjon.md)
 - La til modellkontroll og redigerbar eksport fra samme JSON-modell til PlantUML, Mermaid og draw.io i begge installasjonspakkene.
 

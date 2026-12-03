@@ -44,6 +44,7 @@ Download the v4.6.0 ZIP that matches your upload option in Claude, then upload t
 | Design and animate a PowerPoint | Create an editable deck with click-controlled reveals and Morph between slides. | [PowerPoint design and animation](skills/academic-skill/references/powerpoint-design.md) |
 | Write or simplify code | Derive values from existing data, keep adjustable rules in one place and check that the code still behaves as intended. | [Readable programming](skills/academic-skill/references/enkel-programmering.md) |
 | Work with Office files | Check a spreadsheet range, organise a report or produce a file when tools allow. | [Office](skills/academic-skill/references/office-filer.md) |
+| Report from a data table | Generate a Word document with an editable chart, an Excel workbook with formulas, or a print-ready PDF from the same observations. | [Report generator and example](skills/academic-skill/references/datarapporter.md) |
 | Prepare a PDF or printed handout | Fit the layout to how readers will use it, from reading a report to writing on a worksheet. Check page breaks and grayscale legibility after export. | [PDF and print layout](skills/academic-skill/references/pdf-og-utskrift.md) |
 | Read, draw or review a UML class diagram | Explain the members and relationships, check multiplicities in both directions, or generate an editable class diagram. | [UML class diagrams](skills/academic-skill/references/uml-notasjon.md) |
 | Check a final draft | Catch changes in quotations, numbers, scope and assignment requirements. | [Final checks](skills/academic-skill/references/sluttkontroll.md) |
@@ -82,7 +83,7 @@ Use the same Academic Skill command to plan, build or test an original game. The
 
 ## Build and validate
 
-The PDF, print and updated UML workflows are available on `main`. For Claude, build the ZIPs from this branch to include them.
+The report generator, print layout and updated UML workflows are available on `main`. For Claude, build the ZIPs from this branch to include them.
 
 From the repository root, with Python 3.10 or newer:
 
