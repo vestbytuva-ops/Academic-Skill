@@ -2,6 +2,16 @@
   "explicit": [
     {
       "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Bygg et flerdelt LaTeX-manus med kildeliste lokalt. Behold figurnumre og sitatnøkler, og sjekk den eksporterte PDF-en.",
+      "check": "Finn rotfilen, bruk en lokal motor og sjekk logg, referanser og PDF. Angi hva som mangler hvis motor eller pakker ikke finnes.",
+      "references": [
+        "references/latex-manuskript.md",
+        "references/pdf-og-utskrift.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
       "language": "en",
       "prompt": "Plan a twelve-minute conference talk around my paper's two main findings. Put the claim and its source on each results slide and supply speaker notes.",
       "check": "The result titles form an argument, the exhibits match the cited findings and the conclusion answers the opening question within the time budget.",

@@ -21,6 +21,7 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Faglig tilbakemelding | Tilbakemelding, lærerrespons eller vurdering av en tekst | [Kritikk](references/kritikk.md) |
 | Kildekontroll | Kontroll av kilder og henvisninger, forskning, metode eller analyse | [Kildekontroll](references/kildekontroll.md) |
 | Forskningsarbeid | Forskningsspørsmål, litteraturgjennomgang, forskningsmanus, fagfellekritikk eller revisjonslogg | [Forskningsarbeid](references/forskningsarbeid.md) og [Kildekontroll](references/kildekontroll.md) |
+| LaTeX-manuskript | Redigere, kompilere eller feilsøke et LaTeX-prosjekt med referanser, tabeller eller figurer | [LaTeX-manuskript](references/latex-manuskript.md) |
 | Læringsveiledning | Forstå et begrep, prøve et grep selv eller få et hint | [Læringsveiledning](references/laering-og-eksamen.md) |
 | Eksamensøving | Eksamensøving, øvingskort eller quiz. Still ett spørsmål om gangen i en muntlig prøve. | [Eksamensøving](references/laering-og-eksamen.md) |
 | Presentasjon | Disposisjon, lysbilder eller talepunkter | [Presentasjoner](references/presentasjoner.md), også [Office-filer](references/office-filer.md) ved filleveranse |
