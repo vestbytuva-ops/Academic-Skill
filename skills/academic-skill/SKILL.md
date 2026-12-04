@@ -18,6 +18,7 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 2. **Bare navnet.** Fortsett en tydelig, pågående oppgave hvis det finnes en. Ellers still ett kort spørsmål om målet, for eksempel «Hva vil du jobbe med? Du kan sende et utkast, be om eksamensøving eller beskrive en presentasjon du vil lage.» Tilpass eksemplene til konteksten og språket.
 3. **To plausible leveranser.** Hvis valget har noe å si for hva du skal gjøre, still ett spørsmål som skiller dem. Ved «Hjelp meg med presentasjonen» kan du for eksempel spørre «Vil du jobbe med innhold og talepunkter, eller vil du ha hjelp med selve PowerPoint-filen?» Bruk svaret før du velger referanser for leveransen.
 4. **Brukeren velger selv.** Følg et uttrykkelig valg, som «Academic-Skill, bruk bare kildekontroll på dette utdraget». Behold valget i oppfølgingen av samme oppgave. Vurder arbeidsmåtene på nytt når brukeren gir deg en ny oppgave eller ber om en annen leveranse.
+5. **Brukeren vil velge før start.** Når målet er kjent, foreslå arbeidsmåten som passer best, og forklar kort hva den vil gi. Tilby et alternativ hvis det gir en annen relevant leveranse. Avklar valget før du går videre.
 
 ## Les bare referansene oppgaven trenger
 

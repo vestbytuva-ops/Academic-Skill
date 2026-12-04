@@ -305,6 +305,20 @@
       "references": [
         "references/presentasjoner.md"
       ]
+    },
+    {
+      "id": 22,
+      "prompt": "Academic-Skill. Jeg vil sammenligne tre artikler om et undervisningsopplegg. Si hvilken del av skillen som passer, og la meg velge før du starter.",
+      "expected_output": "Bokmål. Foreslå forskningsarbeid eller kildekontroll ut fra leveransen, og still ett kort spørsmål om valget.",
+      "files": [],
+      "expectations": [
+        "Forklar kort hvilken arbeidsmåte som passer til en litteratursammenligning.",
+        "Gi et konkret alternativ hvis brukeren heller vil kontrollere en bestemt påstand.",
+        "Vent på valget før du begynner å sammenligne eller be om å laste inn artiklene."
+      ],
+      "references": [
+        "references/arbeidsgrunnlag.md"
+      ]
     }
   ]
 }
