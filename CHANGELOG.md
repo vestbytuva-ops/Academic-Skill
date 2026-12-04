@@ -1,5 +1,9 @@
 # Endringslogg
 
+## Neste utgivelse
+
+- La til en samtaleåpning for `academic-skill`. Brukeren kan gi oppgaven med én gang eller velge en arbeidsmåte når resultatet trenger avklaring. [Bruk én skill for hele oppgaven](docs/Compatibility.md#use-one-skill-for-the-whole-task)
+
 ## 4. desember 2026 · 4.7.0
 
 - La til forskningslogg for søk, påstander, leste tekststeder og avklaringer i faglig revisjon. [Forskningsarbeid](skills/academic-skill/references/forskningsarbeid.md)

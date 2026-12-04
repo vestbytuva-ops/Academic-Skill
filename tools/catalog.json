@@ -2,7 +2,7 @@
   "academic-skill": {
     "display_name": "Academic Skill",
     "short_description": "Study, research, write, present, code and build games",
-    "prompt_nb": "Hjelp meg å planlegge undersøkelsen, sjekke belegget og forberede en presentasjon.",
-    "prompt_en": "Help me plan my research, check my evidence and prepare a presentation."
+    "prompt_nb": "Velg arbeidsmåtene som passer til oppgaven min.",
+    "prompt_en": "Choose the workflows that fit my task."
   }
 }

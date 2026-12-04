@@ -72,7 +72,7 @@ class AcademicPackages(unittest.TestCase):
         ui = yaml.safe_load((MAIN / "agents/openai.yaml").read_text(encoding="utf-8"))
         self.assertTrue(ui["policy"]["allow_implicit_invocation"])
         self.assertEqual(ui["interface"]["display_name"], catalog[NAME]["display_name"])
-        self.assertIn("$" + NAME, ui["interface"]["default_prompt"])
+        self.assertEqual(ui["interface"]["default_prompt"], f"Use ${NAME}. {catalog[NAME]['prompt_en']}")
         self.assertTrue(25 <= len(ui["interface"]["short_description"]) <= 64)
 
     def test_verifier_checks_name_label_and_scope(self):
@@ -319,7 +319,7 @@ class AcademicPackages(unittest.TestCase):
         available = {p.relative_to(MAIN).as_posix() for p in (MAIN / "references").rglob("*.md")}
         suite = document(MAIN / "evals/evals.json")
         self.assertEqual(suite["skill_name"], NAME)
-        self.assertEqual({case["id"] for case in suite["evals"]}, set(range(1, 17)))
+        self.assertEqual({case["id"] for case in suite["evals"]}, set(range(1, 23)))
         for case in suite["evals"]:
             self.assertTrue(case["prompt"] and case["expected_output"] and case["expectations"])
             self.assertEqual(bool(case["references"]), case.get("expect_skill", NAME) == NAME)

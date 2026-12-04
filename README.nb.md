@@ -53,13 +53,15 @@ Bruk repoets rotmanifest for GitHub-import i et ChatGPT Work-arbeidsområde som 
 
 ## Prøv den
 
-Velg `academic-skill` og gi den en konkret oppgave eller materialet du jobber med.
+Når skillen er tilgjengelig i klienten din, kan du starte med **Academic-Skill**. Legger du til en oppgave, velger agenten de relevante arbeidsmåtene. Skriver du bare navnet, spør den hva du vil jobbe med. Når valget har noe å si for resultatet, stiller den ett kort spørsmål. Du kan også velge arbeidsmåte selv. [Slik velges arbeidsmåten](docs/Compatibility.md#use-one-skill-for-the-whole-task)
 
 > Utdraget sier at 9 av 14 foretrakk ordlista. Sjekk hva det gir belegg for, og planlegg et foredrag på fire minutter.
 
 > Lag en PowerPoint på seks lysbilder med funnene mine, et redigerbart diagram, kilder og talernotater.
 
 > Les klassediagrammet mitt, sjekk multiplisiteten i begge ender og eksporter den rettede modellen til draw.io.
+
+> Academic-Skill, bruk bare UML til å forklare denne forbindelsen.
 
 [![Faglig lysbilde med redigerbart diagram ved siden av et kompilert LaTeX-manus](assets/readme/workflows.webp)](assets/readme/workflows.webp)
 
