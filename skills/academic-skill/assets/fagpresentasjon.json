@@ -1,0 +1,40 @@
+{
+  "title": "Hva viser besøkstallene for lesesalen?",
+  "subtitle": "Eksempel med fiktive observasjoner",
+  "language": "nb",
+  "sources": {
+    "logg": {
+      "short": "Fiktiv observasjonslogg",
+      "reference": "Fiktiv observasjonslogg for lesesalen. Øvingsdatasett, tabell 1."
+    }
+  },
+  "slides": [
+    {
+      "title": "Vi sammenligner besøk på to registrerte dager",
+      "points": ["Vi undersøker antallet registrerte besøk per dag."],
+      "notes": "Forklar at loggen teller besøk. Den beskriver ikke hvor lenge noen ble.",
+      "seconds": 40,
+      "citations": ["logg"]
+    },
+    {
+      "title": "Mandag hadde tolv registrerte besøk",
+      "points": ["Mandag hadde fire flere besøk enn tirsdag."],
+      "notes": "Pek på mandagsstolpen. Gi publikum noen sekunder til å lese begge verdiene.",
+      "seconds": 65,
+      "chart": {
+        "category": "Dag",
+        "unit": "Registrerte besøk",
+        "values": [["Mandag", 12], ["Tirsdag", 8]],
+        "source": "logg",
+        "location": "tabell 1"
+      }
+    },
+    {
+      "title": "Loggen viser en forskjell mellom de to dagene",
+      "points": ["Flere registreringsdager trengs for å si noe om et vanlig mønster."],
+      "notes": "La konklusjonen stå på skjermen under spørsmålsrunden.",
+      "seconds": 30,
+      "citations": ["logg"]
+    }
+  ]
+}

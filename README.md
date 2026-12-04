@@ -21,6 +21,10 @@ npx skills add https://github.com/vestbytuva-ops/Academic-Skill --skill academic
 
 Add `-g` for a user installation across projects. Open a new Codex chat and select **Academic Skill** with `$academic-skill`. To install a local version before it reaches the default branch, replace the URL with the path to your checkout. For other clients, see the [platform guide](docs/Compatibility.md).
 
+## Install in CLI clients
+
+Use the same skill in Claude Code, Gemini CLI, OpenCode, Cursor, GitHub Copilot, Kimi Code CLI and other Agent Skills hosts. Select the clients you use. [Install commands and manual loading](docs/Compatibility.md#install-in-several-cli-clients)
+
 ## Install in Claude
 
 Download the v4.6.0 ZIP that matches your upload option in Claude, then upload that file.
@@ -38,10 +42,13 @@ Download the v4.6.0 ZIP that matches your upload option in Claude, then upload t
 | Copyedit | Improve clarity and flow while preserving meaning and uncertainty. | [Copyediting](skills/academic-skill/references/sprakvask.md) |
 | Get feedback | Locate the strongest parts and priority revisions against the rubric. | [Critique](skills/academic-skill/references/kritikk.md) |
 | Check sources | Compare each claim with a specific passage and distinguish unresolved claims. | [Research integrity](skills/academic-skill/references/kildekontroll.md) |
+| Plan and review research | Track a literature search and each claim's evidence, then record peer-review and revision decisions. | [Research workflow and evidence ledger](skills/academic-skill/references/forskningsarbeid.md) |
 | Learn a concept | Work through an example and try a task yourself. | [Learning](skills/academic-skill/references/laering-og-eksamen.md) |
 | Prepare for an exam | Practise oral questions, flashcards or retrieval from your notes. | [Exam practice](skills/academic-skill/references/laering-og-eksamen.md) |
 | Plan a presentation | Arrange evidence into slides, speaking notes and a time budget. | [Presentations](skills/academic-skill/references/presentasjoner.md) |
+| Build a conference or defence deck | Create editable slides with claim titles, native charts, citations and speaker notes. | [Academic PowerPoint](skills/academic-skill/references/fagpresentasjon.md) |
 | Design and animate a PowerPoint | Create an editable deck with click-controlled reveals and Morph between slides. | [PowerPoint design and animation](skills/academic-skill/references/powerpoint-design.md) |
+| Work on a LaTeX manuscript | Edit a multi-file manuscript with BibTeX and compile a PDF using a local engine. | [LaTeX workflow and example](skills/academic-skill/references/latex-manuskript.md) |
 | Write or simplify code | Derive values from existing data, keep adjustable rules in one place and check that the code still behaves as intended. | [Readable programming](skills/academic-skill/references/enkel-programmering.md) |
 | Work with Office files | Check a spreadsheet range, organise a report or produce a file when tools allow. | [Office](skills/academic-skill/references/office-filer.md) |
 | Report from a data table | Generate a Word document with an editable chart, an Excel workbook with formulas, or a print-ready PDF from the same observations. | [Report generator and example](skills/academic-skill/references/datarapporter.md) |
@@ -83,7 +90,7 @@ Use the same Academic Skill command to plan, build or test an original game. The
 
 ## Build and validate
 
-The report generator, print layout and updated UML workflows are available on `main`. For Claude, build the ZIPs from this branch to include them.
+Build the ZIPs from the current source to include the research, academic slides and LaTeX workflows.
 
 From the repository root, with Python 3.10 or newer:
 

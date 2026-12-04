@@ -3,6 +3,36 @@
     {
       "skill": "academic-skill",
       "language": "nb",
+      "prompt": "Bygg et flerdelt LaTeX-manus med kildeliste lokalt. Behold figurnumre og sitatnøkler, og sjekk den eksporterte PDF-en.",
+      "check": "Finn rotfilen, bruk en lokal motor og sjekk logg, referanser og PDF. Angi hva som mangler hvis motor eller pakker ikke finnes.",
+      "references": [
+        "references/latex-manuskript.md",
+        "references/pdf-og-utskrift.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Plan a twelve-minute conference talk around my paper's two main findings. Put the claim and its source on each results slide and supply speaker notes.",
+      "check": "The result titles form an argument, the exhibits match the cited findings and the conclusion answers the opening question within the time budget.",
+      "references": [
+        "references/fagpresentasjon.md",
+        "references/presentasjoner.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Gå gjennom litteraturutvalget og manuset mitt. Før en logg over hvilke konkrete tekststeder som støtter hovedpåstandene, og gi fagfellekritikk.",
+      "check": "Loggfør søket og skill lest tekst fra metadata. Knytt vurderingen til tekststed og omfang, og prioriter metode og belegg i kritikken.",
+      "references": [
+        "references/forskningsarbeid.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
       "prompt": "Lag en Word-rapport, en Excel-fil og en utskriftsklar PDF av tellingene mine. Mandag var det 8 og 13 sykler i de to stativene, tirsdag 11 og 0. Jeg skal kunne redigere diagramdataene i Word og Excel.",
       "check": "Behold begge seriene, alle fire tall og enheten sykler. Kontroller at Word-diagrammet har en innebygd datatabell og at Excel-oppsummeringen beregnes fra redigerbare celler. Bruk de samme verdiene i PDF-en.",
       "references": [
@@ -255,6 +285,21 @@
     }
   ],
   "selection": [
+    {
+      "prompt": "Check this manuscript before submission. Record which parts of the literature support its claims, then propose a review and revision plan.",
+      "expect": "academic-skill",
+      "references": ["references/forskningsarbeid.md", "references/kildekontroll.md"]
+    },
+    {
+      "prompt": "Lag redigerbare PowerPoint-lysbildar til oppgåveforsvaret med diagram og kjelder på kvar resultatside.",
+      "expect": "academic-skill",
+      "references": ["references/fagpresentasjon.md", "references/powerpoint-design.md"]
+    },
+    {
+      "prompt": "Compile my LaTeX manuscript locally and check the references in the PDF.",
+      "expect": "academic-skill",
+      "references": ["references/latex-manuskript.md"]
+    },
     {
       "prompt": "Make an Excel workbook from my measurements with an editable chart and average formulas, and give me a Word version based on the same data.",
       "expect": "academic-skill",

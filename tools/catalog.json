@@ -1,8 +1,8 @@
 {
   "academic-skill": {
     "display_name": "Academic Skill",
-    "short_description": "Study, write, check sources, present, code and build games",
-    "prompt_nb": "Hjelp meg å forstå oppgaven, sjekke belegget og planlegge en presentasjon.",
-    "prompt_en": "Help me interpret my brief, check my evidence and plan a presentation."
+    "short_description": "Study, research, write, present, code and build games",
+    "prompt_nb": "Hjelp meg å planlegge undersøkelsen, sjekke belegget og forberede en presentasjon.",
+    "prompt_en": "Help me plan my research, check my evidence and prepare a presentation."
   }
 }

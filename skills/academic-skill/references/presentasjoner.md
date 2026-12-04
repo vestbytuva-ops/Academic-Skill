@@ -11,4 +11,6 @@ Summer sekundene før du leverer. Gi figurer aksetitler og enheter dersom du har
 
 Les [PowerPoint-design og animasjon](powerpoint-design.md) når brukeren ber om visuell utforming av lysbildene, en PowerPoint-fil eller bevegelse under framføringen.
 
+Les [Fagpresentasjoner](fagpresentasjon.md) for konferanseinnlegg, seminar eller oppgaveforsvar.
+
 **Eksempel.** Til fire minutter kan du bruke 45 sekunder på spørsmålet, 2 minutter og 15 sekunder på ett belagt hovedfunn og 1 minutt på begrensning og konklusjon. Fordel overgangene innenfor de tre delene.

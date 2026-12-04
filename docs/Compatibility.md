@@ -14,6 +14,8 @@ The standard installation registers one skill called `academic-skill`. Describe 
 | Cursor | Use the same installer with `-a cursor`. | Choose the skill where offered or name it in an Agent request. |
 | Gemini CLI | Use `-a gemini-cli` in a trusted project. | Check `/skills list` and ask to use `academic-skill`. |
 | VS Code / GitHub Copilot | Use `-a github-copilot` in a client supporting Agent Skills. | In VS Code chat, choose the skill where offered or describe the task. |
+| OpenCode | Use `-a opencode` in the target project. | Check `opencode debug skill` and ask for `academic-skill`. |
+| Kimi Code CLI | Use `-a kimi-code-cli` in the target project. | Name `academic-skill` in the request. |
 | Other Agent Skills hosts | Install the complete [academic-skill directory](../skills/academic-skill) in the host's documented skill location. | Follow the host's invocation convention. |
 
 File creation, web access, plugin imports and account-level enablement depend on the client. The [validation record](Validation.md) identifies which checks actually ran. [Official GitHub import guide for ChatGPT Work](https://learn.chatgpt.com/docs/enterprise/plugin-management) · [Claude Code skills](https://code.claude.com/docs/en/skills) · [Claude.ai skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude) · [Gemini CLI skills](https://geminicli.com/docs/cli/skills/)
@@ -28,6 +30,26 @@ npx skills list -a codex
 ```
 
 For a user installation across projects, add `-g` to both commands. To install a local version, replace the GitHub URL with the path to the checkout. Repeat the same add command to update the installed copy from that checkout. An example from a sibling project is `npx skills add ../Academic-Skill --skill academic-skill -a codex --copy -y`. Adjust the directory name to match the checkout. [Installer command reference](https://github.com/vercel-labs/skills/blob/main/docs/commands.md)
+
+## Install in several CLI clients
+
+Choose the clients you use after `-a`. This installs the same skill and resources for each selected client.
+
+```sh
+npx skills add https://github.com/vestbytuva-ops/Academic-Skill --skill academic-skill -a codex claude-code gemini-cli opencode cursor github-copilot kimi-code-cli --copy -y
+```
+
+For other clients, see the [installer's agent IDs](https://github.com/vercel-labs/skills/blob/main/docs/agents.md) and the [Agent Skills specification](https://agentskills.io/specification). In a CLI without automatic skill loading, start the task with “Read `skills/academic-skill/SKILL.md` in this checkout and follow the references for my request.” A host with text access can use the referenced workflow as written.
+
+The new workflows run through the same `academic-skill` entry. Choose local file tools if you need an exported document.
+
+| Task | Local tool | Text-only option |
+| --- | --- | --- |
+| Research ledger and review | Python 3.10+ for ledger checks | Record evidence and review decisions in Markdown |
+| Academic PowerPoint | Python 3.10+ with `python-pptx`, or the client's slide tools | Deliver slide text, sources and speaker notes |
+| LaTeX manuscript and PDF | Python 3.10+ and Tectonic or Latexmk with pdfLaTeX | Deliver the source files and describe any unverified build step |
+
+Run `python tools/smoke_install.py` to check project and user installations for the seven clients above. Add `--agents` followed by client IDs to test a subset. Installation checks confirm the files the installer writes. Use the client’s own skill list to check discovery.
 
 ## Marketplace installation
 

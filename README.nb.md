@@ -14,6 +14,10 @@ npx skills add https://github.com/vestbytuva-ops/Academic-Skill --skill academic
 
 Legg til `-g` hvis du vil bruke den i alle prosjektene dine. Åpne en ny Codex-chat og velg **Academic Skill** med `$academic-skill`. Har du en lokal versjon, kan du bytte ut nettadressen med stien til prosjektmappen. [Andre plattformer og oppgradering fra versjon 3](docs/Compatibility.md)
 
+## Installer i andre CLI-er
+
+Velg klientene du bruker, for eksempel Claude Code, Gemini CLI, OpenCode, Cursor, GitHub Copilot eller Kimi Code CLI. De bruker den samme `academic-skill`-mappen. [Kommandoer og manuell innlasting](docs/Compatibility.md#install-in-several-cli-clients)
+
 ## Installer i Claude
 
 Velg pakken for v4.6.0 som passer til menyvalget ditt i Claude. Last ned ZIP-filen og last den opp der.
@@ -31,10 +35,13 @@ Velg pakken for v4.6.0 som passer til menyvalget ditt i Claude. Last ned ZIP-fil
 | Språkvaske | Gjør et avsnitt tydeligere og behold meningen, sitatene og forbeholdene. | [Språkvask](skills/academic-skill/references/sprakvask.md) |
 | Få tilbakemelding | Finn tekststedene der utkastet oppfyller et kriterium eller trenger mer arbeid. | [Tekstkritikk](skills/academic-skill/references/kritikk.md) |
 | Kontrollere kilder | Sjekk påstander mot kildene og forklar hva som står uavklart. | [Kildekontroll](skills/academic-skill/references/kildekontroll.md) |
+| Planlegge og gjennomgå forskning | Dokumenter litteratursøk, knytt påstander til belegg og før logg over fagfellekritikk og revisjon. | [Forskningsarbeid og forskningslogg](skills/academic-skill/references/forskningsarbeid.md) |
 | Lære et begrep | Få et eksempel og en oppgave du kan prøve selv. | [Læringsveiledning](skills/academic-skill/references/laering-og-eksamen.md) |
 | Øve til eksamen | Tren muntlig med ett spørsmål om gangen eller lag øvingskort fra notatene. | [Eksamensøving](skills/academic-skill/references/laering-og-eksamen.md) |
 | Forberede en presentasjon | Fordel taletiden, velg lysbilder og knytt talepunktene til belegget. | [Presentasjoner](skills/academic-skill/references/presentasjoner.md) |
+| Lage en fagpresentasjon | Gjør funn om til redigerbare lysbilder med konklusjoner i titlene, diagram, kildehenvisninger og talernotater. | [Fagpresentasjoner](skills/academic-skill/references/fagpresentasjon.md) |
 | Designe og animere PowerPoint | Lag en redigerbar presentasjon med klikkstyrte effekter og Morph mellom lysbilder. | [PowerPoint-design og animasjon](skills/academic-skill/references/powerpoint-design.md) |
+| Arbeide med et LaTeX-manus | Rediger et flerdelt manus med BibTeX og bygg PDF med en lokal motor. | [LaTeX-veiledning og manusmal](skills/academic-skill/references/latex-manuskript.md) |
 | Skrive eller forenkle kode | Beregn verdier fra eksisterende data, samle regler som kan endres, og sjekk at koden oppfører seg som ønsket. | [Enkel programmering](skills/academic-skill/references/enkel-programmering.md) |
 | Arbeide med Office | Behandle et celleutdrag, et Word-dokument eller en presentasjon med tilgjengelige verktøy. | [Office-filer](skills/academic-skill/references/office-filer.md) |
 | Lage en datarapport | Bruk én talltabell til Word med redigerbart diagram, Excel med formler eller en utskriftsklar PDF. | [Rapportverktøy og eksempel](skills/academic-skill/references/datarapporter.md) |
@@ -76,6 +83,6 @@ Bruk samme Academic Skill-kommando til å planlegge, bygge eller teste et eget s
 
 ## Bygg filer til Claude
 
-Rapportgeneratoren og arbeidsflytene for utskrift og UML ligger på `main`. Bygg ZIP-filene fra denne grenen for å få dem med i Claude.
+Bygg ZIP-filene fra de gjeldende kildefilene for å få med forskningsarbeid, fagpresentasjoner og LaTeX i Claude.
 
 Kjør `python tools/build.py` fra prosjektmappen. Velg `dist/academic-skill.zip` i **Upload a skill** eller `dist/academic-skill-claude-plugin.zip` i **Upload a plugin**. Begge inneholder én ferdighet med alle arbeidsmåtene. Flytt de ferdige filene til en mappe ved siden av repoet før du pakker prosjektmappen i Windows. [Bygging og testing](README.md#build-and-validate) · [Utgivelse](docs/Release.md)

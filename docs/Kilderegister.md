@@ -77,3 +77,15 @@ Revisjon `c6ca6c41c839b68319ffc08430b99ab768debc32`. Samlingen dekker spillmotor
 ## 12. Lucid Software · UML class diagrams
 
 Videoens gjennomgang av klasse og instans, attributter, operasjoner og synlighet ligger til grunn for veiledningen om klassebokser. Delene om arv, abstrakte klasser, assosiasjon, aggregasjon, komposisjon og multiplisitet er brukt til modellvalg og kontrollspørsmål. Det gjennomgående eksemplet i pakken handler om digitale kurssamlinger. Tolkningen av komposisjon følger UML 2.5.1, særlig avsnitt 9.5.3. [Video](https://www.youtube.com/watch?v=6XrL5jXmTwM) · [OMG UML 2.5.1](https://www.omg.org/spec/UML/2.5.1) · [UML-veiledning](../skills/academic-skill/references/uml-notasjon.md)
+
+## 13. Academic Research Skills
+
+Cheng-I Wus prosjekt beskriver planlegging, litteratursøk, manus og faglig gjennomgang med kontroll av kildebelegg. Academic Skill har egne instruksjoner, en egen JSON-logg og en lokal kontroll av kilde-ID-er, tekststeder og åpne spørsmål. Det oppstrøms prosjektet er merket CC BY-NC 4.0. [Prosjektoversikt](https://github.com/Imbad0202/academic-research-skills/blob/97ae9e7961b6efd1faf6b3b9161c8460fa3dccd0/README.md) · [Lisens](https://github.com/Imbad0202/academic-research-skills/blob/97ae9e7961b6efd1faf6b3b9161c8460fa3dccd0/LICENSE)
+
+## 14. Academic PPTX Skill
+
+Gabberflasts presentasjonsveiledning inspirerte argumentrekkefølge, påstandstitler, kilde ved figur og planlegging av spørsmålsrunden. Academic Skill bruker egen veiledning, egne øvingsdata og en Python-bygger for redigerbar PowerPoint. [Prosjektoversikt og lisens](https://github.com/Gabberflast/academic-pptx-skill/tree/9f2b703ffe8d1449851617665ab1ffb3516d54ac)
+
+## 15. Claude Prism
+
+PaperBananas oversikt og Claude Prisms prosjektbeskrivelse inspirerte arbeid med lokale LaTeX-prosjekter, bibliografi, kompilering og synlige endringer i kildene. Academic Skill har en egen manusmal og kommandolinjebygger som bruker en tilgjengelig TeX-motor. [PaperBananas oversikt](https://paper-banana.org/paper-skills/claude-prism) · [Claude Prism](https://github.com/delibae/claude-prism/blob/f024445c80b7a165adc8a7493e1e14999ecbdc04/README.md) · [Tectonic-kommandoreferanse](https://tectonic-typesetting.github.io/book/latest/v2cli/compile.html)

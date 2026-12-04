@@ -1,0 +1,20 @@
+{
+  "question": "Hva viser den fiktive loggen om bruk av lesesalen mandag?",
+  "sources": [
+    {
+      "id": "mandag",
+      "title": "Fiktiv observasjonslogg for lesesalen",
+      "locator": "Vedlegg A i øvingsoppgaven",
+      "access": "excerpt"
+    }
+  ],
+  "claims": [
+    {
+      "id": "c1",
+      "text": "Tolv besøk ble registrert mandag.",
+      "evidence": [
+        {"source": "mandag", "location": "Vedlegg A, tabell 1, rad mandag", "assessment": "supports"}
+      ]
+    }
+  ]
+}
