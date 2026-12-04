@@ -25,7 +25,7 @@ class LatexBuild(unittest.TestCase):
 
     def test_auto_falls_back_with_an_isolated_build_directory(self):
         def engine(command, **options):
-            self.assertEqual(options["cwd"], self.source.parent)
+            self.assertTrue(options["cwd"].samefile(self.source.parent))
             if command[0] == "tectonic":
                 self.assertIn("--only-cached", command)
                 self.assertIn("--untrusted", command)
