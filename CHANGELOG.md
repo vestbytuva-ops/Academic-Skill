@@ -1,8 +1,10 @@
 # Endringslogg
 
-## Neste utgivelse
+## 4. desember 2026 · 4.7.1
 
-- La til en samtaleåpning for `academic-skill`. Brukeren kan gi oppgaven med én gang eller velge en arbeidsmåte når resultatet trenger avklaring. [Bruk én skill for hele oppgaven](docs/Compatibility.md#use-one-skill-for-the-whole-task)
+- Én inngang for alle arbeidsmåtene. Academic Skill velger og kombinerer veiledning ut fra oppgaven.
+- Når brukeren starter uten en tydelig oppgave, spør skillen hva de vil jobbe med. Når valget påvirker leveransen, stiller den ett kort spørsmål.
+- Brukeren kan velge en bestemt arbeidsmåte eller be om et forslag og godkjenne det før arbeidet starter. [Bruk én skill for hele oppgaven](docs/Compatibility.md#use-one-skill-for-the-whole-task)
 
 ## 4. desember 2026 · 4.7.0
 
