@@ -13,6 +13,8 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Inches, Mm, Pt, RGBColor
 from xlsxwriter import Workbook
 
+from rapport_xlsx import XLSX_CHART, preserve_chart_labels
+
 
 FONT = "Cambria"
 COLORS = ("#234C67", "#C47738", "#587861", "#805E82")
@@ -61,7 +63,7 @@ def _chart_and_workbook(data):
 
     workbook = buffer.getvalue()
     with ZipFile(BytesIO(workbook)) as archive:
-        chart_xml = parse_xml(archive.read("xl/charts/chart1.xml"))
+        chart_xml = parse_xml(archive.read(XLSX_CHART))
     # Word hides axes and overlays the legend when these Excel defaults are
     # implicit. Spell them out on the chart displayed in the document.
     for tag in ("c:catAx", "c:valAx"):
@@ -74,19 +76,7 @@ def _chart_and_workbook(data):
             overlay = OxmlElement("c:overlay")
             overlay.set("val", "0")
             layout_owner.find(qn("c:layout")).addnext(overlay)
-    # XlsxWriter infers a numeric category cache even for text labels such as
-    # "001". Use a string reference so Word keeps those identifiers verbatim.
-    for category in chart_xml.findall(".//" + qn("c:cat")):
-        ref = category.find(qn("c:numRef"))
-        if ref is not None:
-            ref.tag = qn("c:strRef")
-            cache = ref.find(qn("c:numCache"))
-            cache.tag = qn("c:strCache")
-            code = cache.find(qn("c:formatCode"))
-            if code is not None:
-                cache.remove(code)
-            for point, row in zip(cache.findall(qn("c:pt")), rows):
-                point.find(qn("c:v")).text = row[0]
+    preserve_chart_labels(chart_xml, rows)
     return chart_xml, workbook
 
 

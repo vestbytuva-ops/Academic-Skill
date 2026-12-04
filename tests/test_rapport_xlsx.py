@@ -101,3 +101,16 @@ class ExcelReport(unittest.TestCase):
         self.assertEqual(self.text_value(self.raw, "A3"), "Unit")
         self.assertEqual(self.cell(self.overview, "B6").findtext("s:v", namespaces=NS), "0")
         self.assertEqual(len(self.chart.findall(".//c:ser", NS)), 1)
+
+    def test_numeric_looking_category_labels_remain_linked_text(self):
+        labels = ["001", "002", "1e3"]
+        for row, label in zip(self.data["rows"], labels):
+            row[0] = label
+        self.generate()
+        self.assertEqual([self.text_value(self.raw, f"A{row}") for row in range(6, 9)], labels)
+        for series in self.chart.findall(".//c:ser", NS):
+            self.assertIsNone(series.find("c:cat/c:numRef", NS))
+            category = series.find("c:cat/c:strRef", NS)
+            self.assertEqual(category.findtext("c:f", namespaces=NS), "Data!$A$6:$A$8")
+            cache = category.findall("c:strCache/c:pt/c:v", NS)
+            self.assertEqual([point.text for point in cache], labels)
