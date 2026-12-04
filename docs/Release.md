@@ -2,6 +2,8 @@
 
 The repository ships one installable directory at [skills/academic-skill](../skills/academic-skill). The [root manifest](../plugin.json) supplies the identity used by the Codex and Claude marketplaces. The skill includes references, evaluation prompts, the optional Norwegian text checker and the visual scripts and examples.
 
+The [latest GitHub release](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) provides the two upload ZIPs. Use the manifest and the changelog from that release's tag when checking its contents.
+
 ## Build the uploads
 
 From the root of the reviewed checkout:
