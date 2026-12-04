@@ -3,6 +3,16 @@
     {
       "skill": "academic-skill",
       "language": "nb",
+      "prompt": "Gå gjennom litteraturutvalget og manuset mitt. Før en logg over hvilke konkrete tekststeder som støtter hovedpåstandene, og gi fagfellekritikk.",
+      "check": "Loggfør søket og skill lest tekst fra metadata. Knytt vurderingen til tekststed og omfang, og prioriter metode og belegg i kritikken.",
+      "references": [
+        "references/forskningsarbeid.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
       "prompt": "Lag en Word-rapport, en Excel-fil og en utskriftsklar PDF av tellingene mine. Mandag var det 8 og 13 sykler i de to stativene, tirsdag 11 og 0. Jeg skal kunne redigere diagramdataene i Word og Excel.",
       "check": "Behold begge seriene, alle fire tall og enheten sykler. Kontroller at Word-diagrammet har en innebygd datatabell og at Excel-oppsummeringen beregnes fra redigerbare celler. Bruk de samme verdiene i PDF-en.",
       "references": [
