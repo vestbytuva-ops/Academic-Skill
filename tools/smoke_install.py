@@ -1,5 +1,6 @@
-"""Try project and user installs with the real skills CLI in disposable directories."""
+"""Try project and user installs for multiple clients in disposable directories."""
 import argparse
+import json
 import os
 from pathlib import Path
 import shutil
@@ -8,9 +9,27 @@ from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "academic-skill"
+CLIENTS = {
+    "codex": "Codex",
+    "claude-code": "Claude Code",
+    "gemini-cli": "Gemini CLI",
+    "opencode": "OpenCode",
+    "cursor": "Cursor",
+    "github-copilot": "GitHub Copilot",
+    "kimi-code-cli": "Kimi Code CLI",
+}
 
 
-def smoke(cli, source):
+def check_installation(destination, resources):
+    actual = {p.parent.name for p in destination.parent.glob("*/SKILL.md")}
+    if actual != {NAME}:
+        raise ValueError(f"{destination.parent}: expected {NAME}, found {sorted(actual)}")
+    for path in resources:
+        if not (destination / path).is_file():
+            raise ValueError(f"{destination}: missing {path}")
+
+
+def smoke(cli, source, agents=tuple(CLIENTS)):
     skill = ROOT / "skills" / NAME
     resources = [
         path.relative_to(skill)
@@ -33,23 +52,30 @@ def smoke(cli, source):
             project = tmp / f"{scope}-install"
             project.mkdir()
             subprocess.run(["git", "init", "-q"], cwd=project, env=env, check=True)
-            flags = ["--skill", NAME, "-g"] if scope == "user" else []
-            subprocess.run([*cli, "add", source, *flags, "-a", "codex", "--copy", "-y"],
-                           cwd=project, check=True, env=env)
-            destination = (home if scope == "user" else project) / ".agents/skills"
-            actual = {p.parent.name for p in destination.glob("*/SKILL.md")}
-            if actual != {NAME}:
-                raise ValueError(f"{scope}: expected {NAME}, found {sorted(actual)}")
-            for path in resources:
-                if not (destination / NAME / path).is_file():
-                    raise ValueError(f"{scope}: missing {path} from {NAME}")
-            print(f"{scope}: installed one {NAME} with its guidance and resources")
+            flags = ["-g"] if scope == "user" else []
+            result = subprocess.run(
+                [*cli, "add", source, "--skill", NAME, *flags, "-a", *agents, "--copy", "-y", "--json"],
+                cwd=project, check=True, env=env, stdout=subprocess.PIPE, encoding="utf-8",
+            )
+            entries = json.loads(result.stdout)
+            expected = {CLIENTS[agent] for agent in agents}
+            if len(entries) != 1 or entries[0]["name"] != NAME or set(entries[0]["agents"]) != expected:
+                raise ValueError(f"{scope}: unexpected client installation: {entries}")
+            install_root = home if scope == "user" else project
+            installed = Path(entries[0]["path"]).resolve()
+            if not installed.is_relative_to(install_root.resolve()):
+                raise ValueError(f"{scope}: installer used an unexpected directory: {installed}")
+            check_installation(installed, resources)
+            if "claude-code" in agents:
+                check_installation(install_root / ".claude/skills" / NAME, resources)
+            print(f"{scope}: installed one {NAME} for {', '.join(sorted(expected))}")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cli", help="Use an already installed skills executable")
     parser.add_argument("--source", default=str(ROOT), help="Checkout path or remote repository URL")
+    parser.add_argument("--agents", nargs="+", choices=CLIENTS, default=list(CLIENTS), help="Clients to test")
     args = parser.parse_args()
     if args.cli:
         executable = shutil.which(args.cli) or args.cli
@@ -58,4 +84,4 @@ if __name__ == "__main__":
         runner = [shutil.which("npx") or "npx", "--yes", "skills@1.9.0"]
     source_path = Path(args.source)
     source = str(source_path.resolve()) if source_path.exists() else args.source
-    smoke(runner, source)
+    smoke(runner, source, args.agents)
