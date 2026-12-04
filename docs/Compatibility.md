@@ -86,5 +86,5 @@ If you want to retire an old shortcut, first confirm that it came from this repo
 ## If the skill or upload is missing
 
 - Check that the host sees `academic-skill/SKILL.md` in its configured skill root. Restart the chat or refresh its skill list after installation.
-- In a Claude upload screen, select the archive for that screen directly. The two filenames and archive layouts are listed in the [release guide](Release.md).
+- If the upload rejects `Academic-Skill-main.zip` or a numbered copy, use the release ZIP for the upload screen. [Downloads and archive layouts](Release.md#build-the-uploads)
 - For “Zip cannot contain nested zip files”, remove the selected upload and choose the built Claude plugin ZIP. Windows includes ignored `dist/` files when it compresses a folder. A Git source archive contains only committed source files.
