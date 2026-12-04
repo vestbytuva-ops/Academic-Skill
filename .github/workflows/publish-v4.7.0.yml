@@ -1,0 +1,95 @@
+name: Publish Academic Skill v4.7.0
+
+on:
+  push:
+    branches: [release/v4.7.0]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-academic-skill-v4.7.0
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'vestbytuva-ops/Academic-Skill'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      RELEASE_TAG: v4.7.0
+      RELEASE_COMMIT: 42129e77ee2c74ef98f769037239e833a82d9e5b
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 42129e77ee2c74ef98f769037239e833a82d9e5b
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and verify the release packages
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          python -m pip install -r requirements-dev.txt
+          python tools/build.py
+          python -m unittest discover -s tests
+          python tools/build.py --check
+          git diff --exit-code
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          version = json.loads(Path("plugin.json").read_text(encoding="utf-8"))["version"]
+          assert "v" + version == os.environ["RELEASE_TAG"]
+          with ZipFile("dist/academic-skill-claude-plugin.zip") as package:
+              manifest = json.loads(package.read(".claude-plugin/plugin.json"))
+              assert manifest["version"] == version
+          PY
+          sha256sum dist/academic-skill.zip dist/academic-skill-claude-plugin.zip
+      - name: Upload both packages and publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/academic-skill-notes.md" <<'NOTES'
+          ## Nytt i Academic Skill v4.7.0
+
+          - Før litteratursøk og forskningspåstander i en kildelogg, og bruk den når du vurderer og reviderer et manus.
+          - Lag faglige PowerPoint-presentasjoner med redigerbare diagrammer, kildehenvisninger og talernotater. Bruk Fade, Wipe og Morph ved animasjon.
+          - Bygg LaTeX-manus med BibTeX lokalt. Bruk samme datatabell til redigerbare Word- og Excel-rapporter og en utskriftsklar PDF.
+          - Les og kontroller UML-klassediagrammer, og eksporter en redigerbar modell til PlantUML, Mermaid eller draw.io.
+          - Installer den samme `academic-skill`-oppføringen i sju testede CLI-klienter. Se prøveoppgaver og eksempelfiler i den oppdaterte README-en på norsk og engelsk.
+
+          ## Installer
+
+          | Klient | Valg |
+          | --- | --- |
+          | Codex, Claude Code og andre CLI-er | [Installasjonskommandoer](https://github.com/vestbytuva-ops/Academic-Skill/blob/v4.7.0/docs/Compatibility.md) |
+          | Claude **Upload a skill** | `academic-skill.zip` under Assets |
+          | Claude **Upload a plugin** | `academic-skill-claude-plugin.zip` under Assets |
+
+          [Norsk README](https://github.com/vestbytuva-ops/Academic-Skill/blob/v4.7.0/README.nb.md) · [English README](https://github.com/vestbytuva-ops/Academic-Skill/blob/v4.7.0/README.md) · [Endringer siden v4.6.0](https://github.com/vestbytuva-ops/Academic-Skill/compare/v4.6.0...v4.7.0)
+          NOTES
+
+          tag_ref="$(git ls-remote --refs origin "refs/tags/$RELEASE_TAG")"
+          test -z "$tag_ref"
+          gh release create "$RELEASE_TAG" dist/academic-skill.zip dist/academic-skill-claude-plugin.zip \
+            --repo "$GITHUB_REPOSITORY" --draft --target "$RELEASE_COMMIT" \
+            --title "Academic Skill $RELEASE_TAG" --notes-file "$RUNNER_TEMP/academic-skill-notes.md"
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,targetCommitish,assets > "$RUNNER_TEMP/academic-skill-draft.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          info = json.loads((Path(os.environ["RUNNER_TEMP"]) / "academic-skill-draft.json").read_text())
+          assert info["isDraft"] and info["targetCommitish"] == os.environ["RELEASE_COMMIT"]
+          expected = {file.name: file.stat().st_size for file in Path("dist").glob("*.zip")}
+          uploaded = {asset["name"]: asset["size"] for asset in info["assets"]}
+          assert uploaded == expected, (uploaded, expected)
+          PY
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
