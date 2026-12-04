@@ -19,3 +19,15 @@ Skriv én tittel per innholdsside som uttrykker hva publikum skal forstå, for e
 Skriv detaljer og korte overganger i talernotatene. Lesbarheten på avstand avgjør hvor mye som får stå på lysbildet. Del heller opp et tett lysbilde før du reduserer skriften. Regn inn tid til skifte og avslutning. La konklusjonen svare på spørsmålet, og la den stå synlig når spørsmålsrunden starter. Legg detaljer om følsomhetsanalyser, alternative forklaringer og metodevalg i reservematerialet når det er nyttig.
 
 Kjør gjennom presentasjonen i visningsstørrelse. Sjekk kontrast, rekkefølge, kildetekst, enheter og samsvar mellom figur og tittel. Hvis verktøyet gir tilgang til en redigerbar fil, kontroller at diagrammet og talernotatene følger med. Med teksttilgang kan du gi lysbildetitler, figurbeskrivelse, kilder og talepunkter i Markdown.
+
+## Bygg PowerPoint lokalt
+
+Fyll ut [lysbildemalen](../assets/fagpresentasjon.json) med titler, tekstpunkter, talernotater, eventuelle sekunder og kilder. Bruk `language` lik `nb` eller `en`. Registrer kildenes korte og fullstendige referanser under `sources`. Bruk kilde-ID-ene i `citations`. En valgfri `chart` blir et redigerbart stolpediagram med kategorier, tall, enhet og kilde med tekststed. Fyll `values` med par av kategorinavn og verdi. Byggeren setter kildereferansen under figuren og bruker bare siterte kilder i referanselisten.
+
+Kjør [byggeren](../scripts/lag_fagpresentasjon.py) med Python 3.10 eller nyere og `python-pptx`. Bruk et nytt filnavn. Hvis Python mangler biblioteket, kan det installeres i et prosjektmiljø med `python -m pip install python-pptx`. Brukertitler og notater beholdes på innsendt språk.
+
+```sh
+python scripts/lag_fagpresentasjon.py assets/fagpresentasjon.json innlegg.pptx
+```
+
+Se [PowerPoint-design og animasjon](powerpoint-design.md) for å legge til animasjon i den redigerbare filen når det er bestilt. Bruk tilgjengelige presentasjonsverktøy for en annen diagramtype, en tabell eller en påkrevd mal.
