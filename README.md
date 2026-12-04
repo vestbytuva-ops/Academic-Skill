@@ -53,13 +53,15 @@ Use the repository's root manifest for GitHub import where your ChatGPT Work wor
 
 ## Try it
 
-Select `academic-skill` and give it your material or a clear task.
+Once the skill is available in your client, start with **Academic-Skill**. Include a task and the agent picks the relevant workflows. With the name alone, it asks what you want to work on. If the choice affects the result, it asks one short question. You can also choose the workflow yourself. [How workflow selection works](docs/Compatibility.md#use-one-skill-for-the-whole-task)
 
 > The excerpt says 9 of 14 students preferred the glossary. Check what that supports and plan a four-minute talk.
 
 > Turn my findings into a six-slide PowerPoint with an editable chart, citations and speaker notes.
 
 > Read my class diagram, check multiplicity at both ends and export the corrected model to draw.io.
+
+> Academic-Skill, use only UML to explain this relationship.
 
 [![An academic slide with an editable chart alongside a compiled LaTeX manuscript](assets/readme/workflows.webp)](assets/readme/workflows.webp)
 

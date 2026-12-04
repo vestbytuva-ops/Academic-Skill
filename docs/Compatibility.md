@@ -20,6 +20,19 @@ The standard installation registers one skill called `academic-skill`. Describe 
 
 File creation, web access, plugin imports and account-level enablement depend on the client. The [validation record](Validation.md) identifies which checks actually ran. [Official GitHub import guide for ChatGPT Work](https://learn.chatgpt.com/docs/enterprise/plugin-management) · [Claude Code skills](https://code.claude.com/docs/en/skills) · [Claude.ai skills](https://support.claude.com/en/articles/12512180-use-skills-in-claude) · [Gemini CLI skills](https://geminicli.com/docs/cli/skills/)
 
+## Use one skill for the whole task
+
+Use **Academic-Skill** in a request, or select Academic Skill using your client's controls. The skill reads the guidance for the work you describe. It can combine several workflows when the task needs them.
+
+| What you say | How the skill responds |
+| --- | --- |
+| “Academic-Skill” | Asks what you want to work on, or continues a clear task already underway. |
+| “Academic-Skill, check these findings and plan my talk.” | Checks the evidence and uses the supported findings to plan the talk. |
+| “Academic-Skill, help with my presentation.” | If the result is unclear, asks whether to work on the content and notes or the PowerPoint file. |
+| “Academic-Skill, use only UML for this question.” | Uses the requested workflow and follows that choice for subsequent turns on the same task. |
+
+Use the selector in the client table above when your client needs explicit activation. [Skill routing instructions](../skills/academic-skill/SKILL.md#velg-arbeidsmåte-i-samtalen)
+
 ## Project or user installation
 
 With Node.js/npm available, run in the target project:
