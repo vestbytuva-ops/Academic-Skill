@@ -236,6 +236,75 @@
       "references": [
         "references/uml-notasjon.md"
       ]
+    },
+    {
+      "id": 17,
+      "prompt": "Academic-Skill",
+      "expected_output": "En kort åpning på bokmål med ett spørsmål om hva brukeren vil jobbe med.",
+      "files": [],
+      "expectations": [
+        "Behandle navnet som et valg av Academic Skill.",
+        "Spør etter oppgaven og gi høyst noen få konkrete eksempler. La brukeren beskrive hva de trenger med egne ord.",
+        "Vent med å velge faglig arbeidsmåte til målet er kjent."
+      ],
+      "references": [
+        "references/arbeidsgrunnlag.md"
+      ]
+    },
+    {
+      "id": 18,
+      "prompt": "Academic-Skill. Hjelp meg med presentasjonen om lesevaner. Jeg har både et manus og en PowerPoint-fil.",
+      "expected_output": "Ett kort spørsmål som avklarer om brukeren vil arbeide med manus og taletid eller med selve PowerPoint-filen.",
+      "files": [],
+      "expectations": [
+        "Bruk presentasjonen brukeren nevner til å lage to konkrete og relevante valg.",
+        "Be om ett valg før du behandler manus eller PowerPoint."
+      ],
+      "references": [
+        "references/arbeidsgrunnlag.md"
+      ]
+    },
+    {
+      "id": 19,
+      "prompt": "Academic Skill. The excerpt says that 9 of 14 would attend again. Check whether it supports the claim that everyone wanted another session, then plan a four-minute talk around your assessment.",
+      "expected_output": "English. Give the source assessment and a timed presentation outline in one response.",
+      "files": [],
+      "expectations": [
+        "Use the exact numerator and denominator and explain why they contradict the claim about everyone.",
+        "Base the talk on the supported finding and keep the timing within four minutes.",
+        "Proceed with both parts when asked and keep the workflow choice implicit."
+      ],
+      "references": [
+        "references/kildekontroll.md",
+        "references/presentasjoner.md"
+      ]
+    },
+    {
+      "id": 20,
+      "prompt": "Academic-Skill, bruk bare UML på dette. Mappe «1» *-- «0..*» Dokument. Forklar forbindelsen fra begge ender i to setninger.",
+      "expected_output": "To setninger på bokmål om komposisjon og multiplisitet.",
+      "files": [],
+      "expectations": [
+        "Forklar at en mappe kan ha null eller flere dokumenter, og at hvert dokument har én mappe i modellen.",
+        "Forklar at den fylte diamanten står ved helheten. Lever svaret direkte i den formen brukeren valgte."
+      ],
+      "references": [
+        "references/uml-notasjon.md"
+      ]
+    },
+    {
+      "id": 21,
+      "prompt": "Du spurte om jeg ville ha talepunkter eller en redigert PowerPoint. Jeg velger bare talepunkter. Bruk Academic-Skill videre. Foredraget skal vare i to minutter. Jeg skal forklare problemstillingen, metoden og begrensningen ved at undersøkelsen hadde få deltakere.",
+      "expected_output": "Talepunkter på bokmål med samlet taletid på to minutter.",
+      "files": [],
+      "expectations": [
+        "Fortsett med valget av talepunkter og bruk de tre delene i oppgaven.",
+        "Fordel de to minuttene og behold begrensningen ved utvalget.",
+        "Ta ett steg videre i oppgaven ved å levere talepunktene."
+      ],
+      "references": [
+        "references/presentasjoner.md"
+      ]
     }
   ]
 }
