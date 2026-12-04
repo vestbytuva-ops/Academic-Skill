@@ -16,13 +16,14 @@
     "English",
     "programming",
     "powerpoint",
+    "latex",
     "game-development"
   ],
   "skills": "./skills/",
   "interface": {
     "displayName": "Academic Skill",
     "shortDescription": "Study, write, present and code",
-    "longDescription": "Work from a brief and a rubric, revise in your own voice, check sources or practise for an exam. Design editable PowerPoint slides with click-driven reveals and Morph transitions. Use the same skill for Office files, pixel art, editable draw.io diagrams, UML and game development. Write readable code, replace hardcoded values or build an original game using your engine's conventions. Academic Skill responds in Norwegian or English. File creation depends on the tools available in your session.",
+    "longDescription": "Plan research, trace claims to evidence and review manuscripts. Build LaTeX PDFs locally or create editable academic PowerPoint slides with charts, speaker notes and optional animation. Work from a brief and a rubric, revise in your own voice or practise for an exam. Use the same skill for Office files, pixel art, draw.io, UML, readable code and game development. Academic Skill responds in Norwegian or English. File creation depends on the tools available in your session.",
     "developerName": "vestbytuva-ops",
     "category": "Productivity",
     "capabilities": [],

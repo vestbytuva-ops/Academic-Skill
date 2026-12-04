@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Studier NO/EN. Fagtekst, kilder, læring, eksamen, Word/Excel/PDF, utskrift, PowerPoint-animasjon, kode/refactoring, pikselkunst/pixel art, draw.io, UML/klassediagram/class diagram, spillutvikling.
+  Studier NO/EN. Forskning/research, fagtekst, kilder, læring, eksamen, LaTeX, PowerPoint-animasjon, Word/Excel/PDF, utskrift, kode/refactoring, pikselkunst/pixel art, draw.io, UML og spill/game dev.
 ---
 
 # Akademisk veiledning

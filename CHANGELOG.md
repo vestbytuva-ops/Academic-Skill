@@ -2,6 +2,11 @@
 
 ## Neste utgivelse
 
+- La til forskningslogg for søk, påstander, leste tekststeder og avklaringer i faglig revisjon. [Forskningsarbeid](skills/academic-skill/references/forskningsarbeid.md)
+- La til faglige PowerPoint-presentasjoner med redigerbare diagrammer, kilder og talernotater. [Fagpresentasjoner](skills/academic-skill/references/fagpresentasjon.md)
+- La til lokal LaTeX-bygging og en flerdelt manusmal med BibTeX. [LaTeX-manuskript](skills/academic-skill/references/latex-manuskript.md)
+- Utvidet installasjonstesten til sju CLI-klienter med samme `academic-skill`-oppføring. [Kompatibilitet](docs/Compatibility.md#install-in-several-cli-clients)
+
 - La til en datarapport som bruker samme tallgrunnlag til redigerbare Word-diagrammer, Excel-ark med formler og utskriftsklar PDF. [Rapportgeneratoren](skills/academic-skill/references/datarapporter.md)
 
 - Utvidet UML-arbeidsflyten for lesing, tegning og kontroll av klassediagrammer. Den dekker synlighet, signaturer, abstrakte klasser, arv, assosiasjon, aggregasjon, komposisjon og multiplisitet ved begge ender. [UML-veiledning](skills/academic-skill/references/uml-notasjon.md)

@@ -328,7 +328,7 @@ class AcademicPackages(unittest.TestCase):
                 self.assertTrue((MAIN / path).is_file(), path)
         trials = document(ROOT / "tests/workflows.json")
         self.assertEqual(len(trials["explicit"]), 28)
-        self.assertEqual(len(trials["selection"]), 14)
+        self.assertEqual(len(trials["selection"]), 17)
         self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 3)
         self.assertEqual({row["language"] for row in trials["explicit"]}, {"nb", "nn", "en"})
         covered = set()

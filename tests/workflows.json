@@ -286,6 +286,21 @@
   ],
   "selection": [
     {
+      "prompt": "Check this manuscript before submission. Record which parts of the literature support its claims, then propose a review and revision plan.",
+      "expect": "academic-skill",
+      "references": ["references/forskningsarbeid.md", "references/kildekontroll.md"]
+    },
+    {
+      "prompt": "Lag redigerbare PowerPoint-lysbildar til oppgåveforsvaret med diagram og kjelder på kvar resultatside.",
+      "expect": "academic-skill",
+      "references": ["references/fagpresentasjon.md", "references/powerpoint-design.md"]
+    },
+    {
+      "prompt": "Compile my LaTeX manuscript locally and check the references in the PDF.",
+      "expect": "academic-skill",
+      "references": ["references/latex-manuskript.md"]
+    },
+    {
       "prompt": "Make an Excel workbook from my measurements with an editable chart and average formulas, and give me a Word version based on the same data.",
       "expect": "academic-skill",
       "references": ["references/datarapporter.md"]
