@@ -19,6 +19,8 @@
 
 ## Installer
 
+Velg [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill.zip) når klienten ber deg laste opp en ferdighet.
+
 Kjør fra prosjektmappen med Node.js og npm:
 
 ~~~sh
@@ -35,12 +37,9 @@ Bytt ut `codex` etter `-a` med klientene du bruker, for eksempel `claude-code`, 
 </details>
 
 <details>
-<summary>Opplasting i Claude</summary>
+<summary>Claude-plugin for arbeidsområdet</summary>
 
-| Menyvalg i Claude | Last ned |
-| --- | --- |
-| **Skills → Upload a skill** | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill.zip) |
-| **Plugins → Upload a plugin** | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill-claude-plugin.zip) |
+I **Plugins → Upload a plugin** velger du [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill-claude-plugin.zip).
 
 </details>
 

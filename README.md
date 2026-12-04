@@ -19,6 +19,8 @@
 
 ## Install
 
+For **Upload a skill**, choose [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill.zip).
+
 From your project folder with Node.js and npm:
 
 ~~~sh
@@ -35,12 +37,9 @@ Replace `codex` after `-a` with the clients you use, such as `claude-code`, `gem
 </details>
 
 <details>
-<summary>Claude uploads</summary>
+<summary>Claude workspace plugin</summary>
 
-| Claude screen | Download |
-| --- | --- |
-| **Skills → Upload a skill** | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill.zip) |
-| **Plugins → Upload a plugin** | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill-claude-plugin.zip) |
+In **Plugins → Upload a plugin**, choose [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill-claude-plugin.zip).
 
 </details>
 
