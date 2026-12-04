@@ -2,6 +2,16 @@
   "explicit": [
     {
       "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Plan a twelve-minute conference talk around my paper's two main findings. Put the claim and its source on each results slide and supply speaker notes.",
+      "check": "The result titles form an argument, the exhibits match the cited findings and the conclusion answers the opening question within the time budget.",
+      "references": [
+        "references/fagpresentasjon.md",
+        "references/presentasjoner.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
       "language": "nb",
       "prompt": "Gå gjennom litteraturutvalget og manuset mitt. Før en logg over hvilke konkrete tekststeder som støtter hovedpåstandene, og gi fagfellekritikk.",
       "check": "Loggfør søket og skill lest tekst fra metadata. Knytt vurderingen til tekststed og omfang, og prioriter metode og belegg i kritikken.",

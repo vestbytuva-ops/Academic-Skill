@@ -24,6 +24,7 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Læringsveiledning | Forstå et begrep, prøve et grep selv eller få et hint | [Læringsveiledning](references/laering-og-eksamen.md) |
 | Eksamensøving | Eksamensøving, øvingskort eller quiz. Still ett spørsmål om gangen i en muntlig prøve. | [Eksamensøving](references/laering-og-eksamen.md) |
 | Presentasjon | Disposisjon, lysbilder eller talepunkter | [Presentasjoner](references/presentasjoner.md), også [Office-filer](references/office-filer.md) ved filleveranse |
+| Fagpresentasjon | Konferanseinnlegg, seminar eller oppgaveforsvar med kildebelagte resultater | [Fagpresentasjoner](references/fagpresentasjon.md) |
 | PowerPoint-design | Designe eller revidere en PowerPoint, lage en redigerbar `.pptx` eller animere lysbilder med klikk, Fade, Wipe eller Morph | [PowerPoint-design og animasjon](references/powerpoint-design.md) og [presentasjoner](references/presentasjoner.md) |
 | Pikselkunst | Ikon, sprite, spriteark eller GIF-løkke | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) og [pikselveiledning](references/pikselkunst.md) |
 | Draw.io | Redigerbar `.drawio`-fil, flytskjema eller metodekart | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md), også [UML-notasjon](references/uml-notasjon.md) for klassediagram |
