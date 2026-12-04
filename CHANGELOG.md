@@ -1,16 +1,17 @@
 # Endringslogg
 
-## Neste utgivelse
+## 4. desember 2026 · 4.7.0
 
 - La til forskningslogg for søk, påstander, leste tekststeder og avklaringer i faglig revisjon. [Forskningsarbeid](skills/academic-skill/references/forskningsarbeid.md)
 - La til faglige PowerPoint-presentasjoner med redigerbare diagrammer, kilder og talernotater. [Fagpresentasjoner](skills/academic-skill/references/fagpresentasjon.md)
 - La til lokal LaTeX-bygging og en flerdelt manusmal med BibTeX. [LaTeX-manuskript](skills/academic-skill/references/latex-manuskript.md)
-- Utvidet installasjonstesten til sju CLI-klienter med samme `academic-skill`-oppføring. [Kompatibilitet](docs/Compatibility.md#install-in-several-cli-clients)
-
-- La til en datarapport som bruker samme tallgrunnlag til redigerbare Word-diagrammer, Excel-ark med formler og utskriftsklar PDF. [Rapportgeneratoren](skills/academic-skill/references/datarapporter.md)
-
+- La til datarapporter fra samme tallgrunnlag i Word, Excel og PDF. Excel-diagrammer beholder tekstetiketter som `001` og henter dem fra cellene. [Rapportgeneratoren](skills/academic-skill/references/datarapporter.md)
+- La til en utskriftsstil for rapporter og arbeidsark med tydelige sideskift, lesbarhet i gråtoner og plass til håndskrift. [PDF og utskrift](skills/academic-skill/references/pdf-og-utskrift.md)
+- La til redigerbare Fade- og Wipe-animasjoner, Morph med Fade-reserve og veiledning for lesbar kode med mindre hardkoding. [PowerPoint-animasjon](skills/academic-skill/references/powerpoint-design.md) · [Enkel programmering](skills/academic-skill/references/enkel-programmering.md)
 - Utvidet UML-arbeidsflyten for lesing, tegning og kontroll av klassediagrammer. Den dekker synlighet, signaturer, abstrakte klasser, arv, assosiasjon, aggregasjon, komposisjon og multiplisitet ved begge ender. [UML-veiledning](skills/academic-skill/references/uml-notasjon.md)
 - La til modellkontroll og redigerbar eksport fra samme JSON-modell til PlantUML, Mermaid og draw.io i begge installasjonspakkene.
+- Utvidet installasjonstesten til sju CLI-klienter med samme `academic-skill`-oppføring. [Kompatibilitet](docs/Compatibility.md#install-in-several-cli-clients)
+- Oppdaterte README på engelsk og norsk med kortere oppsett, prøveoppgaver og forhåndsvisninger fra de medfølgende eksemplene. [English README](README.md) · [Norsk README](README.nb.md)
 
 ## 27. november 2026 · 4.6.0
 
