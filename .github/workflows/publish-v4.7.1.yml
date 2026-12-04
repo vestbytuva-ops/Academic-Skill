@@ -1,0 +1,93 @@
+name: Publish Academic Skill v4.7.1
+
+on:
+  push:
+    branches: [release/v4.7.1]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-academic-skill-v4.7.1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'vestbytuva-ops/Academic-Skill'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      RELEASE_TAG: v4.7.1
+      RELEASE_COMMIT: 0738a2990bd0eccad8b80e43c7d879901cd72094
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 0738a2990bd0eccad8b80e43c7d879901cd72094
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and verify the release packages
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          python -m pip install -r requirements-dev.txt
+          python tools/build.py
+          python -m unittest discover -s tests
+          python tools/build.py --check
+          git diff --exit-code
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from zipfile import ZipFile
+
+          version = json.loads(Path("plugin.json").read_text(encoding="utf-8"))["version"]
+          assert "v" + version == os.environ["RELEASE_TAG"]
+          with ZipFile("dist/academic-skill-claude-plugin.zip") as package:
+              manifest = json.loads(package.read(".claude-plugin/plugin.json"))
+              assert manifest["version"] == version
+          PY
+          sha256sum dist/academic-skill.zip dist/academic-skill-claude-plugin.zip
+      - name: Upload both packages and publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/academic-skill-notes.md" <<'NOTES'
+          ## Én inngang til alle arbeidsmåtene
+
+          - Skriv `Academic-Skill` for å åpne samtalen. Skillen spør hva du vil jobbe med når den trenger en oppgave.
+          - Legg til bestillingen med én gang, så velger agenten de relevante arbeidsmåtene. Den kan for eksempel sjekke kilder og bruke funnene i en presentasjonsplan.
+          - Når valget påvirker leveransen, får du ett kort spørsmål. Du kan også velge selv med «Academic-Skill, bruk bare UML», eller be agenten foreslå en arbeidsmåte og vente på valget ditt.
+
+          ## Installer
+
+          | Klient | Valg |
+          | --- | --- |
+          | Codex, Claude Code og andre CLI-er | [Installasjonskommandoer](https://github.com/vestbytuva-ops/Academic-Skill/blob/v4.7.1/docs/Compatibility.md) |
+          | Claude **Upload a skill** | `academic-skill.zip` under Assets |
+          | Claude **Upload a plugin** | `academic-skill-claude-plugin.zip` under Assets |
+
+          [Bruk én skill for hele oppgaven](https://github.com/vestbytuva-ops/Academic-Skill/blob/v4.7.1/docs/Compatibility.md#use-one-skill-for-the-whole-task) · [Endringer siden v4.7.0](https://github.com/vestbytuva-ops/Academic-Skill/compare/v4.7.0...v4.7.1)
+          NOTES
+
+          tag_ref="$(git ls-remote --refs origin "refs/tags/$RELEASE_TAG")"
+          test -z "$tag_ref"
+          gh release create "$RELEASE_TAG" dist/academic-skill.zip dist/academic-skill-claude-plugin.zip \
+            --repo "$GITHUB_REPOSITORY" --draft --target "$RELEASE_COMMIT" \
+            --title "Academic Skill $RELEASE_TAG" --notes-file "$RUNNER_TEMP/academic-skill-notes.md"
+          gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+            --json isDraft,targetCommitish,assets > "$RUNNER_TEMP/academic-skill-draft.json"
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          info = json.loads((Path(os.environ["RUNNER_TEMP"]) / "academic-skill-draft.json").read_text())
+          assert info["isDraft"] and info["targetCommitish"] == os.environ["RELEASE_COMMIT"]
+          expected = {file.name: file.stat().st_size for file in Path("dist").glob("*.zip")}
+          uploaded = {asset["name"]: asset["size"] for asset in info["assets"]}
+          assert uploaded == expected, (uploaded, expected)
+          PY
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
