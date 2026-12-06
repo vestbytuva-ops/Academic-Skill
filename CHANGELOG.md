@@ -1,5 +1,10 @@
 # Endringslogg
 
+## Under utvikling
+
+- Rapporter beholder en eksisterende fil med samme navn. Bruk `--overwrite` for å erstatte én rapportfil. [Datarapporter](skills/academic-skill/references/datarapporter.md)
+- Lange tekstblokker fordeles over flere lysbilder. Fortsettelseslysbildene viser kildene til teksten. [Fagpresentasjoner](skills/academic-skill/references/fagpresentasjon.md)
+
 ## 4. desember 2026 · 4.7.1
 
 - Én inngang for alle arbeidsmåtene. Academic Skill velger og kombinerer veiledning ut fra oppgaven.
