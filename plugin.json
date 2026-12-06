@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "academic-skill",
-  "version": "4.7.1",
+  "version": "4.7.2",
   "description": "One skill for academic work, visuals, readable code and game development in Norwegian and English.",
   "author": {
     "name": "vestbytuva-ops",
