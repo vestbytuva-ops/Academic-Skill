@@ -1,9 +1,63 @@
 """Build an editable academic PowerPoint with notes, citations and native charts."""
 
 import argparse
+from collections import deque
 from io import BytesIO
 import json
 from pathlib import Path
+from textwrap import TextWrapper
+from unicodedata import east_asian_width
+
+
+POINT_SIZE = 22
+POINT_LINE_HEIGHT = 29
+POINT_GAP = 10
+POINT_HEIGHT = 4.5
+POINT_WIDTH = 11.8
+CHART_POINT_HEIGHT = 3.9
+CHART_POINT_WIDTH = 4.3
+
+
+def point_lines(point, width):
+    # Estimate wrapping with room for font substitution in the application that opens the deck.
+    character_width = POINT_SIZE * 0.72
+    if any(east_asian_width(character) in ("W", "F") for character in point):
+        character_width = POINT_SIZE
+    columns = int(width * 72 / character_width)
+    wrapper = TextWrapper(width=columns, expand_tabs=False, replace_whitespace=False,
+                          drop_whitespace=False, break_on_hyphens=False)
+    lines = []
+    for original in point.splitlines(keepends=True):
+        line = original.rstrip("\r\n")
+        wrapped = wrapper.wrap(line) or [line]
+        wrapped[-1] += original[len(line):]
+        lines.extend(wrapped)
+    return lines
+
+
+def point_pages(points, beside_chart):
+    remaining = deque(points)
+    while True:
+        width = CHART_POINT_WIDTH if beside_chart else POINT_WIDTH
+        box_height = CHART_POINT_HEIGHT if beside_chart else POINT_HEIGHT
+        space = box_height * 72 - 12  # Leave room for text frame margins.
+        page = []
+        while remaining:
+            lines = point_lines(remaining[0], width)
+            height = len(lines) * POINT_LINE_HEIGHT + POINT_GAP
+            if height <= space:
+                page.append(remaining.popleft())
+                space -= height
+                continue
+            if not page and not beside_chart:
+                line_count = int((space - POINT_GAP) // POINT_LINE_HEIGHT)
+                page.append("".join(lines[:line_count]))
+                remaining[0] = "".join(lines[line_count:])
+            break
+        yield page
+        if not remaining:
+            return
+        beside_chart = False
 
 
 def mapping(value, field):
@@ -92,9 +146,10 @@ def build(plan):
     english = plan.get("language") == "en"
     references = "References" if english else "Kilder"
     time_label = "Time" if english else "Tid"
+    continued = "continued" if english else "forts."
     sources = plan.get("sources", {})
 
-    def box(slide, name, lines, x, y, width, height, size, *, bold=False, color=ink):
+    def box(slide, name, lines, x, y, width, height, size, *, bold=False, color=ink, line_height=None):
         shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(width), Inches(height))
         shape.name = name
         frame = shape.text_frame
@@ -103,12 +158,26 @@ def build(plan):
         for index, line in enumerate(lines):
             paragraph = frame.add_paragraph() if index else frame.paragraphs[0]
             paragraph.text = line
-            paragraph.space_after = Pt(10)
+            paragraph.space_after = Pt(POINT_GAP)
+            if line_height is not None:
+                paragraph.line_spacing = Pt(line_height)
             paragraph.font.name = "Aptos"
             paragraph.font.size = Pt(size)
             paragraph.font.bold = bold
             paragraph.font.color.rgb = color
         return shape
+
+    def add_points(slide, points, beside_chart=False):
+        if points:
+            x, width = (8.25, CHART_POINT_WIDTH) if beside_chart else (0.75, POINT_WIDTH)
+            height = CHART_POINT_HEIGHT if beside_chart else POINT_HEIGHT
+            box(slide, "Main points", points, x, 1.92, width, height, POINT_SIZE,
+                line_height=POINT_LINE_HEIGHT)
+
+    def add_citations(slide, keys):
+        short_refs = [sources[key]["short"] for key in keys]
+        if short_refs:
+            box(slide, "Citations", [" · ".join(short_refs)], 0.75, 6.72, 11.8, 0.55, 13, color=muted)
 
     cover = deck.slides.add_slide(blank)
     box(cover, "Title", [plan["title"]], 0.75, 2.1, 11.8, 1.75, 42, bold=True)
@@ -119,8 +188,10 @@ def build(plan):
     for entry in plan["slides"]:
         slide = deck.slides.add_slide(blank)
         box(slide, "Title", [entry["title"]], 0.75, 0.45, 11.8, 1.2, 29, bold=True)
-        points = entry.get("points", [])
-        if "chart" in entry:
+        has_chart = "chart" in entry
+        pages = point_pages(entry.get("points", []), has_chart)
+        points = next(pages)
+        if has_chart:
             figure = entry["chart"]
             chart_data = CategoryChartData()
             chart_data.categories = [row[0] for row in figure["values"]]
@@ -146,19 +217,21 @@ def build(plan):
             labels.font.size = Pt(16)
             short = sources[figure["source"]]["short"]
             box(slide, "Exhibit source", [f'{short}, {figure["location"]}'], 0.75, 5.98, 11.8, 0.53, 13, color=muted)
-        if points:
-            x, width = (8.25, 4.3) if "chart" in entry else (0.75, 11.8)
-            box(slide, "Main points", points, x, 1.92, width, 3.9, 22)
+        add_points(slide, points, has_chart)
         keys = list(dict.fromkeys(citation_keys(entry)))
         cited.update(dict.fromkeys(keys))
-        short_refs = [sources[key]["short"] for key in keys if key != entry.get("chart", {}).get("source")]
-        if short_refs:
-            box(slide, "Citations", [" · ".join(short_refs)], 0.75, 6.72, 11.8, 0.55, 13, color=muted)
+        add_citations(slide, (key for key in keys if key != entry.get("chart", {}).get("source")))
         notes = [entry["notes"]] if "notes" in entry else []
         if "seconds" in entry:
             notes.append(f'{time_label} {entry["seconds"]} s')
         if notes:
             slide.notes_slide.notes_text_frame.text = "\n".join(notes)
+        for points in pages:
+            continuation = deck.slides.add_slide(blank)
+            title = f"{entry['title']} ({continued})"
+            box(continuation, "Title", [title], 0.75, 0.45, 11.8, 1.2, 29, bold=True)
+            add_points(continuation, points)
+            add_citations(continuation, keys)
 
     refs = list(cited)
     for offset in range(0, len(refs), 3):
@@ -179,7 +252,8 @@ def main():
     try:
         plan = validate(json.loads(args.plan.read_text(encoding="utf-8-sig")))
         result = BytesIO()
-        build(plan).save(result)
+        deck = build(plan)
+        deck.save(result)
         with args.output.open("xb") as output:
             output.write(result.getbuffer())
     except ModuleNotFoundError as exc:
@@ -187,7 +261,7 @@ def main():
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     seconds = sum(slide.get("seconds", 0) for slide in plan["slides"])
-    print(f"{len(plan['slides'])} content slides, {seconds} s of timed notes")
+    print(f"{len(deck.slides)} slides, {seconds} s of timed notes")
 
 
 if __name__ == "__main__":

@@ -30,4 +30,6 @@ Kjør [byggeren](../scripts/lag_fagpresentasjon.py) med Python 3.10 eller nyere 
 python scripts/lag_fagpresentasjon.py assets/fagpresentasjon.json innlegg.pptx
 ```
 
+Byggeren fordeler tekstpunkter over flere lysbilder når de tar mer plass enn tekstfeltet. Diagram og talernotater blir på det første lysbildet i delen. Sjekk antall lysbilder og lesbarheten før du planlegger overganger, animasjon eller taletid.
+
 Se [PowerPoint-design og animasjon](powerpoint-design.md) for å legge til animasjon i den redigerbare filen når det er bestilt. Bruk tilgjengelige presentasjonsverktøy for en annen diagramtype, en tabell eller en påkrevd mal.

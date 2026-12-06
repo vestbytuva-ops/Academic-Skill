@@ -42,3 +42,35 @@ class AcademicSlides(unittest.TestCase):
         self.plan["slides"][1]["chart"]["source"] = "unknown"
         with self.assertRaisesRegex(ValueError, "unknown source"):
             slides.validate(self.plan)
+
+    def test_dense_chart_slide_moves_points_to_a_cited_continuation(self):
+        from pptx import Presentation
+
+        points = [
+            "April og mai ble registrert med samme skjema, men utvalget var mindre den siste uken.",
+            "Endringer i åpningstidene gjør at de to periodene ikke kan sammenlignes direkte.",
+            "Kildeloggen viser hvor mange registreringer som mangler for hver ukedag.",
+            "Konklusjonen gjelder bare de registrerte besøkene ved biblioteket som deltok.",
+            "Ved en ny måling bør vi registrere uke, klokkeslett og antall åpne timer.",
+        ]
+        self.plan["slides"][1]["points"] = points
+        result = BytesIO()
+        slides.build(slides.validate(self.plan)).save(result)
+        deck = Presentation(result)
+        findings = {shape.name: shape for shape in deck.slides[2].shapes}
+        continuation = {shape.name: shape for shape in deck.slides[3].shapes}
+        self.assertIn("forts.", continuation["Title"].text)
+        self.assertEqual(continuation["Citations"].text, "Fiktiv observasjonslogg")
+        self.assertEqual(findings["Exhibit"].chart.series[0].values, (12, 8))
+        self.assertIn("Tid 65 s", deck.slides[2].notes_slide.notes_text_frame.text)
+        self.assertFalse(deck.slides[3].has_notes_slide)
+        visible = findings["Main points"].text.splitlines() + continuation["Main points"].text.splitlines()
+        self.assertEqual(visible, points)
+
+    def test_single_long_point_is_preserved_across_slides(self):
+        point = " ".join(f"Observasjon {index} oppsummeres her." for index in range(28))
+        entry = {"title": "Observasjoner", "points": [point]}
+        deck = slides.build(slides.validate({**self.plan, "slides": [entry]}))
+        chunks = [shape.text for slide in deck.slides for shape in slide.shapes if shape.name == "Main points"]
+        self.assertGreater(len(chunks), 1)
+        self.assertEqual("".join(chunks), point)
