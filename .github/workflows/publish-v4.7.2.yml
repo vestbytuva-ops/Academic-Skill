@@ -1,0 +1,111 @@
+name: Publish Academic Skill v4.7.2
+
+on:
+  push:
+    branches: [release/v4.7.2]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-academic-skill-v4.7.2
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'vestbytuva-ops/Academic-Skill'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      RELEASE_TAG: v4.7.2
+      RELEASE_COMMIT: 26db2159264867174243ecc02040ba4d8cdcea60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 26db2159264867174243ecc02040ba4d8cdcea60
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build and verify the reviewed packages
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          python -m pip install -r requirements-dev.txt
+          python tools/build.py
+          python -m unittest discover -s tests
+          python tools/build.py --check
+          git diff --exit-code
+          sha256sum --check <<'SUMS'
+          bb3cb8df3155d9ca48e8b3ca3b8f57b3bfacc00f451867dc610e26ecc23d0533  dist/academic-skill.zip
+          86f6442e020b6b85ed22633bc3e9d13ec7539fa1b567a0422e25e2508c9c1df5  dist/academic-skill-claude-plugin.zip
+          SUMS
+      - name: Upload, verify and publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat > "$RUNNER_TEMP/academic-skill-notes.md" <<'NOTES'
+          ## Feilrettinger
+
+          - Rapporter i Word, Excel og PDF bevarer eksisterende filer med samme navn. Bruk `--overwrite` når du vil erstatte én rapportfil.
+          - Lange tekstblokker fordeles over flere lysbilder. Diagram og talernotater blir på det første lysbildet i delen, og fortsettelseslysbildene viser kildene.
+
+          ## Installer
+
+          | Klient eller menyvalg | Last ned |
+          | --- | --- |
+          | **Last opp en ferdighet / Upload a skill** | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v4.7.2/academic-skill.zip) |
+          | Claude **Upload a plugin** | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v4.7.2/academic-skill-claude-plugin.zip) |
+          | Codex, Claude Code og andre CLI-er | [Installasjonskommandoer](https://github.com/vestbytuva-ops/Academic-Skill/blob/v4.7.2/docs/Compatibility.md) |
+
+          [Endringer siden v4.7.1](https://github.com/vestbytuva-ops/Academic-Skill/compare/v4.7.1...v4.7.2)
+          NOTES
+
+          existing_tag="$(git ls-remote --refs origin "refs/tags/$RELEASE_TAG" | cut -f 1)"
+          if [ -n "$existing_tag" ]; then
+            test "$existing_tag" = "$RELEASE_COMMIT"
+          fi
+          draft="$RUNNER_TEMP/academic-skill-draft.json"
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --json isDraft,isPrerelease,targetCommitish,assets > "$draft"; then
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft \
+              --target "$RELEASE_COMMIT" --title "Academic Skill $RELEASE_TAG" \
+              --notes-file "$RUNNER_TEMP/academic-skill-notes.md"
+            gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --json isDraft,isPrerelease,targetCommitish,assets > "$draft"
+          fi
+
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          scratch = Path(os.environ["RUNNER_TEMP"])
+          info = json.loads((scratch / "academic-skill-draft.json").read_text(encoding="utf-8"))
+          assert info["isDraft"] and not info["isPrerelease"], info
+          assert info["targetCommitish"] == os.environ["RELEASE_COMMIT"], info["targetCommitish"]
+          expected = {file.name: file.stat().st_size for file in Path("dist").glob("*.zip")}
+          uploaded = {asset["name"]: asset["size"] for asset in info["assets"]}
+          assert all(expected.get(name) == size for name, size in uploaded.items()), uploaded
+          missing = sorted(set(expected) - set(uploaded))
+          (scratch / "academic-skill-missing-assets.txt").write_text(
+              "".join(f"{name}\n" for name in missing), encoding="utf-8"
+          )
+          PY
+
+          while IFS= read -r filename; do
+            gh release upload "$RELEASE_TAG" "dist/$filename" --repo "$GITHUB_REPOSITORY"
+          done < "$RUNNER_TEMP/academic-skill-missing-assets.txt"
+
+          verified="$RUNNER_TEMP/academic-skill-release-downloads"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$verified" \
+            --pattern academic-skill.zip --pattern academic-skill-claude-plugin.zip
+          cmp dist/academic-skill.zip "$verified/academic-skill.zip"
+          cmp dist/academic-skill-claude-plugin.zip "$verified/academic-skill-claude-plugin.zip"
+
+          existing_tag="$(git ls-remote --refs origin "refs/tags/$RELEASE_TAG" | cut -f 1)"
+          if [ -n "$existing_tag" ]; then
+            test "$existing_tag" = "$RELEASE_COMMIT"
+          fi
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest
