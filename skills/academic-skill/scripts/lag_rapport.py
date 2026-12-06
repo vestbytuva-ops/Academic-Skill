@@ -72,16 +72,22 @@ def read_decimal(token):
     return number
 
 
-def generate(source, destination):
-    """Write one file atomically, or publish all three together in a new directory."""
+def generate(source, destination, *, overwrite=False):
+    """Publish a new report atomically, or replace an explicitly selected file."""
     if source.resolve() == destination.resolve():
         raise ValueError("Choose a destination different from the source data")
     data = validate(json.loads(source.read_text(encoding="utf-8-sig"), parse_float=read_decimal))
     suffix = destination.suffix.lower()
     if suffix and suffix[1:] not in FORMATS:
         raise ValueError("Output must end in .docx, .xlsx or .pdf, or name a new directory without a suffix")
-    if not suffix and destination.exists():
-        raise ValueError("For all three formats, choose a new output directory")
+    exists_message = f"{destination} already exists. Choose a new output file or use --overwrite."
+    if not suffix:
+        if overwrite:
+            raise ValueError("--overwrite requires a single .docx, .xlsx or .pdf output file")
+        if os.path.lexists(destination):
+            raise ValueError("For all three formats, choose a new output directory")
+    elif not overwrite and os.path.lexists(destination):
+        raise FileExistsError(exists_message)
     destination.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=destination.parent) as temporary:
         staged = Path(temporary) / "report"
@@ -89,7 +95,16 @@ def generate(source, destination):
         if suffix:
             output = staged / ("rapport" + suffix)
             write_format(output, data)
-            os.replace(output, destination)
+            try:
+                if overwrite:
+                    os.replace(output, destination)
+                elif os.name == "nt":
+                    os.rename(output, destination)
+                else:
+                    # Publish the completed file without replacing an existing path.
+                    os.link(output, destination)
+            except FileExistsError as exc:
+                raise FileExistsError(exists_message) from exc
         else:
             for extension in FORMATS:
                 write_format(staged / ("rapport." + extension), data)
@@ -100,9 +115,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="UTF-8 JSON report data")
     parser.add_argument("destination", type=Path, help="Output file, or a new directory for all three formats")
+    parser.add_argument("--overwrite", action="store_true", help="Replace an existing single report file")
     args = parser.parse_args()
     try:
-        generate(args.source, args.destination)
+        generate(args.source, args.destination, overwrite=args.overwrite)
     except ModuleNotFoundError as exc:
         parser.exit(1, f"Missing Python module: {exc.name}. See references/datarapporter.md for the format requirements.\n")
     except (OSError, ValueError) as exc:

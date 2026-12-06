@@ -19,7 +19,7 @@ python scripts/lag_rapport.py data.json resultat/lesesal.docx
 python scripts/lag_rapport.py data.json resultat/alle-formater
 ```
 
-Et enkelt filnavn kan også slutte på `.xlsx` eller `.pdf`. En ny rapportmappe får `rapport.docx`, `rapport.xlsx` og `rapport.pdf`. Hold brukernes data og utdata utenfor skillmappen. Gi en ny fil sitt eget navn ved siden av en eksisterende original.
+Et enkelt filnavn kan også slutte på `.xlsx` eller `.pdf`. En ny rapportmappe får `rapport.docx`, `rapport.xlsx` og `rapport.pdf`. Hold brukernes data og utdata utenfor skillmappen. Bruk et nytt filnavn som standard, eller legg til `--overwrite` når brukeren uttrykkelig vil erstatte én eksisterende rapportfil. Velg alltid en ny mappe for de tre formatene samlet.
 
 Excel bruker XlsxWriter, Word bruker python-docx og XlsxWriter, og PDF bruker ReportLab. Installer bare bibliotekene formatet trenger i Python-miljøet som kjører kommandoen. For alle formatene samlet kan du bruke `python -m pip install python-docx XlsxWriter reportlab`.
 

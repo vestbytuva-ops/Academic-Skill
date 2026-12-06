@@ -35,11 +35,43 @@ class ReportCommandTests(unittest.TestCase):
                     raise ValueError("export error")
 
             with patch.object(lag_rapport, "write_format", side_effect=fail_on_pdf):
-                for target in (single, bundle):
+                for target, overwrite in ((single, True), (bundle, False)):
                     with self.assertRaisesRegex(ValueError, "export error"):
-                        lag_rapport.generate(source, target)
+                        lag_rapport.generate(source, target, overwrite=overwrite)
             self.assertEqual(single.read_bytes(), b"old PDF")
             self.assertEqual(list(Path(directory).iterdir()), [single])
+
+    def test_existing_file_requires_explicit_overwrite(self):
+        source = SKILL / "assets/rapport-eksempel.json"
+
+        def write_report(path, data):
+            path.write_bytes(b"new PDF")
+
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "existing.pdf"
+            destination.write_bytes(b"old PDF")
+            with patch.object(lag_rapport, "write_format", side_effect=write_report) as write:
+                with self.assertRaisesRegex(FileExistsError, "--overwrite"):
+                    lag_rapport.generate(source, destination)
+                write.assert_not_called()
+                self.assertEqual(destination.read_bytes(), b"old PDF")
+                lag_rapport.generate(source, destination, overwrite=True)
+            self.assertEqual(destination.read_bytes(), b"new PDF")
+
+    def test_output_created_during_export_is_preserved(self):
+        source = SKILL / "assets/rapport-eksempel.json"
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "report.pdf"
+
+            def write_report(path, data):
+                path.write_bytes(b"finished report")
+                destination.write_bytes(b"another report")
+
+            with patch.object(lag_rapport, "write_format", side_effect=write_report):
+                with self.assertRaisesRegex(FileExistsError, "--overwrite"):
+                    lag_rapport.generate(source, destination)
+            self.assertEqual(destination.read_bytes(), b"another report")
+            self.assertEqual(list(Path(directory).iterdir()), [destination])
 
     def test_decimal_input_is_checked_before_binary_rounding(self):
         for token in ("1.00000000000000001", "1e-400", "1e400"):
