@@ -1,5 +1,9 @@
 # Endringslogg
 
+## Under utvikling
+
+- Fjern ChatGPTs sporingsparameter fra kildelenker i svar og dokumenter. Oppgi en kopierbar nettadresse i ChatGPT-svar med søkekilder. [Rene kildelenker](skills/academic-skill/references/arbeidsgrunnlag.md#skriv-rene-kildelenker)
+
 ## 6. desember 2026 · 4.7.2
 
 - Rapporter beholder en eksisterende fil med samme navn. Bruk `--overwrite` for å erstatte én rapportfil. [Datarapporter](skills/academic-skill/references/datarapporter.md)

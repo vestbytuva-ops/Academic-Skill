@@ -265,6 +265,34 @@ class AcademicPackages(unittest.TestCase):
                     self.assertIn(error, result.stderr)
                     self.assertFalse(output.exists())
 
+    def test_source_link_cleaner_runs_from_both_upload_archives(self):
+        cases = [
+            ("https://example.org/article?utm_source=chatgpt.com", "https://example.org/article"),
+            (
+                "HTTPS://example.org/doc?id=A%2fb&tag=x&source=CHATGPT.COM&tag=y&empty=#page=2",
+                "HTTPS://example.org/doc?id=A%2fb&tag=x&tag=y&empty=#page=2",
+            ),
+            (
+                "https://example.org/page?source=book&utm%5fsource=chatgpt%2Ecom&source=chatgpt.com",
+                "https://example.org/page?source=book",
+            ),
+            ("https://example.org/doc?source=library.example", "https://example.org/doc?source=library.example"),
+            (
+                "https://example.org/doc?utm_source=journal.example#?source=chatgpt.com",
+                "https://example.org/doc?utm_source=journal.example#?source=chatgpt.com",
+            ),
+            ("https://doi.org/10.0000/example?source=chatgpt.com#ref", "https://doi.org/10.0000/example#ref"),
+        ]
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                with ZipFile(self.built / "dist" / archive) as package:
+                    script = package.extract(f"{prefix}/scripts/rens_kildelenker.py", directory)
+                result = subprocess.run(
+                    [sys.executable, "-B", "-X", "utf8", script, *(url for url, _ in cases)],
+                    cwd=directory, check=True, capture_output=True, encoding="utf-8",
+                )
+                self.assertEqual(result.stdout.splitlines(), [expected for _, expected in cases])
+
     def test_report_generator_runs_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:

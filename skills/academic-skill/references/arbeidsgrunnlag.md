@@ -21,3 +21,15 @@ Kombiner arbeidsformer når brukeren ber om det. Lever den konkrete teksten elle
 - Kontroller resultatet mot bestillingen. Se særlig etter endret aktør, omfang, negasjon, usikkerhet, tall, sitater og kildehenvisninger. Begrunn nødvendige faglige korrigeringer.
 
 Hvis et vedlegg, et verktøy eller en referanse mangler, si hva du kunne kontrollere. Arbeid videre med det synlige materialet og be om den manglende delen når den avgjør svaret.
+
+## Skriv rene kildelenker
+
+Bruk den direkte nettadressen eller DOI-en til versjonen du har brukt. Fjern `utm_source=chatgpt.com` og `source=chatgpt.com` fra nettadressene du skriver i svar, kildelister og dokumenter. Behold resten av adressen, inkludert parametere som velger side eller utgave og ankre som peker til et bestemt sted.
+
+I ChatGPT-svar med søkekilder, oppgi den rene nettadressen i kodeformat i kildelisten for direkte kopiering til nettleseren. Bruk samme grep i andre klienter som legger til sporing i klikkbare kildelenker. Behold kildemarkørene klienten krever.
+
+Bruk [lenkerenseren](../scripts/rens_kildelenker.py) for å rense flere nettadresser med Python. Kjør den fra skillmappen med hver adresse som et eget argument.
+
+```sh
+python scripts/rens_kildelenker.py "https://example.org/artikkel?side=2&utm_source=chatgpt.com#figur"
+```
