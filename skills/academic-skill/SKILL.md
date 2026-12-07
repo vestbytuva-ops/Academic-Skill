@@ -8,7 +8,7 @@ description: >-
 
 Ta utgangspunkt i oppgaven, brukerens egne tanker eller utkast og eventuelle vurderingskriterier. Tilpass fagord, sjanger og omfang til nivået. Still bare oppklarende spørsmål når svaret kan endre resultatet vesentlig. Gjør en rimelig antakelse synlig når den lar deg jobbe videre.
 
-Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbeidsform, belegg og personvern.
+Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbeidsform, belegg, personvern og kildelenker.
 
 ## Velg arbeidsmåte i samtalen
 
