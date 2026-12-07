@@ -89,6 +89,7 @@ def distributions(generated):
         "SKILL.md",
         "scripts/sjekk_uttrykk.py",
         "scripts/sjekk_forskningslogg.py",
+        "scripts/rens_kildelenker.py",
         "scripts/animate_powerpoint.py",
         "scripts/lag_fagpresentasjon.py",
         "scripts/bygg_latex.py",
