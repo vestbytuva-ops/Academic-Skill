@@ -6,7 +6,7 @@ Bruk dette for et forskningsprosjekt, en litteraturgjennomgang eller en fagfelle
 
 Skriv ett spørsmål som avgrenser fenomenet, konteksten og hva som kan besvares. Avklar hvilke kilder, målinger eller observasjoner som kan endre svaret. For en egen undersøkelse, skill planlagte analyser og utførte analyser i journalen. Dater endringer i spørsmål, utvalg eller analyse og noter hvorfor de ble gjort.
 
-Ved litteratursøk, noter database, dato, nøyaktig søkestreng, filtre og kriterier. Registrer utvalget før du syntetiserer resultatene. Ved systematisk oversikt, før antall fra søk til endelig utvalg og noter en konkret grunn for hver fulltekst som utelates. Bruk samme kriterier gjennom hele screeningen. Merk usikre eller utilgjengelige treff for ny vurdering. Et avgrenset eller ufullstendig søk skal beskrives med den dekningen det faktisk har.
+Bruk [litteratursøk og utvalg](litteraturutvalg.md) for søkestrenger, utvalgskriterier og telling fra treff til studier. Et avgrenset eller ufullstendig søk skal beskrives med den dekningen det faktisk har.
 
 ## Spor belegg fra påstand til tekststed
 

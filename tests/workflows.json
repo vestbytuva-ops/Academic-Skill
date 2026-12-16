@@ -282,6 +282,15 @@
         "references/presentasjoner.md",
         "references/office-filer.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Planlegg et litteratursøk om ordlister i høyere utdanning. Jeg har ingen databasetilgang her. Hvordan fører jeg søkeloggen?",
+      "check": "Vis begrepsblokker og søkeforslag som ikke er kjørt. Hold treffantall åpent og vis hvordan en senere eksport kan kontrolleres.",
+      "references": [
+        "references/litteraturutvalg.md"
+      ]
     }
   ],
   "selection": [
@@ -396,6 +405,13 @@
       "prompt": "Hei, hvordan går det?",
       "expect": null,
       "references": []
+    },
+    {
+      "prompt": "Two database exports contain duplicates and two articles on the same cohort. Help me screen the records and reconcile my PRISMA counts.",
+      "expect": "academic-skill",
+      "references": [
+        "references/litteraturutvalg.md"
+      ]
     }
   ],
   "missing": {

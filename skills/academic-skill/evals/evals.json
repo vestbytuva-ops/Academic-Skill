@@ -319,6 +319,20 @@
       "references": [
         "references/arbeidsgrunnlag.md"
       ]
+    },
+    {
+      "id": 23,
+      "prompt": "Jeg har sju treff. Ett er en bekreftet dublett. To utgår på tittel. Én rapport fikk jeg ikke tak i, og én utgår på grunn av feil målgruppe ifølge s. 3. De to siste er ulike rapporter fra samme studie. Hva fører jeg i flytdiagrammet?",
+      "expected_output": "Bokmål. Avstem hele utvalget og skill rapport fra studie.",
+      "files": [],
+      "expectations": [
+        "Vis sju treff, én dublett, seks vurdert på tittel og to utelatt der.",
+        "Fire forsøkt hentet, én ikke hentet, tre fulltekster vurdert og én utelatt med grunn og sted.",
+        "Oppgi to inkluderte rapporter fra én studie. Ikke regn den utilgjengelige rapporten som en vurdert fulltekst."
+      ],
+      "references": [
+        "references/litteraturutvalg.md"
+      ]
     }
   ]
 }
