@@ -423,6 +423,22 @@
         "references/forskningsfigurer.md",
         "references/kildekontroll.md"
       ]
+    },
+    {
+      "id": 30,
+      "prompt": "Lag en redigerbar SVG fra den vedlagte intervallplanen. Skriv også en kort alternativ tekst. Ikke beregn nye estimater.",
+      "expected_output": "En SVG med de fire oppgitte intervallene, eller en presis figurspesifikasjon dersom filverktøy mangler.",
+      "files": [
+        "assets/intervallfigur.json"
+      ],
+      "expectations": [
+        "Vis gruppe A minus gruppe B i poeng, fiktiv kilde og en referanselinje ved null.",
+        "Kontroller alle fire radene, særlig estimatet 1,8 og grensene 0,9 og 3,4 etter åtte uker.",
+        "Gi et tekstalternativ og unngå å tolke figuren som bevis for årsak."
+      ],
+      "references": [
+        "references/forskningsfigurer.md"
+      ]
     }
   ]
 }

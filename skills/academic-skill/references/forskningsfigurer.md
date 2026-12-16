@@ -25,3 +25,19 @@ Start med spørsmålet figuren skal besvare, hvilken sammenligning leseren treng
 La bildeteksten forklare hva som er målt, hos hvem, når, antall der det er kjent, hva symboler og intervaller betyr og hvilket grunnlag figuren bygger på. Skill figurens innhold fra tolkningen i brødteksten. Oppgi manglende opplysninger. Unngå årsaksspråk uten tilstrekkelig design.
 
 Les tilbake minste og største verdi, et punkt fra hver serie og eventuelle intervallgrenser. Sjekk retning og nevner mot resultatteksten. Åpne eksporten i en annen leser når det er mulig og kontroller utsnitt, etiketter og kontrast i tiltenkt størrelse. Behold en redigerbar original når brukeren trenger det. Bruk [datarapporter](datarapporter.md) for innebygde Office-diagrammer og [fagpresentasjoner](fagpresentasjon.md) for lysbilder.
+
+## Lag en redigerbar intervallfigur
+
+Bruk [eksempeldataene](../assets/intervallfigur.json) som mal for estimater med kjente grenser. Fyll ut `title`, `category` for radetikettene, `axis` med mål, enhet og retning, `interval` med hva grensene betyr og `source` med kilden. `language` er `nb` eller `en`. Oppgi en eventuell `reference` som tall. Dette blir en stiplet linje. Utelat feltet hvis ingen slik verdi er relevant.
+
+Hver rad trenger en unik `label`, et `estimate` og de faktiske endepunktene `low` og `high` som JSON-tall med punktum som desimaltegn. Endepunktene angir posisjoner på aksen. For et estimat på 1,3 med grenser fra 0,2 til 2,5 bruker du `0.2` og `2.5`. Kontroller at skalaen er lineær og at hvert estimat ligger innenfor sine grenser.
+
+Kjør [figurverktøyet](../scripts/lag_intervallfigur.py) fra skillmappen med Python 3.10 eller nyere og velg en ny fil i en eksisterende mappe.
+
+~~~sh
+python scripts/lag_intervallfigur.py assets/intervallfigur.json ../leseskaar.svg
+~~~
+
+Åpne SVG-filen og kontroller tallkolonnen, aksen og kilden i endelig størrelse. Tekster, linjer og punkter kan redigeres i en SVG-editor. Ved endrede tall bør du endre datakopien og bygge figuren på nytt. Verktøyet beregner ingen intervaller eller samlede effekter. Ved behov for logaritmisk akse eller andre intervalltyper som ikke omslutter punktet, velg et annet tegneverktøy.
+
+**Alternativ tekst til øvingsfiguren.** Forskjellen i leseskår mellom gruppe A og B er størst etter åtte uker, med et estimat på 1,8 poeng. Intervallene ved kursstart og oppfølging omfatter null. Tallene er fiktive.
