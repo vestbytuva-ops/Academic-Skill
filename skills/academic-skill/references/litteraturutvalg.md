@@ -17,7 +17,7 @@ Start med det brukeren trenger. Ved et søkeforslag leverer du søkestrenger og 
 - Vurder tittel og sammendrag mot kriteriene. Ved tvil går treffet videre til fulltekst eller står åpent. Skill en rapport du ennå leter etter fra en du har forsøkt å hente uten å lykkes.
 - For hver fulltekst som utelates, noter én primær grunn og hvor den framgår. Ved uenighet, vis vurderingene og hva som avgjør saken. Oppgi hvem som faktisk vurderte materialet. To gjennomlesinger med samme agent teller ikke som uavhengig dobbeltvurdering.
 - Bruk felles studie-ID for rapporter fra samme undersøkelse når sammenhengen er dokumentert. Deltakeroverlapp alene kan også skyldes at flere studier bygger på samme datasett. Behold rapportenes egne ID-er. Sjekk også om én rapport inneholder flere selvstendige studier. La tvil om overlapp stå synlig.
-- Vis antall per trinn, uavklarte treff og eventuelle hull i eksporten. For en systematisk oversikt, bruk riktig [PRISMA-flytdiagram](https://www.prisma-statement.org/prisma-2020-flow-diagram) når oppgaven krever det. En oversikt over tellingene alene dokumenterer verken fullstendig dekning eller kvalitet.
+- Vis antall per trinn, uavklarte treff og eventuelle hull i eksporten. Når oppgaven krever et [PRISMA-flytdiagram](https://www.prisma-statement.org/prisma-2020-flow-diagram), velg malen for ny eller oppdatert oversikt. Skill søk i databaser og registre fra andre kilder. En oversikt over tellingene alene dokumenterer verken fullstendig dekning eller kvalitet.
 
 ## Start fra en Zotero-eksport
 
@@ -37,7 +37,7 @@ Se etter manglende poster i `export_gaps` før du begynner. Ved avbrutt eksport,
 
 ## Kontroller tellingene lokalt
 
-Bruk [øvingsloggen](../assets/litteraturutvalg.json) som mal for et gjennomført søk. Arbeid på en kopi utenfor skillmappen. Før `question` og `criteria` som tekst. Hvert søk trenger en unik `id`, `database`, `date` (ÅÅÅÅ-MM-DD), `query`, `filters` og det opprinnelige antallet `hits`. Registrer hvert eksporterte treff på en egen rad i `records` med unik `id`, søkets ID i `search`, `title` og én `status`. Start ID-er med en bokstav fra A til Z eller et siffer. Du kan også bruke små bokstaver, punktum, bindestrek og understrek etter første tegn, som i `A.1` og `kurs1`.
+Bruk [øvingsloggen](../assets/litteraturutvalg.json) som mal for et gjennomført søk. Arbeid på en kopi utenfor skillmappen. Før `question` og `criteria` som tekst. Hvert søk trenger en unik `id`, `database`, `date` (ÅÅÅÅ-MM-DD), `query`, `filters` og det opprinnelige antallet `hits`. Registrer hvert eksporterte treff på en egen rad i `records` med unik `id`, søkets ID i `search`, `title` og én `status`. ID-er kan bestå av `a–z`, `A–Z` og sifre. Etter første tegn er også punktum, bindestrek og understrek tillatt, som i `A.1` og `kurs1`.
 
 | Status | Hva som er gjort | Andre felt |
 | --- | --- | --- |
