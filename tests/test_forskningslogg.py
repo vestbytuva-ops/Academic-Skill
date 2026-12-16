@@ -30,6 +30,27 @@ class ResearchLedger(unittest.TestCase):
                     source.write_text(raw, encoding="utf-8")
                     ledger.read_json(source)
 
+    def test_selection_uses_report_ids_not_study_ids(self):
+        data = ledger.read_json(SKILL / "assets/ordlistebelegg.json")
+        selection = ledger.read_json(SKILL / "assets/litteraturutvalg.json")
+        self.assertEqual(ledger.audit(data, selection), (2, 2, []))
+        data["sources"][0]["id"] = "B2"
+        data["claims"][0]["evidence"][0]["source"] = "B2"
+        _, _, items = ledger.audit(data, selection)
+        self.assertIn("B2: source outside included reports", items)
+        self.assertIn("A1: included report missing from ledger", items)
+        self.assertIn("bruk1: no recorded support from a full text or excerpt", items)
+
+    def test_incomplete_selection_and_unused_sources_need_review(self):
+        data = ledger.read_json(SKILL / "assets/ordlistebelegg.json")
+        selection = ledger.read_json(SKILL / "assets/litteraturutvalg.json")
+        data["claims"].pop()
+        selection["searches"][1]["hits"] += 1
+        self.assertEqual(ledger.audit(data)[2], [])
+        _, _, items = ledger.audit(data, selection)
+        self.assertIn("B3: included report has no evidence entry", items)
+        self.assertIn("B: 1 hits missing from export", items)
+
     def test_example_has_recorded_support(self):
         self.assertEqual(ledger.audit(self.data), (1, 1, []))
 

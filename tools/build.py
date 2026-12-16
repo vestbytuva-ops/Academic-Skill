@@ -102,6 +102,7 @@ def distributions(generated):
         "assets/rapport-eksempel.json",
         "assets/forskningslogg.json",
         "assets/litteraturutvalg.json",
+        "assets/ordlistebelegg.json",
         "assets/fagpresentasjon.json",
         "assets/latex/manuskript.tex",
         "assets/latex/resultater.tex",

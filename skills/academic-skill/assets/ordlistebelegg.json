@@ -1,0 +1,24 @@
+{
+  "question": "Hva viser utdragene om bruk av ordlister i kurset?",
+  "sources": [
+    {"id": "A1", "title": "Ordliste i første semester", "locator": "Litteraturmatrise, fiktivt utdrag A1", "access": "excerpt"},
+    {"id": "B3", "title": "Glossary use one term later", "locator": "Litteraturmatrise, fiktivt utdrag B3", "access": "excerpt"}
+  ],
+  "claims": [
+    {
+      "id": "bruk1",
+      "text": "I første semester oppga 9 av 14 at de hadde brukt ordlisten siste uke.",
+      "evidence": [
+        {"source": "A1", "location": "Tabell 1", "assessment": "supports"}
+      ]
+    },
+    {
+      "id": "bruk2",
+      "text": "Ved oppfølging svarte åtte av de samme 14 og fem av de åtte oppga bruk siste uke.",
+      "evidence": [
+        {"source": "B3", "location": "Metode s. 4", "assessment": "supports"},
+        {"source": "B3", "location": "Tabell 2", "assessment": "supports"}
+      ]
+    }
+  ]
+}

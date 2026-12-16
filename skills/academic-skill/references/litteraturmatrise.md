@@ -26,3 +26,13 @@ I [eksempelutvalget](../assets/litteraturutvalg.json) beskriver A1 og B3 samme k
 **Mulig syntese.** «I første semester oppga 9 av 14 at de hadde brukt ordlisten siste uke. I andre semester oppga 5 av 8 det samme. Utdragene viser ikke hvem som endret bruk.»
 
 Bruk [forskningsloggen](forskningsarbeid.md) til å kontrollere de enkelte påstandene. Hvis spørsmålet gjelder bedre læring, mangler det et mål på læring i disse utdragene.
+
+### Sammenhold utvalg og belegg
+
+Når loggen gjelder hele utvalget, bruk rapport-ID-ene fra utvalget som kilde-ID-er. [Eksempelloggen](../assets/ordlistebelegg.json) bruker utdragene ovenfor. Kjør [loggkontrollen](../scripts/sjekk_forskningslogg.py) fra skillmappen.
+
+~~~sh
+python -X utf8 scripts/sjekk_forskningslogg.py assets/ordlistebelegg.json --selection assets/litteraturutvalg.json
+~~~
+
+Gjennomgå treff utenfor utvalget, inkluderte rapporter som mangler eller er ubrukt, og åpne saker i begge logger. Kilder utenfor utvalget teller ikke som støtte i denne kontrollen. For bakgrunnskilder eller en logg som bare dekker deler av materialet, utelat `--selection`. Les alltid tekststedene selv. En gyldig kobling mellom ID-er avgjør ikke om tolkningen er riktig.
