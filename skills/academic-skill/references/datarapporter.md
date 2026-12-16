@@ -4,6 +4,8 @@ Velg format etter hva leseren skal gjøre. I Word kan leseren redigere teksten o
 
 ## Klargjør tallgrunnlaget
 
+Når grunnlaget er rådata, bruk [kvantitativ analyse](kvantitativ-analyse.md) før du legger tallene inn i rapporten.
+
 Ta utgangspunkt i tabellen eller celleområdet brukeren har oppgitt. Hver rad har én kategori og én til fire tallserier med samme enhet. Behold rekkefølgen og fortegnene. En tom måling kan være ukjent. Avklar eller oppgi hvordan den håndteres før eksport. Brukerens oppgitte tabell eller en presis ark- og cellereferanse kan stå som kilde. Bruk oppgitt språk og skriv et sammendrag bare når dataene gir dekning for det.
 
 Kopier strukturen fra [eksempeldataene](../assets/rapport-eksempel.json). Bruk `title` for rapporttittel, `category` for kategoriaksen, `unit` for felles enhet, `series` for kolonnenavn og `rows` for observasjonene. Hver rad begynner med en tekstetikett, etterfulgt av ett JSON-tall per serie. Oppgi `source`. `summary` er valgfritt. `language` kan være `nb` eller `en`, med bokmål som standard. Bruk korte kolonnenavn som kan leses på et ark. Skill målinger med forskjellige enheter i separate rapporter.

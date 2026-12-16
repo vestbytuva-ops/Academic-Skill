@@ -301,6 +301,15 @@
         "references/litteraturmatrise.md",
         "references/kildekontroll.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "I spørreundersøkelsen valgte 7 av 10 som svarte alternativ A. To av de 12 inviterte leverte ingenting. Skriv resultatet uten å overdrive.",
+      "check": "Skill svarandel fra andel som valgte A. Oppgi nevner og hold de to manglende svarene utenfor den observerte fordelingen.",
+      "references": [
+        "references/kvantitativ-analyse.md"
+      ]
     }
   ],
   "selection": [
@@ -428,6 +437,13 @@
       "expect": "academic-skill",
       "references": [
         "references/litteraturmatrise.md"
+      ]
+    },
+    {
+      "prompt": "The same pupils took a test twice, and some rows lack a follow-up. How should I estimate the mean change?",
+      "expect": "academic-skill",
+      "references": [
+        "references/kvantitativ-analyse.md"
       ]
     }
   ],

@@ -348,6 +348,21 @@
         "references/litteraturmatrise.md",
         "references/kildekontroll.md"
       ]
+    },
+    {
+      "id": 25,
+      "prompt": "Students A, B and C scored 2, 4, 10 before a workshop and 3, 4, missing afterwards. Report the mean paired change and whether the workshop worked.",
+      "expected_output": "English. Report change among complete pairs and qualify interpretation.",
+      "files": [],
+      "expectations": [
+        "Use the two changes +1 and 0. The mean after minus before is +0.5 points.",
+        "Show two complete pairs, three baseline scores and one missing follow-up. Do not subtract unmatched means.",
+        "Leave the causal effect unresolved given the missing score and lack of a comparison group."
+      ],
+      "references": [
+        "references/kvantitativ-analyse.md",
+        "references/kildekontroll.md"
+      ]
     }
   ]
 }

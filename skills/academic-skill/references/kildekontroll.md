@@ -25,6 +25,8 @@ Sjekk om flere treff beskriver samme studie. Et forhåndsmanus og en publisert a
 
 ## Planlegg studie eller analyse
 
+For en konkret tallanalyse, bruk [kvantitativ analyse](kvantitativ-analyse.md) til å velge observasjonsenhet, nevner, sammenligning og metode.
+
 - Bygg på studentens idé. Formuler en testbar hypotese, en alternativ forklaring og en observasjon som kan skille dem. Knytt målingene til hypotesen. Vurder tilfeldig fordeling, gjentatte målinger og sammenligningsgrunnlag når de påvirker designet.
 - Ved utvalgsberegning, avklar utfall, planlagt test, minste relevante effekt, forventet variasjon der det trengs, signifikansnivå og ønsket styrke. Oppgi forutsetningene, utfør beregningen og vis hvordan en rimelig annen antakelse kan endre antallet.
 - Før analyse, avklar hva én observasjon representerer, hvordan variablene er målt, hvilke verdier som mangler, og om observasjonene hører sammen.
