@@ -50,11 +50,17 @@ Use the repository's root manifest for GitHub import where your ChatGPT Work wor
 
 </details>
 
+For workflows added since the [latest release](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest), [build both uploads](#build-and-validate) from the corresponding Git revision.
+
 ## Try it
 
 Once the skill is available in your client, start with **Academic-Skill**. Include a task and the agent picks the relevant workflows. With the name alone, it asks what you want to work on. If the choice affects the result, it asks one short question. You can also choose the workflow yourself. [How workflow selection works](docs/Compatibility.md#use-one-skill-for-the-whole-task)
 
 > The excerpt says 9 of 14 students preferred the glossary. Check what that supports and plan a four-minute talk.
+
+> Two papers report on the same cohort. Compare the findings in a matrix with source locations and explain what attrition means for the comparison.
+
+> Use the bundled `maalinger.csv` to show why the average change per participant differs from the difference between column means.
 
 > Turn my findings into a six-slide PowerPoint with an editable chart, citations and speaker notes.
 
@@ -71,7 +77,9 @@ The preview uses the bundled [PowerPoint plan](skills/academic-skill/assets/fagp
 | Work | Use Academic Skill to |
 | --- | --- |
 | Study and write | Break down a rubric, practise one question at a time, and revise text while preserving your meaning and voice. [Learning and exams](skills/academic-skill/references/laering-og-eksamen.md) · [Writing](skills/academic-skill/references/skriving.md) |
-| Research and review | Record a literature search, trace claims to pages and figures, and work through feedback in a revision log. [Research and evidence ledger](skills/academic-skill/references/forskningsarbeid.md) |
+| Screen and compare studies | Import Zotero CSL JSON, reconcile records, reports and studies, and explore conflicting findings. [Selection](skills/academic-skill/references/litteraturutvalg.md) · [Evidence matrix](skills/academic-skill/references/litteraturmatrise.md) |
+| Analyse data | Inspect missing responses, calculate within-person changes or trace a theme back to interview excerpts. [Quantitative analysis](skills/academic-skill/references/kvantitativ-analyse.md) · [Qualitative analysis](skills/academic-skill/references/kvalitativ-analyse.md) |
+| Check a manuscript | Compare citation keys, flag duplicate DOIs, track claims to specific passages and respond to reviewers. [References](skills/academic-skill/references/referanseliste.md) · [Evidence ledger](skills/academic-skill/references/forskningsarbeid.md) · [Reviewer response](skills/academic-skill/references/fagfellesvar.md) · [Final checks](skills/academic-skill/references/sluttkontroll.md) |
 | Present | Build editable PowerPoint slides with charts, citations and notes. Add click-driven Fade and Wipe or use Morph to move a shared object. [Academic slides](skills/academic-skill/references/fagpresentasjon.md) · [Animation](skills/academic-skill/references/powerpoint-design.md) |
 | Build documents | Generate Word, Excel and PDF reports from one data table, or compile a local LaTeX manuscript with BibTeX. [Data reports](skills/academic-skill/references/datarapporter.md) · [Print layout](skills/academic-skill/references/pdf-og-utskrift.md) · [LaTeX](skills/academic-skill/references/latex-manuskript.md) |
 | Draw and model | Create pixel art, edit draw.io diagrams, and validate UML class relationships for PlantUML, Mermaid or draw.io. [Visual tools](skills/academic-skill/references/visuelle-arbeidsmater.md) · [UML](skills/academic-skill/references/uml-notasjon.md) |
