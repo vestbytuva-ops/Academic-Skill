@@ -110,3 +110,25 @@ class DescriptiveStatistics(unittest.TestCase):
         for names, identifier in ((["x", "y"], None), (["x"], "id"), (["x", "y"], "id")):
             with self.subTest(names=names, identifier=identifier), self.assertRaises(ValueError):
                 stats.describe(io.StringIO("id,x,y\na,1,2\na,2,3\n"), names, id_column=identifier, paired=True)
+
+    def test_groups_retain_order_and_account_for_missing_labels(self):
+        raw = "id,g,x\n1,02,3\n2,,4\n3,01,2\n4,02,5\n5,NA,\n"
+        data = stats.describe(io.StringIO(raw), ["x"], by="g", id_column="id", missing=["NA"])
+        groups = data["groups"]
+        self.assertEqual([g["label"] for g in groups], ["02", None, "01"])
+        self.assertEqual(sum(g["rows"] for g in groups), data["rows"])
+        self.assertEqual(groups[0]["columns"]["x"]["mean"], 4)
+        self.assertEqual(groups[1]["columns"]["x"]["missing"], 1)
+
+    def test_group_option_keeps_paired_changes_separate(self):
+        result = run_cli(SKILL / "assets/maalinger.csv", "--delimiter", "semicolon", "--decimal", ",",
+                         "--paired", "før", "etter", "--id", "enhet", "--by", "gruppe")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        a, b = json.loads(result.stdout)["groups"]
+        self.assertEqual((a["pairs"]["before_only"], b["pairs"]["after_only"]), (1, 1))
+        self.assertEqual(a["pairs"]["after_minus_before"]["min"], 0)
+        self.assertEqual(b["pairs"]["after_minus_before"]["min"], -1)
+
+    def test_groups_do_not_mask_a_duplicate_id(self):
+        with self.assertRaisesRegex(ValueError, "duplicate row ID"):
+            stats.describe(io.StringIO("id,g,x\n1,A,3\n1,B,1\n"), ["x"], by="g", id_column="id")

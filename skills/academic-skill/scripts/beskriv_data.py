@@ -39,7 +39,8 @@ def summarize(values):
     }
 
 
-def paired_summary(before, after, values):
+def paired_summary(values):
+    before, after = values
     changes = []
     before_only = after_only = neither = 0
     for first, last in zip(values[before], values[after], strict=True):
@@ -59,23 +60,29 @@ def paired_summary(before, after, values):
     }
 
 
-def describe(handle, columns, *, delimiter=",", decimal=".", missing=(), id_column=None, paired=False):
+def group_summary(values, paired):
+    result = {"rows": len(next(iter(values.values()))),
+              "columns": {name: summarize(items) for name, items in values.items()}}
+    if paired:
+        result["pairs"] = paired_summary(values)
+    return result
+
+
+def describe(handle, columns, *, delimiter=",", decimal=".", missing=(), id_column=None, paired=False, by=None):
     if paired and (not id_column or len(columns) != 2):
         raise ValueError("Paired data require --id and exactly two measurements per row")
     reader = csv.reader(handle, delimiter=delimiter, strict=True)
     header = [name.strip() for name in next(reader, [])]
     if not header or not all(header) or len(set(header)) != len(header):
         raise ValueError("Expected a header with unique non-empty column names")
-    requested = list(columns)
-    if id_column is not None:
-        requested.append(id_column)
+    requested = [*columns, *(field for field in (id_column, by) if field is not None)]
     if not columns or len(set(requested)) != len(requested):
         raise ValueError("Select distinct columns")
     if any(name not in header for name in requested):
         raise ValueError("Requested column missing from header")
 
     missing_codes = {"", *(code.strip() for code in missing)}
-    values = {name: [] for name in columns}
+    groups = {}
     seen = set()
     count = 0
     for row in reader:
@@ -90,17 +97,24 @@ def describe(handle, columns, *, delimiter=",", decimal=".", missing=(), id_colu
             if key in missing_codes or key in seen:
                 raise ValueError(f"{context}: missing or duplicate row ID")
             seen.add(key)
+        label = cells[by] if by is not None else None
+        if label in missing_codes:
+            label = None
+        if label not in groups:
+            groups[label] = {name: [] for name in columns}
         for name in columns:
             raw = cells[name]
             number = None if raw in missing_codes else measurement(raw, decimal, f"{context}, {name}")
-            values[name].append(number)
+            groups[label][name].append(number)
         count += 1
     if not count:
         raise ValueError("Expected at least one data row")
-    result = {"rows": count, "columns": {name: summarize(items) for name, items in values.items()}}
-    if paired:
-        result["pairs"] = paired_summary(*columns, values)
-    return result
+    if by is None:
+        return group_summary(groups[None], paired)
+    return {
+        "rows": count, "by": by,
+        "groups": [{"label": label, **group_summary(values, paired)} for label, values in groups.items()],
+    }
 
 
 def main():
@@ -111,6 +125,7 @@ def main():
     mode.add_argument("--paired", nargs=2, metavar=("BEFORE", "AFTER"),
                       help="Also summarize within-row changes for complete pairs. Requires --id.")
     parser.add_argument("--id", dest="id_column", help="Check for one row per non-empty identifier")
+    parser.add_argument("--by", help="Group summaries by this column. Group labels appear in the output.")
     parser.add_argument("--delimiter", choices=DELIMITERS, default="comma")
     parser.add_argument("--decimal", choices=(".", ","), default=".")
     parser.add_argument("--missing", action="append", default=[], help="Extra missing code, repeatable. Blanks always count.")
@@ -119,7 +134,7 @@ def main():
         with args.csv.open(encoding="utf-8-sig", newline="") as handle:
             result = describe(handle, args.paired or args.columns, delimiter=DELIMITERS[args.delimiter],
                               decimal=args.decimal, missing=args.missing, id_column=args.id_column,
-                              paired=args.paired is not None)
+                              paired=args.paired is not None, by=args.by)
         print(json.dumps(result, indent=2, ensure_ascii=False, default=float, allow_nan=False))
     except (OSError, csv.Error, ValueError, ArithmeticError) as exc:
         parser.error(str(exc))
