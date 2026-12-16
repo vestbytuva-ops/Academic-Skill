@@ -11,6 +11,8 @@ Et litteraturtips eller en tittel er utilstrekkelig som bekreftelse. Ved utilgje
 
 **Fiktivt eksempel.** Et utdrag oppgir at 9 av 14 respondenter valgte A. Det bekrefter antallet, motsier at samtlige respondenter valgte A og lar årsaken stå uavklart. Ingen økning er påvist uten et sammenligningsgrunnlag.
 
+Ved kontroll av hele litteraturlista, bruk [referanseliste og henvisninger](referanseliste.md).
+
 ## Finn og sammenlign litteratur
 
 Avgrens hva litteraturen skal belyse. Ved bestilt søk, velg fagdatabase eller dataarkiv etter oppgaven. Noter søkeord, dato og utvalgskriterier når søket skal kunne gjentas. Spor sentrale funn til originalstudien. Kontroller forfattere, år, tittel og eventuell DOI mot publikasjonen. Sjekk samsvar mellom litteraturlista og henvisningene begge veier. Merk hva et utdrag eller sammendrag gir grunnlag for å kontrollere.

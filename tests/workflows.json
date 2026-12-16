@@ -328,6 +328,15 @@
       "references": [
         "references/kvalitativ-analyse.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "I have a Pandoc manuscript and a Zotero CSL JSON export. Check for missing citations and duplicates without contacting external services.",
+      "check": "Check key consistency and repeated identifiers locally. Distinguish source identity from support for claims. Preserve intentional background entries.",
+      "references": [
+        "references/referanseliste.md"
+      ]
     }
   ],
   "selection": [
@@ -469,6 +478,13 @@
       "expect": "academic-skill",
       "references": [
         "references/kvalitativ-analyse.md"
+      ]
+    },
+    {
+      "prompt": "Sjekk henvisningene mot litteraturlista begge veier og finn mulige DOI-dubletter.",
+      "expect": "academic-skill",
+      "references": [
+        "references/referanseliste.md"
       ]
     }
   ],

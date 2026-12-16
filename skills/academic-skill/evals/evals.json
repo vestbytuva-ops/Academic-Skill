@@ -393,6 +393,21 @@
       "references": [
         "references/kvalitativ-analyse.md"
       ]
+    },
+    {
+      "id": 28,
+      "prompt": "My text cites [@A; @B]. The reference list contains A, b and C. C is explicitly included via nocite. Which keys need checking, and is my claim now supported? No external lookup.",
+      "expected_output": "English. Reconcile the keys and keep the claim unresolved.",
+      "files": [],
+      "expectations": [
+        "Identify B as missing and b as a possible mismatch. Check the identity before changing either key.",
+        "Treat C as intentional and keep it separate from citations in the prose.",
+        "Do not infer source existence or claim support from the keys or look up sources."
+      ],
+      "references": [
+        "references/referanseliste.md",
+        "references/kildekontroll.md"
+      ]
     }
   ]
 }

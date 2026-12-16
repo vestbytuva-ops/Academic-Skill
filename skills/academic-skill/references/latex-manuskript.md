@@ -10,6 +10,8 @@ For et nytt manus uten oppgitt mal, kopier [hovedfilen](../assets/latex/manuskri
 
 Se over endringsforslaget i `git diff --` med de berørte filene hvis prosjektet allerede bruker Git. Gjør en endring som er avgrenset til bestillingen, og forklar hvilke deler i manuset den endrer. Kjør analyse i prosjektets eksisterende miljø når data og tillatelser finnes. Registrer datagrunnlag, kommando og filen som tabellen eller figuren bruker.
 
+For å avstemme nøklene i et manus og en BibTeX-fil før bygg, se [referanseliste og henvisninger](referanseliste.md).
+
 ## Bygg og kontroller
 
 [Byggeren](../scripts/bygg_latex.py) trenger Python 3.10 eller nyere og en lokal LaTeX-motor. Den prøver Tectonic med lokalt bufrede pakker og deretter Latexmk med pdfLaTeX, dersom de er installert. Bruk `--engine` for å velge én motor. Bruk `--allow-downloads` når Tectonic kan hente manglende pakker. Bruk prosjektets vanlige kommando dersom malen trenger for eksempel LuaLaTeX eller en tilpasset byggeregel.
