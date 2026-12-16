@@ -1,0 +1,93 @@
+"""Verify the geometry, visible numbers and file boundaries of the editable SVG."""
+
+from copy import deepcopy
+from decimal import Decimal
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+from xml.etree import ElementTree as ET
+
+
+SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
+with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
+    import lag_intervallfigur as plot
+
+
+class IntervalFigure(unittest.TestCase):
+    def setUp(self):
+        self.source = SKILL / "assets/intervallfigur.json"
+        self.data = plot.read_json(self.source, parse_float=Decimal)
+
+    def test_endpoints_and_estimate_share_the_labeled_scale(self):
+        svg = ET.fromstring(plot.render(self.data))
+        axis = svg.find(".//*[@id='axis']")
+        ticks = {int(t.text.replace("−", "-")): float(t.get("x")) for t in axis.findall("{*}text")}
+        zero = ticks[0]
+        step = ticks[1] - zero
+        self.assertGreater(step, 0)
+        self.assertEqual(float(axis.find("*[@id='reference']").get("x1")), zero)
+        for i, row in enumerate(self.data["rows"], 1):
+            group = svg.find(f".//*[@id='row-{i}']")
+            bar = group.find("{*}line")
+            dot = group.find("{*}circle")
+            for field, coordinate in (("low", bar.get("x1")), ("estimate", dot.get("cx")), ("high", bar.get("x2"))):
+                self.assertAlmostEqual(float(coordinate), zero + float(row[field]) * step, places=3)
+        self.assertIn("−0,4 [−1,5 til 0,8]", " ".join(svg.find("{*}desc").text.split()))
+        self.assertEqual(svg.find("{*}title").text, self.data["title"])
+        self.assertEqual(svg.get("aria-labelledby"), "heading details")
+        self.assertEqual(svg.findall(".//{*}image"), [])
+
+    def test_english_text_and_xml_metacharacters_remain_plain_text(self):
+        self.data.update(language="en", title="A & B <study>")
+        self.data.pop("reference")
+        self.data["rows"][0]["label"] = "<script> & 10 > 5"
+        svg = ET.fromstring(plot.render(self.data))
+        self.assertEqual(svg.find("{*}title").text, "A & B <study>")
+        self.assertIn("<script> & 10 > 5", list(svg.itertext()))
+        self.assertIsNone(svg.find(".//{*}script"))
+        self.assertIsNone(svg.find(".//*[@id='reference']"))
+        self.assertIn("−0.4 [−1.5 to 0.8]", " ".join(svg.find("{*}desc").text.split()))
+
+    def test_small_equal_and_negative_bounds_produce_an_ordered_scale(self):
+        for lo, hi in [("0", "0"), ("7", "7"), ("-6", "-5.9999999"), ("-8", "-5"), ("0.001", "0.0075")]:
+            values = [Decimal(lo), Decimal(hi)]
+            ticks = plot.axis_ticks(values)
+            self.assertGreater(len(ticks), 1)
+            self.assertLessEqual(ticks[0], values[0])
+            self.assertGreaterEqual(ticks[-1], values[1])
+            self.assertEqual(len(ticks), len(set(ticks)))
+            self.assertEqual(len(set(b - a for a, b in zip(ticks, ticks[1:]))), 1)
+
+    def test_long_axis_label_and_source_expand_instead_of_clipping(self):
+        original = ET.fromstring(plot.render(self.data))
+        for field in ("axis", "title", "interval", "category", "source"):
+            svg = ET.fromstring(plot.render(dict(self.data, **{field: "W" * 95})))
+            self.assertGreater(int(svg.get("width")), int(original.get("width")))
+
+    def test_rejects_ambiguous_or_unrenderable_values(self):
+        for change in ({"low": 3}, {"high": -4}, {"estimate": None}, {"estimate": True},
+                       {"high": float("inf")}, {"low": -1e200}, {"label": "\x00"}, {"label": "Oppfølging"}):
+            data = deepcopy(self.data)
+            data["rows"][0].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                plot.render(data)
+
+    def test_cli_protects_existing_files_and_rejects_invalid_plans(self):
+        with TemporaryDirectory() as directory:
+            target = Path(directory) / "plot.svg"
+            command = [sys.executable, "-B", "-X", "utf8", str(SKILL / "scripts/lag_intervallfigur.py")]
+            source = Path(directory) / "bad.json"
+            source.write_text(json.dumps({"rows": []}), encoding="utf-8")
+            result = subprocess.run([*command, source, target], capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(target.exists())
+            subprocess.run([*command, self.source, target], capture_output=True, check=True)
+            self.assertEqual(target.read_bytes(), plot.render(self.data))
+            target.write_bytes(b"original")
+            result = subprocess.run([*command, self.source, target], capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(target.read_bytes(), b"original")

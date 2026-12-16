@@ -17,9 +17,10 @@ def invalid_constant(value):
     raise ValueError(f"Invalid JSON number {value}")
 
 
-def read_json(path):
+def read_json(path, *, parse_float=float):
     with path.open(encoding="utf-8-sig") as handle:
-        return json.load(handle, object_pairs_hook=distinct_fields, parse_constant=invalid_constant)
+        return json.load(handle, object_pairs_hook=distinct_fields, parse_constant=invalid_constant,
+                         parse_float=parse_float)
 
 
 KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
