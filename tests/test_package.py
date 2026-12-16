@@ -293,6 +293,47 @@ class AcademicPackages(unittest.TestCase):
                 )
                 self.assertEqual(result.stdout.splitlines(), [expected for _, expected in cases])
 
+    def test_research_tools_work_offline_from_both_upload_archives(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                assets = skill / "assets"
+
+                def run(script, *args, code=0):
+                    result = subprocess.run(
+                        [sys.executable, "-B", "-S", "-X", "utf8", str(skill / "scripts" / script), *args],
+                        cwd=root, encoding="utf-8", capture_output=True,
+                    )
+                    self.assertEqual(result.returncode, code, (script, result.stderr, result.stdout))
+                    return result.stdout
+
+                selection = assets / "litteraturutvalg.json"
+                result = json.loads(run("sjekk_litteraturutvalg.py", selection))
+                self.assertEqual(result["reports_by_study"], {"kurs1": ["A1", "B3"]})
+                ledger = run("sjekk_forskningslogg.py", assets / "ordlistebelegg.json", "--selection", selection)
+                self.assertIn("2 sources, 2 claims, 0 review items", ledger)
+
+                refs = root / "references.json"
+                refs.write_text('[{"id": "one", "title": "Study"}]', encoding="utf-8")
+                self.assertEqual(json.loads(run("sjekk_referanser.py", refs))["unique_ids"], 1)
+                plan = document(selection)
+                plan["records"] = []
+                (root / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+                imported = json.loads(run("klargjor_utvalg.py", "plan.json", "--export", "A", refs,
+                                          "--output", "results.json"))
+                self.assertEqual(imported["export_gaps"], {"A": 3, "B": 3})
+                audit = json.loads(run("sjekk_litteraturutvalg.py", "results.json", code=1))
+                self.assertEqual(audit["flow"]["pending_screen"], 1)
+
+                stats = json.loads(run("beskriv_data.py", assets / "maalinger.csv", "--id", "enhet",
+                                       "--paired", "før", "etter", "--delimiter", "semicolon", "--decimal", ","))
+                self.assertEqual(stats["pairs"]["after_minus_before"]["mean"], 0.5)
+                run("lag_intervallfigur.py", assets / "intervallfigur.json", "figure.svg")
+                self.assertEqual(len(ElementTree.parse(root / "figure.svg").findall(".//{*}circle")), 4)
+
     def test_report_generator_runs_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
@@ -347,18 +388,25 @@ class AcademicPackages(unittest.TestCase):
         available = {p.relative_to(MAIN).as_posix() for p in (MAIN / "references").rglob("*.md")}
         suite = document(MAIN / "evals/evals.json")
         self.assertEqual(suite["skill_name"], NAME)
-        self.assertEqual({case["id"] for case in suite["evals"]}, set(range(1, 23)))
+        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 37)))
         for case in suite["evals"]:
             self.assertTrue(case["prompt"] and case["expected_output"] and case["expectations"])
             self.assertEqual(bool(case["references"]), case.get("expect_skill", NAME) == NAME)
             self.assertTrue(set(case["references"]).issubset(available))
             for path in case["files"]:
-                self.assertTrue((MAIN / path).is_file(), path)
+                resource = (MAIN / path).resolve()
+                self.assertTrue(resource.is_relative_to(MAIN) and resource.is_file(), path)
         trials = document(ROOT / "tests/workflows.json")
-        self.assertEqual(len(trials["explicit"]), 28)
-        self.assertEqual(len(trials["selection"]), 17)
+        self.assertEqual(len(trials["explicit"]), 40)
+        self.assertEqual(len(trials["selection"]), 28)
         self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 3)
         self.assertEqual({row["language"] for row in trials["explicit"]}, {"nb", "nn", "en"})
+        for cases in (suite["evals"], trials["explicit"], trials["selection"]):
+            prompts = [row["prompt"].strip() for row in cases]
+            self.assertNotIn("", prompts)
+            self.assertEqual(len(prompts), len(set(prompts)), "Duplicate prompt within a suite")
+            for row in cases:
+                self.assertEqual(len(row["references"]), len(set(row["references"])), row["prompt"])
         covered = set()
         for row in trials["explicit"]:
             self.assertEqual(row["skill"], NAME)

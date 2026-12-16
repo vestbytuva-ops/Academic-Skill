@@ -59,11 +59,40 @@ The new workflows run through the same `academic-skill` entry. Choose local file
 
 | Task | Local tool | Text-only option |
 | --- | --- | --- |
-| Research ledger and review | Python 3.10+ for ledger checks | Record evidence and review decisions in Markdown |
+| Literature selection, evidence and citation checks | Python 3.10+ standard library for JSON checks. Optional Pandoc for conversion of Markdown, LaTeX and BibTeX. | Record decisions and compare identifiers and passages in a table. |
+| Paired measurements and descriptive statistics | Python 3.10+ standard library and UTF-8 CSV | Show the denominator and calculate differences for complete pairs. |
+| Interval plots | Python 3.10+ standard library for SVG. Use an SVG viewer to review the file. | Supply labelled estimates, bounds and a caption. |
+| Interviews, reviewer replies and exam practice | No local script needed | Work from the supplied text and criteria. |
 | Academic PowerPoint | Python 3.10+ with `python-pptx`, or the client's slide tools | Deliver slide text, sources and speaker notes |
 | LaTeX manuscript and PDF | Python 3.10+ and Tectonic or Latexmk with pdfLaTeX | Deliver the source files and describe any unverified build step |
 
 Run `python tools/smoke_install.py` to check project and user installations for the seven clients above. Add `--agents` followed by client IDs to test a subset. Installation checks confirm the files the installer writes. Use the client’s own skill list to check discovery.
+
+## Try the research commands locally
+
+Run these examples from `skills/academic-skill/` in a checkout or from the installed skill directory. Replace the output path with a new filename in your own working directory. The examples use fictional data. None of the commands contacts a database.
+
+~~~sh
+python -X utf8 scripts/sjekk_litteraturutvalg.py assets/litteraturutvalg.json
+python -X utf8 scripts/sjekk_forskningslogg.py assets/ordlistebelegg.json --selection assets/litteraturutvalg.json
+python -X utf8 scripts/beskriv_data.py assets/maalinger.csv --delimiter semicolon --decimal , --id enhet --paired før etter
+python scripts/lag_intervallfigur.py assets/intervallfigur.json ../intervals.svg
+~~~
+
+- **Screening.** Seven records yield two included reports from one study. Each of the two ledger claims has a recorded source location. Check the actual passages in the [worked example](../skills/academic-skill/references/litteraturmatrise.md) before interpreting the claims.
+- **Paired change.** Four of six rows have both values. The mean change is +0.5 points. Add `--by gruppe` to split the results by group. Group names and aggregate statistics appear in the output. Use non-identifying labels.
+- **Figure.** The plot uses a separate set of supplied estimates and intervals. Its four markers and eight bounds should match the plan. The script does not infer confidence intervals from the CSV.
+
+For your own data, export each search separately as CSL JSON. Prepare a plan with the question, criteria, executed searches and an empty `records` list as shown in the [selection guide](../skills/academic-skill/references/litteraturutvalg.md). Substitute your search IDs and actual paths in these examples.
+
+~~~sh
+python -X utf8 scripts/klargjor_utvalg.py plan.json --export A a.json --export B b.json --output selection.json
+python -X utf8 scripts/sjekk_referanser.py references.json --document manuscript.json
+~~~
+
+The importer keeps every exported record pending and flags matching DOIs for review. The second command checks a CSL JSON reference list against a [Pandoc JSON document](../skills/academic-skill/references/referanseliste.md) prepared before citation processing. Omit `--document` to check the list alone. Neither command establishes that an article supports a claim.
+
+The three `sjekk_` commands shown here return 0 for a completed check without review items, 1 for items needing review and 2 for invalid input. The importer, CSV tool and figure generator return 0 on success or 2 on input or file errors. In particular, inspect `export_gaps` even after a successful import.
 
 ## Marketplace installation
 

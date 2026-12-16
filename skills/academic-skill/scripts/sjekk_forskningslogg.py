@@ -1,61 +1,53 @@
 """Check a research ledger for recorded evidence and unresolved claims."""
 
 import argparse
-import json
 from pathlib import Path
-import re
 
+import sjekk_litteraturutvalg
+from forskningsdata import entries, read_json, record, text, unique_id
 
 ACCESS = ("full-text", "excerpt", "abstract", "metadata", "missing")
 ASSESSMENTS = ("supports", "limits", "contradicts", "pending")
 READABLE = ("full-text", "excerpt")
-KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
 
 
-def record(value, context):
-    if not isinstance(value, dict):
-        raise ValueError(f"{context}: expected a JSON object")
-    return value
+def comparison_title(item, key):
+    return " ".join(text(item, "title", key).split()).casefold()
 
 
-def entries(entry, field, context):
-    values = entry.get(field, [])
-    if not isinstance(values, list):
-        raise ValueError(f"{context}: {field} must be a list")
-    return values
-
-
-def text(entry, field, context):
-    value = entry.get(field)
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{context}: {field} must be non-empty text")
-    return value.strip()
-
-
-def unique_id(entry, seen, context):
-    value = text(entry, "id", context)
-    if not KEY.fullmatch(value) or value in seen:
-        raise ValueError(f"{context}: invalid or duplicate ID {value!r}")
-    return value
-
-
-def audit(data):
+def audit(data, selection=None):
     """Return recorded sources, claims and review items. Read no external files."""
     log = record(data, "Ledger")
     text(log, "question", "Ledger")
     sources = {}
+    titles = {}
     for raw in entries(log, "sources", "Ledger"):
         source = record(raw, "Source")
         key = unique_id(source, sources, "Source")
-        text(source, "title", key)
+        titles[key] = comparison_title(source, key)
         text(source, "locator", key)
         access = text(source, "access", key)
         if access not in ACCESS:
             raise ValueError(f"{key}: access must be one of {', '.join(ACCESS)}")
         sources[key] = access
 
-    claims = set()
     review = []
+    allowed = set(sources)
+    if selection is not None:
+        result = sjekk_litteraturutvalg.audit(selection)
+        review.extend(result["review"])
+        allowed = {key for ids in result["reports_by_study"].values() for key in ids}
+        for row in selection["records"]:
+            key = row["id"].strip()
+            if key in allowed and key in titles and titles[key] != comparison_title(row, key):
+                review.append(f"{key}: report title differs between logs")
+        for key in sorted(sources.keys() - allowed):
+            review.append(f"{key}: source outside included reports")
+        for key in sorted(allowed - sources.keys()):
+            review.append(f"{key}: included report missing from ledger")
+
+    claims = set()
+    used = set()
     for raw in entries(log, "claims", "Ledger"):
         claim = record(raw, "Claim")
         key = unique_id(claim, claims, "Claim")
@@ -72,7 +64,8 @@ def audit(data):
                 raise ValueError(f"{key}: assessment must be one of {', '.join(ASSESSMENTS)}")
             if assessment != "pending":
                 text(evidence, "location", key)
-            if assessment == "supports" and sources[source] in READABLE:
+            used.add(source)
+            if assessment == "supports" and sources[source] in READABLE and source in allowed:
                 supported = True
             else:
                 review.append(f"{key}: {source} ({assessment}, {sources[source]})")
@@ -80,15 +73,20 @@ def audit(data):
             review.append(f"{key}: no recorded support from a full text or excerpt")
     if not claims:
         review.append("Ledger: no claims recorded")
+    if selection is not None:
+        for key in sorted((allowed & sources.keys()) - used):
+            review.append(f"{key}: included report has no evidence entry")
     return len(sources), len(claims), review
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ledger", type=Path)
+    parser.add_argument("--selection", type=Path, help="Check the ledger against a full literature selection log")
     args = parser.parse_args()
     try:
-        source_count, claim_count, review = audit(json.loads(args.ledger.read_text(encoding="utf-8-sig")))
+        selection = record(read_json(args.selection), "Selection") if args.selection else None
+        source_count, claim_count, review = audit(read_json(args.ledger), selection)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     for item in review:

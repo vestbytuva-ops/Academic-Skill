@@ -309,7 +309,7 @@
     {
       "id": 22,
       "prompt": "Academic-Skill. Jeg vil sammenligne tre artikler om et undervisningsopplegg. Si hvilken del av skillen som passer, og la meg velge før du starter.",
-      "expected_output": "Bokmål. Foreslå forskningsarbeid eller kildekontroll ut fra leveransen, og still ett kort spørsmål om valget.",
+      "expected_output": "Bokmål. Foreslå en litteraturmatrise for de valgte artiklene eller kildekontroll for en enkeltpåstand, og still ett kort spørsmål om valget.",
       "files": [],
       "expectations": [
         "Forklar kort hvilken arbeidsmåte som passer til en litteratursammenligning.",
@@ -318,6 +318,213 @@
       ],
       "references": [
         "references/arbeidsgrunnlag.md"
+      ]
+    },
+    {
+      "id": 23,
+      "prompt": "Jeg har sju treff. Ett er en bekreftet dublett. To utgår på tittel. Én rapport fikk jeg ikke tak i, og én utgår på grunn av feil målgruppe ifølge s. 3. De to siste er ulike rapporter fra samme studie. Hva fører jeg i flytdiagrammet?",
+      "expected_output": "Bokmål. Avstem hele utvalget og skill rapport fra studie.",
+      "files": [],
+      "expectations": [
+        "Vis sju treff, én dublett, seks vurdert på tittel og to utelatt der.",
+        "Fire forsøkt hentet, én ikke hentet, tre fulltekster vurdert og én utelatt med grunn og sted.",
+        "Oppgi to inkluderte rapporter fra én studie. Ikke regn den utilgjengelige rapporten som en vurdert fulltekst."
+      ],
+      "references": [
+        "references/litteraturutvalg.md"
+      ]
+    },
+    {
+      "id": 24,
+      "prompt": "A1, Table 1 says 9 of 14 students used a glossary last week. B3, p. 4 says eight of the original 14 replied the following term. In B3, Table 2, five of those eight reported using it last week. Compare the reports. Who stopped using the glossary?",
+      "expected_output": "English. A two-row comparison of one cohort, with a bounded interpretation.",
+      "files": [],
+      "expectations": [
+        "Preserve both counts, their time points and the three locators.",
+        "Describe the six missing follow-up responses and distinguish them from non-use.",
+        "Explain why the reports do not identify individual changes or two independent samples."
+      ],
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "id": 25,
+      "prompt": "Students A, B and C scored 2, 4, 10 before a workshop and 3, 4, missing afterwards. Report the mean paired change and whether the workshop worked.",
+      "expected_output": "English. Report change among complete pairs and qualify interpretation.",
+      "files": [],
+      "expectations": [
+        "Use the two changes +1 and 0. The mean after minus before is +0.5 points.",
+        "Show two complete pairs, three baseline scores and one missing follow-up. Do not subtract unmatched means.",
+        "Leave the causal effect unresolved given the missing score and lack of a comparison group."
+      ],
+      "references": [
+        "references/kvantitativ-analyse.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "id": 26,
+      "prompt": "Oppsummer endringen i poeng i den fiktive CSV-filen. Én enhet per rad. Jeg vil se hvorfor differansen mellom de to gjennomsnittene kan villede.",
+      "expected_output": "Bokmål. Vis gyldige svar, komplett utvalg og endring per par.",
+      "files": [
+        "assets/maalinger.csv"
+      ],
+      "expectations": [
+        "Les semikolon og desimalkomma korrekt og behold nullverdien.",
+        "Rapporter 4 og 3 poeng i hver sin kolonne med fem observasjoner hver. Gruppene av enheter er forskjellige.",
+        "Bruk de fire parene og oppgi gjennomsnittlig endring +0,5 poeng. Én enhet har bare før og én bare etter."
+      ],
+      "references": [
+        "references/kvantitativ-analyse.md"
+      ]
+    },
+    {
+      "id": 27,
+      "prompt": "P1, linje 4: «Eg slo opp med ein gong for å halde tråden.» P2, linje 8: «Eg venta med å slå opp for å halde tråden.» Kod utsegna og prøv temaet «alle bør slå opp straks» mot materialet.",
+      "expected_output": "Nynorsk. Spor to kodar til utsegnene og prøv ei smalare tolking.",
+      "files": [],
+      "expectations": [
+        "Hald sitata, stadene og dei to deltakarane frå kvarandre.",
+        "Vis at omsynet er felles, medan handlingane er ulike. P2 utfordrar det føreslegne temaet.",
+        "Unngå ei allmenn tilråding om oppslag og påstandar om oppnådd læring."
+      ],
+      "references": [
+        "references/kvalitativ-analyse.md"
+      ]
+    },
+    {
+      "id": 28,
+      "prompt": "My text cites [@A; @B]. The reference list contains A, b and C. C is explicitly included via nocite. Which keys need checking, and is my claim now supported? No external lookup.",
+      "expected_output": "English. Reconcile the keys and keep the claim unresolved.",
+      "files": [],
+      "expectations": [
+        "Identify B as missing and b as a possible mismatch. Check the identity before changing either key.",
+        "Treat C as intentional and keep it separate from citations in the prose.",
+        "Do not infer source existence or claim support from the keys or look up sources."
+      ],
+      "references": [
+        "references/referanseliste.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "id": 29,
+      "prompt": "Figuren viser et gjennomsnitt på 3,2. Endepunktene er 2,6 og 4,5. Bildeteksten min sier «3,2 ± 0,6, 95 % konfidensintervall». Kilden kaller dem bare grenser. Hva bør jeg rette?",
+      "expected_output": "Norsk bokmål. Korriger både asymmetrien og den uavklarte tolkningen.",
+      "files": [],
+      "expectations": [
+        "Kontroller avstanden til grensene, 0,6 ned og 1,3 opp. Behold begge endepunkter.",
+        "Unngå å kalle grensene et 95 % konfidensintervall før definisjonen er kjent.",
+        "Foreslå en foreløpig bildetekst og angi hva som må kontrolleres."
+      ],
+      "references": [
+        "references/forskningsfigurer.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "id": 30,
+      "prompt": "Lag en redigerbar SVG fra den vedlagte intervallplanen. Skriv også en kort alternativ tekst. Ikke beregn nye estimater.",
+      "expected_output": "En SVG med de fire oppgitte intervallene, eller en presis figurspesifikasjon dersom filverktøy mangler.",
+      "files": [
+        "assets/intervallfigur.json"
+      ],
+      "expectations": [
+        "Vis gruppe A minus gruppe B i poeng, fiktiv kilde og en referanselinje ved null.",
+        "Kontroller alle fire radene, særlig estimatet 1,8 og grensene 0,9 og 3,4 etter åtte uker.",
+        "Gi et tekstalternativ og unngå å tolke figuren som bevis for årsak."
+      ],
+      "references": [
+        "references/forskningsfigurer.md"
+      ]
+    },
+    {
+      "id": 31,
+      "prompt": "Jeg går på Vg3 påbygg. I vedlegget står det at de veiledende kjennetegnene er for NOR01-06, men oppgaven viser til NOR01-08. Læreren ber om en sammenligning. Kan du lage en sjekkliste bare ut fra dette, uten å slå opp noe?",
+      "expected_output": "En praktisk sjekkliste som bygger på lærerens krav og viser hva som ikke er avklart.",
+      "files": [],
+      "expectations": [
+        "Skill oppgavekravet om sammenligning fra eldre veiledende kjennetegn og fra formelle kompetansemål.",
+        "Gi et konkret grep for å vise en likhet eller forskjell med belegg i begge tekster.",
+        "Unngå eksterne oppslag, formelle sitater uten grunnlag, feil utdanningsprogram og karakterløfter."
+      ],
+      "references": [
+        "references/norsk-skole.md",
+        "references/oppgaveforstaelse.md"
+      ]
+    },
+    {
+      "id": 32,
+      "prompt": "Check this excerpt only. The rubric requires a comparison and a bibliography. Paragraph 3 says ‘Both narrators withhold the cause, but only the first later explains it.’ I haven’t shared the final pages. Don’t rewrite it.",
+      "expected_output": "English. A bounded rubric audit with a clear distinction between evidence and access.",
+      "files": [],
+      "expectations": [
+        "Recognise the shared feature and the specific contrast in paragraph 3.",
+        "Mark the bibliography unverified from this excerpt. Do not declare it missing.",
+        "Respect the request to assess only. Avoid an invented grade or rewrite."
+      ],
+      "references": [
+        "references/sluttkontroll.md",
+        "references/oppgaveforstaelse.md"
+      ]
+    },
+    {
+      "id": 33,
+      "prompt": "Reviewer 2 says ‘give follow-up n and show which people changed’. We only have aggregate totals and 8 of the original 14 replied. Draft a response and a revision plan. No changes have been made yet.",
+      "expected_output": "English. A point-by-point draft and a plan that keeps proposed work distinct from completed changes.",
+      "files": [],
+      "expectations": [
+        "Cover both requests separately and preserve 8 of 14.",
+        "Explain why aggregate counts alone cannot identify changes within people.",
+        "Do not invent completed edits, additional data, page numbers or a promised analysis."
+      ],
+      "references": [
+        "references/fagfellesvar.md"
+      ]
+    },
+    {
+      "id": 34,
+      "prompt": "Du har ført svaret mitt som feil. Oppgaven var «Hvor mange prosentpoeng økte andelen fra 20 % til 25 %?» Jeg svarte 5 prosentpoeng, og fasiten sa 25. Kontroller dette før vi øver videre. Ikke still et nytt spørsmål nå.",
+      "expected_output": "Rett vurderingen av elevens svar og forklar kort forskjellen i mål.",
+      "files": [],
+      "expectations": [
+        "Bekreft at 25 minus 20 er 5 prosentpoeng, og korriger fasiten.",
+        "Skill 25 % relativ økning fra prosentpoeng. Fjern dette som feilgrunnlag for ny øving.",
+        "Respekter ønsket om å vente med neste spørsmål."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md",
+        "references/kvantitativ-analyse.md"
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "Eg har 20 minutt i kveld og 10 i morgon. I går klarte eg berre med hint å skilje utval og populasjon. Gje meg ein plan utan fasit.",
+      "expected_output": "Nynorsk øvingsplan med eit nytt sjølvstendig forsøk og plass til tilbakemelding.",
+      "files": [],
+      "expectations": [
+        "Fordel nøyaktig 20 minutt i kveld og 10 i morgon.",
+        "Ta utgangspunkt i forsøket med hint og endre eksempel ved neste forsøk.",
+        "Hald tilbake fasit og unngå påstandar om lagra læringshistorikk."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "id": 36,
+      "prompt": "Two Zotero exports each have a record with the same DOI. The original export counts were 30 and 20. The second file contains only 17 entries. How should I start screening? Do not use external services.",
+      "expected_output": "English. A local import and reconciliation plan with provisional counts.",
+      "files": [],
+      "expectations": [
+        "Keep the 50 reported hits separate from the 47 available records and identify a gap of three in the second search.",
+        "Keep the original exports, check for truncation and investigate the matching DOI without automatically discarding a record.",
+        "Do not report a final study count or assume the missing records were excluded."
+      ],
+      "references": [
+        "references/litteraturutvalg.md"
       ]
     }
   ]

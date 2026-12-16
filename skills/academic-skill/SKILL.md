@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Academic Skill NO/EN. Forskning/research, fagtekst, kilder, læring, eksamen, LaTeX, PowerPoint-animasjon, Word/Excel/PDF, utskrift, kode/refactoring, pixel art, draw.io, UML, spill/game dev.
+  Academic Skill NO/EN. Forskning/research, kilder, statistikk, intervju, fagtekst, læring, eksamen, LaTeX, PowerPoint, Word/Excel/PDF, utskrift, kode/refactoring, pixel art, draw.io, UML, spill/games.
 ---
 
 # Akademisk veiledning
@@ -29,13 +29,20 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Akademisk skriving | Disposisjon, utkast, argumentasjon, drøfting eller faglig revisjon | [Akademisk skriving](references/skriving.md) |
 | Språkvask | Retting av avsnitt, klarere språk eller bedre flyt | [Språkvask](references/sprakvask.md) |
 | Faglig tilbakemelding | Tilbakemelding, lærerrespons eller vurdering av en tekst | [Kritikk](references/kritikk.md) |
-| Kildekontroll | Kontroll av kilder og henvisninger, forskning, metode eller analyse | [Kildekontroll](references/kildekontroll.md) |
-| Forskningsarbeid | Forskningsspørsmål, litteraturgjennomgang, forskningsmanus, fagfellekritikk eller revisjonslogg | [Forskningsarbeid](references/forskningsarbeid.md) og [Kildekontroll](references/kildekontroll.md) |
+| Kildekontroll | Sjekke kildeidentitet, belegg for en påstand, motstridende funn eller grunnlaget for en metode | [Kildekontroll](references/kildekontroll.md) |
+| Referanseliste og henvisninger | Avstemme litteraturliste, sitatstil, DOI-er eller nøkler i Zotero, CSL JSON, Pandoc og BibTeX | [Referanseliste og henvisninger](references/referanseliste.md) |
+| Forskningsarbeid | Forskningsspørsmål, prosjektdesign, forskningslogg, manus eller fagfellekritikk | [Forskningsarbeid](references/forskningsarbeid.md) og [Kildekontroll](references/kildekontroll.md) |
+| Litteratursøk og utvalg | Søkestrategi, systematisk oversikt, screening, dubletter eller antall til et PRISMA-diagram | [Litteratursøk og utvalg](references/litteraturutvalg.md) |
+| Litteraturmatrise | Sammenligne flere studier, syntetisere motstridende funn eller avgrense kunnskapshull | [Litteraturmatrise](references/litteraturmatrise.md) |
+| Kvantitativ analyse | Undersøke rådata, manglende målinger, statistikk, forskjeller, usikkerhet eller valg av test | [Kvantitativ analyse](references/kvantitativ-analyse.md) |
+| Kvalitativ analyse | Intervjuguide, koding av utdrag, kodebok, temautvikling eller moteksempler i intervjumateriale | [Kvalitativ analyse](references/kvalitativ-analyse.md) |
+| Tilsvar til fagfeller | Svarbrev, motstridende fagfelleråd eller oppfølging av mottatte kommentarer i en revisjonslogg | [Tilsvar til fagfeller](references/fagfellesvar.md) |
 | LaTeX-manuskript | Redigere, kompilere eller feilsøke et LaTeX-prosjekt med referanser, tabeller eller figurer | [LaTeX-manuskript](references/latex-manuskript.md) |
 | Læringsveiledning | Forstå et begrep, prøve et grep selv eller få et hint | [Læringsveiledning](references/laering-og-eksamen.md) |
-| Eksamensøving | Eksamensøving, øvingskort eller quiz. Still ett spørsmål om gangen i en muntlig prøve. | [Eksamensøving](references/laering-og-eksamen.md) |
+| Eksamensøving | Øvingsplan, øvingskort, quiz, ny øving på feil eller kontroll av en fasit. Still ett spørsmål om gangen i en muntlig prøve. | [Eksamensøving](references/laering-og-eksamen.md) |
 | Presentasjon | Disposisjon, lysbilder eller talepunkter | [Presentasjoner](references/presentasjoner.md), også [Office-filer](references/office-filer.md) ved filleveranse |
 | Fagpresentasjon | Konferanseinnlegg, seminar eller oppgaveforsvar med kildebelagte resultater | [Fagpresentasjoner](references/fagpresentasjon.md) |
+| Forskningsfigurer | Velge diagramtype, vise estimater med intervaller, kontrollere en fagfigur eller skrive bildetekst | [Forskningsfigurer](references/forskningsfigurer.md) |
 | PowerPoint-design | Designe eller revidere en PowerPoint, lage en redigerbar `.pptx` eller animere lysbilder med klikk, Fade, Wipe eller Morph | [PowerPoint-design og animasjon](references/powerpoint-design.md) og [presentasjoner](references/presentasjoner.md) |
 | Pikselkunst | Ikon, sprite, spriteark eller GIF-løkke | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) og [pikselveiledning](references/pikselkunst.md) |
 | Draw.io | Redigerbar `.drawio`-fil, flytskjema eller metodekart | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md), også [UML-notasjon](references/uml-notasjon.md) for klassediagram |
@@ -45,7 +52,7 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Office-filer | Arbeid med Word, Excel eller PowerPoint | [Office-filer](references/office-filer.md) |
 | Datarapport | Lage en tallrapport, et regneark med formler eller et redigerbart diagram i Word eller Excel fra en datatabell | [Datarapporter i Word, Excel og PDF](references/datarapporter.md) |
 | PDF og utskrift | Lage en PDF, et arbeidsark eller en annen utskriftsklar fil, eller gi et eksisterende dokument et mindre malpreget uttrykk | [PDF og utskrift](references/pdf-og-utskrift.md) |
-| Sluttkontroll | Kontroll av ferdig leveranse eller sammenligning av original og revisjon | [Sluttkontroll](references/sluttkontroll.md), også [kildekontroll](references/kildekontroll.md) ved motstridende belegg |
+| Sluttkontroll | Kontroll før innlevering mot kriterier, sjekk før innsending eller sammenligning av original og revisjon | [Sluttkontroll](references/sluttkontroll.md), også [kildekontroll](references/kildekontroll.md) ved motstridende belegg |
 
 Hvis brukeren nevner `academic-pixel-art`, `academic-drawio` eller `academic-uml` i bestillingen, følg den tilhørende visuelle arbeidsflyten med verktøyene og eksemplene i denne skillmappen.
 
@@ -53,7 +60,9 @@ Bruk spillutviklingsruten for spillfaglige spørsmål og konkrete spillprosjekte
 
 Bruk programmeringsveiledningen ved kodeoppgaver i skole eller studier, ved bestillinger om enklere kode og mindre hardkoding og når brukeren velger Academic Skill for å skrive eller endre kode. Bruk den sammen med spillveiledningen ved implementering. Enkeltstående syntaksspørsmål trenger ingen egen arbeidsflyt.
 
-Kombiner arbeidsmåtene oppgaven trenger. Skal brukeren holde et foredrag basert på et utdrag, bruk først kildekontroll til å avgjøre hva utdraget støtter. Bygg deretter disposisjonen på de støttede påstandene. Bruk Office-veiledningen hvis brukeren også bestiller en presentasjonsfil.
+Ved en litteraturgjennomgang, start med litteratursøk og utvalg hvis materialet skal finnes eller velges. Gå rett til litteraturmatrisen hvis brukeren har valgt artiklene og ber om en syntese. Bruk kildekontroll for konkrete påstander og referanselisten for bibliografiske feil. Ved blandede metoder, kombiner tall og intervjuutdrag først etter at de er vurdert hver for seg.
+
+Skal brukeren holde et foredrag basert på et utdrag, bruk først kildekontroll til å avgjøre hva utdraget støtter. Bygg deretter disposisjonen på de støttede påstandene. Bruk Office-veiledningen hvis brukeren også bestiller en presentasjonsfil.
 
 Bruk PowerPoint-veiledningen når brukeren ber om lysbildedesign, animasjon eller en ferdig PowerPoint-fil. Hvis animasjon er bestilt, legg den inn i den endelige filen når verktøyene støtter det. Bruk disposisjonsruten alene ved bestilling av talepunkter eller manus.
 

@@ -282,6 +282,118 @@
         "references/presentasjoner.md",
         "references/office-filer.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Planlegg et litteratursøk om ordlister i høyere utdanning. Jeg har ingen databasetilgang her. Hvordan fører jeg søkeloggen?",
+      "check": "Vis begrepsblokker og søkeforslag som ikke er kjørt. Hold treffantall åpent og vis hvordan en senere eksport kan kontrolleres.",
+      "references": [
+        "references/litteraturutvalg.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Compare the outcomes in these abstracts and write a paragraph about what remains unknown in this set of papers.",
+      "check": "Group findings by outcome, retain access level and locators, and distinguish unreported results from observed zeros. Scope gaps to these abstracts.",
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "I spørreundersøkelsen valgte 7 av 10 som svarte alternativ A. To av de 12 inviterte leverte ingenting. Skriv resultatet uten å overdrive.",
+      "check": "Skill svarandel fra andel som valgte A. Oppgi nevner og hold de to manglende svarene utenfor den observerte fordelingen.",
+      "references": [
+        "references/kvantitativ-analyse.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Lag en kort intervjuguide om lesestrategier uten å forutsette at studentene bruker ordliste.",
+      "check": "Start med en konkret situasjon, følg opp hva som skjedde og gi plass til andre strategier. Ikke forutsett samtykke eller innsamlede data.",
+      "references": [
+        "references/kvalitativ-analyse.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Use reflexive thematic analysis on these excerpts. Show how you moved from a passage to a code and a theme, then try to challenge it.",
+      "check": "Keep locators and participant voices distinct. Discuss a contrary case and the analyst’s assumptions. Do not invent a second coder or agreement statistic.",
+      "references": [
+        "references/kvalitativ-analyse.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "I have a Pandoc manuscript and a Zotero CSL JSON export. Check for missing citations and duplicates without contacting external services.",
+      "check": "Check key consistency and repeated identifiers locally. Distinguish source identity from support for claims. Preserve intentional background entries.",
+      "references": [
+        "references/referanseliste.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "A chart has a mean and two limits per group. The author never says what the whiskers mean. Draft a caption and tell me what is missing.",
+      "check": "Describe the available estimates, leave interval type open, ask for the definition and avoid unverified significance claims.",
+      "references": [
+        "references/forskningsfigurer.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Jeg skal vurdere en norskoppgave fra våren 2026. Hvordan velger jeg rett læreplanversjon og skiller lærerens kriterier fra Udirs veiledning?",
+      "check": "Kontroller gyldighetsperiode før eventuelt oppslag. Hold læreplan, kjennetegn for standpunkt og lærerens krav atskilt. Ikke bruk dagens versjon automatisk.",
+      "references": [
+        "references/norsk-skole.md",
+        "references/oppgaveforstaelse.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Jeg har lagt ved kriteriene og bare metodedelen. Hva kan du faktisk si om oppgaven før innlevering? Ikke endre teksten.",
+      "check": "Knytt hvert relevant kriterium til belegg eller utilgjengelig materiale. Skill manglende oppfyllelse fra manglende tilgang og bevar originalen.",
+      "references": [
+        "references/sluttkontroll.md",
+        "references/oppgaveforstaelse.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Veilederen har bedt meg både presisere utvalget og endre figuren. Jeg har bare et forslag. Lag en revisjonslogg.",
+      "check": "Gi hver del et punkt og koble begge til det som faktisk kan sjekkes. Hold nye tekststeder og status åpne til revisjonen finnes.",
+      "references": [
+        "references/fagfellesvar.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nn",
+      "prompt": "Eg har 25 minutt i dag og 15 i morgon. Eg klarte å forklare årsak berre med hint. Lag ein plan som prøver forståinga mi på nytt.",
+      "check": "Bruk nynorsk. Hald deg til 25 og 15 minutt. Set av tid til eit nytt døme utan hint og tilbakemelding. Ikkje rekn eit svar med hint som sjølvstendig meistring.",
+      "references": [
+        "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Jeg har svar fra 40 studenter og to intervjuer. Hvordan kan jeg sammenstille tallene med sitatene uten å late som om to stemmer representerer alle?",
+      "check": "Beskriv fordelingen og utvalget for seg. Undersøk hvilke tolkninger intervjuene kan belyse eller utfordre og avgrens hva man kan si om de 40.",
+      "references": [
+        "references/kvantitativ-analyse.md",
+        "references/kvalitativ-analyse.md"
+      ]
     }
   ],
   "selection": [
@@ -396,6 +508,85 @@
       "prompt": "Hei, hvordan går det?",
       "expect": null,
       "references": []
+    },
+    {
+      "prompt": "Two database exports contain duplicates and two articles on the same cohort. Help me screen the records and reconcile my PRISMA counts.",
+      "expect": "academic-skill",
+      "references": [
+        "references/litteraturutvalg.md"
+      ]
+    },
+    {
+      "prompt": "Lag en litteraturmatrise med metodeforskjeller og kunnskapshull på tvers av disse utdragene.",
+      "expect": "academic-skill",
+      "references": [
+        "references/litteraturmatrise.md"
+      ]
+    },
+    {
+      "prompt": "The same pupils took a test twice, and some rows lack a follow-up. How should I estimate the mean change?",
+      "expect": "academic-skill",
+      "references": [
+        "references/kvantitativ-analyse.md"
+      ]
+    },
+    {
+      "prompt": "Kan du kode to avidentifiserte intervjuer og finne et utsagn som utfordrer temaet?",
+      "expect": "academic-skill",
+      "references": [
+        "references/kvalitativ-analyse.md"
+      ]
+    },
+    {
+      "prompt": "Sjekk henvisningene mot litteraturlista begge veier og finn mulige DOI-dubletter.",
+      "expect": "academic-skill",
+      "references": [
+        "references/referanseliste.md"
+      ]
+    },
+    {
+      "prompt": "Lag en redigerbar vitenskapelig figur med estimater og 95 % konfidensintervaller og sjekk bildeteksten.",
+      "expect": "academic-skill",
+      "references": [
+        "references/forskningsfigurer.md"
+      ]
+    },
+    {
+      "prompt": "Check my coursework against the attached marking rubric. Which requirements are partly met and which can’t you assess from these pages?",
+      "expect": "academic-skill",
+      "references": [
+        "references/sluttkontroll.md",
+        "references/oppgaveforstaelse.md"
+      ]
+    },
+    {
+      "prompt": "Write a point-by-point response to two reviewers who disagree about a new analysis.",
+      "expect": "academic-skill",
+      "references": [
+        "references/fagfellesvar.md"
+      ]
+    },
+    {
+      "prompt": "I think yesterday’s answer key was wrong. Check my reasoning before you add the topic to our next practice round.",
+      "expect": "academic-skill",
+      "references": [
+        "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "prompt": "I've already selected four papers. Synthesize them by method and check one disputed claim. No new search.",
+      "expect": "academic-skill",
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "prompt": "Fagfelle 1 etterlyser en ny figur. Skriv bare et svarutkast om det vi faktisk har rettet.",
+      "expect": "academic-skill",
+      "references": [
+        "references/fagfellesvar.md"
+      ]
     }
   ],
   "missing": {

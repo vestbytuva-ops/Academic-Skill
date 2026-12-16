@@ -1,20 +1,76 @@
 """Exercise the research ledger with traceable and unresolved claims."""
 
-import importlib.util
 import json
-from pathlib import Path
+import subprocess
+import sys
 import unittest
-
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
-SPEC = importlib.util.spec_from_file_location("ledger", SKILL / "scripts/sjekk_forskningslogg.py")
-ledger = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(ledger)
+with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
+    import sjekk_forskningslogg as ledger
 
 
 class ResearchLedger(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((SKILL / "assets/forskningslogg.json").read_text(encoding="utf-8"))
+
+    def test_json_reader_preserves_bom_input_and_rejects_ambiguous_evidence(self):
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "log.json"
+            source.write_text(json.dumps(self.data), encoding="utf-8-sig")
+            self.assertEqual(ledger.read_json(source), self.data)
+            for raw, message in (
+                ('{"claims":[{"assessment":"limits","assessment":"supports"}]}', "Duplicate JSON field"),
+                ('{"sample": NaN}', "Invalid JSON number"),
+            ):
+                with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, message):
+                    source.write_text(raw, encoding="utf-8")
+                    ledger.read_json(source)
+
+    def test_selection_uses_report_ids_not_study_ids(self):
+        data = ledger.read_json(SKILL / "assets/ordlistebelegg.json")
+        selection = ledger.read_json(SKILL / "assets/litteraturutvalg.json")
+        self.assertEqual(ledger.audit(data, selection), (2, 2, []))
+        data["sources"][0]["id"] = "B2"
+        data["claims"][0]["evidence"][0]["source"] = "B2"
+        _, _, items = ledger.audit(data, selection)
+        self.assertIn("B2: source outside included reports", items)
+        self.assertIn("A1: included report missing from ledger", items)
+        self.assertIn("bruk1: no recorded support from a full text or excerpt", items)
+
+    def test_title_conflict_is_visible_even_when_report_ids_match(self):
+        data = ledger.read_json(SKILL / "assets/ordlistebelegg.json")
+        selection = ledger.read_json(SKILL / "assets/litteraturutvalg.json")
+        data["sources"][0]["title"] = "ORDLISTE   i første semester"
+        self.assertEqual(ledger.audit(data, selection)[2], [])
+        data["sources"][0]["title"] = "Unrelated report from another review"
+        self.assertIn("A1: report title differs between logs", ledger.audit(data, selection)[2])
+
+    def test_cli_rejects_null_instead_of_skipping_requested_selection(self):
+        with TemporaryDirectory() as directory:
+            selection = Path(directory) / "selection.json"
+            selection.write_text("null", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-B", str(SKILL / "scripts/sjekk_forskningslogg.py"),
+                 str(SKILL / "assets/forskningslogg.json"), "--selection", str(selection)],
+                capture_output=True, encoding="utf-8",
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("Selection: expected a JSON object", result.stderr)
+            self.assertEqual(result.stdout, "")
+
+    def test_incomplete_selection_and_unused_sources_need_review(self):
+        data = ledger.read_json(SKILL / "assets/ordlistebelegg.json")
+        selection = ledger.read_json(SKILL / "assets/litteraturutvalg.json")
+        data["claims"].pop()
+        selection["searches"][1]["hits"] += 1
+        self.assertEqual(ledger.audit(data)[2], [])
+        _, _, items = ledger.audit(data, selection)
+        self.assertIn("B3: included report has no evidence entry", items)
+        self.assertIn("B: 1 hits missing from export", items)
 
     def test_example_has_recorded_support(self):
         self.assertEqual(ledger.audit(self.data), (1, 1, []))

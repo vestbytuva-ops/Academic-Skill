@@ -35,7 +35,7 @@ def json_bytes(document):
 
 def read_bytes(path):
     data = path.read_bytes()
-    if path.suffix in {".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css", ".tex", ".bib"}:
+    if path.suffix in {".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css", ".tex", ".bib", ".csv"}:
         return data.replace(b"\r\n", b"\n")
     return data
 
@@ -89,9 +89,15 @@ def distributions(generated):
         "SKILL.md",
         "scripts/sjekk_uttrykk.py",
         "scripts/sjekk_forskningslogg.py",
+        "scripts/forskningsdata.py",
+        "scripts/sjekk_litteraturutvalg.py",
+        "scripts/klargjor_utvalg.py",
+        "scripts/sjekk_referanser.py",
+        "scripts/beskriv_data.py",
         "scripts/rens_kildelenker.py",
         "scripts/animate_powerpoint.py",
         "scripts/lag_fagpresentasjon.py",
+        "scripts/lag_intervallfigur.py",
         "scripts/bygg_latex.py",
         "scripts/lag_rapport.py",
         "scripts/rapport_docx.py",
@@ -99,7 +105,11 @@ def distributions(generated):
         "scripts/rapport_pdf.py",
         "assets/rapport-eksempel.json",
         "assets/forskningslogg.json",
+        "assets/litteraturutvalg.json",
+        "assets/maalinger.csv",
+        "assets/ordlistebelegg.json",
         "assets/fagpresentasjon.json",
+        "assets/intervallfigur.json",
         "assets/latex/manuskript.tex",
         "assets/latex/resultater.tex",
         "assets/latex/kilder.bib",

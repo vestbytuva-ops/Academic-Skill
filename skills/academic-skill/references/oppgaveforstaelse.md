@@ -17,3 +17,5 @@ Gjør oppgaveverbene om til handlinger brukeren kan se i leveransen. Vis gjerne 
 **Eksempel.** Gjør «drøft om ordningen bør fortsette» om til tre synlige grep. Presenter det sterkeste belegget for ordningen, prøv det mot én vesentlig innvending, og avgrens konklusjonen etter det du faktisk vet.
 
 Ved en VG3-drøfting kan eleven sette én innvending opp mot tekstbelegget.
+
+Ved spørsmål om en ferdig besvarelse oppfyller kravene, følg [sluttkontrollen](sluttkontroll.md) og pek på hvor i besvarelsen hvert krav er oppfylt eller fortsatt er åpent.

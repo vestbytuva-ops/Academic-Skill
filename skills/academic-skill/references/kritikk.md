@@ -7,6 +7,8 @@ Les utkastet sammen med oppgaven og kriteriene. Tolk lærerens kommentar ut fra 
 - Bruk materialet brukeren har gitt. I veiledning, gi ett grep og vent når brukeren vil prøve selv. I forslag, gi et avgrenset alternativ. Når du vurderer en revisjon, sammenlign samme passasje før og etter og forklar hva leseren nå kan forstå.
 - Ved fagfellevurdering, finn påstanden som bærer konklusjonen. Vis hvordan belegget støtter den, og foreslå en konkret endring hvis støtten er for svak.
 
+Ved bestilling av svarbrev til fagfeller, se [tilsvar og revisjonslogg](fagfellesvar.md).
+
 Knytt hvert råd til et synlig tekststed. Når et sitat er etterfulgt av en ny påstand, kan et første grep være å forklare hvilken detalj i sitatet som underbygger den.
 
 **Eksempel.** Når læreren ber om mer utdyping etter et sitat, pek på ett ord i sitatet som støtter tolkningen. Be eleven forklare forbindelsen med én setning før du gir neste råd. Ved lengre arbeid kan en kort logg samle lærerens råd, et tegn på framgang og ett øvingsmål som brukeren kan ta med videre.

@@ -6,7 +6,7 @@ Bruk dette for et forskningsprosjekt, en litteraturgjennomgang eller en fagfelle
 
 Skriv ett spørsmål som avgrenser fenomenet, konteksten og hva som kan besvares. Avklar hvilke kilder, målinger eller observasjoner som kan endre svaret. For en egen undersøkelse, skill planlagte analyser og utførte analyser i journalen. Dater endringer i spørsmål, utvalg eller analyse og noter hvorfor de ble gjort.
 
-Ved litteratursøk, noter database, dato, nøyaktig søkestreng, filtre og kriterier. Registrer utvalget før du syntetiserer resultatene. Ved systematisk oversikt, før antall fra søk til endelig utvalg og noter en konkret grunn for hver fulltekst som utelates. Bruk samme kriterier gjennom hele screeningen. Merk usikre eller utilgjengelige treff for ny vurdering. Et avgrenset eller ufullstendig søk skal beskrives med den dekningen det faktisk har.
+Bruk [litteratursøk og utvalg](litteraturutvalg.md) for søkestrenger, utvalgskriterier og telling fra treff til studier. Et avgrenset eller ufullstendig søk skal beskrives med den dekningen det faktisk har.
 
 ## Spor belegg fra påstand til tekststed
 
@@ -26,4 +26,4 @@ Lag en disposisjon der hver del har en jobb i argumentet. Knytt hovedfunn til ut
 
 Les som en kritisk fagfelle i en egen gjennomgang. Prøv å finne den sterkeste alternative forklaringen og sjekk om metode og data støtter påstandens omfang. For hvert problem, oppgi sted i manuset, hva det gjør med konklusjonen og hvilken endring eller hvilket belegg som kan avklare det. Prioriter funn som påvirker gyldighet før språk. Gjennomgangen er et arbeidsinnspill til forfatteren.
 
-Ved revisjon, før en kort logg med innvending, beslutning og nytt tekststed. Hold faglige endringer synlige i et diff eller en separat revisjon når det passer. Marker hvilke spørsmål som fortsatt er åpne. Behold brukerens ansvar for metode, tolkning og eventuelle opplysninger om KI-bruk, og følg reglene som gjelder oppgaven eller publiseringsstedet. Avslutt med [sluttkontroll](sluttkontroll.md).
+Ved mottatte kommentarer, bruk [tilsvar til fagfeller](fagfellesvar.md) for punktvise svar og kontroll mot revidert manus. Ved revisjon, før en kort logg med innvending, beslutning og nytt tekststed. Hold faglige endringer synlige i et diff eller en separat revisjon når det passer. Marker hvilke spørsmål som fortsatt er åpne. Behold brukerens ansvar for metode, tolkning og eventuelle opplysninger om KI-bruk, og følg reglene som gjelder oppgaven eller publiseringsstedet. Avslutt med [sluttkontroll](sluttkontroll.md).

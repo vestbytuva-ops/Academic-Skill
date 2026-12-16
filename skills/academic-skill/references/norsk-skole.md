@@ -14,10 +14,17 @@ Når læreren har bedt om mer utdyping, velg en passasje i elevens egen tekst. B
 ## Bruk riktig oppslagskilde
 
 - Bruk originalteksten som belegg for tolkning. Når eksterne oppslag er bestilt, velg en NDLA-artikkel som passer spørsmålet om sjanger, virkemidler eller metode. [Slik bygger du opp et avsnitt](https://ndla.no/nb/r/norsk-pb/slik-bygger-du-opp-et-avsnitt/8740f57143)
-- For kompetansemål, velg riktig trinn og utdanningsprogram under **Kompetansemål og vurdering**, og lenk til siden der målet står. [Udirs læreplan i norsk](https://www.udir.no/lk20/nor01-07/om-faget/kjerneelementer)
+- Bruk [Udirs læreplanverk](https://www.udir.no/laring-og-trivsel/lareplanverket/) for å finne riktig fag. Se [læreplanen i norsk](https://www.udir.no/lk20/nor01-08) for norskfaget.
 - For rettskriving og bøying, lenk til ordets oppslag i den aktuelle målformen. [Ordbøkene](https://ordbokene.no/)
 
 Når brukeren ber om en vurdering bare mot vedlegget, hold deg til tekstene som er delt.
+
+## Knytt vurderingen til riktig grunnlag
+
+1. Finn fag, trinn, utdanningsprogram og hvilket skoleår oppgaven gjelder. Ved bestilt oppslag, kontroller læreplankode og gyldighetsperiode. [Gyldighet for norsk](https://www.udir.no/lk20/nor01-08/gyldighet-og-innfoering) viser at NOR01-08 gjelder fra 1. august 2026. Bruk riktig historisk versjon for eldre oppgaver.
+2. Velg **Kompetansemål og vurdering** for riktig løp. Lenk direkte til stedet du leste, for eksempel [norsk etter 10. trinn](https://www.udir.no/lk20/nor01-08/kompetansemaal-og-vurdering/kv1110) eller [norsk etter Vg3 studieforberedende](https://www.udir.no/lk20/nor01-08/kompetansemaal-og-vurdering/kv1114). Påbygg har en egen side.
+3. Hold kompetansemål, veiledende kjennetegn for standpunkt og lærerens oppgavekriterier fra hverandre. Kontroller hvilken læreplan støttematerialet gjelder før du bruker det. [Udirs oversikt over kjennetegn i norsk](https://www.udir.no/laring-og-trivsel/lareplanverket/kjennetegn/kjennetegn-pa-maloppnaelse--norsk/) viste til NOR01-06 ved kontroll i desember 2026.
+4. Ved respons, vis ett relevant krav, et tekststed og et konkret grep eleven kan prøve. Merk egne eksempler som forslag. En enkelt oppgave gir begrenset informasjon om samlet kompetanse. Unngå å love en bestemt karakter eller lage nasjonale poenggrenser av en lokal vurderingsmatrise.
 
 ## Tilpass støtten på videregående
 

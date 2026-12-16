@@ -50,11 +50,17 @@ Bruk repoets rotmanifest for GitHub-import i et ChatGPT Work-arbeidsområde som 
 
 </details>
 
+Hvis en arbeidsmåte her er nyere enn [siste utgivelse](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest), kan du [bygge begge pakkene](#bygg-og-test) fra den aktuelle Git-revisjonen.
+
 ## Prøv den
 
 Når skillen er tilgjengelig i klienten din, kan du starte med **Academic-Skill**. Legger du til en oppgave, velger agenten de relevante arbeidsmåtene. Skriver du bare navnet, spør den hva du vil jobbe med. Når valget har noe å si for resultatet, stiller den ett kort spørsmål. Du kan også velge arbeidsmåte selv. [Slik velges arbeidsmåten](docs/Compatibility.md#use-one-skill-for-the-whole-task)
 
 > Utdraget sier at 9 av 14 foretrakk ordlista. Sjekk hva det gir belegg for, og planlegg et foredrag på fire minutter.
+
+> Disse to artiklene er fra samme kurs. Lag en litteraturmatrise som viser funnene, hvor de står og hva frafallet betyr for sammenligningen.
+
+> Bruk den medfølgende `maalinger.csv` og vis hvorfor gjennomsnittlig endring per deltaker skiller seg fra forskjellen mellom kolonnenes gjennomsnitt.
 
 > Lag en PowerPoint på seks lysbilder med funnene mine, et redigerbart diagram, kilder og talernotater.
 
@@ -71,13 +77,23 @@ Forhåndsvisningen viser den medfølgende [PowerPoint-planen](skills/academic-sk
 | Arbeid | Dette kan du be Academic Skill om |
 | --- | --- |
 | Lære og skrive | Bryt ned kriteriene, øv med ett spørsmål om gangen og revider tekst med mening og egen stemme i behold. [Læring og eksamen](skills/academic-skill/references/laering-og-eksamen.md) · [Skriving](skills/academic-skill/references/skriving.md) |
-| Forske og vurdere | Dokumenter litteratursøk, spor påstander til sider og figurer, og følg opp fagfellekritikk i en revisjonslogg. [Forskningsarbeid og kildelogg](skills/academic-skill/references/forskningsarbeid.md) |
+| Velge og sammenligne litteratur | Importer CSL JSON fra Zotero, avstem treff, rapporter og studier, og undersøk hvorfor resultater spriker. [Litteraturutvalg](skills/academic-skill/references/litteraturutvalg.md) · [Litteraturmatrise](skills/academic-skill/references/litteraturmatrise.md) |
+| Analysere data | Undersøk manglende svar, beregn endring per deltaker eller spor en tolkning tilbake til intervjuutdrag. [Kvantitativ analyse](skills/academic-skill/references/kvantitativ-analyse.md) · [Kvalitativ analyse](skills/academic-skill/references/kvalitativ-analyse.md) |
+| Kontrollere et manus | Sjekk sitatnøkler og DOI-dubletter, spor påstander til tekststeder og følg opp kommentarer. [Referanseliste](skills/academic-skill/references/referanseliste.md) · [Forskningslogg](skills/academic-skill/references/forskningsarbeid.md) · [Fagfellesvar](skills/academic-skill/references/fagfellesvar.md) · [Sluttkontroll](skills/academic-skill/references/sluttkontroll.md) |
 | Presentere | Lag redigerbare PowerPoint-lysbilder med diagram, kilder og notater. Bruk klikkstyrt innfading, Wipe eller Morph. [Fagpresentasjoner](skills/academic-skill/references/fagpresentasjon.md) · [Animasjon](skills/academic-skill/references/powerpoint-design.md) |
 | Lage dokumenter | Bruk én datatabell til rapporter i Word, Excel og PDF, eller bygg et lokalt LaTeX-manus med BibTeX. [Datarapporter](skills/academic-skill/references/datarapporter.md) · [Utskrift](skills/academic-skill/references/pdf-og-utskrift.md) · [LaTeX](skills/academic-skill/references/latex-manuskript.md) |
 | Tegne og modellere | Lag pikselkunst og draw.io-diagrammer, og kontroller eller eksporter UML-klassediagrammer til PlantUML, Mermaid eller draw.io. [Visuelle arbeidsmåter](skills/academic-skill/references/visuelle-arbeidsmater.md) · [UML](skills/academic-skill/references/uml-notasjon.md) |
 | Kode og utvikle spill | Forenkle hardkodede verdier, lag en spillbar prototype og test en mekanikk i for eksempel Pygame eller Godot. [Enkel programmering](skills/academic-skill/references/enkel-programmering.md) · [Spillutvikling](skills/academic-skill/references/spillutvikling/arbeidsflyt.md) |
 
 Den samme [skill-filen](skills/academic-skill/SKILL.md) finner veiledningen for oppgaven. Se [klientoversikten](docs/Compatibility.md) for avhengigheter ved filleveranser og muligheter i klienter med teksttilgang.
+
+## Fra estimater til figur
+
+> Lag en redigerbar figur av forskjellen mellom gruppene. Vis intervallgrensene og skriv en kort alternativ tekst.
+
+[![Fiktive forskjeller i leseskår. Størst forskjell etter åtte uker, 1,8 poeng med 95 % konfidensintervall fra 0,9 til 3,4.](assets/readme/intervallfigur.svg)](assets/readme/intervallfigur.svg)
+
+Figuren bruker [fiktive estimater og intervallgrenser](skills/academic-skill/assets/intervallfigur.json). Du kan redigere tekst og grafikk i SVG-filen. [Slik lager og kontrollerer du figuren](skills/academic-skill/references/forskningsfigurer.md)
 
 ## Bygg og test
 
