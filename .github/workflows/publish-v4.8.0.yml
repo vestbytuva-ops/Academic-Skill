@@ -1,0 +1,65 @@
+name: Upload verified Academic Skill v4.8.0 packages
+
+on:
+  push:
+    branches: [release/v4.8.0]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-academic-skill-v4.8.0
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    if: github.repository == 'vestbytuva-ops/Academic-Skill'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      RELEASE_TAG: v4.8.0
+      RELEASE_COMMIT: 635988b2bb8ef2520e66c1e2d170c078e4058fcc
+      RELEASE_ID: '485136961'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: 635988b2bb8ef2520e66c1e2d170c078e4058fcc
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Rebuild the tagged packages and check both hashes
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$RELEASE_COMMIT"
+          python -m pip install -r requirements-dev.txt
+          python tools/build.py
+          python -m unittest discover -s tests
+          python tools/build.py --check
+          git diff --exit-code
+          sha256sum --check <<'SUMS'
+          7ddf9f4dc2b11ec2a061bfe4d1c20cc08c0e58a92b78f027411c398fcbdf0e4d  dist/academic-skill.zip
+          cc97f043fbfcd5cc7af9c271de2e17a7aae7987357154a5e208a818802aab42d  dist/academic-skill-claude-plugin.zip
+          SUMS
+      - name: Attach missing ZIPs to the existing release and verify their bytes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          test "$(gh api "$repo/git/ref/tags/$RELEASE_TAG" --jq .object.sha)" = "$RELEASE_COMMIT"
+          release="$RUNNER_TEMP/release.json"
+          gh api "$repo/releases/tags/$RELEASE_TAG" > "$release"
+          jq -e --arg id "$RELEASE_ID" --arg tag "$RELEASE_TAG" \
+            '(.id | tostring) == $id and .tag_name == $tag and .draft == false and .prerelease == false' \
+            "$release"
+          for file in academic-skill.zip academic-skill-claude-plugin.zip; do
+            if ! jq -e --arg file "$file" 'any(.assets[]; .name == $file)' "$release" >/dev/null; then
+              gh release upload "$RELEASE_TAG" "dist/$file" --repo "$GITHUB_REPOSITORY"
+            fi
+          done
+          verified="$RUNNER_TEMP/verified"
+          gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --dir "$verified" \
+            --pattern academic-skill.zip --pattern academic-skill-claude-plugin.zip
+          cmp dist/academic-skill.zip "$verified/academic-skill.zip"
+          cmp dist/academic-skill-claude-plugin.zip "$verified/academic-skill-claude-plugin.zip"
