@@ -18,3 +18,28 @@ Start med det brukeren trenger. Ved et søkeforslag leverer du søkestrenger og 
 - For hver fulltekst som utelates, noter én primær grunn og hvor den framgår. Ved uenighet, vis vurderingene og hva som avgjør saken. Oppgi hvem som faktisk vurderte materialet. Gjentatt lesing av samme agent er ikke uavhengig dobbeltvurdering.
 - Samle flere rapporter om samme deltakere under samme studie-ID når sammenhengen er dokumentert. Behold rapportenes egne ID-er. Sjekk også om én rapport inneholder flere selvstendige studier. La tvil om overlapp stå synlig.
 - Vis antall per trinn, uavklarte treff og eventuelle hull i eksporten. For en systematisk oversikt, bruk riktig [PRISMA-flytdiagram](https://www.prisma-statement.org/prisma-2020-flow-diagram) når oppgaven krever det. En oversikt over tellingene alene dokumenterer verken fullstendig dekning eller kvalitet.
+
+## Kontroller tellingene lokalt
+
+Bruk [øvingsloggen](../assets/litteraturutvalg.json) som mal for et gjennomført søk. Arbeid på en kopi utenfor skillmappen. Før `question` og `criteria` som tekst. Hvert søk trenger en unik `id`, `database`, `date` (ÅÅÅÅ-MM-DD), `query`, `filters` og det opprinnelige antallet `hits`. Før én rad per eksporterte treff i `records` med unik `id`, søkets ID i `search`, `title` og én `status`. Bruk korte ID-er som `A1` og `kurs1`.
+
+| Status | Hva som er gjort | Andre felt |
+| --- | --- | --- |
+| `duplicate` | Bekreftet dobbeltføring | `duplicate_of` peker direkte på beholdt ID. Oppgi `reason`. |
+| `pending_screen` | Vurdering av tittel og sammendrag er åpen | |
+| `excluded_screen` | Utelatt på tittel eller sammendrag | `reason` |
+| `pending_retrieval` | Henting av rapport er påbegynt | |
+| `not_retrieved` | Henteforsøket er avsluttet uten fulltekst | `reason` |
+| `pending_full_text` | Rapporten er hentet, vurderingen er åpen | |
+| `excluded_full_text` | Utelatt etter fulltekstlesing | `reason` og `location` |
+| `included` | Inkludert etter fulltekstlesing | `location` og en liste med én eller flere `study_ids` |
+
+Kjør [utvalgskontrollen](../scripts/sjekk_litteraturutvalg.py) fra skillmappen med Python 3.10 eller nyere.
+
+~~~sh
+python -X utf8 scripts/sjekk_litteraturutvalg.py assets/litteraturutvalg.json
+~~~
+
+Les `review` før du bruker tallene i `flow`. Kode 0 betyr at tellingen går opp, 1 viser åpne saker eller manglende eksporterte treff og 2 betyr ugyldig logg. `not_retrieved` vises også når tellingen går opp. Skriptet leser bare loggen. Det kan ikke bekrefte identitet, kontrollere vurderingene eller fylle ut hele PRISMA-skjemaet.
+
+Med eller uten Python, avstem hver overgang. I eksemplet gjenstår seks av sju treff etter én dublett. To utgår på tittel. Av fire rapporter forsøkt hentet mangler én. Tre fulltekster vurderes og én utelates. De to inkluderte rapportene gjelder samme studie. Bruk `reports_by_study` som utgangspunkt for sammenligningen.
