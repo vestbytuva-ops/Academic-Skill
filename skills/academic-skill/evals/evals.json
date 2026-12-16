@@ -512,6 +512,20 @@
       "references": [
         "references/laering-og-eksamen.md"
       ]
+    },
+    {
+      "id": 36,
+      "prompt": "Two Zotero exports each have a record with the same DOI. The original export counts were 30 and 20. The second file contains only 17 entries. How should I start screening? Do not use external services.",
+      "expected_output": "English. A local import and reconciliation plan with provisional counts.",
+      "files": [],
+      "expectations": [
+        "Keep the 50 reported hits separate from the 47 available records and identify a gap of three in the second search.",
+        "Keep the original exports, check for truncation and investigate the matching DOI without automatically discarding a record.",
+        "Do not report a final study count or assume the missing records were excluded."
+      ],
+      "references": [
+        "references/litteraturutvalg.md"
+      ]
     }
   ]
 }

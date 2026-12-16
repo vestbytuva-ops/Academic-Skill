@@ -19,6 +19,22 @@ Start med det brukeren trenger. Ved et søkeforslag leverer du søkestrenger og 
 - Samle flere rapporter om samme deltakere under samme studie-ID når sammenhengen er dokumentert. Behold rapportenes egne ID-er. Sjekk også om én rapport inneholder flere selvstendige studier. La tvil om overlapp stå synlig.
 - Vis antall per trinn, uavklarte treff og eventuelle hull i eksporten. For en systematisk oversikt, bruk riktig [PRISMA-flytdiagram](https://www.prisma-statement.org/prisma-2020-flow-diagram) når oppgaven krever det. En oversikt over tellingene alene dokumenterer verken fullstendig dekning eller kvalitet.
 
+## Start fra en Zotero-eksport
+
+Har du mange treff, kan [importverktøyet](../scripts/klargjor_utvalg.py) opprette en lokal utvalgslogg fra CSL JSON. Har du bare noen få treff, gå direkte til den manuelle loggen nedenfor.
+
+1. Eksporter én liste per søk. Behold originalene. Kontroller at eksportene har `id` og `title` og at de inneholder de opprinnelige treffene. Hvis biblioteket allerede er ryddet for dubletter, beskriv dekningen som den er.
+2. Kopier [øvingsloggen](../assets/litteraturutvalg.json) til et eget arbeidsområde som `plan.json`. Bytt ut spørsmålet, kriteriene og søkene. Start en ny logg med tom `records`-liste. Ved en oppdatering, legg nye søk med nye ID-er til en kopi av forrige logg og behold de tidligere vurderingene.
+3. Kjør fra skillmappen med de faktiske filstiene. Eksemplet bruker søke-ID-ene A og B og et ledig utfilnavn.
+
+~~~sh
+python -X utf8 scripts/klargjor_utvalg.py plan.json --export A a.json --export B b.json --output utvalg.json
+~~~
+
+Nye rader får `pending_screen` og en ID satt sammen av søke-ID og plass i eksporten. `original_id` viser til posten i den aktuelle filen. Tittel og eventuell DOI følger med. Notater og sammendrag blir igjen i originalen. Bruk den til selve vurderingen. `possible_duplicates` viser treff med sammenfallende DOI blant postene som ennå ikke er merket som dubletter. Vurder også treff uten DOI.
+
+Se etter manglende poster i `export_gaps` før du begynner. Ved avbrutt eksport, rett eksporten og lag en ny fil fra planen du startet med. Ikke importer samme søk en gang til i en logg som allerede har poster for søket. Kontroller antall og opphav mot de uendrede eksportene.
+
 ## Kontroller tellingene lokalt
 
 Bruk [øvingsloggen](../assets/litteraturutvalg.json) som mal for et gjennomført søk. Arbeid på en kopi utenfor skillmappen. Før `question` og `criteria` som tekst. Hvert søk trenger en unik `id`, `database`, `date` (ÅÅÅÅ-MM-DD), `query`, `filters` og det opprinnelige antallet `hits`. Før én rad per eksporterte treff i `records` med unik `id`, søkets ID i `search`, `title` og én `status`. Bruk korte ID-er som `A1` og `kurs1`.
