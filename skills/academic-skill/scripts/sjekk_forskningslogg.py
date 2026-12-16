@@ -1,42 +1,14 @@
 """Check a research ledger for recorded evidence and unresolved claims."""
 
 import argparse
-import json
 from pathlib import Path
-import re
+
+from forskningsdata import entries, read_json, record, text, unique_id
 
 
 ACCESS = ("full-text", "excerpt", "abstract", "metadata", "missing")
 ASSESSMENTS = ("supports", "limits", "contradicts", "pending")
 READABLE = ("full-text", "excerpt")
-KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
-
-
-def record(value, context):
-    if not isinstance(value, dict):
-        raise ValueError(f"{context}: expected a JSON object")
-    return value
-
-
-def entries(entry, field, context):
-    values = entry.get(field, [])
-    if not isinstance(values, list):
-        raise ValueError(f"{context}: {field} must be a list")
-    return values
-
-
-def text(entry, field, context):
-    value = entry.get(field)
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{context}: {field} must be non-empty text")
-    return value.strip()
-
-
-def unique_id(entry, seen, context):
-    value = text(entry, "id", context)
-    if not KEY.fullmatch(value) or value in seen:
-        raise ValueError(f"{context}: invalid or duplicate ID {value!r}")
-    return value
 
 
 def audit(data):
@@ -88,7 +60,7 @@ def main():
     parser.add_argument("ledger", type=Path)
     args = parser.parse_args()
     try:
-        source_count, claim_count, review = audit(json.loads(args.ledger.read_text(encoding="utf-8-sig")))
+        source_count, claim_count, review = audit(read_json(args.ledger))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     for item in review:

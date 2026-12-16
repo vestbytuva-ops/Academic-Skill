@@ -1,20 +1,34 @@
 """Exercise the research ledger with traceable and unresolved claims."""
 
-import importlib.util
+from unittest.mock import patch
+import sys
+from tempfile import TemporaryDirectory
 import json
 from pathlib import Path
 import unittest
 
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
-SPEC = importlib.util.spec_from_file_location("ledger", SKILL / "scripts/sjekk_forskningslogg.py")
-ledger = importlib.util.module_from_spec(SPEC)
-SPEC.loader.exec_module(ledger)
+with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
+    import sjekk_forskningslogg as ledger
 
 
 class ResearchLedger(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((SKILL / "assets/forskningslogg.json").read_text(encoding="utf-8"))
+
+    def test_json_reader_preserves_bom_input_and_rejects_ambiguous_evidence(self):
+        with TemporaryDirectory() as directory:
+            source = Path(directory) / "log.json"
+            source.write_text(json.dumps(self.data), encoding="utf-8-sig")
+            self.assertEqual(ledger.read_json(source), self.data)
+            for raw, message in (
+                ('{"claims":[{"assessment":"limits","assessment":"supports"}]}', "Duplicate JSON field"),
+                ('{"sample": NaN}', "Invalid JSON number"),
+            ):
+                with self.subTest(raw=raw), self.assertRaisesRegex(ValueError, message):
+                    source.write_text(raw, encoding="utf-8")
+                    ledger.read_json(source)
 
     def test_example_has_recorded_support(self):
         self.assertEqual(ledger.audit(self.data), (1, 1, []))
