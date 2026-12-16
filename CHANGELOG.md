@@ -1,6 +1,8 @@
 # Endringslogg
 
-## Under utvikling · 4.8.0
+## 16. desember 2026 · 4.8.0
+
+[Utgivelsesnotater på norsk](docs/releases/v4.8.0.md#norsk) · [Release notes in English](docs/releases/v4.8.0.md#english)
 
 - Importer CSL JSON fra blant annet Zotero. Behold søkehistorikk og vurder mulige dubletter før du teller treff, fulltekster og studier. [Litteratursøk og utvalg](skills/academic-skill/references/litteraturutvalg.md)
 - Sammenlign resultater i en [litteraturmatrise](skills/academic-skill/references/litteraturmatrise.md). Kontroller forskningsloggen mot utvalget med `--selection` og finn manglende eller ubrukte rapporter.
@@ -9,9 +11,8 @@
 - Lag [redigerbare intervallfigurer i SVG](skills/academic-skill/references/forskningsfigurer.md) med etiketter, grenser og kilde. [Se et fiktivt eksempel](assets/readme/intervallfigur.svg).
 - Knytt hvert [fagfellesvar](skills/academic-skill/references/fagfellesvar.md) til en beslutning og et kontrollerbart sted i manuset. [Sluttkontrollen](skills/academic-skill/references/sluttkontroll.md) skiller manglende oppfyllelse fra manglende tilgang.
 - Tilpass [eksamensøving](skills/academic-skill/references/laering-og-eksamen.md) til tilgjengelig tid, tidligere hint og rettelser i fasiten. [Norsk skole](skills/academic-skill/references/norsk-skole.md) viser til NOR01-08 og ber om kontroll av riktig skoleår og utdanningsprogram.
-- Dokumenterte [elleve prosjekter på GitHub](docs/Kilderegister.md) og utvidet [testene](docs/Validation.md) for begge installasjonspakkene.
-
 - Fjern ChatGPTs sporingsparameter fra kildelenker i svar og dokumenter. Oppgi en kopierbar nettadresse i ChatGPT-svar med søkekilder. [Rene kildelenker](skills/academic-skill/references/arbeidsgrunnlag.md#skriv-rene-kildelenker)
+- Se vurderingene av [elleve prosjekter på GitHub](docs/Kilderegister.md) og de utvidede [testene](docs/Validation.md) for begge installasjonspakkene.
 
 ## 6. desember 2026 · 4.7.2
 

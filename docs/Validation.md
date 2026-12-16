@@ -14,7 +14,7 @@ python tools/smoke_install.py
 
 The last command also needs Git, Node.js and npm. It installs from the local checkout into disposable project and user directories. To exercise the optional conversion test, make Pandoc available on the command line. Without Pandoc, that test is skipped. The remaining bibliography tests use structured documents directly.
 
-## 4.8.0 development checks on Linux
+## 4.8.0 release checks on Linux
 
 | Check | Result and scope |
 | --- | --- |
