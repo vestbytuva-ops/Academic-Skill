@@ -363,6 +363,22 @@
         "references/kvantitativ-analyse.md",
         "references/kildekontroll.md"
       ]
+    },
+    {
+      "id": 26,
+      "prompt": "Oppsummer endringen i poeng i den fiktive CSV-filen. Én enhet per rad. Jeg vil se hvorfor differansen mellom de to gjennomsnittene kan villede.",
+      "expected_output": "Bokmål. Vis gyldige svar, komplett utvalg og endring per par.",
+      "files": [
+        "assets/maalinger.csv"
+      ],
+      "expectations": [
+        "Les semikolon og desimalkomma korrekt og behold nullverdien.",
+        "Rapporter 4 og 3 poeng i hver sin kolonne med fem observasjoner hver. Gruppene av enheter er forskjellige.",
+        "Bruk de fire parene og oppgi gjennomsnittlig endring +0,5 poeng. Én enhet har bare før og én bare etter."
+      ],
+      "references": [
+        "references/kvantitativ-analyse.md"
+      ]
     }
   ]
 }
