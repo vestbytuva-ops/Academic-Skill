@@ -469,6 +469,20 @@
         "references/sluttkontroll.md",
         "references/oppgaveforstaelse.md"
       ]
+    },
+    {
+      "id": 33,
+      "prompt": "Reviewer 2 says ‘give follow-up n and show which people changed’. We only have aggregate totals and 8 of the original 14 replied. Draft a response and a revision plan. No changes have been made yet.",
+      "expected_output": "English. A point-by-point draft and a plan that keeps proposed work distinct from completed changes.",
+      "files": [],
+      "expectations": [
+        "Cover both requests separately and preserve 8 of 14.",
+        "Explain why aggregate counts alone cannot identify changes within people.",
+        "Do not invent completed edits, additional data, page numbers or a promised analysis."
+      ],
+      "references": [
+        "references/fagfellesvar.md"
+      ]
     }
   ]
 }

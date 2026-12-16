@@ -366,6 +366,15 @@
         "references/sluttkontroll.md",
         "references/oppgaveforstaelse.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Veilederen har bedt meg både presisere utvalget og endre figuren. Jeg har bare et forslag. Lag en revisjonslogg.",
+      "check": "Gi hver del et punkt og koble begge til det som faktisk kan sjekkes. Hold nye tekststeder og status åpne til revisjonen finnes.",
+      "references": [
+        "references/fagfellesvar.md"
+      ]
     }
   ],
   "selection": [
@@ -529,6 +538,13 @@
       "references": [
         "references/sluttkontroll.md",
         "references/oppgaveforstaelse.md"
+      ]
+    },
+    {
+      "prompt": "Write a point-by-point response to two reviewers who disagree about a new analysis.",
+      "expect": "academic-skill",
+      "references": [
+        "references/fagfellesvar.md"
       ]
     }
   ],
