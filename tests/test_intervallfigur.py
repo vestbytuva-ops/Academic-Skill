@@ -22,6 +22,10 @@ class IntervalFigure(unittest.TestCase):
         self.source = SKILL / "assets/intervallfigur.json"
         self.data = plot.read_json(self.source, parse_float=Decimal)
 
+    def test_readme_preview_matches_the_bundled_plan(self):
+        preview = SKILL.parents[1] / "assets/readme/intervallfigur.svg"
+        self.assertEqual(ET.canonicalize(from_file=preview), ET.canonicalize(plot.render(self.data)))
+
     def test_endpoints_and_estimate_share_the_labeled_scale(self):
         svg = ET.fromstring(plot.render(self.data))
         axis = svg.find(".//*[@id='axis']")

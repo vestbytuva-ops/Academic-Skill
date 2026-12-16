@@ -79,6 +79,14 @@ The preview uses the bundled [PowerPoint plan](skills/academic-skill/assets/fagp
 
 The same [skill entry](skills/academic-skill/SKILL.md) reads the references for each task. The [client guide](docs/Compatibility.md) lists file-export requirements and options for text-only clients.
 
+## From estimates to a figure
+
+> Plot the differences between groups in an editable figure. Include the interval bounds and a short text alternative.
+
+[![Fictional reading score differences. The largest estimate is 1.8 points at eight weeks with a 95% confidence interval from 0.9 to 3.4.](assets/readme/intervallfigur.svg)](assets/readme/intervallfigur.svg)
+
+This Norwegian example uses [fictional estimates and interval bounds](skills/academic-skill/assets/intervallfigur.json). Set `language` to `en` and supply English labels for an English plot. [Build and check an editable SVG](skills/academic-skill/references/forskningsfigurer.md)
+
 ## Build and validate
 
 From a source checkout with Python 3.10 or newer:

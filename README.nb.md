@@ -79,6 +79,14 @@ Forhåndsvisningen viser den medfølgende [PowerPoint-planen](skills/academic-sk
 
 Den samme [skill-filen](skills/academic-skill/SKILL.md) finner veiledningen for oppgaven. Se [klientoversikten](docs/Compatibility.md) for avhengigheter ved filleveranser og muligheter i klienter med teksttilgang.
 
+## Fra estimater til figur
+
+> Lag en redigerbar figur av forskjellen mellom gruppene. Vis intervallgrensene og skriv en kort alternativ tekst.
+
+[![Fiktive forskjeller i leseskår. Størst forskjell etter åtte uker, 1,8 poeng med 95 % konfidensintervall fra 0,9 til 3,4.](assets/readme/intervallfigur.svg)](assets/readme/intervallfigur.svg)
+
+Figuren bruker [fiktive estimater og intervallgrenser](skills/academic-skill/assets/intervallfigur.json). Du kan redigere tekst og grafikk i SVG-filen. [Slik lager og kontrollerer du figuren](skills/academic-skill/references/forskningsfigurer.md)
+
 ## Bygg og test
 
 Fra en lokal kopi med Python 3.10 eller nyere:
