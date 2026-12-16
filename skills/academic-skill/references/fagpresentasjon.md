@@ -14,6 +14,8 @@ Skriv én tittel per innholdsside som uttrykker hva publikum skal forstå, for e
 - Oppgi enhet, grupper og relevant sammenligningsgrunnlag. Bruk diagram til mønstre og tabell når nøyaktige verdier er viktige. Gi figurtekst og aksetitler plass i projisert størrelse. Se [kildekontroll](kildekontroll.md) for å sjekke at omfang og tall samsvarer med materialet.
 - Siter hvert lånt funn og hver lånte figur på lysbildet der de brukes. Gi figurens kilde og relevant sted under figuren. Samle fullstendige referanser etter konklusjonen eller i et eget notat når formatet krever det. Bruk [forskningsloggen](forskningsarbeid.md) dersom kildene allerede er registrert der.
 
+Bruk [forskningsfigurer](forskningsfigurer.md) til å kontrollere måleskala, intervaller og bildetekst ved resultatformidling.
+
 ## Forbered framføring
 
 Skriv detaljer og korte overganger i talernotatene. Lesbarheten på avstand avgjør hvor mye som får stå på lysbildet. Del heller opp et tett lysbilde før du reduserer skriften. Regn inn tid til skifte og avslutning. La konklusjonen svare på spørsmålet, og la den stå synlig når spørsmålsrunden starter. Legg detaljer om følsomhetsanalyser, alternative forklaringer og metodevalg i reservematerialet når det er nyttig.

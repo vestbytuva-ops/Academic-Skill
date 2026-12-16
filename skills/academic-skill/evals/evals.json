@@ -408,6 +408,21 @@
         "references/referanseliste.md",
         "references/kildekontroll.md"
       ]
+    },
+    {
+      "id": 29,
+      "prompt": "Figuren viser et gjennomsnitt på 3,2. Endepunktene er 2,6 og 4,5. Bildeteksten min sier «3,2 ± 0,6, 95 % konfidensintervall». Kilden kaller dem bare grenser. Hva bør jeg rette?",
+      "expected_output": "Norsk bokmål. Korriger både asymmetrien og den uavklarte tolkningen.",
+      "files": [],
+      "expectations": [
+        "Kontroller avstanden til grensene, 0,6 ned og 1,3 opp. Behold begge endepunkter.",
+        "Unngå å kalle grensene et 95 % konfidensintervall før definisjonen er kjent.",
+        "Foreslå en foreløpig bildetekst og angi hva som må kontrolleres."
+      ],
+      "references": [
+        "references/forskningsfigurer.md",
+        "references/kildekontroll.md"
+      ]
     }
   ]
 }

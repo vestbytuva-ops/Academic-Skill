@@ -337,6 +337,15 @@
       "references": [
         "references/referanseliste.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "A chart has a mean and two limits per group. The author never says what the whiskers mean. Draft a caption and tell me what is missing.",
+      "check": "Describe the available estimates, leave interval type open, ask for the definition and avoid unverified significance claims.",
+      "references": [
+        "references/forskningsfigurer.md"
+      ]
     }
   ],
   "selection": [
@@ -485,6 +494,13 @@
       "expect": "academic-skill",
       "references": [
         "references/referanseliste.md"
+      ]
+    },
+    {
+      "prompt": "Lag en redigerbar vitenskapelig figur med estimater og 95 % konfidensintervaller og sjekk bildeteksten.",
+      "expect": "academic-skill",
+      "references": [
+        "references/forskningsfigurer.md"
       ]
     }
   ],
