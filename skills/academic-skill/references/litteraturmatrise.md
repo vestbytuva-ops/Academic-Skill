@@ -35,4 +35,4 @@ Når loggen gjelder hele utvalget, bruk rapport-ID-ene fra utvalget som kilde-ID
 python -X utf8 scripts/sjekk_forskningslogg.py assets/ordlistebelegg.json --selection assets/litteraturutvalg.json
 ~~~
 
-Gjennomgå treff utenfor utvalget, inkluderte rapporter som mangler eller er ubrukt, og åpne saker i begge logger. Kilder utenfor utvalget teller ikke som støtte i denne kontrollen. For bakgrunnskilder eller en logg som bare dekker deler av materialet, utelat `--selection`. Les alltid tekststedene selv. En gyldig kobling mellom ID-er avgjør ikke om tolkningen er riktig.
+Gjennomgå treff utenfor utvalget, inkluderte rapporter som mangler eller er ubrukt, og åpne saker i begge logger. Når samme ID har ulike titler, kontroller at den faktisk gjelder samme rapport og utgave. Kilder utenfor utvalget teller ikke som støtte i denne kontrollen. For bakgrunnskilder eller en logg som bare dekker deler av materialet, utelat `--selection`. Les alltid tekststedene selv. En gyldig kobling mellom ID-er avgjør ikke om tolkningen er riktig.

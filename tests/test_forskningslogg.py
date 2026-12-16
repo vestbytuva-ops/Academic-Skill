@@ -1,6 +1,7 @@
 """Exercise the research ledger with traceable and unresolved claims."""
 
 from unittest.mock import patch
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import json
@@ -40,6 +41,27 @@ class ResearchLedger(unittest.TestCase):
         self.assertIn("B2: source outside included reports", items)
         self.assertIn("A1: included report missing from ledger", items)
         self.assertIn("bruk1: no recorded support from a full text or excerpt", items)
+
+    def test_title_conflict_is_visible_even_when_report_ids_match(self):
+        data = ledger.read_json(SKILL / "assets/ordlistebelegg.json")
+        selection = ledger.read_json(SKILL / "assets/litteraturutvalg.json")
+        data["sources"][0]["title"] = "ORDLISTE   i første semester"
+        self.assertEqual(ledger.audit(data, selection)[2], [])
+        data["sources"][0]["title"] = "Unrelated report from another review"
+        self.assertIn("A1: report title differs between logs", ledger.audit(data, selection)[2])
+
+    def test_cli_rejects_null_instead_of_skipping_requested_selection(self):
+        with TemporaryDirectory() as directory:
+            selection = Path(directory) / "selection.json"
+            selection.write_text("null", encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-B", str(SKILL / "scripts/sjekk_forskningslogg.py"),
+                 str(SKILL / "assets/forskningslogg.json"), "--selection", str(selection)],
+                capture_output=True, encoding="utf-8",
+            )
+            self.assertEqual(result.returncode, 2)
+            self.assertIn("Selection: expected a JSON object", result.stderr)
+            self.assertEqual(result.stdout, "")
 
     def test_incomplete_selection_and_unused_sources_need_review(self):
         data = ledger.read_json(SKILL / "assets/ordlistebelegg.json")

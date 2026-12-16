@@ -12,15 +12,20 @@ ASSESSMENTS = ("supports", "limits", "contradicts", "pending")
 READABLE = ("full-text", "excerpt")
 
 
+def comparison_title(item, key):
+    return " ".join(text(item, "title", key).split()).casefold()
+
+
 def audit(data, selection=None):
     """Return recorded sources, claims and review items. Read no external files."""
     log = record(data, "Ledger")
     text(log, "question", "Ledger")
     sources = {}
+    titles = {}
     for raw in entries(log, "sources", "Ledger"):
         source = record(raw, "Source")
         key = unique_id(source, sources, "Source")
-        text(source, "title", key)
+        titles[key] = comparison_title(source, key)
         text(source, "locator", key)
         access = text(source, "access", key)
         if access not in ACCESS:
@@ -33,6 +38,10 @@ def audit(data, selection=None):
         result = sjekk_litteraturutvalg.audit(selection)
         review.extend(result["review"])
         allowed = {key for ids in result["reports_by_study"].values() for key in ids}
+        for row in selection["records"]:
+            key = row["id"].strip()
+            if key in allowed and key in titles and titles[key] != comparison_title(row, key):
+                review.append(f"{key}: report title differs between logs")
         for key in sorted(sources.keys() - allowed):
             review.append(f"{key}: source outside included reports")
         for key in sorted(allowed - sources.keys()):
@@ -77,7 +86,7 @@ def main():
     parser.add_argument("--selection", type=Path, help="Check the ledger against a full literature selection log")
     args = parser.parse_args()
     try:
-        selection = read_json(args.selection) if args.selection else None
+        selection = record(read_json(args.selection), "Selection") if args.selection else None
         source_count, claim_count, review = audit(read_json(args.ledger), selection)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
