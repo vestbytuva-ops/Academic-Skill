@@ -19,6 +19,8 @@ Sammenlign utvalg, design, målemetode og funn. Undersøk om forskjeller i delta
 
 Ved større sammenligninger, velg noen få delspørsmål som avgjør svaret. Lag ved behov en liten tabell med én rad per studie og én kolonne per delspørsmål. Fyll inn funnet og tekststedet som støtter det. Skill mellom et målt nullresultat, et utfall som ikke ble undersøkt og en opplysning som mangler i utdraget. La kunnskapshullene følge med i konklusjonen når de påvirker svaret.
 
+Bruk [litteraturmatrisen](litteraturmatrise.md) når oppgaven krever en samlet syntese av flere studier.
+
 Sjekk om flere treff beskriver samme studie. Et forhåndsmanus og en publisert artikkel om de samme deltakerne teller som én studie. Hvis et resultat er endret, oppgi hva hver versjon faktisk sier og hvor. Til et sitat eller et tall bruker du sidetallet fra utgaven du leste. Angi hva som må kontrolleres dersom bare den ene versjonen er tilgjengelig.
 
 ## Planlegg studie eller analyse

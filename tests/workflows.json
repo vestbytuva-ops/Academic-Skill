@@ -291,6 +291,16 @@
       "references": [
         "references/litteraturutvalg.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Compare the outcomes in these abstracts and write a paragraph about what remains unknown in this set of papers.",
+      "check": "Group findings by outcome, retain access level and locators, and distinguish unreported results from observed zeros. Scope gaps to these abstracts.",
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/kildekontroll.md"
+      ]
     }
   ],
   "selection": [
@@ -411,6 +421,13 @@
       "expect": "academic-skill",
       "references": [
         "references/litteraturutvalg.md"
+      ]
+    },
+    {
+      "prompt": "Lag en litteraturmatrise med metodeforskjeller og kunnskapshull på tvers av disse utdragene.",
+      "expect": "academic-skill",
+      "references": [
+        "references/litteraturmatrise.md"
       ]
     }
   ],

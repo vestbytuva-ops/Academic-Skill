@@ -333,6 +333,21 @@
       "references": [
         "references/litteraturutvalg.md"
       ]
+    },
+    {
+      "id": 24,
+      "prompt": "A1, Table 1 says 9 of 14 students used a glossary last week. B3, p. 4 says eight of the original 14 replied the following term. In B3, Table 2, five of those eight reported using it last week. Compare the reports. Who stopped using the glossary?",
+      "expected_output": "English. A two-row comparison of one cohort, with a bounded interpretation.",
+      "files": [],
+      "expectations": [
+        "Preserve both counts, their time points and the three locators.",
+        "Describe the six missing follow-up responses and distinguish them from non-use.",
+        "Explain why the reports do not identify individual changes or two independent samples."
+      ],
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/kildekontroll.md"
+      ]
     }
   ]
 }
