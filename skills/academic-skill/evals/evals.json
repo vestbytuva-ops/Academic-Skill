@@ -379,6 +379,20 @@
       "references": [
         "references/kvantitativ-analyse.md"
       ]
+    },
+    {
+      "id": 27,
+      "prompt": "P1, linje 4: «Eg slo opp med ein gong for å halde tråden.» P2, linje 8: «Eg venta med å slå opp for å halde tråden.» Kod utsegna og prøv temaet «alle bør slå opp straks» mot materialet.",
+      "expected_output": "Nynorsk. Spor to kodar til utsegnene og prøv ei smalare tolking.",
+      "files": [],
+      "expectations": [
+        "Hald sitata, stadene og dei to deltakarane frå kvarandre.",
+        "Vis at omsynet er felles, medan handlingane er ulike. P2 utfordrar det føreslegne temaet.",
+        "Unngå ei allmenn tilråding om oppslag og påstandar om oppnådd læring."
+      ],
+      "references": [
+        "references/kvalitativ-analyse.md"
+      ]
     }
   ]
 }

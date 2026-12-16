@@ -34,6 +34,7 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Litteratursøk og utvalg | Søkestrategi, systematisk oversikt, screening, dubletter eller antall til et PRISMA-diagram | [Litteratursøk og utvalg](references/litteraturutvalg.md) |
 | Litteraturmatrise | Sammenligne flere studier, syntetisere motstridende funn eller avgrense kunnskapshull | [Litteraturmatrise](references/litteraturmatrise.md) |
 | Kvantitativ analyse | Undersøke rådata, manglende målinger, statistikk, forskjeller, usikkerhet eller valg av test | [Kvantitativ analyse](references/kvantitativ-analyse.md) |
+| Kvalitativ analyse | Intervjuguide, koding av utdrag, kodebok, temautvikling eller moteksempler i intervjumateriale | [Kvalitativ analyse](references/kvalitativ-analyse.md) |
 | LaTeX-manuskript | Redigere, kompilere eller feilsøke et LaTeX-prosjekt med referanser, tabeller eller figurer | [LaTeX-manuskript](references/latex-manuskript.md) |
 | Læringsveiledning | Forstå et begrep, prøve et grep selv eller få et hint | [Læringsveiledning](references/laering-og-eksamen.md) |
 | Eksamensøving | Eksamensøving, øvingskort eller quiz. Still ett spørsmål om gangen i en muntlig prøve. | [Eksamensøving](references/laering-og-eksamen.md) |

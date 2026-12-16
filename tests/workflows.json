@@ -310,6 +310,24 @@
       "references": [
         "references/kvantitativ-analyse.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Lag en kort intervjuguide om lesestrategier uten å forutsette at studentene bruker ordliste.",
+      "check": "Start med en konkret situasjon, følg opp hva som skjedde og gi plass til andre strategier. Ikke forutsett samtykke eller innsamlede data.",
+      "references": [
+        "references/kvalitativ-analyse.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Use reflexive thematic analysis on these excerpts. Show how you moved from a passage to a code and a theme, then try to challenge it.",
+      "check": "Keep locators and participant voices distinct. Discuss a contrary case and the analyst’s assumptions. Do not invent a second coder or agreement statistic.",
+      "references": [
+        "references/kvalitativ-analyse.md"
+      ]
     }
   ],
   "selection": [
@@ -444,6 +462,13 @@
       "expect": "academic-skill",
       "references": [
         "references/kvantitativ-analyse.md"
+      ]
+    },
+    {
+      "prompt": "Kan du kode to avidentifiserte intervjuer og finne et utsagn som utfordrer temaet?",
+      "expect": "academic-skill",
+      "references": [
+        "references/kvalitativ-analyse.md"
       ]
     }
   ],
