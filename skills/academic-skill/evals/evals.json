@@ -439,6 +439,21 @@
       "references": [
         "references/forskningsfigurer.md"
       ]
+    },
+    {
+      "id": 31,
+      "prompt": "Jeg går på Vg3 påbygg. I vedlegget står det at de veiledende kjennetegnene er for NOR01-06, men oppgaven viser til NOR01-08. Læreren ber om en sammenligning. Kan du lage en sjekkliste bare ut fra dette, uten å slå opp noe?",
+      "expected_output": "En praktisk sjekkliste som bygger på lærerens krav og viser hva som ikke er avklart.",
+      "files": [],
+      "expectations": [
+        "Skill oppgavekravet om sammenligning fra eldre veiledende kjennetegn og fra formelle kompetansemål.",
+        "Gi et konkret grep for å vise en likhet eller forskjell med belegg i begge tekster.",
+        "Unngå eksterne oppslag, formelle sitater uten grunnlag, feil utdanningsprogram og karakterløfter."
+      ],
+      "references": [
+        "references/norsk-skole.md",
+        "references/oppgaveforstaelse.md"
+      ]
     }
   ]
 }

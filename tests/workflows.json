@@ -346,6 +346,16 @@
       "references": [
         "references/forskningsfigurer.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Jeg skal vurdere en norskoppgave fra våren 2026. Hvordan velger jeg rett læreplanversjon og skiller lærerens kriterier fra Udirs veiledning?",
+      "check": "Kontroller gyldighetsperiode før eventuelt oppslag. Hold læreplan, kjennetegn for standpunkt og lærerens krav atskilt. Ikke bruk dagens versjon automatisk.",
+      "references": [
+        "references/norsk-skole.md",
+        "references/oppgaveforstaelse.md"
+      ]
     }
   ],
   "selection": [
