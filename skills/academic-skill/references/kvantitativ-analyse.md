@@ -1,6 +1,6 @@
 # Kvantitativ analyse
 
-Bruk denne veiledningen for tall fra undersøkelser, forsøk og observasjoner. Ta utgangspunkt i spørsmålet og hva én rad betyr. Ved bestilling av en tabell eller figur fra ferdig beregnede tall, gå til [datarapporter](datarapporter.md).
+Bruk denne veiledningen for tall fra undersøkelser, forsøk og observasjoner. Ta utgangspunkt i spørsmålet og hva én rad betyr. Bruk [datarapporter](datarapporter.md) for ferdige tabeller i Office og [forskningsfigurer](forskningsfigurer.md) for å vise estimater med intervaller.
 
 ## Før du regner
 
@@ -14,22 +14,22 @@ Bruk denne veiledningen for tall fra undersøkelser, forsøk og observasjoner. T
 | Spørsmål | Første beregning | Hva kan endre analysen? |
 | --- | --- | --- |
 | Hvor mange valgte A? | Antall og andel med oppgitt nevner. Vis ubesvarte for seg. | Flervalg, utvalgsvekter og hvem som faktisk fikk spørsmålet. |
-| Hva er en typisk verdi? | Vis fordelingen. Bruk for eksempel median og kvartiler ved skjevhet, gjennomsnitt og standardavvik ved spørsmål om gjennomsnitt. | Ekstremverdier, gulv og tak, skalanivå. |
+| Hva er en typisk verdi? | Vis fordelingen. Bruk for eksempel median og kvartiler ved skjevhet, gjennomsnitt og standardavvik ved spørsmål om gjennomsnitt. | Ekstremverdier, skalanivå og mange svar på laveste eller høyeste mulige verdi. |
 | Hvordan skiller to grupper seg? | Beskriv begge gruppene og beregn en konkret forskjell i opprinnelig enhet. | Uavhengighet, ulik spredning, klynger, hvordan gruppene ble valgt og mulige bakenforliggende forhold. |
 | Hvordan endret de samme personene seg? | Beregn endringen per komplett par og oppsummer endringene. Vis antall gyldige målinger ved hvert tidspunkt i tillegg. | Feilkoblinger, frafall og fordelingen av endringene. |
 | Hvordan henger to størrelser sammen? | Vis et spredningsdiagram eller en krysstabell og undersøk mønsteret. | Ikke-lineær sammenheng, gjentatte målinger, påvirkningsrike punkter og mulige tredjevariabler. |
 
-Velg en eventuell test eller modell etter design, målenivå og spørsmålet som skal besvares. For to uavhengige gruppemiddel kan Welchs t-test være aktuell. For par er det differansene som analyseres i en paret t-test. Begrunn om tilnærmingen passer utvalget og fordelingen. En normalitetstest alene avgjør ikke metodevalget. For mange sammenligninger, oppgi hvilke som var planlagt og hvordan risikoen for tilfeldige utslag håndteres.
+Velg en eventuell test eller modell etter design, målenivå og spørsmålet som skal besvares. Welchs t-test kan være aktuell når du sammenligner gjennomsnittet i to uavhengige grupper. For par er det differansene som analyseres i en paret t-test. Begrunn om tilnærmingen passer utvalget og fordelingen. En normalitetstest alene avgjør ikke metodevalget. Ved mange sammenligninger, oppgi hvilke som var planlagt og hvordan du håndterer risikoen for tilfeldige utslag.
 
 ## Fra beregning til påstand
 
-Rapporter antall, estimat, enhet og retning. Ved statistisk slutning, angi usikkerhet med metode og nivå, antakelser og eventuelt teststørrelse, frihetsgrader og p-verdi. Forklar den praktiske betydningen. Et bredt intervall som rommer både null og en vesentlig forskjell gir ingen sikker konklusjon om fravær av effekt. Skill prosentpoeng fra relativ endring. Fra 20 % til 25 % er fem prosentpoeng eller 25 % relativ økning.
+Rapporter antall, estimat, enhet og retning. Ved statistisk slutning, angi usikkerhet med metode og nivå, antakelser og eventuelt teststørrelse, frihetsgrader og p-verdi. Forklar den praktiske betydningen. Hvis intervallet for en differanse rommer både null og en vesentlig forskjell, kan du ikke konkludere med at effekten er fraværende. Skill prosentpoeng fra relativ endring. Fra 20 % til 25 % er fem prosentpoeng eller 25 % relativ økning.
 
 Kontroller minst ett tall mot rågrunnlaget og bruk samme utvalg i tekst, tabell og figur når de beskriver samme resultat. Oppgi hvilke analyser som faktisk er kjørt. Ved manglende data eller verktøy, lever det som kan regnes ut og en presis plan for resten. Bruk [kildekontroll](kildekontroll.md) ved vurdering av årsakspåstander og [forskningsarbeid](forskningsarbeid.md) for å dokumentere avvik fra planen.
 
 ## Oppsummer en CSV lokalt
 
-[Analyseverktøyet](../scripts/beskriv_data.py) trenger Python 3.10 eller nyere. Det leser bare den valgte UTF-8-filen og skriver JSON til skjermen. Bruk én rad per enhet i [øvingsdataene](../assets/maalinger.csv). Kolonnene `før` og `etter` er fiktive poengsummer.
+[Analyseverktøyet](../scripts/beskriv_data.py) trenger Python 3.10 eller nyere. Det leser bare den valgte UTF-8-filen og skriver JSON til skjermen. [Øvingsdataene](../assets/maalinger.csv) har én rad per enhet. Kolonnene `før` og `etter` er fiktive poengsummer.
 
 ~~~sh
 python -X utf8 scripts/beskriv_data.py assets/maalinger.csv --delimiter semicolon --decimal , --columns før etter

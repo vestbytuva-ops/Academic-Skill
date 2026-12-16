@@ -12,13 +12,13 @@ Bruk dette når forfatteren har mottatt kommentarer og vil prioritere endringer,
 
 ## Fiktivt eksempel
 
-En fagfelle ber om å «oppgi antall ved oppfølging og vise hvem som sluttet å bruke ordlisten». I [eksempelutdragene](litteraturmatrise.md) står det at åtte av de opprinnelige 14 svarte. Individuelle svarpar er ikke tilgjengelige. Forfatteren har delt et forslag til endring, men ingen revidert manusfil.
+En fagfelle ber om å «oppgi antall ved oppfølging og vise hvor mange som sluttet å bruke ordlisten». I [eksempelutdragene](litteraturmatrise.md) står det at åtte av de opprinnelige 14 svarte. Individuelle svarpar er ikke tilgjengelige. Forfatteren har delt et forslag til endring, men ingen revidert manusfil.
 
 | ID | Delspørsmål | Grunnlag | Beslutning og kontroll |
 | --- | --- | --- | --- |
 | R1.2a | Antall ved oppfølging | B3, metode s. 4 | Foreslå å oppgi 8 av 14 i resultatdelen. Kontroller plasseringen når revisjonen foreligger. |
-| R1.2b | Hvem endret bruk? | A1 og B3 gir bare samletall | Forklar hvorfor individuelle endringer ikke kan utledes. Foreslå å beskrive begrensningen i drøftingen. |
+| R1.2b | Hvor mange sluttet? | A1 og B3 gir bare samletall | Forklar hvorfor individuelle endringer ikke kan utledes. Foreslå å beskrive begrensningen i drøftingen. |
 
-**Brevutkast før revisjon.** «Ved oppfølgingen svarte åtte av de opprinnelige 14 studentene. Vi foreslår å presisere dette i resultatdelen. Vi har bare tilgang til samlede svarfordelinger og kan derfor ikke fastslå hvilke studenter som endret bruk.»
+**Brevutkast før revisjon.** «Ved oppfølgingen svarte åtte av de opprinnelige 14 studentene. Vi foreslår å presisere dette i resultatdelen. Vi har bare tilgang til samlede svarfordelinger og kan derfor ikke fastslå hvor mange som sluttet å bruke ordlisten.»
 
 Sammenhold brevet med den ferdige revisjonen. Kontroller hvert punkt mot faktisk avsnitt, tabell eller figur i den nye versjonen. Bruk nye side- og linjenumre bare når du har dem. Lever oversikten over åpne punkter til forfatteren separat fra brevet. Avslutt med [sluttkontroll](sluttkontroll.md) når en full revisjon er bestilt.

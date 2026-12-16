@@ -1,22 +1,22 @@
 # Litteratursøk og utvalg
 
-Start med det brukeren trenger. Ved et søkeforslag leverer du søkestrenger og en måte å prøve dem på. Ved en utdelt bunke artikler avgrenser du gjennomgangen til materialet. Bruk [kildekontroll](kildekontroll.md) for enkeltpåstander og [forskningsarbeid](forskningsarbeid.md) for manuset og koblingen til forskningsloggen.
+Start med det brukeren trenger. Ved et søkeforslag leverer du søkestrenger og en måte å prøve dem på. Har brukeren valgt artiklene selv, avgrenser du gjennomgangen til disse. Bruk [kildekontroll](kildekontroll.md) for enkeltpåstander og [forskningsarbeid](forskningsarbeid.md) for manuset og koblingen til forskningsloggen.
 
 ## Fra spørsmål til søk
 
 1. Skriv ned hvem eller hva spørsmålet gjelder, konteksten og hva en studie må ha undersøkt for å gi svar. Fastsett inklusjonskriterier, grunner for utelatelse og hvordan grensetilfeller skal avgjøres. Dater endringer og vurder berørte treff på nytt.
 2. Lag ett sett med synonymer per begrep. Kombiner synonymer med `OR` og begreper med `AND`. Tilpass emneord, søkefelt, fraser og trunkering til hver database. Prøv en bredere variant hvis et utfall eller filter kan skjule relevante treff.
 3. Skill et forslag fra et utført søk. For hvert faktisk søk registrerer du database og plattform, dato, nøyaktig streng, filtre, antall treff og eksporterte poster. Et planlagt søk har ukjent antall treff. Ved oppdatering beholder du tidligere søk og registrerer den nye eksporten for seg.
-4. Kontroller om kjente relevante arbeider finnes i eksporten når du har slike eksempler. Undersøk avvik, avkortede eksporter og doble sider før du teller. Registrer eventuell kjedesøking fra litteraturlister eller siterende arbeider med eget opphav.
+4. Kontroller om kjente relevante arbeider finnes i eksporten når du har slike eksempler. Sjekk om deler av resultatlista er eksportert to ganger eller mangler. Når du finner nye artikler via referanser eller siteringer, registrer hvilken artikkel du startet med.
 
-**Eksempel på et uprøvd søk.** For spørsmålet om hvordan studenter bruker ordlister i fagtekster, prøv `("word list" OR glossary OR ordliste) AND (student OR undergraduate)`. Sjekk om flertallsformer og lokale faguttrykk gir andre treff. Et snevert krav om «læringsutbytte» kan miste studier om bruk alene.
+**Eksempel på et uprøvd søk.** For spørsmålet om hvordan studenter bruker ordlister i fagtekster, prøv `("word list" OR glossary OR ordliste) AND (student OR undergraduate)`. Sjekk om flertallsformer og lokale faguttrykk gir andre treff. Hvis du også krever ordet «læringsutbytte», kan du gå glipp av studier om bruk alene.
 
 ## Følg treffet til riktig studie
 
 - Gi hver eksporterte post en stabil ID og behold kilde og originalpost. Kontroller mulige dubletter mot identifikator, tittel, forfattere, år og utgave. Koble en bekreftet dublett til den beholdte posten. Lik tittel alene er utilstrekkelig.
 - Vurder tittel og sammendrag mot kriteriene. Ved tvil går treffet videre til fulltekst eller står åpent. Skill en rapport du ennå leter etter fra en du har forsøkt å hente uten å lykkes.
-- For hver fulltekst som utelates, noter én primær grunn og hvor den framgår. Ved uenighet, vis vurderingene og hva som avgjør saken. Oppgi hvem som faktisk vurderte materialet. Gjentatt lesing av samme agent er ikke uavhengig dobbeltvurdering.
-- Samle flere rapporter om samme deltakere under samme studie-ID når sammenhengen er dokumentert. Behold rapportenes egne ID-er. Sjekk også om én rapport inneholder flere selvstendige studier. La tvil om overlapp stå synlig.
+- For hver fulltekst som utelates, noter én primær grunn og hvor den framgår. Ved uenighet, vis vurderingene og hva som avgjør saken. Oppgi hvem som faktisk vurderte materialet. To gjennomlesinger med samme agent teller ikke som uavhengig dobbeltvurdering.
+- Bruk felles studie-ID for rapporter fra samme undersøkelse når sammenhengen er dokumentert. Deltakeroverlapp alene kan også skyldes at flere studier bygger på samme datasett. Behold rapportenes egne ID-er. Sjekk også om én rapport inneholder flere selvstendige studier. La tvil om overlapp stå synlig.
 - Vis antall per trinn, uavklarte treff og eventuelle hull i eksporten. For en systematisk oversikt, bruk riktig [PRISMA-flytdiagram](https://www.prisma-statement.org/prisma-2020-flow-diagram) når oppgaven krever det. En oversikt over tellingene alene dokumenterer verken fullstendig dekning eller kvalitet.
 
 ## Start fra en Zotero-eksport
@@ -37,7 +37,7 @@ Se etter manglende poster i `export_gaps` før du begynner. Ved avbrutt eksport,
 
 ## Kontroller tellingene lokalt
 
-Bruk [øvingsloggen](../assets/litteraturutvalg.json) som mal for et gjennomført søk. Arbeid på en kopi utenfor skillmappen. Før `question` og `criteria` som tekst. Hvert søk trenger en unik `id`, `database`, `date` (ÅÅÅÅ-MM-DD), `query`, `filters` og det opprinnelige antallet `hits`. Før én rad per eksporterte treff i `records` med unik `id`, søkets ID i `search`, `title` og én `status`. Bruk korte ID-er som `A1` og `kurs1`.
+Bruk [øvingsloggen](../assets/litteraturutvalg.json) som mal for et gjennomført søk. Arbeid på en kopi utenfor skillmappen. Før `question` og `criteria` som tekst. Hvert søk trenger en unik `id`, `database`, `date` (ÅÅÅÅ-MM-DD), `query`, `filters` og det opprinnelige antallet `hits`. Registrer hvert eksporterte treff på en egen rad i `records` med unik `id`, søkets ID i `search`, `title` og én `status`. Start ID-er med en bokstav fra A til Z eller et siffer. Du kan også bruke små bokstaver, punktum, bindestrek og understrek etter første tegn, som i `A.1` og `kurs1`.
 
 | Status | Hva som er gjort | Andre felt |
 | --- | --- | --- |
@@ -56,6 +56,6 @@ Kjør [utvalgskontrollen](../scripts/sjekk_litteraturutvalg.py) fra skillmappen 
 python -X utf8 scripts/sjekk_litteraturutvalg.py assets/litteraturutvalg.json
 ~~~
 
-Les `review` før du bruker tallene i `flow`. Kode 0 betyr at tellingen går opp, 1 viser åpne saker eller manglende eksporterte treff og 2 betyr ugyldig logg. `not_retrieved` vises også når tellingen går opp. Skriptet leser bare loggen. Det kan ikke bekrefte identitet, kontrollere vurderingene eller fylle ut hele PRISMA-skjemaet.
+Les `review` før du bruker tallene i `flow`. Kode 0 betyr at tellingen går opp, 1 viser åpne saker eller treff som mangler i eksporten og 2 betyr ugyldig logg. `not_retrieved` vises også når tellingen går opp. Skriptet forutsetter én rapport per treff som går videre til fulltekst. Hvis et treff viser til flere rapporter, må du avstemme dem separat. Skriptet leser bare loggen. Det kan ikke bekrefte identitet, kontrollere vurderingene eller fylle ut hele PRISMA-skjemaet.
 
-Med eller uten Python, avstem hver overgang. I eksemplet gjenstår seks av sju treff etter én dublett. To utgår på tittel. Av fire rapporter forsøkt hentet mangler én. Tre fulltekster vurderes og én utelates. De to inkluderte rapportene gjelder samme studie. Bruk `reports_by_study` som utgangspunkt for sammenligningen.
+Med eller uten Python, avstem hver overgang. I eksemplet gjenstår seks av sju treff etter én dublett. To utgår på tittel. Fire rapporter søkes opp i fulltekst. Én er utilgjengelig. Tre fulltekster vurderes og én utelates. De to inkluderte rapportene gjelder samme studie. Bruk `reports_by_study` som utgangspunkt for sammenligningen.
