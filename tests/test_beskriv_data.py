@@ -78,6 +78,20 @@ class DescriptiveStatistics(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Line 2"):
             stats.describe(io.StringIO("x\n2.3\n"), ["x"], decimal=",")
 
+    def test_json_export_does_not_collapse_distinct_large_observations(self):
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "data.csv"
+            for raw in ("9007199254740993", "1.123456789123456789", "1e-323"):
+                path.write_text(f"x\n{raw}\n9007199254740992\n", encoding="utf-8")
+                result = run_cli(path, "--columns", "x")
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("precision", result.stderr)
+                self.assertEqual(result.stdout, "")
+            path.write_text("x\n999999999999998\n999999999999999\n", encoding="utf-8")
+            result = run_cli(path, "--columns", "x")
+            summary = json.loads(result.stdout)["columns"]["x"]
+            self.assertEqual(summary["max"] - summary["min"], 1)
+
     def test_malformed_measurements_do_not_leak_cell_contents(self):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "data.csv"

@@ -22,9 +22,12 @@ def measurement(raw, decimal, context):
         number = Decimal(value)
     except InvalidOperation:
         raise ValueError(f"{context}: invalid number") from None
-    if not math.isfinite(float(number)) or (number and not float(number)):
-        raise ValueError(f"{context}: number outside supported range")
-    return number
+    # JSON consumers typically read numbers as doubles. Distinct measurements
+    # must not collapse to identical extrema while the sample SD remains nonzero.
+    approximate = float(number)
+    if not math.isfinite(approximate) or Decimal(format(approximate, ".15g")) != number:
+        raise ValueError(f"{context}: cannot preserve precision. Rescale or use at most 15 significant digits.")
+    return number if number else Decimal(0)
 
 
 def summarize(values):

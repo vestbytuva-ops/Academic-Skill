@@ -38,7 +38,7 @@ python -X utf8 scripts/beskriv_data.py assets/maalinger.csv --delimiter semicolo
 
 I første kjøring er gjennomsnittene 4 og 3 poeng. Utvalgene er ulike selv om begge har fem svar. I den andre kjøringen har fire enheter begge målingene. Endringene er +1, 0, +2 og −1 poeng. Gjennomsnittet av endringene i `pairs.after_minus_before` er +0,5 poeng. Én enhet har bare førmåling og én har bare ettermåling. Uten Python kan du føre den samme kontrollen i en tabell med én differanse per komplett par.
 
-- Standardformatet bruker komma mellom kolonnene og punktum i desimaltall. Velg `--delimiter tab` ved tabulator. Bruk ingen tusenskilletegn. Kontroller formatet mot en kjent verdi før du tolker resultatene.
+- Standardformatet bruker komma mellom kolonnene og punktum i desimaltall. Velg `--delimiter tab` ved tabulator. Utelat tusenskilletegn og bruk høyst 15 signifikante sifre for tall som skal gjengis i JSON. Ved behov for høyere presisjon, behold originalmålingene og bruk et egnet analyseverktøy. Kontroller formatet mot en kjent verdi før du tolker resultatene.
 - Tomme felt regnes som manglende. Oppgi andre koder eksplisitt, for eksempel `--missing NA --missing -99` når kodeboken sier det. En rad uten tegn hoppes over. En rad med tomme felt og skilletegn teller med.
 - `--id` sjekker at hver rad har en unik ID. `--paired` krever dette og to målekolonner i riktig rekkefølge. Kontroller selv at målingene tilhører samme enhet. Data med én rad per tidspunkt må først kobles med en kontrollert nøkkel.
 - Legg til `--by gruppe` for separate oppsummeringer. Grupper uten etikett vises under `null`. Bruk bare gruppenavn som kan vises. ID-kolonnen skrives ikke ut. Vurder delingsrisiko også ved aggregerte tall.
