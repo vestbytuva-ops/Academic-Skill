@@ -1,4 +1,4 @@
-"""Check CSL JSON reference IDs and flag possible duplicates without network access."""
+"""Check CSL JSON references for duplicates and optionally compare IDs with a Pandoc document."""
 
 import argparse
 from collections import defaultdict
@@ -34,7 +34,56 @@ def reference_id(value, context):
     return value
 
 
-def audit(references):
+def cite_keys(node):
+    """Walk Pandoc inlines and blocks. Plain text, code and email addresses are not citations."""
+    if isinstance(node, list):
+        for child in node:
+            yield from cite_keys(child)
+    elif isinstance(node, dict):
+        if node.get("t") == "Cite":
+            content = node.get("c")
+            if (not isinstance(content, list) or len(content) != 2 or
+                    not isinstance(content[0], list) or not content[0]):
+                raise ValueError("Malformed Pandoc Cite")
+            for citation in content[0]:
+                yield reference_id(record(citation, "Cite").get("citationId"), "Citation")
+        else:
+            for child in node.values():
+                yield from cite_keys(child)
+
+
+def compare_document(document, ids):
+    doc = record(document, "Pandoc document")
+    meta = record(doc.get("meta"), "Pandoc metadata")
+    if not isinstance(doc.get("blocks"), list) or not isinstance(doc.get("pandoc-api-version"), list):
+        raise ValueError("Expected Pandoc JSON before citation processing")
+    if "references" in meta:
+        raise ValueError("Export embedded references to the CSL JSON list before checking a document without them")
+
+    used = defaultdict(list)
+    for name, item in meta.items():
+        if name != "nocite":
+            for key in cite_keys(item):
+                used[key].append(f"meta.{name}")
+    for index, block in enumerate(doc["blocks"], 1):
+        for key in cite_keys(record(block, f"Block {index}")):
+            used[key].append(f"block {index}")
+
+    nocite = set(cite_keys(meta.get("nocite")))
+    missing = {key: positions for key, positions in used.items() if key not in ids}
+    for key in sorted(nocite - {"*"} - ids):
+        missing.setdefault(key, []).append("meta.nocite")
+    unused = set() if "*" in nocite else ids - used.keys() - nocite
+    return {
+        "citation_count": sum(map(len, used.values())),
+        "cited_ids": len(used),
+        "nocite": sorted(nocite),
+        "missing": missing,
+        "unused": sorted(unused),
+    }
+
+
+def audit(references, document=None):
     if not isinstance(references, list):
         raise ValueError("Expected a CSL JSON array")
     ids = defaultdict(list)
@@ -58,15 +107,27 @@ def audit(references):
                 review.append(f"Repeated {label} in entries {', '.join(map(str, occurrences))}")
     if not references:
         review.append("Empty reference list")
-    return {"entries": len(references), "unique_ids": len(ids), "review": review}
+    result = {"entries": len(references), "unique_ids": len(ids), "review": review}
+    if document is not None:
+        comparison = compare_document(document, set(ids))
+        result.update(comparison)
+        if not comparison["citation_count"]:
+            review.append("No citation nodes found. Check input format and document coverage.")
+        if comparison["missing"]:
+            review.append("Citation IDs absent from reference list")
+        if comparison["unused"]:
+            review.append("Reference IDs not used in this document")
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("references", type=Path, help="CSL JSON array, for example from Zotero or Pandoc")
+    parser.add_argument("--document", type=Path, help="Compare IDs with a Pandoc JSON document before citeproc")
     args = parser.parse_args()
     try:
-        result = audit(read_json(args.references))
+        doc = record(read_json(args.document), "Pandoc document") if args.document else None
+        result = audit(read_json(args.references), doc)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))
