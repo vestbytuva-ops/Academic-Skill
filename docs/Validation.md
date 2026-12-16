@@ -1,35 +1,39 @@
-# Validation of Academic Skill 4.0.0
+# Academic Skill validation
 
 ## Reproduce the package checks
 
-From the repository root, install the test dependencies with `python -m pip install -r requirements-dev.txt`, then run:
+From a checkout with Python 3.10 or newer, run the following commands in the repository root.
 
-```sh
+~~~sh
+python -m pip install -r requirements-dev.txt
 python tools/build.py
 python -m unittest discover -s tests
 python tools/build.py --check
-```
+python tools/smoke_install.py
+~~~
 
-The builder and the Norwegian text checker use the Python standard library. The test suite also uses PyYAML for frontmatter and jsonschema for the published root manifest schema. The package tests build a clean fixture so they also work after the release ZIPs have been moved to a sibling directory. Run the build again before comparing on-disk release files with `--check`.
+The last command also needs Git, Node.js and npm. It installs from the local checkout into disposable project and user directories. To exercise the optional conversion test, make Pandoc available on the command line. Without Pandoc, that test is skipped. The remaining bibliography tests use structured documents directly.
 
-On Windows, all 25 tests passed (eight package and routing tests and 17 text-checker tests). The build and final archive comparison passed. In two local prompt trials, a four-minute talk used the 9/14 finding without attributing it to the exercise, and an English proposal retained 40 invitations as a plan and 20% as a target. These were agent trials with visible criteria.
+## 4.8.0 development checks on Linux
 
-| Check | What it establishes |
+| Check | Result and scope |
 | --- | --- |
-| Single entry and routing | The catalog, directory, manifest identities and Codex label identify `academic-skill`. The description fits the 200-character upload limit. Every linked local resource exists in the installed skill. |
-| Source and release boundaries | The source tree outside the build directory contains zero ZIP or skill archives. In Git the test also checks the index, including tracked files under ignored paths. |
-| Upload contents | Both uploads contain exactly the expected source bytes. The skill archive has `academic-skill/SKILL.md`. The plugin has `.claude-plugin/plugin.json` at the root and `skills/academic-skill/SKILL.md`. Entries are checked for nested archives by filename and payload. |
-| Reproducibility | A second build in a clean directory produces the same bytes. A missing reference, stale archive or unexpected package fails validation. |
-| Text checker | The 17 original CLI tests exercise quotations, references, Norwegian and English text, decimal commas, repeated measurements and exit codes. |
+| Build and tests | The Python suite ran on 3.10, 3.12 and 3.13. Each version checked the generated files and both ZIPs against the same source. |
+| One entry | The catalog, plugin identity, skill directory and Codex label agree on `academic-skill`. The description fits the 200-character upload limit. Local links resolve and every Markdown reference is reachable from the entry point. |
+| Package integrity | Both ZIPs match the expected source bytes. A clean rebuild reproduces them. Missing resources, stale artifacts, unexpected packages and nested archives fail validation. The test also checks for archives in Git's index. |
+| Installed research tools | [Package tests](../tests/test_package.py) extract each ZIP and run the importer, selection check, evidence check, reference check, CSV analysis and SVG export from another directory with Python site packages disabled. |
+| Citation conversion | Pandoc 3.1.11.1 read the bundled LaTeX project and BibTeX file. The audit found one citation and one matching entry. The [reference tests](../tests/test_referanser.py) also cover notes, grouped citations, repeated identifiers and intentionally uncited entries. |
+| Numerical checks | The paired example gives +0.5 points across four complete pairs. In a separate local comparison against NumPy 2.3.5, all 6,750 summary fields matched across 250 synthetic tables, including counts and missing values. This comparison is outside the standard suite. |
+| Figure checks | [Geometry tests](../tests/test_intervallfigur.py) compare every estimate and bound to the labelled axis and compare the README preview with the bundled input. Norwegian and English examples were also rendered with Inkscape and visually inspected. |
+| Installation | The pinned skills installer (1.9.0) registered one skill for each of the seven [configured clients](Compatibility.md#install-in-several-cli-clients) at both scopes. The smoke test checks installer output, the returned installation path and the separate Claude Code path. |
+| Codex discovery | Codex CLI 0.172.0-alpha.2 reported one enabled Academic Skill in a project and one in an isolated user installation, each from an extracted skill ZIP. Run `python tools/verify_codex.py PATH` in project scope or add `--scope user` for user scope. |
 
-## Installation trials on Windows
+GitHub runs the [validation workflow](../.github/workflows/validate.yml) on Ubuntu, Windows and macOS. Consult the [runs for the revision under review](https://github.com/vestbytuva-ops/Academic-Skill/actions/workflows/validate.yml) for platform results.
 
-The pinned skills installer (1.9.0) installed one skill from the local source in a disposable project and one in an isolated user installation. The reference files and text checker were present in both. To repeat with Node.js, npm and Git, run `python tools/smoke_install.py`.
+## Check behavior separately
 
-The native Codex app server found exactly one enabled Academic Skill with the expected display name in a project using `.agents/skills/` and in an unrelated project using an isolated `CODEX_HOME/skills/`. Both returned zero discovery errors. Run `python tools/verify_codex.py PATH` to inspect project scope or add `--scope user` for user scope.
+The [workflow cases](../tests/workflows.json) contain 40 explicit requests, 28 selection prompts including three unrelated requests, and a missing-source case. The [36 evaluation prompts](../skills/academic-skill/evals/evals.json) include expected outputs, assessment criteria and any required input files. The automated checks validate fixture structure, coverage and resource links. They do not grade generated answers.
 
-## Academic behavior and remaining host checks
+To check behavior in a client, open a fresh conversation, supply only the prompt and its listed files, then compare the answer with the expectations. Record the revision, client, tools available and any unmet criterion. For example, try the selection counts, paired measurements and disputed exam answer. Check whether the answer preserves the denominator, acknowledges missing information and follows the requested interaction format.
 
-The [workflow cases](../tests/workflows.json) retain the original 12 explicit requests, eight selection prompts and the missing-source case. The [12 evaluations](../skills/academic-skill/evals/evals.json) retain their prompts and assessment criteria. The expected academic selections identify the single skill and the references it should consult. The unrelated requests keep their exclusion criteria. Automated tests verify the fixtures and their routes. To assess answer quality, run a prompt in a fresh chat with its supplied material and grade the actual response against its expectations.
-
-A signed-in Claude workspace upload and any organization-specific review must be verified in the target account. Previous cross-client behavior and platform versions are recorded in the [3.1 validation record](https://github.com/vestbytuva-ops/Academic-Skill/blob/8c664eff4bfe1839683e50ffe03edf0f403d7d1b/docs/Validation.md).
+These checks do not establish that a signed-in workspace accepts uploads or that every client produces the same academic answers. See the [4.0.0 validation record](https://github.com/vestbytuva-ops/Academic-Skill/blob/caca74be0bc065d7a3d9351cef3441a1ef4c39e3/docs/Validation.md) for earlier Windows and prompt trials and the [3.1 record](https://github.com/vestbytuva-ops/Academic-Skill/blob/8c664eff4bfe1839683e50ffe03edf0f403d7d1b/docs/Validation.md) for earlier cross-client checks.
