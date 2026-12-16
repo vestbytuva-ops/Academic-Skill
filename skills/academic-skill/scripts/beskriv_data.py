@@ -39,7 +39,29 @@ def summarize(values):
     }
 
 
-def describe(handle, columns, *, delimiter=",", decimal=".", missing=(), id_column=None):
+def paired_summary(before, after, values):
+    changes = []
+    before_only = after_only = neither = 0
+    for first, last in zip(values[before], values[after], strict=True):
+        if first is not None and last is not None:
+            changes.append(last - first)
+        else:
+            changes.append(None)
+            if first is not None:
+                before_only += 1
+            elif last is not None:
+                after_only += 1
+            else:
+                neither += 1
+    return {
+        "before": before, "after": after, "before_only": before_only,
+        "after_only": after_only, "neither": neither, "after_minus_before": summarize(changes),
+    }
+
+
+def describe(handle, columns, *, delimiter=",", decimal=".", missing=(), id_column=None, paired=False):
+    if paired and (not id_column or len(columns) != 2):
+        raise ValueError("Paired data require --id and exactly two measurements per row")
     reader = csv.reader(handle, delimiter=delimiter, strict=True)
     header = [name.strip() for name in next(reader, [])]
     if not header or not all(header) or len(set(header)) != len(header):
@@ -75,13 +97,19 @@ def describe(handle, columns, *, delimiter=",", decimal=".", missing=(), id_colu
         count += 1
     if not count:
         raise ValueError("Expected at least one data row")
-    return {"rows": count, "columns": {name: summarize(items) for name, items in values.items()}}
+    result = {"rows": count, "columns": {name: summarize(items) for name, items in values.items()}}
+    if paired:
+        result["pairs"] = paired_summary(*columns, values)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", type=Path)
-    parser.add_argument("--columns", nargs="+", required=True, metavar="NAME", help="Numeric columns to summarize")
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument("--columns", nargs="+", metavar="NAME", help="Numeric columns to summarize")
+    mode.add_argument("--paired", nargs=2, metavar=("BEFORE", "AFTER"),
+                      help="Also summarize within-row changes for complete pairs. Requires --id.")
     parser.add_argument("--id", dest="id_column", help="Check for one row per non-empty identifier")
     parser.add_argument("--delimiter", choices=DELIMITERS, default="comma")
     parser.add_argument("--decimal", choices=(".", ","), default=".")
@@ -89,8 +117,9 @@ def main():
     args = parser.parse_args()
     try:
         with args.csv.open(encoding="utf-8-sig", newline="") as handle:
-            result = describe(handle, args.columns, delimiter=DELIMITERS[args.delimiter],
-                              decimal=args.decimal, missing=args.missing, id_column=args.id_column)
+            result = describe(handle, args.paired or args.columns, delimiter=DELIMITERS[args.delimiter],
+                              decimal=args.decimal, missing=args.missing, id_column=args.id_column,
+                              paired=args.paired is not None)
         print(json.dumps(result, indent=2, ensure_ascii=False, default=float, allow_nan=False))
     except (OSError, csv.Error, ValueError, ArithmeticError) as exc:
         parser.error(str(exc))

@@ -87,3 +87,26 @@ class DescriptiveStatistics(unittest.TestCase):
             self.assertNotIn("PRIVATE", result.stderr)
             self.assertNotIn("Traceback", result.stderr)
             self.assertEqual(result.stdout, "")
+
+    def test_paired_uses_complete_rows_in_declared_order(self):
+        for before, after, difference in (("før", "etter", 0.5), ("etter", "før", -0.5)):
+            result = run_cli(SKILL / "assets/maalinger.csv", "--delimiter", "semicolon", "--decimal", ",",
+                             "--paired", before, after, "--id", "enhet")
+            self.assertEqual(result.returncode, 0, result.stderr)
+            pair = json.loads(result.stdout)["pairs"]
+            self.assertEqual((pair["before"], pair["after"]), (before, after))
+            self.assertEqual((pair["before_only"], pair["after_only"], pair["neither"]), (1, 1, 0))
+            change = pair["after_minus_before"]
+            self.assertEqual((change["n"], change["missing"], change["mean"]), (4, 2, difference))
+
+    def test_empty_pairs_are_not_zero_change(self):
+        rows = io.StringIO("id,x,y\n1,,\n2,2,\n3,,1\n")
+        pair = stats.describe(rows, ["x", "y"], id_column="id", paired=True)["pairs"]
+        self.assertEqual(pair["neither"], 1)
+        self.assertEqual(pair["after_minus_before"]["n"], 0)
+        self.assertIsNone(pair["after_minus_before"]["mean"])
+
+    def test_paired_requires_unique_id_column_and_two_measurements(self):
+        for names, identifier in ((["x", "y"], None), (["x"], "id"), (["x", "y"], "id")):
+            with self.subTest(names=names, identifier=identifier), self.assertRaises(ValueError):
+                stats.describe(io.StringIO("id,x,y\na,1,2\na,2,3\n"), names, id_column=identifier, paired=True)
