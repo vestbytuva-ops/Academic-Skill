@@ -384,6 +384,16 @@
       "references": [
         "references/laering-og-eksamen.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Jeg har svar fra 40 studenter og to intervjuer. Hvordan kan jeg sammenstille tallene med sitatene uten å late som om to stemmer representerer alle?",
+      "check": "Beskriv fordelingen og utvalget for seg. Undersøk hvilke tolkninger intervjuene kan belyse eller utfordre og avgrens hva man kan si om de 40.",
+      "references": [
+        "references/kvantitativ-analyse.md",
+        "references/kvalitativ-analyse.md"
+      ]
     }
   ],
   "selection": [
@@ -561,6 +571,21 @@
       "expect": "academic-skill",
       "references": [
         "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "prompt": "I've already selected four papers. Synthesize them by method and check one disputed claim. No new search.",
+      "expect": "academic-skill",
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "prompt": "Fagfelle 1 etterlyser en ny figur. Skriv bare et svarutkast om det vi faktisk har rettet.",
+      "expect": "academic-skill",
+      "references": [
+        "references/fagfellesvar.md"
       ]
     }
   ],

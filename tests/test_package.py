@@ -397,8 +397,8 @@ class AcademicPackages(unittest.TestCase):
                 resource = (MAIN / path).resolve()
                 self.assertTrue(resource.is_relative_to(MAIN) and resource.is_file(), path)
         trials = document(ROOT / "tests/workflows.json")
-        self.assertEqual(len(trials["explicit"]), 39)
-        self.assertEqual(len(trials["selection"]), 26)
+        self.assertEqual(len(trials["explicit"]), 40)
+        self.assertEqual(len(trials["selection"]), 28)
         self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 3)
         self.assertEqual({row["language"] for row in trials["explicit"]}, {"nb", "nn", "en"})
         for cases in (suite["evals"], trials["explicit"], trials["selection"]):

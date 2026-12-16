@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Academic Skill NO/EN. Forskning/research, fagtekst, kilder, læring, eksamen, LaTeX, PowerPoint-animasjon, Word/Excel/PDF, utskrift, kode/refactoring, pixel art, draw.io, UML, spill/game dev.
+  Academic Skill NO/EN. Forskning/research, kilder, statistikk, intervju, fagtekst, læring, eksamen, LaTeX, PowerPoint, Word/Excel/PDF, utskrift, kode/refactoring, pixel art, draw.io, UML, spill/games.
 ---
 
 # Akademisk veiledning
@@ -29,9 +29,9 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Akademisk skriving | Disposisjon, utkast, argumentasjon, drøfting eller faglig revisjon | [Akademisk skriving](references/skriving.md) |
 | Språkvask | Retting av avsnitt, klarere språk eller bedre flyt | [Språkvask](references/sprakvask.md) |
 | Faglig tilbakemelding | Tilbakemelding, lærerrespons eller vurdering av en tekst | [Kritikk](references/kritikk.md) |
-| Kildekontroll | Kontroll av kilder og henvisninger, forskning, metode eller analyse | [Kildekontroll](references/kildekontroll.md) |
+| Kildekontroll | Sjekke kildeidentitet, belegg for en påstand, motstridende funn eller grunnlaget for en metode | [Kildekontroll](references/kildekontroll.md) |
 | Referanseliste og henvisninger | Avstemme litteraturliste, sitatstil, DOI-er eller nøkler i Zotero, CSL JSON, Pandoc og BibTeX | [Referanseliste og henvisninger](references/referanseliste.md) |
-| Forskningsarbeid | Forskningsspørsmål, litteraturgjennomgang, forskningsmanus, fagfellekritikk eller revisjonslogg | [Forskningsarbeid](references/forskningsarbeid.md) og [Kildekontroll](references/kildekontroll.md) |
+| Forskningsarbeid | Forskningsspørsmål, prosjektdesign, forskningslogg, manus eller fagfellekritikk | [Forskningsarbeid](references/forskningsarbeid.md) og [Kildekontroll](references/kildekontroll.md) |
 | Litteratursøk og utvalg | Søkestrategi, systematisk oversikt, screening, dubletter eller antall til et PRISMA-diagram | [Litteratursøk og utvalg](references/litteraturutvalg.md) |
 | Litteraturmatrise | Sammenligne flere studier, syntetisere motstridende funn eller avgrense kunnskapshull | [Litteraturmatrise](references/litteraturmatrise.md) |
 | Kvantitativ analyse | Undersøke rådata, manglende målinger, statistikk, forskjeller, usikkerhet eller valg av test | [Kvantitativ analyse](references/kvantitativ-analyse.md) |
@@ -60,7 +60,9 @@ Bruk spillutviklingsruten for spillfaglige spørsmål og konkrete spillprosjekte
 
 Bruk programmeringsveiledningen ved kodeoppgaver i skole eller studier, ved bestillinger om enklere kode og mindre hardkoding og når brukeren velger Academic Skill for å skrive eller endre kode. Bruk den sammen med spillveiledningen ved implementering. Enkeltstående syntaksspørsmål trenger ingen egen arbeidsflyt.
 
-Kombiner arbeidsmåtene oppgaven trenger. Skal brukeren holde et foredrag basert på et utdrag, bruk først kildekontroll til å avgjøre hva utdraget støtter. Bygg deretter disposisjonen på de støttede påstandene. Bruk Office-veiledningen hvis brukeren også bestiller en presentasjonsfil.
+Ved en litteraturgjennomgang, start med litteratursøk og utvalg hvis materialet skal finnes eller velges. Gå rett til litteraturmatrisen hvis brukeren har valgt artiklene og ber om en syntese. Bruk kildekontroll for konkrete påstander og referanselisten for bibliografiske feil. Ved blandede metoder, kombiner tall og intervjuutdrag først etter at de er vurdert hver for seg.
+
+Skal brukeren holde et foredrag basert på et utdrag, bruk først kildekontroll til å avgjøre hva utdraget støtter. Bygg deretter disposisjonen på de støttede påstandene. Bruk Office-veiledningen hvis brukeren også bestiller en presentasjonsfil.
 
 Bruk PowerPoint-veiledningen når brukeren ber om lysbildedesign, animasjon eller en ferdig PowerPoint-fil. Hvis animasjon er bestilt, legg den inn i den endelige filen når verktøyene støtter det. Bruk disposisjonsruten alene ved bestilling av talepunkter eller manus.
 
