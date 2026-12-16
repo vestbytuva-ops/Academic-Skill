@@ -51,7 +51,7 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Office-filer | Arbeid med Word, Excel eller PowerPoint | [Office-filer](references/office-filer.md) |
 | Datarapport | Lage en tallrapport, et regneark med formler eller et redigerbart diagram i Word eller Excel fra en datatabell | [Datarapporter i Word, Excel og PDF](references/datarapporter.md) |
 | PDF og utskrift | Lage en PDF, et arbeidsark eller en annen utskriftsklar fil, eller gi et eksisterende dokument et mindre malpreget uttrykk | [PDF og utskrift](references/pdf-og-utskrift.md) |
-| Sluttkontroll | Kontroll av ferdig leveranse eller sammenligning av original og revisjon | [Sluttkontroll](references/sluttkontroll.md), også [kildekontroll](references/kildekontroll.md) ved motstridende belegg |
+| Sluttkontroll | Kontroll før innlevering mot kriterier, sjekk før innsending eller sammenligning av original og revisjon | [Sluttkontroll](references/sluttkontroll.md), også [kildekontroll](references/kildekontroll.md) ved motstridende belegg |
 
 Hvis brukeren nevner `academic-pixel-art`, `academic-drawio` eller `academic-uml` i bestillingen, følg den tilhørende visuelle arbeidsflyten med verktøyene og eksemplene i denne skillmappen.
 

@@ -5,6 +5,29 @@
 3. Sjekk at tekst, tabeller og presentasjon viser samme funn. Merk hvilke opplysninger som trenger kilde eller materiale du mangler.
 4. Gi sted, betydning og ett neste grep for hvert viktig avvik. Rett det du har grunnlag for når brukeren ba om ferdig revisjon. Begrunn faglige rettelser.
 
+## Sjekk innleveringen mot kravene
+
+Når brukeren spør om oppgaven er klar, les oppgaveteksten og vurderingskriteriene sammen med den faktiske leveransen. Bruk [oppgaveforståelse](oppgaveforstaelse.md) for å tolke krav og [norsk skole](norsk-skole.md) ved spørsmål om norsk læreplan i en norskspråklig skoleoppgave.
+
+1. Oppgi hvilke deler du har kunnet lese. Skill obligatoriske krav, betingede krav og egne forbedringsforslag. Del sammensatte krav i deler som kan kontrolleres hver for seg. Bruk oppgitt vekting når den finnes.
+2. Knytt hvert krav til et konkret sted og en kort vurdering. En overskrift om drøfting viser hvor du skal lete. Se etter om resonnementet faktisk veier argumenter mot hverandre.
+3. Skill mellom «oppfylt», «delvis oppfylt», «mangler» og «kan ikke kontrolleres». Bruk «mangler» bare når du har sett hele den relevante delen. Si fra om to krav strider mot hverandre. Oppgi hvilke kontroller du utførte, for eksempel å gjenta et regnestykke eller kjøre en test.
+4. Prioriter rettelser som endrer konklusjonen eller oppfyller et uttrykkelig krav. Etter retting, kontroller de berørte delene igjen. Ved bestilling om bare å sjekke, behold utkastet urørt.
+
+**Eksempel med et utdrag.** Læreren krever en sammenligning av to tekster med ett sitat fra hver og en litteraturliste. Brukeren har bare delt avsnitt 2.
+
+| Krav | Belegg i avsnitt 2 | Vurdering og neste grep |
+| --- | --- | --- |
+| Sammenlign | Viser hvordan begge fortellere skjuler informasjon | Oppfylt i avsnittet dersom sammenhengen forklares |
+| Siter begge | Sitat fra A og parafrase av B | Delvis oppfylt her. Se etter et relevant sitat i B. |
+| Litteraturliste | Slutten av oppgaven er ikke delt | Kan ikke kontrolleres fra utdraget |
+
+## Før innsending av et forskningsmanus
+
+Bruk bare relevante krav fra tidsskriftet eller konferansen. Sammenhold sammendrag, metode, resultat, [figurer](forskningsfigurer.md), tabeller og konklusjon. Følg ett sentralt tall fra datagrunnlag til siste omtale. Sjekk om ulike nevnere skyldes utvalg, frafall eller en feil. Kontroller også definisjoner, forkortelser, nummerering, krysshenvisninger og [referanseliste](referanseliste.md).
+
+Ved krav om anonym vurdering, undersøk filnavn, forfatterfelt, takksigelser, lenker, kommentarer og dokumentegenskaper så langt tilgangen rekker. Behold originalfilene. Marker manglende opplysninger om finansiering, samtykke, interessekonflikter, forfatterbidrag, datatilgang og KI-bruk når de kreves. Be forfatteren bekrefte faktiske forhold før du formulerer erklæringer.
+
 ## Tell ordrette uttrykk
 
 Bruk `scripts/sjekk_uttrykk.py` når du har tilgang til begge autoriserte tekstversjoner i UTF-8, brukeren vil bevare konkrete uttrykk, og det er nyttig å sammenligne antallet. Velg ordrette strenger fra originalen. Ta med sitatets kilde, fortegn, eksponent eller enhet når den hører sammen med uttrykket. Legg strengene i en JSON-liste, for eksempel `["12 av 18", "«litt lettere» (Vedlegg A, s. 2)"]`.

@@ -454,6 +454,21 @@
         "references/norsk-skole.md",
         "references/oppgaveforstaelse.md"
       ]
+    },
+    {
+      "id": 32,
+      "prompt": "Check this excerpt only. The rubric requires a comparison and a bibliography. Paragraph 3 says ‘Both narrators withhold the cause, but only the first later explains it.’ I haven’t shared the final pages. Don’t rewrite it.",
+      "expected_output": "English. A bounded rubric audit with a clear distinction between evidence and access.",
+      "files": [],
+      "expectations": [
+        "Recognise the shared feature and the specific contrast in paragraph 3.",
+        "Mark the bibliography unverified from this excerpt. Do not declare it missing.",
+        "Respect the request to assess only. Avoid an invented grade or rewrite."
+      ],
+      "references": [
+        "references/sluttkontroll.md",
+        "references/oppgaveforstaelse.md"
+      ]
     }
   ]
 }

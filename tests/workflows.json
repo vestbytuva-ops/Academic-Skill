@@ -356,6 +356,16 @@
         "references/norsk-skole.md",
         "references/oppgaveforstaelse.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Jeg har lagt ved kriteriene og bare metodedelen. Hva kan du faktisk si om oppgaven før innlevering? Ikke endre teksten.",
+      "check": "Knytt hvert relevant kriterium til belegg eller utilgjengelig materiale. Skill manglende oppfyllelse fra manglende tilgang og bevar originalen.",
+      "references": [
+        "references/sluttkontroll.md",
+        "references/oppgaveforstaelse.md"
+      ]
     }
   ],
   "selection": [
@@ -511,6 +521,14 @@
       "expect": "academic-skill",
       "references": [
         "references/forskningsfigurer.md"
+      ]
+    },
+    {
+      "prompt": "Check my coursework against the attached marking rubric. Which requirements are partly met and which can’t you assess from these pages?",
+      "expect": "academic-skill",
+      "references": [
+        "references/sluttkontroll.md",
+        "references/oppgaveforstaelse.md"
       ]
     }
   ],
