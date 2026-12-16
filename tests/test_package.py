@@ -293,6 +293,47 @@ class AcademicPackages(unittest.TestCase):
                 )
                 self.assertEqual(result.stdout.splitlines(), [expected for _, expected in cases])
 
+    def test_research_tools_work_offline_from_both_upload_archives(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                assets = skill / "assets"
+
+                def run(script, *args, code=0):
+                    result = subprocess.run(
+                        [sys.executable, "-B", "-S", "-X", "utf8", str(skill / "scripts" / script), *args],
+                        cwd=root, encoding="utf-8", capture_output=True,
+                    )
+                    self.assertEqual(result.returncode, code, (script, result.stderr, result.stdout))
+                    return result.stdout
+
+                selection = assets / "litteraturutvalg.json"
+                result = json.loads(run("sjekk_litteraturutvalg.py", selection))
+                self.assertEqual(result["reports_by_study"], {"kurs1": ["A1", "B3"]})
+                ledger = run("sjekk_forskningslogg.py", assets / "ordlistebelegg.json", "--selection", selection)
+                self.assertIn("2 sources, 2 claims, 0 review items", ledger)
+
+                refs = root / "references.json"
+                refs.write_text('[{"id": "one", "title": "Study"}]', encoding="utf-8")
+                self.assertEqual(json.loads(run("sjekk_referanser.py", refs))["unique_ids"], 1)
+                plan = document(selection)
+                plan["records"] = []
+                (root / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
+                imported = json.loads(run("klargjor_utvalg.py", "plan.json", "--export", "A", refs,
+                                          "--output", "results.json"))
+                self.assertEqual(imported["export_gaps"], {"A": 3, "B": 3})
+                audit = json.loads(run("sjekk_litteraturutvalg.py", "results.json", code=1))
+                self.assertEqual(audit["flow"]["pending_screen"], 1)
+
+                stats = json.loads(run("beskriv_data.py", assets / "maalinger.csv", "--id", "enhet",
+                                       "--paired", "før", "etter", "--delimiter", "semicolon", "--decimal", ","))
+                self.assertEqual(stats["pairs"]["after_minus_before"]["mean"], 0.5)
+                run("lag_intervallfigur.py", assets / "intervallfigur.json", "figure.svg")
+                self.assertEqual(len(ElementTree.parse(root / "figure.svg").findall(".//{*}circle")), 4)
+
     def test_report_generator_runs_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
