@@ -39,7 +39,7 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Tilsvar til fagfeller | Svarbrev, motstridende fagfelleråd eller oppfølging av mottatte kommentarer i en revisjonslogg | [Tilsvar til fagfeller](references/fagfellesvar.md) |
 | LaTeX-manuskript | Redigere, kompilere eller feilsøke et LaTeX-prosjekt med referanser, tabeller eller figurer | [LaTeX-manuskript](references/latex-manuskript.md) |
 | Læringsveiledning | Forstå et begrep, prøve et grep selv eller få et hint | [Læringsveiledning](references/laering-og-eksamen.md) |
-| Eksamensøving | Eksamensøving, øvingskort eller quiz. Still ett spørsmål om gangen i en muntlig prøve. | [Eksamensøving](references/laering-og-eksamen.md) |
+| Eksamensøving | Øvingsplan, øvingskort, quiz, ny øving på feil eller kontroll av en fasit. Still ett spørsmål om gangen i en muntlig prøve. | [Eksamensøving](references/laering-og-eksamen.md) |
 | Presentasjon | Disposisjon, lysbilder eller talepunkter | [Presentasjoner](references/presentasjoner.md), også [Office-filer](references/office-filer.md) ved filleveranse |
 | Fagpresentasjon | Konferanseinnlegg, seminar eller oppgaveforsvar med kildebelagte resultater | [Fagpresentasjoner](references/fagpresentasjon.md) |
 | Forskningsfigurer | Velge diagramtype, vise estimater med intervaller, kontrollere en fagfigur eller skrive bildetekst | [Forskningsfigurer](references/forskningsfigurer.md) |

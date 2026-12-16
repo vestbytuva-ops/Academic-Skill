@@ -375,6 +375,15 @@
       "references": [
         "references/fagfellesvar.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nn",
+      "prompt": "Eg har 25 minutt i dag og 15 i morgon. Eg klarte å forklare årsak berre med hint. Lag ein plan som prøver forståinga mi på nytt.",
+      "check": "Bruk nynorsk. Hald deg til 25 og 15 minutt. Set av tid til eit nytt døme utan hint og tilbakemelding. Ikkje rekn eit svar med hint som sjølvstendig meistring.",
+      "references": [
+        "references/laering-og-eksamen.md"
+      ]
     }
   ],
   "selection": [
@@ -545,6 +554,13 @@
       "expect": "academic-skill",
       "references": [
         "references/fagfellesvar.md"
+      ]
+    },
+    {
+      "prompt": "I think yesterday’s answer key was wrong. Check my reasoning before you add the topic to our next practice round.",
+      "expect": "academic-skill",
+      "references": [
+        "references/laering-og-eksamen.md"
       ]
     }
   ],

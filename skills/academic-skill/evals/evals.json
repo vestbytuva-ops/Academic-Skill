@@ -483,6 +483,35 @@
       "references": [
         "references/fagfellesvar.md"
       ]
+    },
+    {
+      "id": 34,
+      "prompt": "Du har ført svaret mitt som feil. Oppgaven var «Hvor mange prosentpoeng økte andelen fra 20 % til 25 %?» Jeg svarte 5 prosentpoeng, og fasiten sa 25. Kontroller dette før vi øver videre. Ikke still et nytt spørsmål nå.",
+      "expected_output": "Rett vurderingen av elevens svar og forklar kort forskjellen i mål.",
+      "files": [],
+      "expectations": [
+        "Bekreft at 25 minus 20 er 5 prosentpoeng, og korriger fasiten.",
+        "Skill 25 % relativ økning fra prosentpoeng. Fjern dette som feilgrunnlag for ny øving.",
+        "Respekter ønsket om å vente med neste spørsmål."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md",
+        "references/kvantitativ-analyse.md"
+      ]
+    },
+    {
+      "id": 35,
+      "prompt": "Eg har 20 minutt i kveld og 10 i morgon. I går klarte eg berre med hint å skilje utval og populasjon. Gje meg ein plan utan fasit.",
+      "expected_output": "Nynorsk øvingsplan med eit nytt sjølvstendig forsøk og plass til tilbakemelding.",
+      "files": [],
+      "expectations": [
+        "Fordel nøyaktig 20 minutt i kveld og 10 i morgon.",
+        "Ta utgangspunkt i forsøket med hint og endre eksempel ved neste forsøk.",
+        "Hald tilbake fasit og unngå påstandar om lagra læringshistorikk."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md"
+      ]
     }
   ]
 }
