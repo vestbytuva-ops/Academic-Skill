@@ -1,13 +1,12 @@
 """Draw supplied point estimates and interval bounds as an editable, linear SVG plot."""
 
 import argparse
-from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR
-from pathlib import Path
 import re
+from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
 from forskningsdata import entries, read_json, record, text
-
 
 INVALID_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
 INK = "#172d3a"
@@ -138,7 +137,7 @@ def render(data):
     draw_text(svg, values_x, 86, fields["interval"], 15, weight=700, color=MUTED)
     line(svg, MARGIN, top, width - MARGIN, top, INK)
     axis = element(svg, "g", id="axis")
-    for tick, tick_label in zip(ticks, labels):
+    for tick, tick_label in zip(ticks, labels, strict=True):
         pos = x(tick)
         line(axis, pos, top, pos, bottom)
         draw_text(axis, pos, bottom + 25, tick_label, 14, anchor="middle", color=MUTED)

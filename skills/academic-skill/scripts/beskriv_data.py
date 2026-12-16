@@ -2,13 +2,12 @@
 
 import argparse
 import csv
-from decimal import Decimal, InvalidOperation
 import json
 import math
-from pathlib import Path
 import re
+from decimal import Decimal, InvalidOperation
+from pathlib import Path
 from statistics import mean, median, quantiles, stdev
-
 
 DELIMITERS = {"comma": ",", "semicolon": ";", "tab": "\t"}
 NUMBER = re.compile(r"[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[Ee][+-]?[0-9]+)?")
@@ -94,7 +93,7 @@ def describe(handle, columns, *, delimiter=",", decimal=".", missing=(), id_colu
         context = f"Line {reader.line_num}"
         if len(row) != len(header):
             raise ValueError(f"{context}: expected {len(header)} fields, got {len(row)}")
-        cells = dict(zip(header, (cell.strip() for cell in row)))
+        cells = dict(zip(header, (cell.strip() for cell in row), strict=True))
         if id_column is not None:
             key = cells[id_column]
             if key in missing_codes or key in seen:
@@ -131,7 +130,8 @@ def main():
     parser.add_argument("--by", help="Group summaries by this column. Group labels appear in the output.")
     parser.add_argument("--delimiter", choices=DELIMITERS, default="comma")
     parser.add_argument("--decimal", choices=(".", ","), default=".")
-    parser.add_argument("--missing", action="append", default=[], help="Extra missing code, repeatable. Blanks always count.")
+    parser.add_argument("--missing", action="append", default=[],
+                        help="Extra missing code, repeatable. Blanks always count.")
     args = parser.parse_args()
     try:
         with args.csv.open(encoding="utf-8-sig", newline="") as handle:

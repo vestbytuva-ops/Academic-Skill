@@ -6,7 +6,6 @@ from pathlib import Path
 import sjekk_litteraturutvalg
 from forskningsdata import entries, read_json, record, text, unique_id
 
-
 ACCESS = ("full-text", "excerpt", "abstract", "metadata", "missing")
 ASSESSMENTS = ("supports", "limits", "contradicts", "pending")
 READABLE = ("full-text", "excerpt")

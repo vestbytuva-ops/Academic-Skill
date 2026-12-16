@@ -1,14 +1,13 @@
 """Prepare local selection logs without copying notes or making eligibility decisions."""
 
-from copy import deepcopy
 import json
-from pathlib import Path
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import unittest
+from copy import deepcopy
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
-
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):

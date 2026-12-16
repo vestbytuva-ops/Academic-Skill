@@ -1,16 +1,16 @@
 """Verify the geometry, visible numbers and file boundaries of the editable SVG."""
 
-from copy import deepcopy
-from decimal import Decimal
 import json
-from pathlib import Path
 import subprocess
 import sys
-from tempfile import TemporaryDirectory
 import unittest
+from copy import deepcopy
+from decimal import Decimal
+from itertools import pairwise
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
-
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
@@ -64,7 +64,7 @@ class IntervalFigure(unittest.TestCase):
             self.assertLessEqual(ticks[0], values[0])
             self.assertGreaterEqual(ticks[-1], values[1])
             self.assertEqual(len(ticks), len(set(ticks)))
-            self.assertEqual(len(set(b - a for a, b in zip(ticks, ticks[1:]))), 1)
+            self.assertEqual(len({b - a for a, b in pairwise(ticks)}), 1)
 
     def test_long_axis_label_and_source_expand_instead_of_clipping(self):
         original = ET.fromstring(plot.render(self.data))

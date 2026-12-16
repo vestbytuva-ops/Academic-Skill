@@ -1,13 +1,12 @@
 """Reconcile a local search and screening log. Never decide eligibility."""
 
 import argparse
+import json
 from collections import Counter, defaultdict
 from datetime import date
-import json
 from pathlib import Path
 
 from forskningsdata import KEY, entries, read_json, record, text, unique_id
-
 
 STATUSES = (
     "duplicate", "pending_screen", "excluded_screen", "pending_retrieval",

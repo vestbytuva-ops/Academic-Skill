@@ -1,14 +1,13 @@
 """Exercise local reference checks with structured metadata and citation keys."""
 
-from copy import deepcopy
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
 import unittest
+from copy import deepcopy
+from pathlib import Path
 from unittest.mock import patch
-
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):

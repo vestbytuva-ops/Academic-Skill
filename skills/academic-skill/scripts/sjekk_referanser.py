@@ -1,14 +1,13 @@
 """Check CSL JSON references for duplicates and optionally compare IDs with a Pandoc document."""
 
 import argparse
-from collections import defaultdict
 import json
-from pathlib import Path
 import re
+from collections import defaultdict
+from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from forskningsdata import read_json, record
-
 
 DOI_URL = re.compile(r"^https?://(?:dx\.)?doi\.org/", re.IGNORECASE)
 DOI = re.compile(r"10\.[0-9]{4,9}/\S+")
