@@ -1,6 +1,15 @@
 # Endringslogg
 
-## Under utvikling
+## Under utvikling · 4.8.0
+
+- Importer CSL JSON fra blant annet Zotero. Behold søkehistorikk og vurder mulige dubletter før du teller treff, fulltekster og studier. [Litteratursøk og utvalg](skills/academic-skill/references/litteraturutvalg.md)
+- Sammenlign resultater i en [litteraturmatrise](skills/academic-skill/references/litteraturmatrise.md). Kontroller forskningsloggen mot utvalget med `--selection` og finn manglende eller ubrukte rapporter.
+- Sjekk [referanselista](skills/academic-skill/references/referanseliste.md) for gjentatte ID-er og DOI-er. Bruk en Pandoc-eksport for å avstemme henvisninger begge veier.
+- Oppsummer CSV-filer lokalt, kontroller manglende målinger og beregn endring for komplette par. Lag intervjuguider og spor temaer tilbake til tekststeder og moteksempler. [Kvantitativ analyse](skills/academic-skill/references/kvantitativ-analyse.md) · [Kvalitativ analyse](skills/academic-skill/references/kvalitativ-analyse.md)
+- Lag [redigerbare intervallfigurer i SVG](skills/academic-skill/references/forskningsfigurer.md) med etiketter, grenser og kilde. [Se et fiktivt eksempel](assets/readme/intervallfigur.svg).
+- Knytt hvert [fagfellesvar](skills/academic-skill/references/fagfellesvar.md) til en beslutning og et kontrollerbart sted i manuset. [Sluttkontrollen](skills/academic-skill/references/sluttkontroll.md) skiller manglende oppfyllelse fra manglende tilgang.
+- Tilpass [eksamensøving](skills/academic-skill/references/laering-og-eksamen.md) til tilgjengelig tid, tidligere hint og rettelser i fasiten. [Norsk skole](skills/academic-skill/references/norsk-skole.md) viser til NOR01-08 og ber om kontroll av riktig skoleår og utdanningsprogram.
+- Dokumenterte [elleve prosjekter på GitHub](docs/Kilderegister.md) og utvidet [testene](docs/Validation.md) for begge installasjonspakkene.
 
 - Fjern ChatGPTs sporingsparameter fra kildelenker i svar og dokumenter. Oppgi en kopierbar nettadresse i ChatGPT-svar med søkekilder. [Rene kildelenker](skills/academic-skill/references/arbeidsgrunnlag.md#skriv-rene-kildelenker)
 
