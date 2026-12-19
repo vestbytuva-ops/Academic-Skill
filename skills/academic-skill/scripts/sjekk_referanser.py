@@ -18,11 +18,16 @@ def doi_key(value):
     if not isinstance(value, str):
         return None
     value = value.strip()
+    if not value.isprintable():
+        return None
     if DOI_URL.match(value):
-        value = unquote(urlsplit(value).path[1:])
+        try:
+            value = unquote(urlsplit(value).path[1:], errors="strict")
+        except UnicodeDecodeError:
+            return None
     else:
         value = re.sub(r"^doi:\s*", "", value, flags=re.IGNORECASE)
-    return value.lower() if DOI.fullmatch(value) else None
+    return value.lower() if value.isprintable() and DOI.fullmatch(value) else None
 
 
 def reference_id(value, context):
