@@ -11,7 +11,7 @@ Et litteraturtips eller en tittel er utilstrekkelig som bekreftelse. Ved utilgje
 
 **Fiktivt eksempel.** Et utdrag oppgir at 9 av 14 respondenter valgte A. Det bekrefter antallet, motsier at samtlige respondenter valgte A og lar årsaken stå uavklart. Ingen økning er påvist uten et sammenligningsgrunnlag.
 
-Ved kontroll av hele litteraturlista, bruk [referanseliste og henvisninger](referanseliste.md).
+For sitater, sidetall eller konkrete tall i et manus, se [kontroll mot kildetekst](kildebelegg.md). Ved kontroll av hele litteraturlista, bruk [referanseliste og henvisninger](referanseliste.md).
 
 ## Finn og sammenlign litteratur
 

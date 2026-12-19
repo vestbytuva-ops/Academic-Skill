@@ -25,10 +25,7 @@
       "language": "nb",
       "prompt": "Gå gjennom litteraturutvalget og manuset mitt. Før en logg over hvilke konkrete tekststeder som støtter hovedpåstandene, og gi fagfellekritikk.",
       "check": "Loggfør søket og skill lest tekst fra metadata. Knytt vurderingen til tekststed og omfang, og prioriter metode og belegg i kritikken.",
-      "references": [
-        "references/forskningsarbeid.md",
-        "references/kildekontroll.md"
-      ]
+      "references": ["references/forskningsarbeid.md", "references/kildekontroll.md"]
     },
     {
       "skill": "academic-skill",
@@ -394,13 +391,26 @@
         "references/kvantitativ-analyse.md",
         "references/kvalitativ-analyse.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Er sitatet på riktig PDF-side og er antall, nevner og forbehold gjengitt riktig? Bare sjekk vedleggene.",
+      "check": "Sammenlign med selve sitatet, skill PDF-side fra trykt sidetall og marker uleste deler. Behold filene uendret.",
+      "references": [
+        "references/kildebelegg.md",
+        "references/kildekontroll.md"
+      ]
     }
   ],
   "selection": [
     {
       "prompt": "Check this manuscript before submission. Record which parts of the literature support its claims, then propose a review and revision plan.",
       "expect": "academic-skill",
-      "references": ["references/forskningsarbeid.md", "references/kildekontroll.md"]
+      "references": [
+        "references/forskningsarbeid.md",
+        "references/kildekontroll.md"
+      ]
     },
     {
       "prompt": "Lag redigerbare PowerPoint-lysbildar til oppgåveforsvaret med diagram og kjelder på kvar resultatside.",
@@ -586,6 +596,14 @@
       "expect": "academic-skill",
       "references": [
         "references/fagfellesvar.md"
+      ]
+    },
+    {
+      "prompt": "Does my quote actually appear on page 8 of this PDF? Check the percentage against that paragraph.",
+      "expect": "academic-skill",
+      "references": [
+        "references/kildebelegg.md",
+        "references/kildekontroll.md"
       ]
     }
   ],
