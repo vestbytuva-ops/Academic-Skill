@@ -1,6 +1,8 @@
 """Read bibliographic records, keeping evidence from each provider separate."""
 
+import html
 import re
+import unicodedata
 from dataclasses import dataclass
 
 from forskningsdata import entries, record
@@ -132,3 +134,37 @@ def openalex(raw):
     truncated = truncated or (type(count) is int and count > len(authors))
     return Work(key, title, (published,) if published else (), tuple(authors),
                 tuple(openalex_notices(data)), truncated=truncated)
+
+
+def folded(text):
+    return " ".join(unicodedata.normalize("NFC", text).casefold().split())
+
+
+def title_key(value):
+    """Ignore presentation differences, retaining significant punctuation and digits."""
+    plain = re.sub(r"</?(?:i|b|em|strong|jats:italic|jats:bold)>", "", value, flags=re.I)
+    return folded(html.unescape(plain)).removesuffix(".")
+
+
+def field_status(local, remote, same):
+    if not local and not remote:
+        return "missing_both"
+    if not local:
+        return "missing_local"
+    if not remote:
+        return "missing_registry"
+    return "match" if same else "different"
+
+
+def compare(entry, work):
+    """Report individual comparisons rather than a combined confidence score."""
+    if required_doi(entry.get("DOI")) != work.doi:
+        raise ValueError("Registry returned another DOI")
+    title = title_key(string(entry.get("title")))
+    registered = title_key(work.title)
+    issued = first_year(entry.get("issued"))
+    fields = {
+        "title": field_status(title, registered, title == registered),
+        "year": field_status(issued, work.years, issued in work.years),
+    }
+    return {"fields": fields, "registry_years": list(work.years), "notices": list(work.notices)}

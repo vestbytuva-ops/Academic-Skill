@@ -151,3 +151,40 @@ class PublicationNotices(unittest.TestCase):
         self.assertIn("no_retraction_field", [x["kind"] for x in metadata.openalex(item).notices])
         with self.assertRaises(ValueError):
             metadata.openalex(dict(item, is_retracted="false"))
+
+
+def csl_item():
+    return {
+        "DOI": "doi:10.0000/trial", "id": "study", "title": "Reading schedules",
+        "issued": {"date-parts": [[2020]]},
+        "author": [{"family": "Håvik", "given": "Liv"}, {"literal": "Reading Group"}],
+    }
+
+
+class FieldChecks(unittest.TestCase):
+    def test_correct_doi_with_changed_title_and_non_publication_year(self):
+        entry = csl_item()
+        work = metadata.crossref(crossref_item())
+        for value in (2020, "2021"):
+            entry["issued"]["date-parts"][0][0] = value
+            self.assertEqual(metadata.compare(entry, work)["fields"]["year"], "match")
+        entry.update(title="Reading outcomes", issued={"date-parts": [[2019]]})
+        fields = metadata.compare(entry, work)["fields"]
+        self.assertEqual((fields["title"], fields["year"]), ("different", "different"))
+        with self.assertRaisesRegex(ValueError, "another DOI"):
+            metadata.compare(dict(entry, DOI="10.0000/wrong"), work)
+
+    def test_missing_is_distinct_from_different_and_invalid_dates_are_not_guessed(self):
+        entry = csl_item()
+        del entry["issued"]
+        blank = metadata.crossref({"DOI": "10.0000/trial"})
+        result = metadata.compare(entry, blank)["fields"]
+        self.assertEqual((result["title"], result["year"]), ("missing_registry", "missing_both"))
+        self.assertEqual(metadata.compare(entry, metadata.openalex(openalex_item()))["fields"]["year"],
+                         "missing_local")
+
+    def test_title_normalization_preserves_meaningful_symbols(self):
+        key = metadata.title_key
+        self.assertEqual(key("  <i>Åpne</i>\tA &amp; B."), key("A\u030apne a & B"))
+        for other in ("Group +5", "Group 5", "Group −6"):
+            self.assertNotEqual(key("Group −5"), key(other))
