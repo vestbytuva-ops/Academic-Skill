@@ -108,6 +108,8 @@ def report(data, selection=None, *, bindings=()):
                 review.append(f"{key}: compare wording in context ({cue})")
             result = tallbelegg.compare(statement, passages)
             comparisons.append({"claim": key, **result})
+            if result.get("check_format"):
+                review.append(f"{key}: inspect ambiguous or unparsed numbers manually")
             for position in result["unmatched"]:
                 review.append(f"{key}: quantity {position} not found in supporting quotes")
             cited = direct_quotes(statement, passages)

@@ -54,3 +54,10 @@ class NumericalEvidence(unittest.TestCase):
         self.assertEqual(compare("Six of eight.", quotes)["unmatched"], [1])
         self.assertEqual(compare("En tekst og ein tabell.", quotes)["checked"], 0)
         self.assertEqual(compare("2,5 av 10", ["5/10"])["unmatched"], [1])
+
+    def test_ambiguous_grouping_or_missed_digits_are_not_silent(self):
+        for phrase in ("1,200", "1.200,50", "1 200", "1\u202f200", "1e-5", "3×10⁻²", "12km2"):
+            with self.subTest(text=phrase):
+                self.assertTrue(compare(phrase, [phrase]).get("check_format"))
+        self.assertTrue(compare("1.2", ["1,200"]).get("check_format"))
+        self.assertFalse(compare("0,125", [".125"]).get("check_format"))

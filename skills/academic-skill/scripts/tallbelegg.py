@@ -56,8 +56,21 @@ def quantities(text):
         yield number, total, unit, {"<=": "≤", ">=": "≥"}.get(operator, operator)
 
 
+# The same "1,200" may denote 1.2 or 1200. Compound units, references to
+# tables like A1, and scientific notation can also leave unmatched digits.
+POSSIBLE_GROUPING = re.compile(r"(?<!\d)[1-9][0-9]{0,2}[.,\u00a0\u202f ][0-9]{3}(?!\d)")
+
+
+def needs_manual_check(text):
+    if POSSIBLE_GROUPING.search(text):
+        return True
+    remainder = QUANTITY.sub("", COUNT_PHRASE.sub(count_phrase, text))
+    return any(char.isnumeric() for char in remainder)
+
+
 def compare(claim, quotes):
     """Report one-based positions of unmatched quantities without echoing the text."""
+    quotes = tuple(quotes)
     available = Counter(number for quote in quotes for number in quantities(quote))
     requested = list(quantities(claim))
     unmatched = []
@@ -66,4 +79,7 @@ def compare(claim, quotes):
             available[number] -= 1
         else:
             unmatched.append(position)
-    return {"checked": len(requested), "unmatched": unmatched}
+    result = {"checked": len(requested), "unmatched": unmatched}
+    if any(needs_manual_check(text) for text in (claim, *quotes)):
+        result["check_format"] = True
+    return result
