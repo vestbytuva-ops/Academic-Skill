@@ -96,6 +96,7 @@ def distributions(generated):
         "scripts/klargjor_utvalg.py",
         "scripts/sjekk_referanser.py",
         "scripts/sjekk_doi.py",
+        "scripts/doidata.py",
         "scripts/beskriv_data.py",
         "scripts/rens_kildelenker.py",
         "scripts/animate_powerpoint.py",
