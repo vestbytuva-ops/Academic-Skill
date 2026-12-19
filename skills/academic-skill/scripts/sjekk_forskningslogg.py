@@ -7,6 +7,7 @@ from pathlib import Path
 import sjekk_litteraturutvalg
 import tallbelegg
 from forskningsdata import entries, read_json, record, text, unique_id
+from kildetekst import Document, load_sources
 
 ACCESS = ("full-text", "excerpt", "abstract", "metadata", "missing")
 ASSESSMENTS = ("supports", "limits", "contradicts", "pending")
@@ -17,8 +18,16 @@ def comparison_title(item, key):
     return " ".join(text(item, "title", key).split()).casefold()
 
 
-def report(data, selection=None):
-    """Report what was checked, without reproducing the research text."""
+def locate(documents, source, quote, page):
+    if not quote:
+        return {"status": "no_quote"}
+    if source not in documents:
+        return {"status": "no_file"}
+    return documents[source].locate(quote, page)
+
+
+def report(data, selection=None, *, bindings=()):
+    """Check the ledger and optionally open only files explicitly bound by the caller."""
     log = record(data, "Ledger")
     text(log, "question", "Ledger")
     sources = {}
@@ -33,7 +42,9 @@ def report(data, selection=None):
             raise ValueError(f"{key}: access must be one of {', '.join(ACCESS)}")
         sources[key] = access
 
+    documents = {key: Document(pages) for key, pages in load_sources(bindings, sources).items()}
     review = []
+    matches = []
     allowed = set(sources)
     if selection is not None:
         result = sjekk_litteraturutvalg.audit(selection)
@@ -59,7 +70,7 @@ def report(data, selection=None):
         statement = text(claim, "text", key)
         supported = False
         passages = []
-        for raw_evidence in entries(claim, "evidence", key):
+        for index, raw_evidence in enumerate(entries(claim, "evidence", key), 1):
             evidence = record(raw_evidence, key)
             source = text(evidence, "source", key)
             if source not in sources:
@@ -70,8 +81,18 @@ def report(data, selection=None):
             if assessment != "pending":
                 text(evidence, "location", key)
             quote = text(evidence, "quote", key) if "quote" in evidence else None
+            page = evidence.get("page")
+            if "page" in evidence and (type(page) is not int or page < 1 or not quote):
+                raise ValueError(f"{key}: page requires a positive integer and a quote")
             if quote:
                 quote_count += 1
+            if documents:
+                result = locate(documents, source, quote, page)
+                matches.append({"claim": key, "source": source, "evidence": index, **result})
+                if result["status"] != "exact":
+                    review.append(f"{key}: {source} evidence {index} ({result['status']})")
+                    if result["status"] != "normalized":
+                        quote = None
             used.add(source)
             if assessment == "supports" and sources[source] in READABLE and source in allowed:
                 supported = True
@@ -91,8 +112,10 @@ def report(data, selection=None):
     if selection is not None:
         for key in sorted((allowed & sources.keys()) - used):
             review.append(f"{key}: included report has no evidence entry")
-    return {"scope": "recorded_quotes" if quote_count else "structure", "sources": len(sources),
-            "claims": len(claims), "quotes_recorded": quote_count, "quantities": comparisons, "review": review}
+    scope = "recorded_quotes" if quote_count else "structure"
+    return {"scope": "source_files" if documents else scope, "sources": len(sources),
+            "claims": len(claims), "quotes_recorded": quote_count, "matches": matches,
+            "quantities": comparisons, "review": review}
 
 
 def audit(data, selection=None):
@@ -105,20 +128,27 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ledger", type=Path)
     parser.add_argument("--selection", type=Path, help="Check the ledger against a full literature selection log")
+    parser.add_argument("--source", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
+                        help="Check quotes against a local .txt, .md or .pdf file per source. Repeat for all IDs.")
     parser.add_argument("--json", action="store_true", help="Emit a structured report with the scope of the audit")
     args = parser.parse_args()
     try:
         selection = record(read_json(args.selection), "Selection") if args.selection else None
-        result = report(read_json(args.ledger), selection)
+        result = report(read_json(args.ledger), selection, bindings=args.source)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     if args.json:
         print(json.dumps(result, indent=2, allow_nan=False))
     else:
-        if result["scope"] == "structure":
-            print("Scope: ledger structure. Source text and meaning have not been verified.")
-        else:
-            print("Scope: recorded quotes. The original files and meaning have not been verified.")
+        scopes = {"structure": "ledger structure", "recorded_quotes": "recorded quotes only",
+                  "source_files": "passages in the supplied files"}
+        print(f"Scope: {scopes[result['scope']]}. Meaning still requires a reader.")
+        for match in result["matches"]:
+            where = f" on page(s) {match['pages']}" if match.get("pages") else ""
+            if "other_pages" in match:
+                where += f" found elsewhere on page(s) {match['other_pages']}"
+            print(f"{match['claim']}: {match['source']} evidence {match['evidence']} {match['status']}{where}")
+        if result["scope"] != "structure":
             count = sum(row["checked"] for row in result["quantities"])
             print(f"{result['quotes_recorded']} quotes recorded, {count} quantities compared")
         for item in result["review"]:

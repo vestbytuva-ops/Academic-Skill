@@ -134,3 +134,59 @@ class ResearchLedger(unittest.TestCase):
             self.data["claims"][0]["evidence"][0]["quote"] = value
             with self.subTest(value=value), self.assertRaisesRegex(ValueError, "quote"):
                 ledger.audit(self.data)
+
+
+class LedgerSources(unittest.TestCase):
+    def setUp(self):
+        directory = TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.root = Path(directory.name)
+        self.path = self.root / "source.txt"
+        self.path.write_text("Preface\f9 av 14 svarte.", encoding="utf-8")
+        self.data = ledger.read_json(SKILL / "assets/forskningslogg.json")
+        self.claim = self.data["claims"][0]
+        self.claim["text"] = "9 of 14 responded."
+        self.link = self.claim["evidence"][0]
+        self.link.update(quote="9 av 14 svarte.", page=2)
+        self.bindings = [("mandag", self.path)]
+
+    def test_linked_quote_must_appear_in_the_bound_document(self):
+        result = ledger.report(self.data, bindings=self.bindings)
+        self.assertEqual(result["scope"], "source_files")
+        self.assertFalse(result["review"])
+        self.assertEqual(result["matches"][0]["pages"], [2])
+        self.link["quote"] = self.claim["text"] = "14 av 14 svarte."
+        mismatch = ledger.report(self.data, bindings=self.bindings)
+        self.assertIn("not_found", mismatch["review"][0])
+        self.assertEqual(mismatch["quantities"], [])
+
+    def test_wrong_page_and_absent_file_are_reported_individually(self):
+        self.link["page"] = 1
+        self.data["sources"].append(dict(self.data["sources"][0], id="B"))
+        self.claim["evidence"].append(dict(self.link, source="B"))
+        result = ledger.report(self.data, bindings=self.bindings)
+        self.assertEqual([m["status"] for m in result["matches"]], ["wrong_page", "no_file"])
+        self.assertEqual(result["matches"][0]["other_pages"], [2])
+        self.assertEqual(len(result["review"]), 2)
+
+    def test_no_silent_pass_for_ledger_without_passages_in_source_mode(self):
+        del self.link["quote"]
+        with self.assertRaisesRegex(ValueError, "page"):
+            ledger.report(self.data)
+        del self.link["page"]
+        self.assertIn("no_quote", ledger.report(self.data, bindings=self.bindings)["review"][0])
+
+    def test_cli_distinguishes_mismatch_and_bad_input(self):
+        source = self.root / "ledger.json"
+        cmd = [sys.executable, "-S", str(SKILL / "scripts/sjekk_forskningslogg.py"), str(source),
+               "--json", "--source", "mandag", str(self.path)]
+        for page, code in ((2, 0), (1, 1), (0, 2), (None, 2), (True, 2)):
+            self.link["page"] = page
+            source.write_text(json.dumps(self.data), encoding="utf-8")
+            result = subprocess.run(cmd, capture_output=True, encoding="utf-8")
+            self.assertEqual(result.returncode, code, result.stderr)
+            if code == 2:
+                self.assertFalse(result.stdout)
+            else:
+                self.assertEqual(bool(json.loads(result.stdout)["review"]), code == 1)
+                self.assertNotIn("svarte", result.stdout)
