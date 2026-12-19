@@ -92,6 +92,26 @@ def direct_quotes(statement, passages):
     return {"checked": len(excerpts), "unmatched": failures}
 
 
+# These are cues to re-read the sentence, never a verdict on entailment.
+NEGATION = re.compile(r"\b(?:ikke|ikkje|ingen|aldri|uten|utan|not|no|none|never|without)\b|n['’]t\b", re.I)
+STRONGER = {
+    "universal": re.compile(r"\b(?:alle|samtlige|all|every|everyone|always|alltid)\b", re.I),
+    "causal": re.compile(r"\b(?:forårsake[rt]|førte til|fører til|causes?|caused|led to)\b", re.I),
+    "certainty": re.compile(r"\b(?:beviser|beviste|bevist|proves?|proved|proven|guarantees?)\b", re.I),
+}
+
+
+def wording_cues(statement, passages):
+    """Flag selected changes of force in short passages in Norwegian or English."""
+    cues = []
+    if len(passages) == 1 and bool(NEGATION.search(statement)) != bool(NEGATION.search(passages[0])):
+        cues.append("negation")
+    for label, pattern in STRONGER.items():
+        if pattern.search(statement) and not any(pattern.search(p) for p in passages):
+            cues.append(label)
+    return cues
+
+
 class Document:
     """Normalize each physical page once per document, never across page breaks."""
 

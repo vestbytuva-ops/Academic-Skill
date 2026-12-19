@@ -200,3 +200,10 @@ class LedgerSources(unittest.TestCase):
         checked = ledger.report(self.data, bindings=self.bindings)
         self.assertEqual(checked["quantities"][0]["unmatched"], [])
         self.assertEqual(checked["direct_quotes"][0]["unmatched"], [1])
+
+    def test_removing_a_negation_prompts_review_even_with_equal_numbers(self):
+        self.link["quote"] = "9 av 14 svarte ikke."
+        self.path.write_text("Preface\f9 av 14 svarte ikke.", encoding="utf-8")
+        result = ledger.report(self.data, bindings=self.bindings)
+        self.assertEqual(result["matches"][0]["status"], "exact")
+        self.assertEqual(result["review"], ["c1: compare wording in context (negation)"])

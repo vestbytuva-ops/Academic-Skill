@@ -128,3 +128,12 @@ class PassageSearch(unittest.TestCase):
         self.assertEqual(sources.direct_quotes(claim, passages), {"checked": 2, "unmatched": [1]})
         self.assertEqual(sources.direct_quotes('"We […] effect."', passages)["unmatched"], [1])
         self.assertEqual(sources.direct_quotes('”We found no”', passages)["unmatched"], [])
+
+    def test_linguistic_cues_prompt_a_review_without_claiming_a_verdict(self):
+        cues = sources.wording_cues
+        self.assertEqual(cues("Alle 14 svarte.", ["9 av 14 svarte."]), ["universal"])
+        self.assertEqual(cues("It worked.", ["It didn't work."]), ["negation"])
+        self.assertEqual(cues("Det verka ikkje.", ["It did not work."]), [])
+        self.assertEqual(cues("X caused Y.", ["X was associated with Y."]), ["causal"])
+        self.assertEqual(cues("Det beviser at X førte til Y.", ["Mulig sammenheng."]), ["causal", "certainty"])
+        self.assertEqual(cues("A changed.", ["No difference in B.", "A changed."]), [])

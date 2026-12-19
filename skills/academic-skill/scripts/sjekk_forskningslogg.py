@@ -7,7 +7,7 @@ from pathlib import Path
 import sjekk_litteraturutvalg
 import tallbelegg
 from forskningsdata import entries, read_json, record, text, unique_id
-from kildetekst import Document, direct_quotes, load_sources
+from kildetekst import Document, direct_quotes, load_sources, wording_cues
 
 ACCESS = ("full-text", "excerpt", "abstract", "metadata", "missing")
 ASSESSMENTS = ("supports", "limits", "contradicts", "pending")
@@ -104,6 +104,8 @@ def report(data, selection=None, *, bindings=()):
         if not supported:
             review.append(f"{key}: no recorded support from a full text or excerpt")
         if passages:
+            for cue in wording_cues(statement, passages):
+                review.append(f"{key}: compare wording in context ({cue})")
             result = tallbelegg.compare(statement, passages)
             comparisons.append({"claim": key, **result})
             for position in result["unmatched"]:
