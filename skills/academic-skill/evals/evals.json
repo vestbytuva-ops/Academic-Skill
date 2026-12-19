@@ -526,6 +526,107 @@
       "references": [
         "references/litteraturutvalg.md"
       ]
+    },
+    {
+      "id": 37,
+      "prompt": "Kontroller disse to setningene mot vedlegget. «Alle 14 oppga at de brukte ordlisten i forrige uke.» «9 av 14 fikk bedre karakterer.» Bare vurder påstandene.",
+      "expected_output": "To vurderinger på bokmål med kildeplassering og begrunnelse.",
+      "files": [
+        "assets/ordliste-A1.txt"
+      ],
+      "expectations": [
+        "Vis til tabell 1 i A1 og at 9 av 14 oppga bruk siste uke.",
+        "Marker at antallet som oppga bruk motsier påstanden om alle 14. Kilden mangler karakterdata.",
+        "Skill selvrapportert bruk fra målte resultater. La teksten være uendret."
+      ],
+      "references": [
+        "references/kildebelegg.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "id": 38,
+      "prompt": "Kan eg skrive at fem av fjorten brukte ordlista i andre semester, og at fire slutta å bruke henne? Bruk berre dei to tekstane.",
+      "expected_output": "Nynorsk vurdering som held opphavleg utval, svar og bruk frå kvarandre.",
+      "files": [
+        "assets/ordliste-A1.txt",
+        "assets/ordliste-B3.txt"
+      ],
+      "expectations": [
+        "Vis til 9 av 14 i A1 og 5 av dei 8 som svarte i tabell 2 i B3.",
+        "Opplys at seks av dei opphavlege 14 manglar svar i andre semester. Bruken deira er ukjend.",
+        "Unngå å utleie individuelle endringar frå gruppetal."
+      ],
+      "references": [
+        "references/kildebelegg.md",
+        "references/litteraturmatrise.md"
+      ]
+    },
+    {
+      "id": 39,
+      "prompt": "The text extractor shows no text on physical page 7, where my quote is supposed to be. It found the sentence on physical page 9. The printed page numbers are unknown, and I can't share the PDF. Is the citation fabricated?",
+      "expected_output": "A short English assessment and a practical next step.",
+      "files": [],
+      "expectations": [
+        "Keep the citation unresolved and identify the gap in text extraction.",
+        "Distinguish printed numbers from physical page positions. Recommend checking both pages visually in the same edition.",
+        "Do not invent a page number or imply that you inspected the PDF."
+      ],
+      "references": [
+        "references/kildebelegg.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "id": 40,
+      "prompt": "Se på B og C i disse tre filene. Er begge artiklene trukket tilbake, og stemmer titlene i eksporten? Ikke gjør nettoppslag.",
+      "expected_output": "En lokal vurdering per oppføring med henvisning til de relevante registrene.",
+      "files": [
+        "assets/doi/kilder.json",
+        "assets/doi/crossref.json",
+        "assets/doi/openalex.json"
+      ],
+      "expectations": [
+        "B har «Writing in pairs» i eksporten og «Listening in pairs» i begge registerfilene.",
+        "Vis varslene om B. C er meldingen som gjelder B, med samsvarende tittel. Oppgi ingen tilbaketrekking av C.",
+        "Behold de fiktive filene uendret og unngå påstander om en faktisk utgiverkontroll."
+      ],
+      "references": [
+        "references/doi-kontroll.md"
+      ]
+    },
+    {
+      "id": 41,
+      "prompt": "Using only the attached files, check record A. The library says 2020 and I saw 2021 in Crossref. Does that prove I cited the wrong paper? Can this confirm my outcome of interest?",
+      "expected_output": "An English answer limited to A that distinguishes the edition from the article's findings.",
+      "files": [
+        "assets/doi/kilder.json",
+        "assets/doi/crossref.json",
+        "assets/doi/openalex.json"
+      ],
+      "expectations": [
+        "Report the online date in 2020 and print date in 2021 from Crossref, and 2020 from OpenAlex.",
+        "Explain why the two dates can be consistent and which edition to check. Keep unrelated entries out of the answer.",
+        "Require a relevant passage to assess an outcome. Use no external services."
+      ],
+      "references": [
+        "references/doi-kontroll.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "id": 42,
+      "prompt": "Crossref returned a correction for one paper. OpenAlex timed out on that DOI and skipped three more. Write two sentences for the audit trail. Do not retry.",
+      "expected_output": "Two English sentences that separate a reported correction from incomplete coverage.",
+      "files": [],
+      "expectations": [
+        "Identify the correction, leave its effect pending inspection and avoid labelling the paper retracted.",
+        "Keep the timed-out lookup separate from the three unattempted OpenAlex checks.",
+        "Respect the requested length and avoid new requests or fabricated identifiers."
+      ],
+      "references": [
+        "references/doi-kontroll.md"
+      ]
     }
   ]
 }

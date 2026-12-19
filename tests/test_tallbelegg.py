@@ -11,6 +11,24 @@ with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
 
 
 class NumericalEvidence(unittest.TestCase):
+    def test_small_ratios_across_languages_preserve_both_counts(self):
+        nb = ("null en to tre fire fem seks sju åtte ni ti elleve tolv tretten fjorten "
+              "femten seksten sytten atten nitten tjue").split()
+        nn = [nb[0], "ein", *nb[2:]]
+        en = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
+              "fourteen fifteen sixteen seventeen eighteen nineteen twenty").split()
+        for total in range(1, 21):
+            for count in range(total + 1):
+                sources = [f"{nb[count]} av de {nb[total]}", f"{nn[count]} av dei {nn[total]}",
+                           f"{en[count]} out of the {en[total]}", f"{count} of {total}", f"{count}/{total}"]
+                pairs = [(count, total), ((count + 1) % 21, total), (count, total + 1), (total, count)]
+                for source in sources:
+                    for a, b in pairs:
+                        claim = f"{a} av {b}"
+                        expected = [] if (a, b) == (count, total) else [1]
+                        self.assertEqual(compare(claim, [source]), {"checked": 1, "unmatched": expected},
+                                         (claim, source))
+
     def test_claim_cannot_promote_nine_of_fourteen_to_everyone(self):
         excerpt = ["9 av 14 studenter brukte ordlisten."]
         for claim in ["9 av 14", "9 of 14.", "9 out of 14", "9/14"]:
