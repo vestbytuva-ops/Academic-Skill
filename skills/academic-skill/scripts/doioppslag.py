@@ -27,13 +27,18 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def lookup_allowed(key):
+    """Apply the same conservative syntax check to the local plan and the GET."""
+    if not key or doi_key(key) != key or any(char in key for char in "?#%\\"):
+        return False
+    return all(part not in ("", ".", "..") for part in key.split("/"))
+
+
 def request_for(provider, key):
-    """Return a GET for a conservative subset of DOI syntax, or keep it for manual review."""
+    """Return a GET only for the chosen registry and an eligible DOI."""
     if provider not in ENDPOINTS:
         raise ValueError("Unknown DOI registry")
-    if not key or doi_key(key) != key or any(char in key for char in "?#%\\"):
-        return None
-    if any(part in ("", ".", "..") for part in key.split("/")):
+    if not lookup_allowed(key):
         return None
     url = ENDPOINTS[provider] + quote(key, safe="/")
     return Request(url, headers={"Accept": "application/json", "User-Agent": USER_AGENT})

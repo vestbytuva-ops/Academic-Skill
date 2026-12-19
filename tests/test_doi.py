@@ -287,6 +287,22 @@ class OnlineChoice(unittest.TestCase):
                     doi.audit(items, online=["crossref"], **options)
                 fetch.assert_not_called()
 
+    def test_preview_and_requests_exclude_ambiguous_identifiers_and_their_query_data(self):
+        manual = {"id": "m", "DOI": "10.0000/article?secret=value"}
+        items = [manual, csl_item(), {"id": "e", "DOI": "10.0000/../secret"}]
+        plan = doi.plan(items)
+        self.assertEqual(plan["unique_dois"], ["10.0000/trial"])
+        self.assertEqual(plan["entries"][0]["status"], "manual_doi")
+        self.assertNotIn("secret", json.dumps(plan))
+        with patch.object(doi.doioppslag, "fetch", return_value={}) as fetch:
+            result = doi.audit([manual], online=["openalex"])
+            fetch.assert_not_called()
+            self.assertNotIn("lookup_started_utc", result)
+            self.assertEqual(result["summary"]["incomplete"], 1)
+            result = doi.audit(items, online=["crossref"])
+            fetch.assert_called_once_with("crossref", plan["unique_dois"])
+            self.assertNotIn("secret", json.dumps(result))
+
     def test_one_unavailable_service_does_not_erase_another_result(self):
         work = metadata.crossref(crossref_item())
         with patch.object(doi.doioppslag, "fetch", return_value={work.doi: "rate_limited"}):

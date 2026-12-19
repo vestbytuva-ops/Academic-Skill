@@ -26,9 +26,13 @@ def plan(items, only=()):
         row = {"entry": index, "id": key, "doi": token}
         if not token:
             row["status"] = "invalid_doi" if "DOI" in item else "missing_doi"
-            review.append(f"Reference {index}: {row['status']}")
+        elif not doioppslag.lookup_allowed(token):
+            # A bare DOI with a query-like suffix may contain private URL data.
+            row.update(doi=None, status="manual_doi")
         else:
             identifiers[token] = None
+        if "status" in row:
+            review.append(f"Reference {index}: {row['status']}")
         rows.append(row)
     return {"scope": "plan", "entries": rows, "unique_dois": list(identifiers),
             "bibliography_review": base["review"], "review": review}
@@ -98,9 +102,11 @@ def audit(items, *, only=(), offline=None, online=()):
             for author in entries(item, "author", "CSL"):
                 if not isinstance(author, dict):
                     raise ValueError("Expected CSL author objects")
-        result["lookup_started_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        if result["unique_dois"]:
+            result["lookup_started_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         for provider in result["online"]:
-            registries[provider] = doioppslag.fetch(provider, result["unique_dois"])
+            keys = result["unique_dois"]
+            registries[provider] = doioppslag.fetch(provider, keys) if keys else {}
     return compare_rows(result, items, registries)
 
 
