@@ -72,9 +72,8 @@ class PdfSource(unittest.TestCase):
                 sources.read_pages(path)
 
     def test_pdf_dependency_is_optional_and_has_a_text_fallback(self):
-        with patch.dict(sys.modules, {"pypdf": None}):
-            with self.assertRaisesRegex(ValueError, "UTF-8 text export"):
-                sources.read_pages(Path("paper.pdf"))
+        with patch.dict(sys.modules, {"pypdf": None}), self.assertRaisesRegex(ValueError, "UTF-8 text export"):
+            sources.read_pages(Path("paper.pdf"))
 
 
 class PassageSearch(unittest.TestCase):
@@ -147,6 +146,15 @@ class PassageSearch(unittest.TestCase):
         self.assertEqual(cues("X caused Y.", ["X was associated with Y."]), ["causal"])
         self.assertEqual(cues("Det beviser at X førte til Y.", ["Mulig sammenheng."]), ["causal", "certainty"])
         self.assertEqual(cues("A changed.", ["No difference in B.", "A changed."]), [])
+
+    def test_single_quoted_english_passages_preserve_internal_apostrophes(self):
+        passages = ["It wasn’t clear.", "They didn't respond."]
+        report = sources.direct_quotes("She wrote ‘It wasn’t clear’ and 'They didn't respond'.", passages)
+        self.assertEqual(report, {"checked": 2, "unmatched": []})
+        altered = sources.direct_quotes("They wrote ‘It was clear’ and 'They did respond'.", passages)
+        self.assertEqual(altered, {"checked": 2, "unmatched": [1, 2]})
+        prose = "It wasn't the author's claim. They didn’t measure the participants’ grades."
+        self.assertEqual(sources.direct_quotes(prose, passages), {"checked": 0, "unmatched": []})
 
     def test_no_fragments_of_spaced_or_decimal_values(self):
         for source, excerpt in [("− 9 av 14", "9 av 14"), ("1\u202f200 kroner", "200 kroner"),

@@ -12,11 +12,12 @@ with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
 
 class NumericalEvidence(unittest.TestCase):
     def test_small_ratios_across_languages_preserve_both_counts(self):
-        nb = ("null en to tre fire fem seks sju åtte ni ti elleve tolv tretten fjorten "
-              "femten seksten sytten atten nitten tjue").split()
+        nb = ["null", "en", "to", "tre", "fire", "fem", "seks", "sju", "åtte", "ni", "ti",
+              "elleve", "tolv", "tretten", "fjorten", "femten", "seksten", "sytten", "atten", "nitten", "tjue"]
         nn = [nb[0], "ein", *nb[2:]]
-        en = ("zero one two three four five six seven eight nine ten eleven twelve thirteen "
-              "fourteen fifteen sixteen seventeen eighteen nineteen twenty").split()
+        en = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten",
+              "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen",
+              "eighteen", "nineteen", "twenty"]
         for total in range(1, 21):
             for count in range(total + 1):
                 sources = [f"{nb[count]} av de {nb[total]}", f"{nn[count]} av dei {nn[total]}",

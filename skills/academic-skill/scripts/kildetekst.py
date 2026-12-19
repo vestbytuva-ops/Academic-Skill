@@ -80,7 +80,12 @@ def quote_pattern(quote):
     return re.compile(left + re.escape(quote) + right)
 
 
-QUOTED = re.compile(r'«([^«»]+)»|“([^“”]+)”|”([^”]+)”|"([^"]+)"')
+# In a single-quoted passage an apostrophe between letters is part of the text.
+QUOTED = re.compile(
+    r'«([^«»]+)»|“([^“”]+)”|”([^”]+)”|"([^"]+)"'
+    r"|‘((?:[^’]|(?<=\w)’(?=\w))+)’(?!\w)"
+    r"|(?<!\w)'((?:[^']|(?<=\w)'(?=\w))+)'(?!\w)"
+)
 
 
 def direct_quotes(statement, passages):
@@ -132,6 +137,8 @@ class Document:
         pattern = re.compile("(?=" + quote_pattern(needle).pattern + ")")
         matches = {}
         for i, page in enumerate(self.searchable, 1):
+            if needle not in page:
+                continue
             hits = sum(1 for _ in pattern.finditer(page))
             if hits:
                 matches[i] = hits
