@@ -34,3 +34,14 @@ class NumericalEvidence(unittest.TestCase):
         self.assertEqual(compare("−0,35", ["-0.350"])["unmatched"], [])
         self.assertEqual(compare("0.35", ["−0,35"])["unmatched"], [1])
         self.assertEqual(compare("9007199254740993", ["9007199254740992"])["unmatched"], [1])
+
+    def test_units_percentage_points_and_comparison_operators(self):
+        for left, right in [("5 prosent", "5%"), ("5,0 prosentpoeng", "5 percentage points"),
+                            ("5 mg", "5mg"), ("2 poeng", "2 points"), ("p≤0,05", "p <= .05")]:
+            with self.subTest(claim=left):
+                self.assertEqual(compare(left, [right]), {"checked": 1, "unmatched": []})
+        for left, right in [("5%", "5 poeng"), ("5%", "5 prosentpoeng"), ("5", "5%"),
+                            ("5 g", "5 mg"), ("5 m", "5 km"), ("p < 0.05", "p > 0.05"),
+                            ("5 mg", "5"), ("2 av 4", "2%"), ("2.5", "2.5 kg")]:
+            with self.subTest(claim=left):
+                self.assertEqual(compare(left, [right])["unmatched"], [1])
