@@ -78,6 +78,20 @@ def quote_pattern(quote):
     return re.compile(left + re.escape(quote) + right)
 
 
+QUOTED = re.compile(r'«([^«»]+)»|“([^“”]+)”|”([^”]+)”|"([^"]+)"')
+
+
+def direct_quotes(statement, passages):
+    """Locate each marked quotation inside a single supporting passage."""
+    failures = []
+    excerpts = [m.group(m.lastindex) for m in QUOTED.finditer(statement)]
+    for index, excerpt in enumerate(excerpts, 1):
+        needle = normalized(excerpt)
+        if not needle or not any(quote_pattern(needle).search(normalized(p)) for p in passages):
+            failures.append(index)
+    return {"checked": len(excerpts), "unmatched": failures}
+
+
 class Document:
     """Normalize each physical page once per document, never across page breaks."""
 

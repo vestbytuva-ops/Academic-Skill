@@ -190,3 +190,13 @@ class LedgerSources(unittest.TestCase):
             else:
                 self.assertEqual(bool(json.loads(result.stdout)["review"]), code == 1)
                 self.assertNotIn("svarte", result.stdout)
+
+    def test_direct_quotes_cannot_change_words_while_preserving_the_numbers(self):
+        self.claim["text"] = 'De skrev «9 av 14 svarte» og "14 uteble".'
+        checked = ledger.report(self.data, bindings=self.bindings)
+        self.assertEqual(checked["direct_quotes"], [{"claim": "c1", "checked": 2, "unmatched": [2]}])
+        self.assertIn("c1: direct quotation 2 not found in a supporting passage", checked["review"])
+        self.claim["text"] = "De skrev “9 av 14 uteble”."
+        checked = ledger.report(self.data, bindings=self.bindings)
+        self.assertEqual(checked["quantities"][0]["unmatched"], [])
+        self.assertEqual(checked["direct_quotes"][0]["unmatched"], [1])

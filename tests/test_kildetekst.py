@@ -121,3 +121,10 @@ class PassageSearch(unittest.TestCase):
         for page in (0, False, "1", 1.5):
             with self.subTest(page=page), self.assertRaises(ValueError):
                 doc.locate("Example.", page)
+
+    def test_direct_quotes_are_contiguous_and_cannot_be_assembled_across_sources(self):
+        passages = ["We found no", "significant effect."]
+        claim = 'They wrote “no significant effect” and «We found no».'
+        self.assertEqual(sources.direct_quotes(claim, passages), {"checked": 2, "unmatched": [1]})
+        self.assertEqual(sources.direct_quotes('"We […] effect."', passages)["unmatched"], [1])
+        self.assertEqual(sources.direct_quotes('”We found no”', passages)["unmatched"], [])

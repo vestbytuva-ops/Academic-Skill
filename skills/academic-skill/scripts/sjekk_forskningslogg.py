@@ -7,7 +7,7 @@ from pathlib import Path
 import sjekk_litteraturutvalg
 import tallbelegg
 from forskningsdata import entries, read_json, record, text, unique_id
-from kildetekst import Document, load_sources
+from kildetekst import Document, direct_quotes, load_sources
 
 ACCESS = ("full-text", "excerpt", "abstract", "metadata", "missing")
 ASSESSMENTS = ("supports", "limits", "contradicts", "pending")
@@ -62,6 +62,7 @@ def report(data, selection=None, *, bindings=()):
     claims = set()
     used = set()
     comparisons = []
+    quotations = []
     quote_count = 0
     for raw in entries(log, "claims", "Ledger"):
         claim = record(raw, "Claim")
@@ -107,6 +108,11 @@ def report(data, selection=None, *, bindings=()):
             comparisons.append({"claim": key, **result})
             for position in result["unmatched"]:
                 review.append(f"{key}: quantity {position} not found in supporting quotes")
+            cited = direct_quotes(statement, passages)
+            if cited["checked"]:
+                quotations.append({"claim": key, **cited})
+                for position in cited["unmatched"]:
+                    review.append(f"{key}: direct quotation {position} not found in a supporting passage")
     if not claims:
         review.append("Ledger: no claims recorded")
     if selection is not None:
@@ -115,7 +121,7 @@ def report(data, selection=None, *, bindings=()):
     scope = "recorded_quotes" if quote_count else "structure"
     return {"scope": "source_files" if documents else scope, "sources": len(sources),
             "claims": len(claims), "quotes_recorded": quote_count, "matches": matches,
-            "quantities": comparisons, "review": review}
+            "quantities": comparisons, "direct_quotes": quotations, "review": review}
 
 
 def audit(data, selection=None):
