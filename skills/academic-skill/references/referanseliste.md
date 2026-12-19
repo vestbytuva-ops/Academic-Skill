@@ -12,6 +12,8 @@ Bruk dette når brukeren vil avstemme henvisninger mot litteraturlista, finne mu
 
 **Eksempel.** Manuset bruker `A1` og `B3`. Lista har `A1`, `b3` og `C4`. Undersøk om `B3` og `b3` er samme verk før du retter noe. Sjekk om `C4` er avtalt bakgrunnslesing. Behold originalen under gjennomgangen.
 
+Vil brukeren sammenligne tittel, forfattere og år med registerdata eller finne meldinger om rettelser og tilbaketrekking, følg [DOI-kontroll](doi-kontroll.md). Start med lokale data. Eksterne oppslag må være bestilt.
+
 ## Lokal kontroll av strukturerte data
 
 Bruk [referansekontrollen](../scripts/sjekk_referanser.py) med Python 3.10 eller nyere. Eksporter utvalget som CSL JSON, for eksempel fra Zotero. Listen må ha feltet `id` for hver oppføring. Bruk samme nøkkelsystem i manus og eksport. Tall-ID-er fra ett bibliotek passer ikke nødvendigvis med BibTeX-nøklene i en annen eksport.
