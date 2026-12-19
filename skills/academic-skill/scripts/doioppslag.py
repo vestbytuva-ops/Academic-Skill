@@ -1,6 +1,7 @@
 """Optional DOI lookups. Only normalized DOI paths go to the selected registry."""
 
 import json
+import time
 from http.client import HTTPException
 from urllib.error import HTTPError
 from urllib.parse import quote
@@ -68,3 +69,19 @@ def lookup(provider, key):
     except (ValueError, RecursionError):
         return "invalid_response"
     return work if work.doi == key else "other_doi"
+
+
+def fetch(provider, keys):
+    """One serial request per unique DOI. Stop a batch on access or service errors."""
+    results = {}
+    stopped = False
+    for key in dict.fromkeys(keys):
+        if stopped:
+            results[key] = "skipped_after_error"
+            continue
+        if results:
+            time.sleep(0.25)
+        result = results[key] = lookup(provider, key)
+        if result in ("access_denied", "rate_limited", "service_error", "timeout", "unavailable"):
+            stopped = True
+    return results

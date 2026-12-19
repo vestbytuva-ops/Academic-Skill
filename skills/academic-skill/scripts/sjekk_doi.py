@@ -2,11 +2,13 @@
 
 import argparse
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import doidata
+import doioppslag
 import sjekk_referanser as references
-from forskningsdata import read_json
+from forskningsdata import entries, read_json
 
 
 def plan(items, only=()):
@@ -62,24 +64,50 @@ def compare_rows(result, items, registries):
     return result
 
 
+def audit(items, *, only=(), offline=None, online=()):
+    """Validate the complete request before opening a network connection."""
+    result = plan(items, only)
+    registries = dict(offline or {})
+    result["offline"] = list(registries)
+    result["online"] = list(dict.fromkeys(online))
+    if set(result["online"]) - doidata.PROVIDERS.keys():
+        raise ValueError("Unknown provider")
+    if registries.keys() & set(online):
+        raise ValueError("Choose either a snapshot or a live lookup for each provider")
+    if online and only:
+        selected_ids = [row["id"] for row in result["entries"]]
+        if len(set(selected_ids)) != len(selected_ids):
+            raise ValueError("Resolve repeated CSL IDs before looking up a selected ID")
+    if online:
+        for row in result["entries"]:
+            item = items[row["entry"] - 1]
+            for author in entries(item, "author", "CSL"):
+                if not isinstance(author, dict):
+                    raise ValueError("Expected CSL author objects")
+        result["lookup_started_utc"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        for provider in result["online"]:
+            registries[provider] = doioppslag.fetch(provider, result["unique_dois"])
+    return compare_rows(result, items, registries)
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("references", type=Path, help="CSL JSON array")
     parser.add_argument("--id", action="append", default=[], help="Select a reference ID. Repeat for more IDs.")
+    parser.add_argument("--online", action="append", choices=tuple(doidata.PROVIDERS), default=[],
+                        help="Send only the selected DOIs to this registry. Repeat to choose both.")
     for provider in doidata.PROVIDERS:
         parser.add_argument("--" + provider, action="append", type=Path, default=[], metavar="JSON",
                             help=f"Saved {provider} work or array of works. Repeat for separate files.")
     args = parser.parse_args()
     try:
         items = read_json(args.references)
-        result = plan(items, args.id)
         registries = {}
         for name in doidata.PROVIDERS:
             paths = getattr(args, name)
             if paths:
                 registries[name] = doidata.index_records(name, (read_json(p) for p in paths))
-        result["offline"] = list(registries)
-        compare_rows(result, items, registries)
+        result = audit(items, only=args.id, offline=registries, online=args.online)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, allow_nan=False))

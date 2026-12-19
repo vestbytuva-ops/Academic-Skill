@@ -71,3 +71,12 @@ class RegistryResponses(unittest.TestCase):
                 error = HTTPError("", code, "details", {}, None) if code else (TimeoutError() if code is None else OSError())
                 opener.return_value.open.side_effect = error
                 self.assertEqual(lookup.lookup("openalex", "10.0000/trial"), status)
+
+    def test_rate_limited_batch_stops_and_each_doi_is_requested_once(self):
+        keys = ["10.0000/a", "10.0000/a", "10.0000/b", "10.0000/c"]
+        with patch.object(lookup.time, "sleep") as wait, patch.object(lookup, "lookup") as get:
+            get.side_effect = ["not_found", "rate_limited"]
+            result = lookup.fetch("crossref", keys)
+            self.assertEqual(get.call_count, 2)
+            wait.assert_called_once_with(0.25)
+            self.assertEqual(list(result.values()), ["not_found", "rate_limited", "skipped_after_error"])

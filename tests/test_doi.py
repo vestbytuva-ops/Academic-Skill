@@ -255,3 +255,41 @@ class LocalSnapshots(unittest.TestCase):
             self.assertEqual(report["offline"], ["crossref", "openalex"])
             self.assertNotIn("private", result.stdout)
             self.assertEqual({p: p.read_bytes() for p in root.iterdir()}, before)
+
+
+class OnlineChoice(unittest.TestCase):
+    def test_no_network_without_explicit_selection(self):
+        with patch.object(doi.doioppslag, "fetch") as fetch:
+            doi.audit([csl_item()])
+            doi.audit([csl_item()], offline={"crossref": {}})
+            fetch.assert_not_called()
+
+    def test_a_single_id_sends_only_that_doi_to_the_chosen_service(self):
+        items = [csl_item(), {"id": "other", "DOI": "10.0000/private", "title": "Private"}]
+        work = metadata.crossref(crossref_item())
+        with patch.object(doi.doioppslag, "fetch", return_value={work.doi: work}) as fetch:
+            result = doi.audit(items, only=["study"], online=["crossref", "crossref"])
+            fetch.assert_called_once_with("crossref", ["10.0000/trial"])
+            self.assertEqual(result["review"], [])
+            self.assertNotIn("private", json.dumps(result).lower())
+            self.assertIn("lookup_started_utc", result)
+
+    def test_invalid_requests_do_not_partially_disclose_identifiers(self):
+        cases = [
+            ([csl_item()], {"only": ["absent"]}),
+            ([csl_item(), csl_item()], {"only": ["study"]}),
+            ([csl_item()], {"offline": {"crossref": {}}}),
+            ([csl_item(), dict(csl_item(), author=[42])], {}),
+        ]
+        for items, options in cases:
+            with self.subTest(options=options), patch.object(doi.doioppslag, "fetch") as fetch:
+                with self.assertRaises(ValueError):
+                    doi.audit(items, online=["crossref"], **options)
+                fetch.assert_not_called()
+
+    def test_one_unavailable_service_does_not_erase_another_result(self):
+        work = metadata.crossref(crossref_item())
+        with patch.object(doi.doioppslag, "fetch", return_value={work.doi: "rate_limited"}):
+            result = doi.audit([csl_item()], online=["openalex"], offline={"crossref": {work.doi: work}})
+        self.assertEqual(result["review"], ["Reference 1, openalex: rate_limited"])
+        self.assertEqual(result["entries"][0]["checks"]["crossref"]["status"], "compared")
