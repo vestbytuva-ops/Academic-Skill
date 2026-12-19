@@ -223,3 +223,20 @@ def compare(entry, work):
     }
     return {"fields": fields, "registry_years": list(work.years), "notices": list(work.notices),
             "registry_author_count": len(work.authors), "author_review_positions": positions}
+
+
+PROVIDERS = {"crossref": crossref, "openalex": openalex}
+
+
+def index_records(provider, documents):
+    """Index explicit snapshots. A duplicate record must not overwrite a prior revision."""
+    parse = PROVIDERS[provider]
+    records = {}
+    for raw in documents:
+        batch = raw if isinstance(raw, list) else [raw]
+        for item in batch:
+            work = parse(item)
+            if work.doi in records:
+                raise ValueError(f"Repeated DOI in {provider} snapshots. Choose one version per DOI.")
+            records[work.doi] = work
+    return records

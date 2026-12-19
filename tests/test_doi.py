@@ -209,3 +209,49 @@ class FieldChecks(unittest.TestCase):
         self.assertIsNone(metadata.compare_author(local, metadata.Author(literal="María de la Cruz")))
         work = metadata.openalex(dict(openalex_item(), is_authors_truncated=True))
         self.assertEqual(metadata.compare(csl_item(), work)["fields"]["authors"], "incomplete")
+
+
+class LocalSnapshots(unittest.TestCase):
+    def test_conflicting_evidence_stays_visible(self):
+        items = [csl_item()]
+        oa = dict(openalex_item(), is_retracted=True, title="Another work")
+        snapshots = {
+            "crossref": metadata.index_records("crossref", [[crossref_item()]]),
+            "openalex": metadata.index_records("openalex", [oa]),
+        }
+        result = doi.compare_rows(doi.plan(items), items, snapshots)
+        self.assertEqual(result["scope"], "metadata")
+        self.assertEqual(result["review"], [
+            "Reference 1, openalex: title different", "Reference 1, openalex: flag is_retracted",
+        ])
+        self.assertEqual(result["entries"][0]["checks"]["crossref"]["fields"]["title"], "match")
+
+    def test_does_not_accept_two_snapshots_of_the_same_work(self):
+        item = crossref_item()
+        with self.assertRaisesRegex(ValueError, "Repeated DOI"):
+            metadata.index_records("crossref", [item, [dict(item, DOI="10.0000/trial")]])
+
+    def test_absent_snapshot_is_not_a_registry_rejection(self):
+        items = [csl_item()]
+        result = doi.compare_rows(doi.plan(items), items, {"openalex": {}})
+        self.assertEqual(result["review"], ["Reference 1, openalex: not_in_snapshot"])
+
+    def test_cli_does_not_echo_private_fields_or_overwrite_files(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            ref = root / "list.json"
+            cr = root / "cr.json"
+            oa = root / "oa.json"
+            for path, data in ((ref, [dict(csl_item(), note="private")]), (cr, crossref_item()),
+                               (oa, [dict(openalex_item(), abstract="private")])):
+                path.write_text(json.dumps(data), encoding="utf-8")
+            before = {p: p.read_bytes() for p in root.iterdir()}
+            args = [sys.executable, "-S", str(SCRIPTS / "sjekk_doi.py"), str(ref),
+                    "--crossref", str(cr), "--openalex", str(oa)]
+            result = subprocess.run(args, cwd=root, encoding="utf-8", capture_output=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            report = json.loads(result.stdout)
+            self.assertEqual(report["review"], [])
+            self.assertEqual(report["offline"], ["crossref", "openalex"])
+            self.assertNotIn("private", result.stdout)
+            self.assertEqual({p: p.read_bytes() for p in root.iterdir()}, before)
