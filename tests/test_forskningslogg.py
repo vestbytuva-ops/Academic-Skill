@@ -221,3 +221,10 @@ class LedgerSources(unittest.TestCase):
         result = ledger.report(self.data, bindings=self.bindings)
         self.assertEqual(result["matches"][0]["status"], "exact")
         self.assertEqual(result["review"], ["c1: compare wording in context (negation)"])
+
+    def test_changed_written_count_in_second_semester_example(self):
+        data = ledger.read_json(SKILL / "assets/ordlistebelegg.json")
+        claim = data["claims"][1]
+        claim["text"] = claim["text"].replace("fem av de åtte", "sju av de åtte")
+        self.assertEqual(ledger.report(data)["quantities"][1],
+                         {"claim": "bruk2", "checked": 2, "unmatched": [2]})

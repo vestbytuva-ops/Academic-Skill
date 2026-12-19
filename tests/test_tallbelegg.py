@@ -45,3 +45,12 @@ class NumericalEvidence(unittest.TestCase):
                             ("5 mg", "5"), ("2 av 4", "2%"), ("2.5", "2.5 kg")]:
             with self.subTest(claim=left):
                 self.assertEqual(compare(left, [right])["unmatched"], [1])
+
+    def test_number_words_only_in_explicit_ratios(self):
+        quotes = ["Åtte av de opprinnelige 14 svarte.", "Fem av de åtte brukte ordlisten."]
+        for claim in ("8 av 14 og 5/8", "Eight of the original fourteen and five out of eight.",
+                      "Åtte av dei same 14 og fem av dei åtte."):
+            self.assertEqual(compare(claim, quotes), {"checked": 2, "unmatched": []})
+        self.assertEqual(compare("Six of eight.", quotes)["unmatched"], [1])
+        self.assertEqual(compare("En tekst og ein tabell.", quotes)["checked"], 0)
+        self.assertEqual(compare("2,5 av 10", ["5/10"])["unmatched"], [1])

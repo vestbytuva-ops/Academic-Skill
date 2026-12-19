@@ -4,6 +4,30 @@ import re
 from collections import Counter
 from decimal import Decimal
 
+# Expand number words only inside an explicit "n of N" construction. An
+# isolated "en" or "one" in prose need not denote a measured quantity.
+COUNT_WORDS = {
+    word: str(i) for words in (
+        "null en to tre fire fem seks sju åtte ni ti elleve tolv tretten fjorten femten seksten sytten atten nitten tjue",
+        "null ein to tre fire fem seks sju åtte ni ti elleve tolv tretten fjorten femten seksten sytten atten nitten tjue",
+        "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
+        "seventeen eighteen nineteen twenty",
+    ) for i, word in enumerate(words.split())
+}
+COUNT_WORDS.update({"ett": "1", "én": "1", "ei": "1", "eitt": "1", "syv": "7"})
+COUNT = r"(?:[0-9]+|" + "|".join(COUNT_WORDS) + ")"
+COUNT_PHRASE = re.compile(
+    rf"(?<!\w)(?<!\d[.,])({COUNT})\s+"
+    r"(?:av\s+(?:(?:de|dei)\s+(?:(?:samme|same|opprinnelige|opphavlege)\s+)?)?"
+    r"|(?:out\s+)?of\s+(?:the\s+(?:(?:original|same)\s+)?)?)"
+    rf"({COUNT})(?!\w|[.,]\d)", re.I,
+)
+
+
+def count_phrase(match):
+    return "/".join(COUNT_WORDS.get(word.lower(), word) for word in match.groups())
+
+
 VALUE = r"[+−-]?(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)"
 UNITS = (
     r"(?i:prosentpoeng|percentage\s+points?|percent(?:age)?|prosent|points?|poeng)|%"
@@ -23,7 +47,7 @@ QUANTITY = re.compile(
 
 def quantities(text):
     """Keep numerators and denominators together, with exact decimal comparison."""
-    for match in QUANTITY.finditer(text):
+    for match in QUANTITY.finditer(COUNT_PHRASE.sub(count_phrase, text)):
         number = Decimal(match["value"].replace("−", "-").replace(",", "."))
         total = Decimal(match["denominator"]) if match["denominator"] else None
         unit = " ".join((match["unit"] or "").split())
