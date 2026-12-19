@@ -60,6 +60,8 @@ The new workflows run through the same `academic-skill` entry. Choose local file
 | Task | Local tool | Text-only option |
 | --- | --- | --- |
 | Literature selection, evidence and citation checks | Python 3.10+ standard library for JSON checks. Optional Pandoc for conversion of Markdown, LaTeX and BibTeX. | Record decisions and compare identifiers and passages in a table. |
+| Quotations and figures in sources | UTF-8 text and Markdown work with standard Python 3.10+. PDF extraction uses `pypdf`. | Inspect the quoted words, units, table headings and surrounding lines in the original. |
+| DOI metadata and notices | Python 3.10+ with local JSON files. Network access only for requested live checks. | Compare the byline, title and dates on the publication and read any notice. |
 | Paired measurements and descriptive statistics | Python 3.10+ standard library and UTF-8 CSV | Show the denominator and calculate differences for complete pairs. |
 | Interval plots | Python 3.10+ standard library for SVG. Use an SVG viewer to review the file. | Supply labelled estimates, bounds and a caption. |
 | Interviews, reviewer replies and exam practice | No local script needed | Work from the supplied text and criteria. |
@@ -74,12 +76,15 @@ Run these examples from `skills/academic-skill/` in a checkout or from the insta
 
 ~~~sh
 python -X utf8 scripts/sjekk_litteraturutvalg.py assets/litteraturutvalg.json
-python -X utf8 scripts/sjekk_forskningslogg.py assets/ordlistebelegg.json --selection assets/litteraturutvalg.json
+python -X utf8 scripts/sjekk_forskningslogg.py assets/ordlistebelegg.json --selection assets/litteraturutvalg.json --source A1 assets/ordliste-A1.txt --source B3 assets/ordliste-B3.txt --json
+python -X utf8 scripts/sjekk_doi.py assets/doi/kilder.json --id A --crossref assets/doi/crossref.json --openalex assets/doi/openalex.json
 python -X utf8 scripts/beskriv_data.py assets/maalinger.csv --delimiter semicolon --decimal , --id enhet --paired før etter
 python scripts/lag_intervallfigur.py assets/intervallfigur.json ../intervals.svg
 ~~~
 
-- **Screening.** Seven records yield two included reports from one study. Each of the two ledger claims has a recorded source location. Check the actual passages in the [worked example](../skills/academic-skill/references/litteraturmatrise.md) before interpreting the claims.
+- **Screening.** Seven records yield two included reports from one study. See the [worked example](../skills/academic-skill/references/litteraturmatrise.md) for the limits of comparison.
+- **Quotations.** Both claims share a total of three passages and three count comparisons. The supplied files give three exact matches. Changing only the first claim to “14 av 14” in a copy flags the first quantity. Removing both `--source` options checks the log alone. Older logs without `quote` fields receive structural checks only.
+- **DOI.** Record A matches both local sources. Remove `--id A` to see all three records and the intentional exit code 1. B has a title mismatch and retraction signals. C is the notice about B. The [DOI guide](../skills/academic-skill/references/doi-kontroll.md) explains the direction of the links.
 - **Paired change.** Four of six rows have both values. The mean change is +0.5 points. Add `--by gruppe` to split the results by group. Group names and aggregate statistics appear in the output. Use non-identifying labels.
 - **Figure.** The plot uses a separate set of supplied estimates and intervals. Its four markers and eight bounds should match the plan. The script does not infer confidence intervals from the CSV.
 
@@ -92,7 +97,11 @@ python -X utf8 scripts/sjekk_referanser.py references.json --document manuscript
 
 The importer keeps every exported record pending and flags matching DOIs for review. The second command checks a CSL JSON reference list against a [Pandoc JSON document](../skills/academic-skill/references/referanseliste.md) prepared before citation processing. Omit `--document` to check the list alone. Neither command establishes that an article supports a claim.
 
-The three `sjekk_` commands shown here return 0 for a completed check without review items, 1 for items needing review and 2 for invalid input. The importer, CSV tool and figure generator return 0 on success or 2 on input or file errors. In particular, inspect `export_gaps` even after a successful import.
+For a PDF, install `pypdf` in your Python environment and supply `--source ID path/to/file.pdf` for each source. Enter the printed number in `location` and optionally set `page` to the physical position starting at 1, including the cover. Inspect `coverage`, normalized matches and ambiguous passages visually. The script has no OCR. See the [passage guide](../skills/academic-skill/references/kildebelegg.md).
+
+For a private bibliography, start with `python -X utf8 scripts/sjekk_doi.py references.json --id Study1`, using the relevant ID from your file. Review `unique_dois` locally. Only when the user requests live lookups, add `--online crossref`, `--online openalex` or both. Each selected registry receives the selected DOIs. Omitting `--id` selects the whole file. The report keeps each registry's findings separate. Check the publisher's notice before drawing conclusions about an article's status.
+
+The `sjekk_` commands shown here return 0 for a completed check without review items, 1 for items needing review and 2 for invalid input. The importer, CSV tool and figure generator return 0 on success or 2 on input or file errors. In particular, inspect `export_gaps` even after a successful import.
 
 ## Marketplace installation
 
