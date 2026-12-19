@@ -188,3 +188,24 @@ class FieldChecks(unittest.TestCase):
         self.assertEqual(key("  <i>Åpne</i>\tA &amp; B."), key("A\u030apne a & B"))
         for other in ("Group +5", "Group 5", "Group −6"):
             self.assertNotEqual(key("Group −5"), key(other))
+
+    def test_order_corporate_authors_and_byline_initials(self):
+        entry = csl_item()
+        for work in (metadata.crossref(crossref_item()), metadata.openalex(openalex_item())):
+            self.assertEqual(metadata.compare(entry, work)["fields"]["authors"], "match")
+            switched = dict(entry, author=entry["author"][::-1])
+            result = metadata.compare(switched, work)
+            self.assertEqual(result["fields"]["authors"], "different")
+            self.assertEqual(result["author_review_positions"], [1, 2])
+            shortened = dict(entry, author=entry["author"][:1])
+            self.assertEqual(metadata.compare(shortened, work)["fields"]["authors"], "different")
+
+    def test_compound_names_initials_and_incomplete_openalex_results(self):
+        local = metadata.Author("de la Cruz", "María Elena")
+        for name in ("M. E. de la Cruz", "de la Cruz, María E.", "María Elena de la Cruz"):
+            self.assertTrue(metadata.compare_author(local, metadata.Author(literal=name)))
+        self.assertFalse(metadata.compare_author(local, metadata.Author("de la Cruz", "Marta Elena")))
+        self.assertFalse(metadata.compare_author(local, metadata.Author(literal="A. E. de la Cruz")))
+        self.assertIsNone(metadata.compare_author(local, metadata.Author(literal="María de la Cruz")))
+        work = metadata.openalex(dict(openalex_item(), is_authors_truncated=True))
+        self.assertEqual(metadata.compare(csl_item(), work)["fields"]["authors"], "incomplete")

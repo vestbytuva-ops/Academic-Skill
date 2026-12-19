@@ -49,7 +49,8 @@ def first_year(date):
 def names(items):
     for item in items:
         data = record(item, "Author")
-        yield Author(string(data.get("family")), string(data.get("given")),
+        parts = [string(data.get(k)) for k in ("non-dropping-particle", "family")]
+        yield Author(" ".join(filter(None, parts)), string(data.get("given")),
                      string(data.get("literal")) or string(data.get("name")))
 
 
@@ -156,6 +157,56 @@ def field_status(local, remote, same):
     return "match" if same else "different"
 
 
+def given_names(value):
+    return re.findall(r"[^\W\d_]+", folded(value))
+
+
+def compare_author(local, other):
+    """Compare bylines conservatively. None means the available names are incomplete."""
+    if local.literal:
+        name = other.literal or " ".join((other.given, other.family)).strip()
+        return folded(local.literal) == folded(name) if name else None
+    if not local.family:
+        return None
+    family = folded(local.family)
+    if other.family:
+        if family != folded(other.family):
+            return False
+        given = other.given
+    elif other.literal:
+        # Use the supplied family name to locate the boundary. Never infer it
+        # by splitting a multi-word OpenAlex byline at the last space.
+        raw = folded(other.literal)
+        if raw == family:
+            given = ""
+        elif raw.endswith(" " + family):
+            given = raw[:-(len(family) + 1)]
+        elif raw.startswith(family + ","):
+            given = raw[len(family) + 1:]
+        else:
+            return False
+    else:
+        return None
+    first = given_names(local.given)
+    second = given_names(given)
+    for left, right in zip(first, second):
+        if left[0] != right[0] or (min(len(left), len(right)) > 1 and left != right):
+            return False
+    return True if len(first) == len(second) else None
+
+
+def compare_authors(local, work):
+    if work.truncated:
+        return "incomplete", []
+    if not local or not work.authors:
+        return field_status(local, work.authors, False), []
+    matches = [compare_author(a, b) for a, b in zip(local, work.authors)]
+    positions = [i for i, same in enumerate(matches, 1) if not same]
+    if len(local) != len(work.authors) or False in matches:
+        return "different", positions
+    return ("incomplete" if positions else "match"), positions
+
+
 def compare(entry, work):
     """Report individual comparisons rather than a combined confidence score."""
     if required_doi(entry.get("DOI")) != work.doi:
@@ -163,8 +214,12 @@ def compare(entry, work):
     title = title_key(string(entry.get("title")))
     registered = title_key(work.title)
     issued = first_year(entry.get("issued"))
+    authors = tuple(names(entries(entry, "author", "CSL")))
+    status, positions = compare_authors(authors, work)
     fields = {
         "title": field_status(title, registered, title == registered),
         "year": field_status(issued, work.years, issued in work.years),
+        "authors": status,
     }
-    return {"fields": fields, "registry_years": list(work.years), "notices": list(work.notices)}
+    return {"fields": fields, "registry_years": list(work.years), "notices": list(work.notices),
+            "registry_author_count": len(work.authors), "author_review_positions": positions}
