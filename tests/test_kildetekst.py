@@ -35,3 +35,43 @@ class LocalFiles(unittest.TestCase):
                 path.write_bytes(content)
                 with self.subTest(name=name), self.assertRaises(ValueError):
                     sources.read_pages(path)
+
+
+class PdfSource(unittest.TestCase):
+    def test_extract_real_pdf_without_shifting_blank_pages(self):
+        from reportlab.pdfgen.canvas import Canvas
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "trial.pdf"
+            pdf = Canvas(str(path), invariant=1)
+            pdf.drawString(72, 720, "Appendix A")
+            pdf.showPage()
+            pdf.showPage()
+            pdf.drawString(72, 720, "9 av 14 svarte på undersøkelsen.")
+            pdf.save()
+            raw = path.read_bytes()
+            pages = sources.read_pages(path)
+            self.assertEqual(len(pages), 3)
+            self.assertFalse(pages[1].strip())
+            self.assertIn("9 av 14 svarte på undersøkelsen.", pages[2])
+            self.assertEqual(path.read_bytes(), raw)
+
+    def test_no_bypass_for_protected_or_empty_files(self):
+        from pypdf import PdfWriter
+
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "unreadable.pdf"
+            writer = PdfWriter()
+            writer.write(str(path))
+            with self.assertRaisesRegex(ValueError, "no pages"):
+                sources.read_pages(path)
+            writer.add_blank_page(width=100, height=100)
+            writer.encrypt("example")
+            writer.write(str(path))
+            with self.assertRaisesRegex(ValueError, "Encrypted"):
+                sources.read_pages(path)
+
+    def test_pdf_dependency_is_optional_and_has_a_text_fallback(self):
+        with patch.dict(sys.modules, {"pypdf": None}):
+            with self.assertRaisesRegex(ValueError, "UTF-8 text export"):
+                sources.read_pages(Path("paper.pdf"))
