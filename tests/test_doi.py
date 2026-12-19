@@ -183,6 +183,18 @@ class FieldChecks(unittest.TestCase):
         self.assertEqual(metadata.compare(entry, metadata.openalex(openalex_item()))["fields"]["year"],
                          "missing_local")
 
+    def test_only_conflicting_or_missing_local_titles_include_a_bounded_registry_title(self):
+        work = metadata.crossref(crossref_item())
+        self.assertNotIn("registry_title", metadata.compare(csl_item(), work))
+        for title in ("Private draft", ""):
+            result = metadata.compare(dict(csl_item(), title=title), work)
+            self.assertEqual(result["registry_title"], "Reading schedules")
+            self.assertNotIn("Private draft", json.dumps(result))
+        long = metadata.crossref(dict(crossref_item(), title=["A" * 800]))
+        result = metadata.compare(csl_item(), long)
+        self.assertEqual(result["registry_title"], "A" * 512)
+        self.assertTrue(result["registry_title_truncated"])
+
     def test_title_normalization_preserves_meaningful_symbols(self):
         key = metadata.title_key
         self.assertEqual(key("  <i>Åpne</i>\tA &amp; B."), key("A\u030apne a & B"))
@@ -198,7 +210,12 @@ class FieldChecks(unittest.TestCase):
             self.assertEqual(result["fields"]["authors"], "different")
             self.assertEqual(result["author_review_positions"], [1, 2])
             shortened = dict(entry, author=entry["author"][:1])
-            self.assertEqual(metadata.compare(shortened, work)["fields"]["authors"], "different")
+            result = metadata.compare(shortened, work)
+            self.assertEqual(result["fields"]["authors"], "different")
+            self.assertEqual((result["local_author_count"], result["registry_author_count"]), (1, 2))
+            self.assertEqual(result["author_review_positions"], [2])
+            longer = dict(entry, author=entry["author"] + [{"literal": "Working Group"}])
+            self.assertEqual(metadata.compare(longer, work)["author_review_positions"], [3])
 
     def test_compound_names_initials_and_incomplete_openalex_results(self):
         local = metadata.Author("de la Cruz", "María Elena")

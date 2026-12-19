@@ -4,6 +4,7 @@ import html
 import re
 import unicodedata
 from dataclasses import dataclass
+from itertools import zip_longest
 
 from forskningsdata import entries, record
 from sjekk_referanser import doi_key
@@ -189,7 +190,7 @@ def compare_author(local, other):
         return None
     first = given_names(local.given)
     second = given_names(given)
-    for left, right in zip(first, second):
+    for left, right in zip(first, second, strict=False):
         if left[0] != right[0] or (min(len(left), len(right)) > 1 and left != right):
             return False
     return True if len(first) == len(second) else None
@@ -200,7 +201,7 @@ def compare_authors(local, work):
         return "incomplete", []
     if not local or not work.authors:
         return field_status(local, work.authors, False), []
-    matches = [compare_author(a, b) for a, b in zip(local, work.authors)]
+    matches = [compare_author(a, b) if a and b else False for a, b in zip_longest(local, work.authors)]
     positions = [i for i, same in enumerate(matches, 1) if not same]
     if len(local) != len(work.authors) or False in matches:
         return "different", positions
@@ -221,8 +222,17 @@ def compare(entry, work):
         "year": field_status(issued, work.years, issued in work.years),
         "authors": status,
     }
-    return {"fields": fields, "registry_years": list(work.years), "notices": list(work.notices),
-            "registry_author_count": len(work.authors), "author_review_positions": positions}
+    result = {"fields": fields, "registry_years": list(work.years), "notices": list(work.notices),
+              "local_author_count": len(authors), "registry_author_count": len(work.authors),
+              "author_review_positions": positions}
+    if fields["title"] in ("different", "missing_local"):
+        # Give the reader the conflicting registry value without reproducing
+        # the local manuscript, author names or an entire service response.
+        displayed = " ".join(work.title.split())
+        result["registry_title"] = displayed[:512]
+        if len(displayed) > 512:
+            result["registry_title_truncated"] = True
+    return result
 
 
 PROVIDERS = {"crossref": crossref, "openalex": openalex}
