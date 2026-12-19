@@ -316,6 +316,19 @@ class AcademicPackages(unittest.TestCase):
                 ledger = run("sjekk_forskningslogg.py", assets / "ordlistebelegg.json", "--selection", selection)
                 self.assertIn("2 sources, 2 claims, 0 review items", ledger)
 
+                options = ["--selection", selection, "--source", "A1", assets / "ordliste-A1.txt",
+                           "--source", "B3", assets / "ordliste-B3.txt", "--json"]
+                checked = json.loads(run("sjekk_forskningslogg.py", assets / "ordlistebelegg.json", *options))
+                self.assertEqual(checked["scope"], "source_files")
+                self.assertEqual([m["status"] for m in checked["matches"]], ["exact"] * 3)
+                self.assertEqual(sum(c["checked"] for c in checked["quantities"]), 3)
+                edited = document(assets / "ordlistebelegg.json")
+                claim = edited["claims"][0]
+                claim["text"] = claim["text"].replace("9 av 14", "14 av 14")
+                (root / "draft.json").write_text(json.dumps(edited), encoding="utf-8")
+                mismatch = json.loads(run("sjekk_forskningslogg.py", "draft.json", *options, code=1))
+                self.assertEqual(mismatch["quantities"][0]["unmatched"], [1])
+
                 refs = root / "references.json"
                 refs.write_text('[{"id": "one", "title": "Study"}]', encoding="utf-8")
                 self.assertEqual(json.loads(run("sjekk_referanser.py", refs))["unique_ids"], 1)
@@ -333,6 +346,35 @@ class AcademicPackages(unittest.TestCase):
                 self.assertEqual(stats["pairs"]["after_minus_before"]["mean"], 0.5)
                 run("lag_intervallfigur.py", assets / "intervallfigur.json", "figure.svg")
                 self.assertEqual(len(ElementTree.parse(root / "figure.svg").findall(".//{*}circle")), 4)
+
+    def test_pdf_passages_are_checked_by_both_installed_ledgers(self):
+        from reportlab.pdfgen.canvas import Canvas
+
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                data = document(skill / "assets/ordlistebelegg.json")
+                data["sources"] = data["sources"][:1]
+                data["claims"] = data["claims"][:1]
+                evidence = data["claims"][0]["evidence"][0]
+                pdf = Canvas(str(root / "proof.pdf"), invariant=1)
+                pdf.drawString(48, 730, "Cover")
+                pdf.showPage()
+                pdf.drawString(48, 730, evidence["quote"])
+                pdf.save()
+                for page, expected, status in [(1, 1, "wrong_page"), (2, 0, "exact")]:
+                    evidence["page"] = page
+                    (root / "claims.json").write_text(json.dumps(data), encoding="utf-8")
+                    result = subprocess.run(
+                        [sys.executable, "-B", "-X", "utf8", str(skill / "scripts/sjekk_forskningslogg.py"),
+                         "claims.json", "--source", "A1", "proof.pdf", "--json"],
+                        cwd=root, capture_output=True, encoding="utf-8",
+                    )
+                    self.assertEqual(result.returncode, expected, result.stderr)
+                    self.assertEqual(json.loads(result.stdout)["matches"][0]["status"], status)
 
     def test_report_generator_runs_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
