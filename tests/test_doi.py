@@ -293,3 +293,29 @@ class OnlineChoice(unittest.TestCase):
             result = doi.audit([csl_item()], online=["openalex"], offline={"crossref": {work.doi: work}})
         self.assertEqual(result["review"], ["Reference 1, openalex: rate_limited"])
         self.assertEqual(result["entries"][0]["checks"]["crossref"]["status"], "compared")
+
+
+class Summary(unittest.TestCase):
+    def test_counts_originals_and_notices_once_even_with_several_flags(self):
+        first = crossref_item()
+        first["updated-by"] = [{"DOI": "10.0000/new", "type": "retraction"}]
+        second = dict(crossref_item(), DOI="10.0000/new")
+        second["update-to"] = [{"DOI": first["DOI"], "type": "retraction"}]
+        original = dict(openalex_item(), is_retracted=True, is_pulled=True)
+        refs = [csl_item(), dict(csl_item(), id="notice", DOI="10.0000/new"), {"id": "missing"}]
+        registries = {"crossref": metadata.index_records("crossref", [[first, second]]),
+                      "openalex": metadata.index_records("openalex", [original])}
+        result = doi.audit(refs, offline=registries)
+        self.assertEqual(result["summary"], {
+            "selected": 3, "compared_all": 1, "incomplete": 2, "field_discrepancies": 0,
+            "retraction_signals": 1, "update_notices": 1,
+        })
+
+    def test_unrelated_rows_cannot_change_the_result_for_a_selected_reference(self):
+        refs = [{"id": "other", "DOI": "bad"}, csl_item(), {"id": "other"}]
+        records = metadata.index_records("crossref", [crossref_item()])
+        result = doi.audit(refs, only=["study"], offline={"crossref": records})
+        self.assertEqual(result["entries"][0]["entry"], 2)
+        self.assertEqual(result["bibliography_review"], [])
+        self.assertEqual(result["summary"]["selected"], 1)
+        self.assertFalse(result["review"])

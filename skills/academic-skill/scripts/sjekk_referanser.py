@@ -87,16 +87,19 @@ def compare_document(document, ids):
     }
 
 
-def audit(references, document=None):
+def audit(references, document=None, *, only=()):
     if not isinstance(references, list):
         raise ValueError("Expected a CSL JSON array")
     ids = defaultdict(list)
     dois = defaultdict(list)
+    selected = set(only)
     review = []
     for index, item in enumerate(references, 1):
         context = f"Reference {index}"
         entry = record(item, context)
         key = reference_id(entry.get("id"), context)
+        if selected and key not in selected:
+            continue
         ids[key].append(index)
         if "DOI" in entry:
             doi = doi_key(entry["DOI"])
@@ -109,9 +112,11 @@ def audit(references, document=None):
         for occurrences in groups.values():
             if len(occurrences) > 1:
                 review.append(f"Repeated {label} in entries {', '.join(map(str, occurrences))}")
-    if not references:
+    if selected - ids.keys():
+        raise ValueError("Requested ID not found in CSL JSON")
+    if not ids:
         review.append("Empty reference list")
-    result = {"entries": len(references), "unique_ids": len(ids), "review": review}
+    result = {"entries": sum(map(len, ids.values())), "unique_ids": len(ids), "review": review}
     if document is not None:
         comparison = compare_document(document, set(ids))
         result.update(comparison)

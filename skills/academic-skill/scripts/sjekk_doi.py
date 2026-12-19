@@ -13,8 +13,8 @@ from forskningsdata import entries, read_json
 
 def plan(items, only=()):
     """Preserve original positions, even for missing identifiers and repeated DOIs."""
-    base = references.audit(items)
     selected = set(only)
+    base = references.audit(items, only=selected)
     rows = []
     identifiers = {}
     review = []
@@ -30,8 +30,6 @@ def plan(items, only=()):
         else:
             identifiers[token] = None
         rows.append(row)
-    if selected - {row["id"] for row in rows}:
-        raise ValueError("Requested ID not found in CSL JSON")
     return {"scope": "plan", "entries": rows, "unique_dois": list(identifiers),
             "bibliography_review": base["review"], "review": review}
 
@@ -41,9 +39,12 @@ def compare_rows(result, items, registries):
     if not registries:
         return result
     result["scope"] = "metadata"
+    summary = {"selected": len(result["entries"]), "compared_all": 0, "incomplete": 0,
+               "field_discrepancies": 0, "retraction_signals": 0, "update_notices": 0}
     for row in result["entries"]:
         token = row["doi"]
         if not token:
+            summary["incomplete"] += 1
             continue
         checks = row["checks"] = {}
         for provider, records in registries.items():
@@ -61,6 +62,19 @@ def compare_rows(result, items, registries):
                     result["review"].append(f"{label}: {field} {state}")
             for event in details["notices"]:
                 result["review"].append(f"{label}: {event['relation']} {event['kind']}")
+        if all(check["status"] == "compared" for check in checks.values()):
+            summary["compared_all"] += 1
+        else:
+            summary["incomplete"] += 1
+        if any(state != "match" for check in checks.values() for state in check.get("fields", {}).values()):
+            summary["field_discrepancies"] += 1
+        events = {(event["relation"], event["kind"]) for check in checks.values()
+                  for event in check.get("notices", [])}
+        if events & {("updated_by", "retraction"), ("flag", "is_retracted"), ("linked_notice", "retraction")}:
+            summary["retraction_signals"] += 1
+        if any(relation == "updates" for relation, _ in events):
+            summary["update_notices"] += 1
+    result["summary"] = summary
     return result
 
 
