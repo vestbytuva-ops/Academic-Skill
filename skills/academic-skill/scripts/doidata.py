@@ -71,3 +71,24 @@ def crossref(raw):
     years = {first_year(data.get(field)) for field in fields}
     authors = tuple(names(entries(data, "author", "Crossref")))
     return Work(key, title, tuple(sorted(years - {None})), authors)
+
+
+def openalex(raw):
+    """Use the byline spelling when present, with display names as a fallback."""
+    data = record(raw, "OpenAlex")
+    key = required_doi(data.get("doi"))
+    title = string(data.get("title")) or string(data.get("display_name"))
+    published = year(data.get("publication_year"))
+    authors = []
+    for raw_author in entries(data, "authorships", "OpenAlex"):
+        author = record(raw_author, "OpenAlex authorship")
+        credited = string(author.get("raw_author_name"))
+        if not credited and author.get("author") is not None:
+            credited = string(record(author["author"], "OpenAlex author").get("display_name"))
+        authors.append(Author(literal=credited))
+    truncated = data.get("is_authors_truncated", False)
+    if type(truncated) is not bool:
+        raise ValueError("OpenAlex: expected is_authors_truncated to be true or false")
+    count = data.get("authors_count")
+    truncated = truncated or (type(count) is int and count > len(authors))
+    return Work(key, title, (published,) if published else (), tuple(authors), truncated=truncated)

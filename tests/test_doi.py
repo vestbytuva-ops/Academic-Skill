@@ -82,3 +82,36 @@ class Crossref(unittest.TestCase):
                     {"DOI": "bad"}, dict(crossref_item(), author="not a list")):
             with self.subTest(raw=raw), self.assertRaises(ValueError):
                 metadata.crossref(raw)
+
+
+def openalex_item():
+    return {
+        "doi": "https://doi.org/10.0000/Trial", "title": "Reading schedules", "publication_year": 2020,
+        "authorships": [
+            {"raw_author_name": "L. Håvik", "author": {"display_name": "Liv Håvik"}},
+            {"author": {"display_name": "Reading Group"}},
+        ],
+        "is_retracted": False, "is_pulled": False,
+    }
+
+
+class OpenAlex(unittest.TestCase):
+    def test_prefers_byline_then_display_name_without_splitting_names(self):
+        item = openalex_item()
+        work = metadata.openalex(item)
+        self.assertEqual(work.doi, "10.0000/trial")
+        self.assertEqual(work.years, (2020,))
+        self.assertEqual([author.literal for author in work.authors], ["L. Håvik", "Reading Group"])
+        self.assertEqual(work.title, metadata.crossref(crossref_item()).title)
+        self.assertFalse(work.truncated)
+
+    def test_missing_truncated_and_malformed_authorships(self):
+        item = openalex_item()
+        for info in ({"is_authors_truncated": True}, {"authors_count": 125}):
+            self.assertTrue(metadata.openalex(dict(item, **info)).truncated)
+        authorships = [{"author": None}, {"raw_author_name": "Liu Si"}]
+        result = metadata.openalex(dict(item, authorships=authorships))
+        self.assertEqual([a.literal for a in result.authors], ["", "Liu Si"])
+        for info in ({"is_authors_truncated": "false"}, {"authorships": [{}, None]}, {"doi": None}):
+            with self.subTest(info=info), self.assertRaises(ValueError):
+                metadata.openalex(dict(item, **info))
