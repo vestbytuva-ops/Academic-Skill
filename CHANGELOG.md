@@ -1,5 +1,12 @@
 # Endringslogg
 
+## Under utvikling · 4.9.0
+
+- Kontroller [sitater, tall og sidetall](skills/academic-skill/references/kildebelegg.md) mot oppgitte tekstfiler og PDF-er. Forskningsloggen viser hva som er lest, hvor sitatene finnes og hvilke sider som mangler lesbar tekst. PDF krever `pypdf`. Skannede sider må kontrolleres separat.
+- Finn blant annet endret nevner, fortegn, måleenhet og rekkefølge på målinger. Prøv [de to rapportutdragene](skills/academic-skill/assets/ordlistebelegg.json) for å se forskjellen på riktig tall og riktig tolkning.
+- Sammenlign [DOI, tittel, år og forfattere](skills/academic-skill/references/doi-kontroll.md) med lokale registerfiler. Skill en artikkel fra rettelsen eller tilbaketrekkingsmeldingen som gjelder den. Nettoppslag i Crossref og OpenAlex krever et uttrykkelig valg.
+- Se [øvelsene som kan kjøres uten nett](docs/Compatibility.md#try-the-research-commands-locally), [åtte gjennomgåtte GitHub-prosjekter](docs/Kilderegister.md#18-kildekontroll-og-referansedata-på-github-19-desember-2026) og [testresultatene](docs/Validation.md).
+
 ## 16. desember 2026 · 4.8.0
 
 [Utgivelsesnotater på norsk](docs/releases/v4.8.0.md#norsk) · [Release notes in English](docs/releases/v4.8.0.md#english)

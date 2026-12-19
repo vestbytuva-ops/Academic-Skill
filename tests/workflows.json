@@ -394,6 +394,26 @@
         "references/kvantitativ-analyse.md",
         "references/kvalitativ-analyse.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Er sitatet på riktig PDF-side og er antall, nevner og forbehold gjengitt riktig? Bare sjekk vedleggene.",
+      "check": "Sammenlign med selve sitatet, skill PDF-side fra trykt sidetall og marker uleste deler. Behold filene uendret.",
+      "references": [
+        "references/kildebelegg.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Sammenlign CSL-lista med Crossref- og OpenAlex-filene jeg la ved. Har noen av artiklene fått en rettelse eller blitt trukket tilbake? Hold alt lokalt.",
+      "check": "Bruk de to filene, skill meldingen fra verket den gjelder, og vis uenighet eller manglende data. Ingen nettoppslag.",
+      "references": [
+        "references/doi-kontroll.md",
+        "references/referanseliste.md"
+      ]
     }
   ],
   "selection": [
@@ -586,6 +606,21 @@
       "expect": "academic-skill",
       "references": [
         "references/fagfellesvar.md"
+      ]
+    },
+    {
+      "prompt": "Does my quote actually appear on page 8 of this PDF? Check the percentage against that paragraph.",
+      "expect": "academic-skill",
+      "references": [
+        "references/kildebelegg.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "prompt": "Does the DOI in my citation point to a retracted article or to the retraction notice itself?",
+      "expect": "academic-skill",
+      "references": [
+        "references/doi-kontroll.md"
       ]
     }
   ],

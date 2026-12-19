@@ -20,6 +20,8 @@ Kjør [loggkontrollen](../scripts/sjekk_forskningslogg.py) med Python 3.10 eller
 python scripts/sjekk_forskningslogg.py assets/forskningslogg.json
 ```
 
+Ved kontroll av ordlyd og tall kan du legge til `quote` på hvert belegg og oppgi lokale kildefiler med `--source`. Se [sitat- og tallkontrollen](kildebelegg.md) for fremgangsmåte og begrensninger.
+
 ## Skriv, gjennomgå og revider
 
 Lag en disposisjon der hver del har en jobb i argumentet. Knytt hovedfunn til utført analyse eller lest kilde før du skriver tolkningen. Hold estimater, nevner, enhet, forbehold og alternativ forklaring nær funnet. Bruk [skriveveiledningen](skriving.md) og fagets eller tidsskriftets mal.

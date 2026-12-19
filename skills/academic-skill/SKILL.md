@@ -30,7 +30,9 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Språkvask | Retting av avsnitt, klarere språk eller bedre flyt | [Språkvask](references/sprakvask.md) |
 | Faglig tilbakemelding | Tilbakemelding, lærerrespons eller vurdering av en tekst | [Kritikk](references/kritikk.md) |
 | Kildekontroll | Sjekke kildeidentitet, belegg for en påstand, motstridende funn eller grunnlaget for en metode | [Kildekontroll](references/kildekontroll.md) |
+| Sitater og tall | Sammenligne ordlyd, sidetall, antall og enheter med en kildefil, et utdrag eller en PDF | [Kontroll mot kildetekst](references/kildebelegg.md) |
 | Referanseliste og henvisninger | Avstemme litteraturliste, sitatstil, DOI-er eller nøkler i Zotero, CSL JSON, Pandoc og BibTeX | [Referanseliste og henvisninger](references/referanseliste.md) |
+| DOI og publiseringsstatus | Kontrollere referansedata mot Crossref eller OpenAlex eller undersøke rettelser og tilbaketrekking | [DOI-kontroll](references/doi-kontroll.md) |
 | Forskningsarbeid | Forskningsspørsmål, prosjektdesign, forskningslogg, manus eller fagfellekritikk | [Forskningsarbeid](references/forskningsarbeid.md) og [Kildekontroll](references/kildekontroll.md) |
 | Litteratursøk og utvalg | Søkestrategi, systematisk oversikt, screening, dubletter eller antall til et PRISMA-diagram | [Litteratursøk og utvalg](references/litteraturutvalg.md) |
 | Litteraturmatrise | Sammenligne flere studier, syntetisere motstridende funn eller avgrense kunnskapshull | [Litteraturmatrise](references/litteraturmatrise.md) |

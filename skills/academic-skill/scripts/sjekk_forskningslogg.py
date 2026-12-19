@@ -1,10 +1,13 @@
 """Check a research ledger for recorded evidence and unresolved claims."""
 
 import argparse
+import json
 from pathlib import Path
 
 import sjekk_litteraturutvalg
+import tallbelegg
 from forskningsdata import entries, read_json, record, text, unique_id
+from kildetekst import Document, direct_quotes, load_sources, wording_cues
 
 ACCESS = ("full-text", "excerpt", "abstract", "metadata", "missing")
 ASSESSMENTS = ("supports", "limits", "contradicts", "pending")
@@ -15,8 +18,35 @@ def comparison_title(item, key):
     return " ".join(text(item, "title", key).split()).casefold()
 
 
-def audit(data, selection=None):
-    """Return recorded sources, claims and review items. Read no external files."""
+def locate(documents, source, quote, page):
+    if not quote:
+        return {"status": "no_quote"}
+    if source not in documents:
+        return {"status": "no_file"}
+    return documents[source].locate(quote, page)
+
+
+def compare_claim(key, statement, passages, review, comparisons, quotations):
+    """Compare only passages that passed the selected access and location checks."""
+    for cue in wording_cues(statement, passages):
+        review.append(f"{key}: compare wording in context ({cue})")
+    result = tallbelegg.compare(statement, passages)
+    comparisons.append({"claim": key, **result})
+    if result.get("check_format"):
+        review.append(f"{key}: inspect ambiguous or unparsed numbers manually")
+    if result.get("check_order"):
+        review.append(f"{key}: quantities occur in a different order, check labels and time points")
+    for position in result["unmatched"]:
+        review.append(f"{key}: quantity {position} not found in supporting quotes")
+    cited = direct_quotes(statement, passages)
+    if cited["checked"]:
+        quotations.append({"claim": key, **cited})
+        for position in cited["unmatched"]:
+            review.append(f"{key}: direct quotation {position} not found in a supporting passage")
+
+
+def report(data, selection=None, *, bindings=()):
+    """Check the ledger and optionally open only files explicitly bound by the caller."""
     log = record(data, "Ledger")
     text(log, "question", "Ledger")
     sources = {}
@@ -31,7 +61,9 @@ def audit(data, selection=None):
             raise ValueError(f"{key}: access must be one of {', '.join(ACCESS)}")
         sources[key] = access
 
+    documents = {key: Document(pages) for key, pages in load_sources(bindings, sources).items()}
     review = []
+    matches = []
     allowed = set(sources)
     if selection is not None:
         result = sjekk_litteraturutvalg.audit(selection)
@@ -48,13 +80,18 @@ def audit(data, selection=None):
 
     claims = set()
     used = set()
+    comparisons = []
+    quotations = []
+    quote_count = 0
+    missing_quotes = []
     for raw in entries(log, "claims", "Ledger"):
         claim = record(raw, "Claim")
         key = unique_id(claim, claims, "Claim")
         claims.add(key)
-        text(claim, "text", key)
+        statement = text(claim, "text", key)
         supported = False
-        for raw_evidence in entries(claim, "evidence", key):
+        passages = []
+        for index, raw_evidence in enumerate(entries(claim, "evidence", key), 1):
             evidence = record(raw_evidence, key)
             source = text(evidence, "source", key)
             if source not in sources:
@@ -64,35 +101,92 @@ def audit(data, selection=None):
                 raise ValueError(f"{key}: assessment must be one of {', '.join(ASSESSMENTS)}")
             if assessment != "pending":
                 text(evidence, "location", key)
+            quote = text(evidence, "quote", key) if "quote" in evidence else None
+            page = evidence.get("page")
+            if "page" in evidence and (type(page) is not int or page < 1 or not quote):
+                raise ValueError(f"{key}: page requires a positive integer and a quote")
+            if quote:
+                quote_count += 1
+            elif assessment == "supports":
+                missing_quotes.append(f"{key}: {source} evidence {index} has no recorded quote")
+            if documents:
+                result = locate(documents, source, quote, page)
+                matches.append({"claim": key, "source": source, "evidence": index, **result})
+                if result["status"] != "exact":
+                    review.append(f"{key}: {source} evidence {index} ({result['status']})")
+                    if result["status"] != "normalized":
+                        quote = None
             used.add(source)
             if assessment == "supports" and sources[source] in READABLE and source in allowed:
                 supported = True
+                if quote:
+                    passages.append(quote)
             else:
                 review.append(f"{key}: {source} ({assessment}, {sources[source]})")
         if not supported:
             review.append(f"{key}: no recorded support from a full text or excerpt")
+        if passages:
+            compare_claim(key, statement, passages, review, comparisons, quotations)
+    if quote_count and not documents:
+        review.extend(missing_quotes)
+    for key in sorted(documents.keys() - used):
+        review.append(f"{key}: supplied file has no evidence entry")
     if not claims:
         review.append("Ledger: no claims recorded")
     if selection is not None:
         for key in sorted((allowed & sources.keys()) - used):
             review.append(f"{key}: included report has no evidence entry")
-    return len(sources), len(claims), review
+    scope = "recorded_quotes" if quote_count else "structure"
+    coverage = {key: {"pages": len(doc.pages), "unreadable_pages": doc.gaps}
+                for key, doc in documents.items()}
+    return {"scope": "source_files" if documents else scope, "sources": len(sources), "coverage": coverage,
+            "claims": len(claims), "quotes_recorded": quote_count, "matches": matches,
+            "quantities": comparisons, "direct_quotes": quotations, "review": review}
+
+
+def audit(data, selection=None):
+    """Preserve the original counts-and-review API."""
+    result = report(data, selection)
+    return result["sources"], result["claims"], result["review"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ledger", type=Path)
     parser.add_argument("--selection", type=Path, help="Check the ledger against a full literature selection log")
+    parser.add_argument("--source", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
+                        help="Check quotes against a local .txt, .md or .pdf file per source. Repeat for all IDs.")
+    parser.add_argument("--json", action="store_true", help="Emit a structured report with the scope of the audit")
     args = parser.parse_args()
     try:
         selection = record(read_json(args.selection), "Selection") if args.selection else None
-        source_count, claim_count, review = audit(read_json(args.ledger), selection)
+        result = report(read_json(args.ledger), selection, bindings=args.source)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    for item in review:
-        print("REVIEW " + item)
-    print(f"{source_count} sources, {claim_count} claims, {len(review)} review items")
-    if review:
+    if args.json:
+        print(json.dumps(result, indent=2, allow_nan=False))
+    else:
+        scopes = {"structure": "ledger structure", "recorded_quotes": "recorded quotes only",
+                  "source_files": "passages in the supplied files"}
+        print(f"Scope: {scopes[result['scope']]}. Meaning still requires a reader.")
+        for source, coverage in result["coverage"].items():
+            if coverage["unreadable_pages"]:
+                print(f"{source}: blank or unreliable text on page(s) {coverage['unreadable_pages']}"
+                      f" of {coverage['pages']}")
+        for match in result["matches"]:
+            where = f" on page(s) {match['pages']}" if match.get("pages") else ""
+            if "other_pages" in match:
+                where += f" found elsewhere on page(s) {match['other_pages']}"
+            if "line" in match:
+                where += f", extracted line {match['line']}"
+            print(f"{match['claim']}: {match['source']} evidence {match['evidence']} {match['status']}{where}")
+        if result["scope"] != "structure":
+            count = sum(row["checked"] for row in result["quantities"])
+            print(f"{result['quotes_recorded']} quotes recorded, {count} quantities compared")
+        for item in result["review"]:
+            print("REVIEW " + item)
+        print(f"{result['sources']} sources, {result['claims']} claims, {len(result['review'])} review items")
+    if result["review"]:
         raise SystemExit(1)
 
 

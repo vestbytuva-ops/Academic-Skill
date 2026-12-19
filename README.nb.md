@@ -56,7 +56,9 @@ Hvis en arbeidsmåte her er nyere enn [siste utgivelse](https://github.com/vestb
 
 Når skillen er tilgjengelig i klienten din, kan du starte med **Academic-Skill**. Legger du til en oppgave, velger agenten de relevante arbeidsmåtene. Skriver du bare navnet, spør den hva du vil jobbe med. Når valget har noe å si for resultatet, stiller den ett kort spørsmål. Du kan også velge arbeidsmåte selv. [Slik velges arbeidsmåten](docs/Compatibility.md#use-one-skill-for-the-whole-task)
 
-> Utdraget sier at 9 av 14 foretrakk ordlista. Sjekk hva det gir belegg for, og planlegg et foredrag på fire minutter.
+> Sammenlign «9 av 14 fikk bedre karakterer» med rapport A1 i eksemplet. Vis hva tallet gjelder, og foreslå en setning som har dekning i kilden.
+
+> Kontroller B og C i DOI-eksemplet lokalt. Hvilken oppføring er artikkelen, og hvilken er meldingen om tilbaketrekking?
 
 > Disse to artiklene er fra samme kurs. Lag en litteraturmatrise som viser funnene, hvor de står og hva frafallet betyr for sammenligningen.
 
@@ -86,6 +88,12 @@ Forhåndsvisningen viser den medfølgende [PowerPoint-planen](skills/academic-sk
 | Kode og utvikle spill | Forenkle hardkodede verdier, lag en spillbar prototype og test en mekanikk i for eksempel Pygame eller Godot. [Enkel programmering](skills/academic-skill/references/enkel-programmering.md) · [Spillutvikling](skills/academic-skill/references/spillutvikling/arbeidsflyt.md) |
 
 Den samme [skill-filen](skills/academic-skill/SKILL.md) finner veiledningen for oppgaven. Se [klientoversikten](docs/Compatibility.md) for avhengigheter ved filleveranser og muligheter i klienter med teksttilgang.
+
+## Prøv kildekontrollen uten nett
+
+I [rapport A1](skills/academic-skill/assets/ordliste-A1.txt) oppga 9 av 14 at de hadde brukt ordlisten siste uke. Karakterer er ikke omtalt. [Sitatkontrollen](skills/academic-skill/references/kildebelegg.md) kan varsle hvis «9 av 14» blir til «14 av 14». Du må fortsatt lese hva tallet gjelder. For en PDF med tekstlag kan du også sjekke hvilken side sitatet står på.
+
+I [DOI-eksemplet](skills/academic-skill/references/doi-kontroll.md) har B feil tittel i litteraturlista. C er meldingen om B. Du kan prøve begge kontrollene med [kommandoene i klientveiledningen](docs/Compatibility.md#try-the-research-commands-locally). Oppslag hos Crossref og OpenAlex er valgfrie og må bestilles særskilt.
 
 ## Fra estimater til figur
 

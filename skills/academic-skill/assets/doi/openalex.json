@@ -1,0 +1,17 @@
+[
+  {
+    "doi": "https://doi.org/10.0000/example-a", "title": "Reading in pairs", "publication_year": 2020,
+    "authorships": [{"raw_author_name": "Ine Ås"}],
+    "is_retracted": false, "is_pulled": false
+  },
+  {
+    "doi": "https://doi.org/10.0000/example-b", "title": "Listening in pairs", "publication_year": 2022,
+    "authorships": [{"raw_author_name": "Eli Berg"}],
+    "is_retracted": true, "is_pulled": true
+  },
+  {
+    "doi": "https://doi.org/10.0000/example-c", "title": "Retraction of Listening in pairs",
+    "publication_year": 2023, "authorships": [{"raw_author_name": "Example Editors"}],
+    "is_retracted": false, "is_pulled": false
+  }
+]

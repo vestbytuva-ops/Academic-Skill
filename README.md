@@ -56,7 +56,9 @@ For workflows added since the [latest release](https://github.com/vestbytuva-ops
 
 Once the skill is available in your client, start with **Academic-Skill**. Include a task and the agent picks the relevant workflows. With the name alone, it asks what you want to work on. If the choice affects the result, it asks one short question. You can also choose the workflow yourself. [How workflow selection works](docs/Compatibility.md#use-one-skill-for-the-whole-task)
 
-> The excerpt says 9 of 14 students preferred the glossary. Check what that supports and plan a four-minute talk.
+> Check “9 of 14 students got better grades” against the bundled report A1. What did the students report? Suggest a sentence the source supports.
+
+> Use only the local DOI example to check B and C. Which record is the paper and which is the retraction notice?
 
 > Two papers report on the same cohort. Compare the findings in a matrix with source locations and explain what attrition means for the comparison.
 
@@ -86,6 +88,12 @@ The preview uses the bundled [PowerPoint plan](skills/academic-skill/assets/fagp
 | Code and build games | Simplify hardcoded values, produce a playable prototype and test a mechanic in a framework such as Pygame or Godot. [Readable code](skills/academic-skill/references/enkel-programmering.md) · [Game development](skills/academic-skill/references/spillutvikling/arbeidsflyt.md) |
 
 The same [skill entry](skills/academic-skill/SKILL.md) reads the references for each task. The [client guide](docs/Compatibility.md) lists file-export requirements and options for text-only clients.
+
+## Try the source checks offline
+
+In [report A1](skills/academic-skill/assets/ordliste-A1.txt), 9 of 14 students said they had used the glossary in the past week. The excerpt says nothing about grades. The [passage check](skills/academic-skill/references/kildebelegg.md) can flag a change from 9 of 14 to 14 of 14. A reader still needs to check what was measured. With a searchable PDF you can also locate a quotation by physical page.
+
+In the [DOI example](skills/academic-skill/references/doi-kontroll.md), B has a title mismatch and C is the notice about B. Try both checks with the [local commands](docs/Compatibility.md#try-the-research-commands-locally). Live Crossref and OpenAlex lookups require an explicit request.
 
 ## From estimates to a figure
 
