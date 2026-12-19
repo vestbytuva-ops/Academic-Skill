@@ -1,0 +1,17 @@
+[
+  {
+    "id": "A", "type": "article-journal", "DOI": "10.0000/example-a",
+    "title": "Reading in pairs", "author": [{"family": "Ås", "given": "Ine"}],
+    "issued": {"date-parts": [[2020]]}
+  },
+  {
+    "id": "B", "type": "article-journal", "DOI": "https://doi.org/10.0000/EXAMPLE-B",
+    "title": "Writing in pairs", "author": [{"family": "Berg", "given": "Eli"}],
+    "issued": {"date-parts": [[2022]]}
+  },
+  {
+    "id": "C", "type": "article-journal", "DOI": "10.0000/example-c",
+    "title": "Retraction of Listening in pairs", "author": [{"literal": "Example Editors"}],
+    "issued": {"date-parts": [[2023]]}
+  }
+]

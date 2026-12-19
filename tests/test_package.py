@@ -332,6 +332,17 @@ class AcademicPackages(unittest.TestCase):
                 refs = root / "references.json"
                 refs.write_text('[{"id": "one", "title": "Study"}]', encoding="utf-8")
                 self.assertEqual(json.loads(run("sjekk_referanser.py", refs))["unique_ids"], 1)
+                doi = assets / "doi"
+                files = [doi / "kilder.json", "--crossref", doi / "crossref.json",
+                         "--openalex", doi / "openalex.json"]
+                summary = json.loads(run("sjekk_doi.py", *files, code=1))["summary"]
+                self.assertEqual(summary, {
+                    "selected": 3, "compared_all": 3, "incomplete": 0, "field_discrepancies": 1,
+                    "retraction_signals": 1, "update_notices": 1,
+                })
+                one = json.loads(run("sjekk_doi.py", *files, "--id", "A"))
+                self.assertEqual(one["online"], [])
+                self.assertFalse(one["review"])
                 plan = document(selection)
                 plan["records"] = []
                 (root / "plan.json").write_text(json.dumps(plan), encoding="utf-8")
