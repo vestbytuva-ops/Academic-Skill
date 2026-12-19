@@ -34,6 +34,8 @@ def compare_claim(key, statement, passages, review, comparisons, quotations):
     comparisons.append({"claim": key, **result})
     if result.get("check_format"):
         review.append(f"{key}: inspect ambiguous or unparsed numbers manually")
+    if result.get("check_order"):
+        review.append(f"{key}: quantities occur in a different order, check labels and time points")
     for position in result["unmatched"]:
         review.append(f"{key}: quantity {position} not found in supporting quotes")
     cited = direct_quotes(statement, passages)

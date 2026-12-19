@@ -72,9 +72,11 @@ def quote_pattern(quote):
     left = r"(?<!\w)" if quote[0].isalnum() else ""
     right = r"(?!\w)" if quote[-1].isalnum() else ""
     if quote[0].isdigit():
-        left += r"(?<!\d[.,])(?<![+\-−])"
+        left += r"(?<![.,+\-−])(?<![+\-−] )"
+        if re.match(r"\d{3}(?!\d)", quote):
+            left += r"(?<!\d )"
     if quote[-1].isdigit():
-        right += r"(?![.,]\d)"
+        right += r"(?![.,]\d| \d{3}(?!\d))"
     return re.compile(left + re.escape(quote) + right)
 
 

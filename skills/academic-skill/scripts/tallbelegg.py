@@ -30,7 +30,7 @@ def count_phrase(match):
 
 VALUE = r"[+−-]?(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)"
 UNITS = (
-    r"(?i:prosentpoeng|percentage\s+points?|percent(?:age)?|prosent|points?|poeng)|%"
+    r"(?i:prosentpoeng|percentage\s+points?|percent(?:age)?|prosent|points?|poeng|pp)|%"
     r"|µg|μg|mg|kg|g|mm|cm|km|m|mL|ml|L|ms|s|min|h|°C|°F"
 )
 ALIASES = {
@@ -62,7 +62,7 @@ POSSIBLE_GROUPING = re.compile(r"(?<!\d)[1-9][0-9]{0,2}[.,\u00a0\u202f ][0-9]{3}
 
 
 def needs_manual_check(text):
-    if POSSIBLE_GROUPING.search(text):
+    if POSSIBLE_GROUPING.search(text) or re.search(r"[−+-]\s+\d", text):
         return True
     remainder = QUANTITY.sub("", COUNT_PHRASE.sub(count_phrase, text))
     return any(char.isnumeric() for char in remainder)
@@ -80,6 +80,10 @@ def compare(claim, quotes):
         else:
             unmatched.append(position)
     result = {"checked": len(requested), "unmatched": unmatched}
+    if not unmatched and len(quotes) == 1 and len(requested) > 1:
+        original = list(quantities(quotes[0]))
+        if len(original) == len(requested) and original != requested:
+            result["check_order"] = True
     if any(needs_manual_check(text) for text in (claim, *quotes)):
         result["check_format"] = True
     return result

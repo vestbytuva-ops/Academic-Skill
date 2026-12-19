@@ -137,3 +137,10 @@ class PassageSearch(unittest.TestCase):
         self.assertEqual(cues("X caused Y.", ["X was associated with Y."]), ["causal"])
         self.assertEqual(cues("Det beviser at X førte til Y.", ["Mulig sammenheng."]), ["causal", "certainty"])
         self.assertEqual(cues("A changed.", ["No difference in B.", "A changed."]), [])
+
+    def test_no_fragments_of_spaced_or_decimal_values(self):
+        for source, excerpt in [("− 9 av 14", "9 av 14"), ("1\u202f200 kroner", "200 kroner"),
+                                ("1 000", "1"), ("p < .05", "05")]:
+            with self.subTest(source=source):
+                self.assertEqual(sources.Document((source,)).locate(excerpt)["status"], "not_found")
+        self.assertEqual(sources.Document(("1 000 kroner",)).locate("1 000 kroner")["status"], "exact")

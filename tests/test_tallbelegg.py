@@ -61,3 +61,11 @@ class NumericalEvidence(unittest.TestCase):
                 self.assertTrue(compare(phrase, [phrase]).get("check_format"))
         self.assertTrue(compare("1.2", ["1,200"]).get("check_format"))
         self.assertFalse(compare("0,125", [".125"]).get("check_format"))
+
+    def test_reversed_time_points_and_spaced_signs_need_inspection(self):
+        result = compare("Before 5 and after 8", ["Before 8 and after 5"])
+        self.assertTrue(result["check_order"])
+        self.assertFalse(result["unmatched"])
+        self.assertNotIn("check_order", compare("5 and 8", ["5 and 8"]))
+        self.assertTrue(compare("5%", ["− 5%"])["check_format"])
+        self.assertEqual(compare("4 pp", ["4 prosentpoeng"])["unmatched"], [])
