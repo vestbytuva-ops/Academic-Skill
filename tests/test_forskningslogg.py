@@ -75,6 +75,16 @@ class ResearchLedger(unittest.TestCase):
     def test_example_has_recorded_support(self):
         self.assertEqual(ledger.audit(self.data), (1, 1, []))
 
+    def test_unquoted_ledger_scope_is_explicit_even_when_links_are_valid(self):
+        script = SKILL / "scripts/sjekk_forskningslogg.py"
+        args = [sys.executable, "-S", str(script), str(SKILL / "assets/forskningslogg.json")]
+        human = subprocess.check_output(args, encoding="utf-8")
+        self.assertIn("Scope: ledger structure", human)
+        result = json.loads(subprocess.check_output(args + ["--json"]))
+        self.assertEqual(result["scope"], "structure")
+        self.assertEqual(result["review"], [])
+        self.assertNotIn(self.data["claims"][0]["text"], json.dumps(result))
+
     def test_abstract_alone_leaves_claim_open(self):
         self.data["sources"][0]["access"] = "abstract"
         _, _, items = ledger.audit(self.data)

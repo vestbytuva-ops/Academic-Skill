@@ -1,6 +1,7 @@
 """Check a research ledger for recorded evidence and unresolved claims."""
 
 import argparse
+import json
 from pathlib import Path
 
 import sjekk_litteraturutvalg
@@ -15,8 +16,8 @@ def comparison_title(item, key):
     return " ".join(text(item, "title", key).split()).casefold()
 
 
-def audit(data, selection=None):
-    """Return recorded sources, claims and review items. Read no external files."""
+def report(data, selection=None):
+    """Report what was checked, without reproducing the research text."""
     log = record(data, "Ledger")
     text(log, "question", "Ledger")
     sources = {}
@@ -76,23 +77,34 @@ def audit(data, selection=None):
     if selection is not None:
         for key in sorted((allowed & sources.keys()) - used):
             review.append(f"{key}: included report has no evidence entry")
-    return len(sources), len(claims), review
+    return {"scope": "structure", "sources": len(sources), "claims": len(claims), "review": review}
+
+
+def audit(data, selection=None):
+    """Preserve the original counts-and-review API."""
+    result = report(data, selection)
+    return result["sources"], result["claims"], result["review"]
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ledger", type=Path)
     parser.add_argument("--selection", type=Path, help="Check the ledger against a full literature selection log")
+    parser.add_argument("--json", action="store_true", help="Emit a structured report with the scope of the audit")
     args = parser.parse_args()
     try:
         selection = record(read_json(args.selection), "Selection") if args.selection else None
-        source_count, claim_count, review = audit(read_json(args.ledger), selection)
+        result = report(read_json(args.ledger), selection)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    for item in review:
-        print("REVIEW " + item)
-    print(f"{source_count} sources, {claim_count} claims, {len(review)} review items")
-    if review:
+    if args.json:
+        print(json.dumps(result, indent=2, allow_nan=False))
+    else:
+        print("Scope: ledger structure. Source text and meaning have not been verified.")
+        for item in result["review"]:
+            print("REVIEW " + item)
+        print(f"{result['sources']} sources, {result['claims']} claims, {len(result['review'])} review items")
+    if result["review"]:
         raise SystemExit(1)
 
 
