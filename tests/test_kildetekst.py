@@ -81,7 +81,7 @@ class PassageSearch(unittest.TestCase):
     def test_separate_literal_and_layout_matches(self):
         doc = sources.Document(("An exact finding.", "Effi\u00ad\nciency of ﬁsh\nin A\u030alesund."))
         self.assertEqual(doc.locate("An exact finding."), {
-            "status": "exact", "pages": [1], "occurrences": 1, "unreadable_pages": [],
+            "status": "exact", "pages": [1], "line": 1, "occurrences": 1, "unreadable_pages": [],
         })
         result = doc.locate("Efficiency  of fish in Ålesund.")
         self.assertEqual((result["status"], result["pages"]), ("normalized", [2]))
@@ -103,3 +103,21 @@ class PassageSearch(unittest.TestCase):
         self.assertEqual(sources.Document(("Same", "Sane")).locate("Some")["status"], "not_found")
         with self.assertRaises(ValueError):
             doc.locate(" \t")
+
+    def test_physical_page_selects_a_repeat_and_reports_the_extracted_line(self):
+        doc = sources.Document(("It happened.", "Notes.\n\nIt happened."))
+        self.assertEqual(doc.locate("It happened.")["status"], "ambiguous")
+        result = doc.locate("It happened.", 2)
+        self.assertEqual((result["status"], result["pages"], result["line"]), ("exact", [2], 3))
+        self.assertEqual(doc.locate("Notes.", 1)["other_pages"], [2])
+        self.assertEqual(doc.locate("Notes.", 1)["status"], "wrong_page")
+
+    def test_unavailable_page_is_distinct_from_an_absent_quote(self):
+        doc = sources.Document(("See below.", "", "Example."))
+        self.assertEqual(doc.locate("Example.", 2)["status"], "incomplete_text")
+        self.assertEqual(doc.locate("Example.", 2)["other_pages"], [3])
+        self.assertEqual(doc.locate("Example.", 4)["status"], "out_of_range")
+        self.assertEqual(doc.locate("Missing.", 1)["status"], "not_found")
+        for page in (0, False, "1", 1.5):
+            with self.subTest(page=page), self.assertRaises(ValueError):
+                doc.locate("Example.", page)

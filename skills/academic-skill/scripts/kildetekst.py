@@ -86,7 +86,9 @@ class Document:
         self.searchable = tuple(normalized(page) for page in pages)
         self.gaps = [i for i, page in enumerate(self.searchable, 1) if not page or "\ufffd" in page]
 
-    def locate(self, quote):
+    def locate(self, quote, page_number=None):
+        if page_number is not None and (type(page_number) is not int or page_number < 1):
+            raise ValueError("Expected a positive physical page number")
         needle = normalized(quote)
         if not needle:
             raise ValueError("Expected a non-empty quote")
@@ -96,13 +98,28 @@ class Document:
             hits = sum(1 for _ in pattern.finditer(page))
             if hits:
                 matches[i] = hits
-        count = sum(matches.values())
-        if not count:
-            status = "incomplete_text" if self.gaps else "not_found"
+        selected = matches
+        if page_number is not None:
+            selected = {i: n for i, n in matches.items() if i == page_number}
+        count = sum(selected.values())
+        result = {"pages": list(selected), "occurrences": count, "unreadable_pages": self.gaps}
+        if page_number is not None:
+            result["requested_page"] = page_number
+        if page_number is not None and page_number > len(self.pages):
+            status = "out_of_range"
+        elif not count:
+            incomplete = bool(self.gaps) if page_number is None else page_number in self.gaps
+            status = "incomplete_text" if incomplete else "not_found"
+            if matches:
+                result["other_pages"] = list(matches)
+                if not incomplete:
+                    status = "wrong_page"
         elif count > 1:
             status = "ambiguous"
         else:
-            index = next(iter(matches)) - 1
-            status = "exact" if quote_pattern(quote).search(self.pages[index]) else "normalized"
-        return {"status": status, "pages": list(matches), "occurrences": count,
-                "unreadable_pages": self.gaps}
+            index = next(iter(selected)) - 1
+            literal = quote_pattern(quote).search(self.pages[index])
+            status = "exact" if literal else "normalized"
+            if literal:
+                result["line"] = self.pages[index].count("\n", 0, literal.start()) + 1
+        return {"status": status, **result}
