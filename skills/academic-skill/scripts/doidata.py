@@ -1,5 +1,6 @@
 """Read bibliographic records, keeping evidence from each provider separate."""
 
+import re
 from dataclasses import dataclass
 
 from forskningsdata import entries, record
@@ -57,6 +58,44 @@ def required_doi(raw):
     return doi
 
 
+def crossref_notices(data):
+    """A work with update-to is the *notice*, not the paper being updated."""
+    events = {}
+    for field, relation in (("updated-by", "updated_by"), ("update-to", "updates")):
+        for raw in entries(data, field, "Crossref"):
+            change = record(raw, f"Crossref {field}")
+            kind = string(change.get("type")).lower()
+            if not re.fullmatch(r"[a-z-]{1,64}", kind):
+                kind = "unspecified"
+            doi = doi_key(change.get("DOI"))
+            sources = events.setdefault((relation, kind, doi), set())
+            source = string(change.get("source"))
+            if source in ("publisher", "retraction-watch"):
+                sources.add(source)
+    for (relation, kind, doi), sources in events.items():
+        yield {"relation": relation, "kind": kind, "doi": doi, "sources": sorted(sources)}
+
+
+def openalex_notices(data):
+    for field in ("is_retracted", "is_pulled"):
+        if field not in data:
+            continue
+        if type(data[field]) is not bool:
+            raise ValueError(f"OpenAlex: expected a boolean for {field}")
+        if data[field]:
+            yield {"relation": "flag", "kind": field}
+    if "is_retracted" not in data:
+        yield {"relation": "unknown", "kind": "no_retraction_field"}
+    for raw in entries(data, "pull_notice_works", "OpenAlex"):
+        notice = record(raw, "OpenAlex pull notice")
+        kind = string(notice.get("link_type"))
+        if kind not in ("retraction", "withdrawal", "removal"):
+            kind = "unspecified"
+        identifier = string(notice.get("id"))
+        link = identifier if re.fullmatch(r"https://openalex\.org/W[0-9]+", identifier) else None
+        yield {"relation": "linked_notice", "kind": kind, "id": link}
+
+
 def crossref(raw):
     """Read one Crossref REST response or one item from a work list."""
     data = record(raw, "Crossref")
@@ -70,7 +109,7 @@ def crossref(raw):
     fields = ("published-print", "published-online", "published", "issued")
     years = {first_year(data.get(field)) for field in fields}
     authors = tuple(names(entries(data, "author", "Crossref")))
-    return Work(key, title, tuple(sorted(years - {None})), authors)
+    return Work(key, title, tuple(sorted(years - {None})), authors, tuple(crossref_notices(data)))
 
 
 def openalex(raw):
@@ -91,4 +130,5 @@ def openalex(raw):
         raise ValueError("OpenAlex: expected is_authors_truncated to be true or false")
     count = data.get("authors_count")
     truncated = truncated or (type(count) is int and count > len(authors))
-    return Work(key, title, (published,) if published else (), tuple(authors), truncated=truncated)
+    return Work(key, title, (published,) if published else (), tuple(authors),
+                tuple(openalex_notices(data)), truncated=truncated)

@@ -115,3 +115,39 @@ class OpenAlex(unittest.TestCase):
         for info in ({"is_authors_truncated": "false"}, {"authorships": [{}, None]}, {"doi": None}):
             with self.subTest(info=info), self.assertRaises(ValueError):
                 metadata.openalex(dict(item, **info))
+
+
+class PublicationNotices(unittest.TestCase):
+    def test_notice_is_not_itself_the_retracted_paper(self):
+        item = crossref_item()
+        changes = [{"DOI": "10.0000/r", "type": "retraction", "source": source}
+                   for source in ("publisher", "retraction-watch")]
+        item["updated-by"] = changes
+        self.assertEqual(metadata.crossref(item).notices, (
+            {"relation": "updated_by", "kind": "retraction", "doi": "10.0000/r",
+             "sources": ["publisher", "retraction-watch"]},
+        ))
+        item["update-to"] = item.pop("updated-by")
+        self.assertEqual(metadata.crossref(item).notices[0]["relation"], "updates")
+
+    def test_corrections_and_unidentified_events_are_preserved(self):
+        item = crossref_item()
+        item["updated-by"] = [{"type": "correction"}, {"type": "expression-of-concern"}, {}]
+        kinds = [x["kind"] for x in metadata.crossref(item).notices]
+        self.assertEqual(kinds, ["correction", "expression-of-concern", "unspecified"])
+
+    def test_retracted_pulled_and_linked_notices_are_distinct(self):
+        item = openalex_item()
+        self.assertFalse(metadata.openalex(item).notices)
+        item["is_pulled"] = True
+        item["pull_notice_works"] = [{"link_type": "withdrawal", "id": "https://openalex.org/W123"}]
+        self.assertEqual(metadata.openalex(item).notices, (
+            {"relation": "flag", "kind": "is_pulled"},
+            {"relation": "linked_notice", "kind": "withdrawal", "id": "https://openalex.org/W123"},
+        ))
+        item["is_retracted"] = True
+        self.assertEqual(metadata.openalex(item).notices[0]["kind"], "is_retracted")
+        del item["is_retracted"]
+        self.assertIn("no_retraction_field", [x["kind"] for x in metadata.openalex(item).notices])
+        with self.assertRaises(ValueError):
+            metadata.openalex(dict(item, is_retracted="false"))
