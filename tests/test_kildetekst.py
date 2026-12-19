@@ -122,6 +122,16 @@ class PassageSearch(unittest.TestCase):
             with self.subTest(page=page), self.assertRaises(ValueError):
                 doc.locate("Example.", page)
 
+    def test_overlapping_occurrences_also_require_review(self):
+        result = sources.Document(("Very very very very different",)).locate("very very")
+        self.assertEqual((result["status"], result["occurrences"]), ("ambiguous", 2))
+
+    def test_damaged_text_on_a_matching_page_is_not_silently_accepted(self):
+        doc = sources.Document(("9 av 14 \ufffd.", "Clean text."))
+        result = doc.locate("9 av 14", 1)
+        self.assertEqual((result["status"], result["pages"]), ("incomplete_text", [1]))
+        self.assertEqual(doc.locate("Clean text.", 2)["status"], "exact")
+
     def test_direct_quotes_are_contiguous_and_cannot_be_assembled_across_sources(self):
         passages = ["We found no", "significant effect."]
         claim = 'They wrote “no significant effect” and «We found no».'

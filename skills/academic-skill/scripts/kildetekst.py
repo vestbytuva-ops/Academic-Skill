@@ -128,7 +128,8 @@ class Document:
         needle = normalized(quote)
         if not needle:
             raise ValueError("Expected a non-empty quote")
-        pattern = quote_pattern(needle)
+        # A lookahead also counts overlapping matches, e.g. "go go" in "go go go".
+        pattern = re.compile("(?=" + quote_pattern(needle).pattern + ")")
         matches = {}
         for i, page in enumerate(self.searchable, 1):
             hits = sum(1 for _ in pattern.finditer(page))
@@ -152,6 +153,8 @@ class Document:
                     status = "wrong_page"
         elif count > 1:
             status = "ambiguous"
+        elif next(iter(selected)) in self.gaps:
+            status = "incomplete_text"
         else:
             index = next(iter(selected)) - 1
             literal = quote_pattern(quote).search(self.pages[index])

@@ -190,6 +190,19 @@ class LedgerSources(unittest.TestCase):
         del self.link["page"]
         self.assertIn("no_quote", ledger.report(self.data, bindings=self.bindings)["review"][0])
 
+    def test_cli_shows_blank_pages_once_without_rejecting_readable_evidence(self):
+        self.path.write_text("\f9 av 14 svarte.", encoding="utf-8")
+        self.claim["evidence"].append(self.link.copy())
+        source = self.root / "ledger.json"
+        source.write_text(json.dumps(self.data), encoding="utf-8")
+        cmd = [sys.executable, "-S", str(SKILL / "scripts/sjekk_forskningslogg.py"), str(source),
+               "--source", "mandag", str(self.path)]
+        human = subprocess.check_output(cmd, encoding="utf-8")
+        self.assertEqual(human.count("mandag: blank or unreliable text on page(s) [1] of 2"), 1)
+        output = json.loads(subprocess.check_output(cmd + ["--json"]))
+        self.assertEqual(output["coverage"], {"mandag": {"pages": 2, "unreadable_pages": [1]}})
+        self.assertEqual(output["review"], [])
+
     def test_cli_distinguishes_mismatch_and_bad_input(self):
         source = self.root / "ledger.json"
         cmd = [sys.executable, "-S", str(SKILL / "scripts/sjekk_forskningslogg.py"), str(source),
