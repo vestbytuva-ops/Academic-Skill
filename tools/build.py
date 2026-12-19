@@ -90,6 +90,7 @@ def distributions(generated):
         "scripts/sjekk_uttrykk.py",
         "scripts/sjekk_forskningslogg.py",
         "scripts/forskningsdata.py",
+        "scripts/kildetekst.py",
         "scripts/sjekk_litteraturutvalg.py",
         "scripts/klargjor_utvalg.py",
         "scripts/sjekk_referanser.py",
