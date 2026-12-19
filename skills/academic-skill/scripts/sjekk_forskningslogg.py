@@ -26,6 +26,23 @@ def locate(documents, source, quote, page):
     return documents[source].locate(quote, page)
 
 
+def compare_claim(key, statement, passages, review, comparisons, quotations):
+    """Compare only passages that passed the selected access and location checks."""
+    for cue in wording_cues(statement, passages):
+        review.append(f"{key}: compare wording in context ({cue})")
+    result = tallbelegg.compare(statement, passages)
+    comparisons.append({"claim": key, **result})
+    if result.get("check_format"):
+        review.append(f"{key}: inspect ambiguous or unparsed numbers manually")
+    for position in result["unmatched"]:
+        review.append(f"{key}: quantity {position} not found in supporting quotes")
+    cited = direct_quotes(statement, passages)
+    if cited["checked"]:
+        quotations.append({"claim": key, **cited})
+        for position in cited["unmatched"]:
+            review.append(f"{key}: direct quotation {position} not found in a supporting passage")
+
+
 def report(data, selection=None, *, bindings=()):
     """Check the ledger and optionally open only files explicitly bound by the caller."""
     log = record(data, "Ledger")
@@ -64,6 +81,7 @@ def report(data, selection=None, *, bindings=()):
     comparisons = []
     quotations = []
     quote_count = 0
+    missing_quotes = []
     for raw in entries(log, "claims", "Ledger"):
         claim = record(raw, "Claim")
         key = unique_id(claim, claims, "Claim")
@@ -87,6 +105,8 @@ def report(data, selection=None, *, bindings=()):
                 raise ValueError(f"{key}: page requires a positive integer and a quote")
             if quote:
                 quote_count += 1
+            elif assessment == "supports":
+                missing_quotes.append(f"{key}: {source} evidence {index} has no recorded quote")
             if documents:
                 result = locate(documents, source, quote, page)
                 matches.append({"claim": key, "source": source, "evidence": index, **result})
@@ -104,19 +124,11 @@ def report(data, selection=None, *, bindings=()):
         if not supported:
             review.append(f"{key}: no recorded support from a full text or excerpt")
         if passages:
-            for cue in wording_cues(statement, passages):
-                review.append(f"{key}: compare wording in context ({cue})")
-            result = tallbelegg.compare(statement, passages)
-            comparisons.append({"claim": key, **result})
-            if result.get("check_format"):
-                review.append(f"{key}: inspect ambiguous or unparsed numbers manually")
-            for position in result["unmatched"]:
-                review.append(f"{key}: quantity {position} not found in supporting quotes")
-            cited = direct_quotes(statement, passages)
-            if cited["checked"]:
-                quotations.append({"claim": key, **cited})
-                for position in cited["unmatched"]:
-                    review.append(f"{key}: direct quotation {position} not found in a supporting passage")
+            compare_claim(key, statement, passages, review, comparisons, quotations)
+    if quote_count and not documents:
+        review.extend(missing_quotes)
+    for key in sorted(documents.keys() - used):
+        review.append(f"{key}: supplied file has no evidence entry")
     if not claims:
         review.append("Ledger: no claims recorded")
     if selection is not None:
@@ -157,6 +169,8 @@ def main():
             where = f" on page(s) {match['pages']}" if match.get("pages") else ""
             if "other_pages" in match:
                 where += f" found elsewhere on page(s) {match['other_pages']}"
+            if "line" in match:
+                where += f", extracted line {match['line']}"
             print(f"{match['claim']}: {match['source']} evidence {match['evidence']} {match['status']}{where}")
         if result["scope"] != "structure":
             count = sum(row["checked"] for row in result["quantities"])

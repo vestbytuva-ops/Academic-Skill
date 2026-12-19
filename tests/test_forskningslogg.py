@@ -228,3 +228,13 @@ class LedgerSources(unittest.TestCase):
         claim["text"] = claim["text"].replace("fem av de åtte", "sju av de åtte")
         self.assertEqual(ledger.report(data)["quantities"][1],
                          {"claim": "bruk2", "checked": 2, "unmatched": [2]})
+
+    def test_mixed_coverage_and_unused_bindings_are_visible(self):
+        self.claim["evidence"].append({"source": "mandag", "assessment": "supports", "location": "B"})
+        self.assertIn("has no recorded quote", ledger.report(self.data)["review"][0])
+        self.data["sources"].append(dict(self.data["sources"][0], id="extra"))
+        bindings = [*self.bindings, ("extra", self.path)]
+        result = ledger.report(self.data, bindings=bindings)
+        self.assertEqual(result["review"], [
+            "c1: mandag evidence 2 (no_quote)", "extra: supplied file has no evidence entry",
+        ])
