@@ -1,9 +1,11 @@
 """Test the network boundary with synthetic responses only."""
 
+import io
 import sys
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+from urllib.error import HTTPError
 from urllib.parse import urlsplit
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/academic-skill/scripts"
@@ -35,3 +37,37 @@ class Requests(unittest.TestCase):
         with self.assertRaises(ValueError):
             lookup.request_for("unselected", "10.0000/example")
         self.assertIsNone(lookup.NoRedirect().redirect_request(None, None, 302, "", {}, "https://example.org/"))
+
+
+class RegistryResponses(unittest.TestCase):
+    def reply(self, data):
+        response = io.BytesIO(data)
+        response.status = 200
+        with patch.object(lookup, "build_opener") as opener:
+            opener.return_value.open.return_value = response
+            result = lookup.lookup("crossref", "10.0000/trial")
+            args, kwargs = opener.return_value.open.call_args
+            self.assertEqual(kwargs, {"timeout": lookup.TIMEOUT})
+            self.assertEqual(args[0].full_url, "https://api.crossref.org/works/10.0000/trial")
+            self.assertTrue(response.closed)
+            return result
+
+    def test_response_must_match_the_requested_doi(self):
+        self.assertEqual(self.reply(b'{"DOI":"10.0000/TRIAL"}').doi, "10.0000/trial")
+        self.assertEqual(self.reply(b'{"DOI":"10.0000/another"}'), "other_doi")
+
+    def test_registry_garbage_and_size_limits(self):
+        for raw in (b'{"DOI":"10.0000/trial","DOI":"10.0000/trial"}', b"<html>", b"null", b"\xff",
+                    b'{"DOI":"10.0000/trial","count":NaN}', b'{"DOI":"10.0000/trial","author":[42]}'):
+            self.assertEqual(self.reply(raw), "invalid_response")
+        with patch.object(lookup, "MAX_BYTES", 5):
+            self.assertEqual(self.reply(b'{"DOI":"10.0000/trial"}'), "large_response")
+
+    def test_transport_failure_never_becomes_a_claim_about_the_paper(self):
+        for code, status in [(302, "redirect"), (403, "access_denied"), (404, "not_found"),
+                             (429, "rate_limited"), (500, "service_error"), (503, "service_error"),
+                             (None, "timeout"), (0, "unavailable")]:
+            with self.subTest(code=code), patch.object(lookup, "build_opener") as opener:
+                error = HTTPError("", code, "details", {}, None) if code else (TimeoutError() if code is None else OSError())
+                opener.return_value.open.side_effect = error
+                self.assertEqual(lookup.lookup("openalex", "10.0000/trial"), status)
