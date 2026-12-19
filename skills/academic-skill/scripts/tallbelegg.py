@@ -29,14 +29,16 @@ def count_phrase(match):
 
 
 VALUE = r"[+−-]?(?:[0-9]+(?:[.,][0-9]+)?|[.,][0-9]+)"
+MEASURE = r"(?:µg|μg|mg|kg|g|mm|cm|km|m|mL|ml|dL|dl|L|ms|s|min|h|°C|°F)"
 UNITS = (
-    r"(?i:prosentpoeng|percentage\s+points?|percent(?:age)?|prosent|points?|poeng|pp)|%"
-    r"|µg|μg|mg|kg|g|mm|cm|km|m|mL|ml|L|ms|s|min|h|°C|°F"
+    r"(?i:prosentpoeng|percentage\s+points?|percent(?:age)?|per\s+cent|prosent|"
+    r"promille|per\s+mille|points?|poeng|pp)|%|‰"
+    rf"|{MEASURE}(?:\s*/\s*{MEASURE})?"
 )
 ALIASES = {
     "percent": "%", "percentage": "%", "prosent": "%", "prosentpoeng": "pp",
     "percentage point": "pp", "percentage points": "pp", "points": "point",
-    "poeng": "point", "μg": "µg", "mL": "ml",
+    "poeng": "point", "μg": "µg", "per cent": "%", "promille": "‰", "per mille": "‰",
 }
 QUANTITY = re.compile(
     rf"(?<!\d[.,])(?:(?P<operator><=|>=|[<>≤≥])\s*|(?<!\w))(?P<value>{VALUE})"
@@ -50,8 +52,8 @@ def quantities(text):
     for match in QUANTITY.finditer(COUNT_PHRASE.sub(count_phrase, text)):
         number = Decimal(match["value"].replace("−", "-").replace(",", "."))
         total = Decimal(match["denominator"]) if match["denominator"] else None
-        unit = " ".join((match["unit"] or "").split())
-        unit = ALIASES.get(unit, ALIASES.get(unit.lower(), unit.lower()))
+        parts = [" ".join(part.lower().split()) for part in (match["unit"] or "").split("/")]
+        unit = "/".join(ALIASES.get(part, part) for part in parts)
         operator = match["operator"]
         yield number, total, unit, {"<=": "≤", ">=": "≥"}.get(operator, operator)
 
@@ -59,10 +61,14 @@ def quantities(text):
 # The same "1,200" may denote 1.2 or 1200. Compound units, references to
 # tables like A1, and scientific notation can also leave unmatched digits.
 POSSIBLE_GROUPING = re.compile(r"(?<!\d)[1-9][0-9]{0,2}[.,\u00a0\u202f ][0-9]{3}(?!\d)")
+COMPLEX_EXPRESSION = re.compile(
+    r"[−+-]\s+\d|[±≈~]\s*[.,]?\d|\d\s*[-–—−:×]\s*[.,]?\d"
+    rf"|\d\s*{MEASURE}\s*(?:[·⋅]|(?i:per)\b|/(?!\s*{MEASURE}\b))"
+)
 
 
 def needs_manual_check(text):
-    if POSSIBLE_GROUPING.search(text) or re.search(r"[−+-]\s+\d", text):
+    if POSSIBLE_GROUPING.search(text) or COMPLEX_EXPRESSION.search(text):
         return True
     remainder = QUANTITY.sub("", COUNT_PHRASE.sub(count_phrase, text))
     return any(char.isnumeric() for char in remainder)
@@ -81,8 +87,10 @@ def compare(claim, quotes):
             unmatched.append(position)
     result = {"checked": len(requested), "unmatched": unmatched}
     if not unmatched and len(quotes) == 1 and len(requested) > 1:
-        original = list(quantities(quotes[0]))
-        if len(original) == len(requested) and original != requested:
+        # The source may include extra figures (such as years). Check whether
+        # the requested sequence still occurs in order, allowing omissions.
+        original = quantities(quotes[0])
+        if not all(number in original for number in requested):
             result["check_order"] = True
     if any(needs_manual_check(text) for text in (claim, *quotes)):
         result["check_format"] = True

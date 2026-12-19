@@ -69,3 +69,25 @@ class NumericalEvidence(unittest.TestCase):
         self.assertNotIn("check_order", compare("5 and 8", ["5 and 8"]))
         self.assertTrue(compare("5%", ["− 5%"])["check_format"])
         self.assertEqual(compare("4 pp", ["4 prosentpoeng"])["unmatched"], [])
+
+    def test_changed_divisor_and_per_mille_are_not_lost(self):
+        for left, right in (("5 mg / kg", "5 mg/kg"), ("2 μg/ml", "2 µg/mL"),
+                            ("5 per cent", "5%"), ("1 promille", "1 ‰"), ("1 per mille", "1‰")):
+            with self.subTest(left=left, right=right):
+                self.assertEqual(compare(left, [right]), {"checked": 1, "unmatched": []})
+        for left, right in (("5 mg", "5 mg/kg"), ("5 mg/dL", "5 mg/mL"), ("7 m/s", "7 m"),
+                            ("1 ‰", "1%"), ("1", "1 promille")):
+            with self.subTest(left=left, right=right):
+                self.assertEqual(compare(left, [right])["unmatched"], [1])
+
+    def test_unparsed_ranges_and_combinations_require_review(self):
+        for phrase in ("9–14", "9 - 14", "1:3", "±5", "≈ 0,5", "5 mg/day", "9 km per time", "5 × 9"):
+            with self.subTest(text=phrase):
+                self.assertTrue(compare(phrase, [phrase]).get("check_format"))
+
+    def test_order_check_allows_extra_context_and_repeated_values(self):
+        quote = ["In 2020 we observed 14 and in 2021 we observed 9."]
+        self.assertTrue(compare("From 9 to 14", quote)["check_order"])
+        self.assertNotIn("check_order", compare("From 14 to 9", quote))
+        self.assertNotIn("check_order", compare("From 9 to 14", ["14, 9, 14."]))
+        self.assertTrue(compare("9, 9, 14", ["9, 14, 9, 8."])["check_order"])
