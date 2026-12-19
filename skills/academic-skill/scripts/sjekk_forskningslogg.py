@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import sjekk_litteraturutvalg
+import tallbelegg
 from forskningsdata import entries, read_json, record, text, unique_id
 
 ACCESS = ("full-text", "excerpt", "abstract", "metadata", "missing")
@@ -49,12 +50,15 @@ def report(data, selection=None):
 
     claims = set()
     used = set()
+    comparisons = []
+    quote_count = 0
     for raw in entries(log, "claims", "Ledger"):
         claim = record(raw, "Claim")
         key = unique_id(claim, claims, "Claim")
         claims.add(key)
-        text(claim, "text", key)
+        statement = text(claim, "text", key)
         supported = False
+        passages = []
         for raw_evidence in entries(claim, "evidence", key):
             evidence = record(raw_evidence, key)
             source = text(evidence, "source", key)
@@ -65,19 +69,30 @@ def report(data, selection=None):
                 raise ValueError(f"{key}: assessment must be one of {', '.join(ASSESSMENTS)}")
             if assessment != "pending":
                 text(evidence, "location", key)
+            quote = text(evidence, "quote", key) if "quote" in evidence else None
+            if quote:
+                quote_count += 1
             used.add(source)
             if assessment == "supports" and sources[source] in READABLE and source in allowed:
                 supported = True
+                if quote:
+                    passages.append(quote)
             else:
                 review.append(f"{key}: {source} ({assessment}, {sources[source]})")
         if not supported:
             review.append(f"{key}: no recorded support from a full text or excerpt")
+        if passages:
+            result = tallbelegg.compare(statement, passages)
+            comparisons.append({"claim": key, **result})
+            for position in result["unmatched"]:
+                review.append(f"{key}: quantity {position} not found in supporting quotes")
     if not claims:
         review.append("Ledger: no claims recorded")
     if selection is not None:
         for key in sorted((allowed & sources.keys()) - used):
             review.append(f"{key}: included report has no evidence entry")
-    return {"scope": "structure", "sources": len(sources), "claims": len(claims), "review": review}
+    return {"scope": "recorded_quotes" if quote_count else "structure", "sources": len(sources),
+            "claims": len(claims), "quotes_recorded": quote_count, "quantities": comparisons, "review": review}
 
 
 def audit(data, selection=None):
@@ -100,7 +115,12 @@ def main():
     if args.json:
         print(json.dumps(result, indent=2, allow_nan=False))
     else:
-        print("Scope: ledger structure. Source text and meaning have not been verified.")
+        if result["scope"] == "structure":
+            print("Scope: ledger structure. Source text and meaning have not been verified.")
+        else:
+            print("Scope: recorded quotes. The original files and meaning have not been verified.")
+            count = sum(row["checked"] for row in result["quantities"])
+            print(f"{result['quotes_recorded']} quotes recorded, {count} quantities compared")
         for item in result["review"]:
             print("REVIEW " + item)
         print(f"{result['sources']} sources, {result['claims']} claims, {len(result['review'])} review items")

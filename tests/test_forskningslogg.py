@@ -107,3 +107,30 @@ class ResearchLedger(unittest.TestCase):
         del evidence["location"]
         with self.assertRaisesRegex(ValueError, "location"):
             ledger.audit(self.data)
+
+    def test_compare_claim_against_recorded_quote_without_pretending_to_read_a_file(self):
+        data = ledger.read_json(SKILL / "assets/ordlistebelegg.json")
+        claim = data["claims"][0]
+        claim["evidence"][0]["quote"] = "I første semester oppga 9 av 14 studenter at de hadde brukt ordlisten."
+        self.assertEqual(ledger.report(data)["scope"], "recorded_quotes")
+        self.assertEqual(ledger.audit(data)[2], [])
+        claim["text"] = claim["text"].replace("9 av 14", "14 av 14")
+        result = ledger.report(data)
+        self.assertIn("bruk1: quantity 1 not found in supporting quotes", result["review"])
+        self.assertEqual(result["quantities"][0], {"claim": "bruk1", "checked": 1, "unmatched": [1]})
+        self.assertNotIn(claim["evidence"][0]["quote"], str(result))
+
+    def test_unsupported_quote_cannot_resolve_a_mismatch(self):
+        claim = self.data["claims"][0]
+        claim["text"] = "All 14 of 14 agreed."
+        item = claim["evidence"][0]
+        item["quote"] = "9 of 14 agreed."
+        for assessment in ("contradicts", "limits", "pending"):
+            claim["evidence"] = [item, dict(item, assessment=assessment, quote=claim["text"])]
+            self.assertEqual(ledger.report(self.data)["quantities"][0]["unmatched"], [1])
+
+    def test_blank_or_malformed_quotes_are_invalid(self):
+        for value in ("", None, [], 5):
+            self.data["claims"][0]["evidence"][0]["quote"] = value
+            with self.subTest(value=value), self.assertRaisesRegex(ValueError, "quote"):
+                ledger.audit(self.data)
