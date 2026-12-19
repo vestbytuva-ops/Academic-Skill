@@ -1,5 +1,7 @@
 """Read local passages chosen by the caller. Never resolve a path in a ledger."""
 
+import re
+import unicodedata
 from pathlib import Path
 
 from forskningsdata import KEY
@@ -53,3 +55,54 @@ def load_sources(bindings, known):
             raise ValueError(f"{key}: supply one file per source ID")
         paths[key] = Path(filename)
     return {key: read_pages(path) for key, path in paths.items()}
+
+
+LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl"})
+
+
+def normalized(text):
+    """Fold layout artifacts only. Keep case, accents, punctuation and hard hyphens."""
+    text = unicodedata.normalize("NFC", text).translate(LIGATURES)
+    text = re.sub(r"(?<=[^\W\d_])\u00ad\s*(?=[^\W\d_])", "", text)
+    return " ".join(text.split())
+
+
+def quote_pattern(quote):
+    """Do not find a word inside another word or a value inside a larger number."""
+    left = r"(?<!\w)" if quote[0].isalnum() else ""
+    right = r"(?!\w)" if quote[-1].isalnum() else ""
+    if quote[0].isdigit():
+        left += r"(?<!\d[.,])(?<![+\-−])"
+    if quote[-1].isdigit():
+        right += r"(?![.,]\d)"
+    return re.compile(left + re.escape(quote) + right)
+
+
+class Document:
+    """Normalize each physical page once per document, never across page breaks."""
+
+    def __init__(self, pages):
+        self.pages = pages
+        self.searchable = tuple(normalized(page) for page in pages)
+        self.gaps = [i for i, page in enumerate(self.searchable, 1) if not page or "\ufffd" in page]
+
+    def locate(self, quote):
+        needle = normalized(quote)
+        if not needle:
+            raise ValueError("Expected a non-empty quote")
+        pattern = quote_pattern(needle)
+        matches = {}
+        for i, page in enumerate(self.searchable, 1):
+            hits = sum(1 for _ in pattern.finditer(page))
+            if hits:
+                matches[i] = hits
+        count = sum(matches.values())
+        if not count:
+            status = "incomplete_text" if self.gaps else "not_found"
+        elif count > 1:
+            status = "ambiguous"
+        else:
+            index = next(iter(matches)) - 1
+            status = "exact" if quote_pattern(quote).search(self.pages[index]) else "normalized"
+        return {"status": status, "pages": list(matches), "occurrences": count,
+                "unreadable_pages": self.gaps}

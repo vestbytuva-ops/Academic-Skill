@@ -75,3 +75,31 @@ class PdfSource(unittest.TestCase):
         with patch.dict(sys.modules, {"pypdf": None}):
             with self.assertRaisesRegex(ValueError, "UTF-8 text export"):
                 sources.read_pages(Path("paper.pdf"))
+
+
+class PassageSearch(unittest.TestCase):
+    def test_separate_literal_and_layout_matches(self):
+        doc = sources.Document(("An exact finding.", "Effi\u00ad\nciency of ﬁsh\nin A\u030alesund."))
+        self.assertEqual(doc.locate("An exact finding."), {
+            "status": "exact", "pages": [1], "occurrences": 1, "unreadable_pages": [],
+        })
+        result = doc.locate("Efficiency  of fish in Ålesund.")
+        self.assertEqual((result["status"], result["pages"]), ("normalized", [2]))
+        self.assertNotIn("Ålesund", str(result))
+
+    def test_no_silent_case_punctuation_or_sign_changes(self):
+        doc = sources.Document(("Two-phase study: 19 av 14, 2.9 av 14, −9 av 14 and 9 av 14.5.",))
+        for excerpt in ("two-phase", "Twophase", "phase study!", "9 av 14", "stu", "9 av 1"):
+            with self.subTest(excerpt=excerpt):
+                self.assertEqual(doc.locate(excerpt)["status"], "not_found")
+
+    def test_ambiguity_empty_pages_and_fuzzy_matching_are_not_positive_hits(self):
+        doc = sources.Document(("Same. Same. First", "Second. Same.", ""))
+        self.assertEqual(doc.locate("Same."), {
+            "status": "ambiguous", "pages": [1, 2], "occurrences": 3, "unreadable_pages": [3],
+        })
+        self.assertEqual(doc.locate("First Second.")["status"], "incomplete_text")
+        self.assertEqual(doc.locate("First Second.")["pages"], [])
+        self.assertEqual(sources.Document(("Same", "Sane")).locate("Some")["status"], "not_found")
+        with self.assertRaises(ValueError):
+            doc.locate(" \t")
