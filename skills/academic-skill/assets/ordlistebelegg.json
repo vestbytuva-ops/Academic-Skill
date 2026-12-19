@@ -9,15 +9,24 @@
       "id": "bruk1",
       "text": "I første semester oppga 9 av 14 at de hadde brukt ordlisten siste uke.",
       "evidence": [
-        {"source": "A1", "location": "Tabell 1", "assessment": "supports"}
+        {
+          "source": "A1", "location": "Tabell 1", "assessment": "supports",
+          "quote": "I første semester oppga 9 av 14 studenter at de hadde brukt ordlisten siste uke."
+        }
       ]
     },
     {
       "id": "bruk2",
       "text": "Ved oppfølging svarte åtte av de samme 14 og fem av de åtte oppga bruk siste uke.",
       "evidence": [
-        {"source": "B3", "location": "Metode s. 4", "assessment": "supports"},
-        {"source": "B3", "location": "Tabell 2", "assessment": "supports"}
+        {
+          "source": "B3", "location": "Metode s. 4", "assessment": "supports",
+          "quote": "Åtte av de opprinnelige 14 studentene svarte i andre semester."
+        },
+        {
+          "source": "B3", "location": "Tabell 2", "assessment": "supports",
+          "quote": "Fem av de åtte oppga at de hadde brukt ordlisten siste uke."
+        }
       ]
     }
   ]

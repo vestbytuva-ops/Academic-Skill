@@ -111,7 +111,6 @@ class ResearchLedger(unittest.TestCase):
     def test_compare_claim_against_recorded_quote_without_pretending_to_read_a_file(self):
         data = ledger.read_json(SKILL / "assets/ordlistebelegg.json")
         claim = data["claims"][0]
-        claim["evidence"][0]["quote"] = "I første semester oppga 9 av 14 studenter at de hadde brukt ordlisten."
         self.assertEqual(ledger.report(data)["scope"], "recorded_quotes")
         self.assertEqual(ledger.audit(data)[2], [])
         claim["text"] = claim["text"].replace("9 av 14", "14 av 14")
@@ -119,6 +118,21 @@ class ResearchLedger(unittest.TestCase):
         self.assertIn("bruk1: quantity 1 not found in supporting quotes", result["review"])
         self.assertEqual(result["quantities"][0], {"claim": "bruk1", "checked": 1, "unmatched": [1]})
         self.assertNotIn(claim["evidence"][0]["quote"], str(result))
+
+    def test_example_satisfies_both_the_selection_and_the_passage_checks(self):
+        assets = SKILL / "assets"
+        data = ledger.read_json(assets / "ordlistebelegg.json")
+        selection = ledger.read_json(assets / "litteraturutvalg.json")
+        bindings = [(key, assets / f"ordliste-{key}.txt") for key in ("A1", "B3")]
+        result = ledger.report(data, selection, bindings=bindings)
+        self.assertEqual(result["review"], [])
+        self.assertEqual([match["line"] for match in result["matches"]], [5, 5, 8])
+        first = data["claims"][0]
+        first["text"] = first["text"].replace("9 av 14", "14 av 14")
+        self.assertIn("quantity 1", ledger.report(data, selection, bindings=bindings)["review"][0])
+        link = first["evidence"][0]
+        link["quote"] = link["quote"].replace("9 av 14", "14 av 14")
+        self.assertIn("not_found", ledger.report(data, selection, bindings=bindings)["review"][0])
 
     def test_unsupported_quote_cannot_resolve_a_mismatch(self):
         claim = self.data["claims"][0]

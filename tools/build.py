@@ -110,6 +110,8 @@ def distributions(generated):
         "assets/litteraturutvalg.json",
         "assets/maalinger.csv",
         "assets/ordlistebelegg.json",
+        "assets/ordliste-A1.txt",
+        "assets/ordliste-B3.txt",
         "assets/fagpresentasjon.json",
         "assets/intervallfigur.json",
         "assets/latex/manuskript.tex",
