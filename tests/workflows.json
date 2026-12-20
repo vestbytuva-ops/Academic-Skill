@@ -414,6 +414,16 @@
         "references/doi-kontroll.md",
         "references/referanseliste.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Kontroller denne innleveringen for ordgrense, manglende deler og anonyme spor i Word. Jeg vil bare ha en rapport.",
+      "check": "Oppgi omfang og unntak fra ordtellingen. Angi avsnitt og felt som må undersøkes, uten personverdier eller endringer i filen.",
+      "references": [
+        "references/sluttkontroll.md",
+        "references/innleveringskontroll.md"
+      ]
     }
   ],
   "selection": [
@@ -621,6 +631,14 @@
       "expect": "academic-skill",
       "references": [
         "references/doi-kontroll.md"
+      ]
+    },
+    {
+      "prompt": "Check the word limit without references. Are my figures and tables mentioned, and are reviewer comments still in my Word document?",
+      "expect": "academic-skill",
+      "references": [
+        "references/innleveringskontroll.md",
+        "references/sluttkontroll.md"
       ]
     }
   ],

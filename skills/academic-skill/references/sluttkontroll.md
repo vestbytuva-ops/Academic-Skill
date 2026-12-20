@@ -22,6 +22,8 @@ Når brukeren spør om oppgaven er klar, les oppgaveteksten og vurderingskriteri
 | Siter begge | Sitat fra A og parafrase av B | Delvis oppfylt her. Se etter et relevant sitat i B. |
 | Litteraturliste | Slutten av oppgaven er ikke delt | Kan ikke kontrolleres fra utdraget |
 
+Ved en ferdig fil kan du bruke [lokal innleveringskontroll](innleveringskontroll.md) for ordgrenser, seksjoner, figurhenvisninger, vurderingskriterier og spor i Word og PDF. Kontroller funnene i originalen før du foreslår rettelser.
+
 ## Før innsending av et forskningsmanus
 
 Bruk bare relevante krav fra tidsskriftet eller konferansen. Sammenhold sammendrag, metode, resultat, [figurer](forskningsfigurer.md), tabeller og konklusjon. Følg ett sentralt tall fra datagrunnlag til siste omtale. Sjekk om ulike nevnere skyldes utvalg, frafall eller en feil. Kontroller også definisjoner, forkortelser, nummerering, krysshenvisninger og [referanseliste](referanseliste.md).
