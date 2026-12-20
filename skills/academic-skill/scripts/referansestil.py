@@ -1,5 +1,6 @@
 """Local citation style profiles and checks before formatting a bibliography."""
 
+from collections import defaultdict
 from dataclasses import dataclass
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -125,7 +126,7 @@ def sequence(items, document):
             yield f"entry {n}", [{"citationId": str(item["id"])}]
 
 
-def citation_map(items, document, style):
+def citation_map(items, document, style, *, resolved=True):
     order = {}
     groups = []
     for location, group in sequence(items, document):
@@ -133,22 +134,41 @@ def citation_map(items, document, style):
         row = {"location": location, "ids": ids}
         for key in ids:
             order.setdefault(key, len(order) + 1)
-        if style.family == "numeric":
+        if resolved and style.family == "numeric":
             row["numbers"] = [order[key] for key in ids]
         groups.append(row)
-    return {"basis": "document" if document is not None else "example_list_order",
+    basis = "document" if document is not None else "example_list_order"
+    return {"basis": basis if resolved else "unresolved",
             "first_use": list(order), "groups": groups}
+
+
+def possible_collisions(items, key):
+    """Spot shared display names. Citation processors decide whether a suffix is needed."""
+    if STYLES[key].family != "author-date":
+        return []
+    groups = defaultdict(list)
+    threshold = 3 if key == "apa7" else 4
+    for position, item in enumerate(items, 1):
+        issued = doidata.first_year(item.get("issued"))
+        byline = item.get("author") or item.get("editor") or []
+        names = tuple(doidata.folded(a.literal or a.family) for a in doidata.names(byline))
+        if issued and names and all(names):
+            displayed = names if len(names) < threshold else (names[0], None)
+            groups[issued, displayed].append(position)
+    return [indices for indices in groups.values() if len(indices) > 1]
 
 
 def inspect(items, key, document=None):
     """Extend the ordinary reference audit only when a style is requested."""
     report = references.audit(items, document)
     report["style"] = profile(key)
-    report["sequence"] = citation_map(items, document, STYLES[key])
+    resolved = report["unique_ids"] == len(items) and not report.get("missing")
+    report["sequence"] = citation_map(items, document, STYLES[key], resolved=resolved)
     checks = []
     for n, item in enumerate(items, 1):
         issues = check_common(item) + publication_fields(item, key)
         checks.append({"entry": n, "id": str(item["id"]), "issues": issues})
         report["review"].extend(f"Reference {n}: {issue}" for issue in issues)
     report["style_checks"] = checks
+    report["similar_citations"] = possible_collisions(items, key)
     return report

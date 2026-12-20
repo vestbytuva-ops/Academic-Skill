@@ -130,3 +130,22 @@ class CitationOrder(unittest.TestCase):
         result = styles.inspect(items, "vancouver", document(group("A", "miss")))
         self.assertEqual(result["missing"], {"miss": ["block 1"]})
         self.assertEqual(result["unused"], ["3"])
+        self.assertEqual(result["sequence"]["basis"], "unresolved")
+        self.assertNotIn("numbers", result["sequence"]["groups"][0])
+
+    def test_same_year_and_shortened_names_are_candidates_not_invented_suffixes(self):
+        def author(name):
+            return {"family": name}
+
+        items = [dict(example(i), author=[author("First"), author("Second"), author(last)])
+                 for i, last in enumerate(("Third", "Fourth", "Third"), 1)]
+        items.append(dict(example("D"), author=items[0]["author"], issued={"date-parts": [[2021]]}))
+        self.assertEqual(styles.inspect(items, "apa7")["similar_citations"], [[1, 2, 3]])
+        self.assertEqual(styles.inspect(items, "harvard")["similar_citations"], [[1, 3]])
+        self.assertEqual(styles.inspect(items, "ieee")["similar_citations"], [])
+        self.assertNotIn("year-suffix", str(items))
+
+    def test_numeric_preview_cannot_assign_a_single_number_to_duplicate_keys(self):
+        result = styles.inspect([example(1), example("1")], "ieee")
+        self.assertEqual(result["sequence"]["basis"], "unresolved")
+        self.assertNotIn("numbers", result["sequence"]["groups"][0])
