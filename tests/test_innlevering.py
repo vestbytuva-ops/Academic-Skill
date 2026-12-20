@@ -47,3 +47,30 @@ class Sections(unittest.TestCase):
                      {"sections": [dict(row, titles=[1])]}, {"sections": [dict(row, level=3)]}):
             with self.subTest(plan=plan), self.assertRaises(ValueError):
                 audit(md("Text"), plan)
+
+
+class WordLimits(unittest.TestCase):
+    def setUp(self):
+        self.doc = md("# Title\nAn A‑level study didn't cost 12,5.\n\nItem | Count\n---|---\nA | 4")
+
+    def test_expose_scope_and_split_headings_tables_and_body(self):
+        self.assertEqual(audit(self.doc)["words"], {
+            "count": 11, "parts": {"body": 6, "headings": 1, "tables": 4}, "status": "measured",
+        })
+        rule = {"min": 6, "max": 6, "include_tables": False, "include_headings": False}
+        report = audit(self.doc, {"words": rule}, complete=True)
+        self.assertEqual(report["words"]["count"], 6)
+        self.assertEqual(report["words"]["status"], "within")
+        self.assertEqual(report["review"], [])
+
+    def test_report_the_difference_only_when_the_requested_scope_is_available(self):
+        for rule, code in (({"min": 13}, "below"), ({"max": 9}, "above")):
+            report = audit(self.doc, {"words": rule}, complete=True)
+            self.assertEqual(report["review"], [{"code": "words_" + code, "difference": 2}])
+            self.assertEqual(audit(self.doc, {"words": rule})["review"], [{"code": "words_unknown"}])
+
+    def test_invalid_or_conflicting_bounds_do_not_become_advice(self):
+        for rule in ({"max": True}, {"max": 1.0}, {"min": -1}, {"max": None},
+                     {"min": 8, "max": 5}, {"include_tables": 0}, {"include_headings": "yes"}):
+            with self.subTest(rule=rule), self.assertRaises(ValueError):
+                audit(self.doc, {"words": rule}, complete=True)

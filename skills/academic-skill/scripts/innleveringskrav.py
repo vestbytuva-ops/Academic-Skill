@@ -63,8 +63,54 @@ def check_sections(manuscript, plan, result):
     result["sections"] = sections
 
 
+# Keep a hyphenated word, an apostrophe and a decimal together. The count
+# is reproducible for extracted prose, but individual editors can differ.
+WORD = re.compile(r"[^\W_]+(?:(?:[-‐‑'’]|(?<=\d)[.,](?=\d))[^\W_]+)*")
+
+
+def count_words(text):
+    return len(WORD.findall(unicodedata.normalize("NFC", text)))
+
+
+def word_count(manuscript, rule, result):
+    fields(rule, ("min", "max", "include_headings", "include_tables"), "Words")
+    for bound in ("min", "max"):
+        if bound in rule and (type(rule[bound]) is not int or rule[bound] < 0):
+            raise ValueError(f"Words: {bound} must be a non-negative integer")
+    lower, upper = rule.get("min", 0), rule.get("max")
+    if upper is not None and lower > upper:
+        raise ValueError("Words: minimum exceeds maximum")
+    for flag in ("include_headings", "include_tables"):
+        if flag in rule and type(rule[flag]) is not bool:
+            raise ValueError(f"Words: {flag} must be true or false")
+    counts = {"body": 0, "headings": 0, "tables": 0}
+    for block in manuscript.blocks:
+        part = "headings" if block.level else "tables" if block.table else "body"
+        counts[part] += count_words(block.text)
+    total = counts["body"] + sum(counts[key] for key in ("headings", "tables") if rule.get("include_" + key, True))
+    status = "measured"
+    if "min" in rule or "max" in rule:
+        if result["scope"] != "complete":
+            status = "unknown"
+        elif total < lower:
+            status = "below"
+        elif upper is not None and total > upper:
+            status = "above"
+        else:
+            status = "within"
+    result["words"] = {"count": total, "parts": counts, "status": status}
+    if status not in ("within", "measured"):
+        issue = {"code": "words_" + status}
+        if status == "above":
+            issue["difference"] = total - upper
+        if status == "below":
+            issue["difference"] = lower - total
+        result["review"].append(issue)
+
+
 def apply(manuscript, plan, result):
-    fields(plan, ("sections",), "Requirements")
+    fields(plan, ("sections", "words"), "Requirements")
     if not plan:
         raise ValueError("Empty requirements")
     check_sections(manuscript, plan, result)
+    word_count(manuscript, plan.get("words", {}), result)

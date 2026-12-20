@@ -17,6 +17,8 @@ def audit(manuscript, plan=None, *, complete=False):
     }
     if plan is not None:
         innleveringskrav.apply(manuscript, plan, result)
+    else:
+        innleveringskrav.word_count(manuscript, {}, result)
     return result
 
 
