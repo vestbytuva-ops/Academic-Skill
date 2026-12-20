@@ -87,6 +87,8 @@ def generated_files():
 def distributions(generated):
     paths = {MAIN / rel for rel in (
         "SKILL.md",
+        "assets/referansestil/kilder.json",
+        "assets/referansestil/manus.md",
         "scripts/stilvisning.py",
         "scripts/stildata.py",
         "scripts/referansestil.py",

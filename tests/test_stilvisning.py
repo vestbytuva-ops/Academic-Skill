@@ -210,3 +210,34 @@ class Formatter(unittest.TestCase):
             output["blocks"].pop()
             with self.assertRaises(ValueError):
                 preview.summarize(output, reverse, report)
+
+
+@unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
+class WorkedExample(unittest.TestCase):
+    def test_actual_source_order_year_suffixes_and_numeric_reuse(self):
+        with TemporaryDirectory() as folder:
+            sample = SKILL / "assets/referansestil"
+            doc = Path(folder) / "manus.json"
+            subprocess.run(["pandoc", "--sandbox", "-f", "markdown", "-t", "json", str(sample / "manus.md"),
+                            "-o", str(doc)], cwd=folder, check=True)
+            for style, expected in {
+                "apa7": ["(Solheim & Li, 2025)", "(Berg, 2024b)", "(Berg, 2024a)", "(Solheim & Li, 2025)"],
+                "harvard": ["(Solheim and Li, 2025)", "(Berg, 2024b)", "(Berg, 2024a)", "(Solheim and Li, 2025)"],
+                "ieee": ["[1]", "[2]", "[3]", "[1]"],
+                "vancouver": ["(1)", "(2)", "(3)", "(1)"],
+            }.items():
+                with self.subTest(style=style):
+                    cmd = [sys.executable, "-S", "-X", "utf8", str(SKILL / "scripts/sjekk_referanser.py"),
+                           str(sample / "kilder.json"), "--document", str(doc), "--style", style,
+                           "--preview", "--language", "en"]
+                    output = json.loads(subprocess.check_output(cmd, cwd=folder))
+                    self.assertEqual(output["review"], [])
+                    rows = output["preview"]
+                    self.assertEqual([entry["text"] for entry in rows["citations"]], expected)
+                    order = [entry["id"] for entry in rows["bibliography"]]
+                    if style in ("apa7", "harvard"):
+                        self.assertEqual(order, ["design", "using", "follow"])
+                        self.assertIn("2024a", rows["bibliography"][0]["text"])
+                    else:
+                        self.assertEqual(order, ["follow", "using", "design"])
+                    self.assertNotIn("https://doi.org/https://", json.dumps(rows))

@@ -1,0 +1,33 @@
+[
+  {
+    "id": "design",
+    "type": "book",
+    "title": "Designing a reading study",
+    "author": [{"family": "Berg", "given": "Liv"}],
+    "issued": {"date-parts": [[2024]]},
+    "publisher": "Example Press",
+    "publisher-place": "Oslo"
+  },
+  {
+    "id": "follow",
+    "type": "article-journal",
+    "title": "Who answered the follow-up survey?",
+    "author": [{"family": "Solheim", "given": "Erik"}, {"family": "Li", "given": "Min"}],
+    "issued": {"date-parts": [[2025, 4]]},
+    "container-title": "Example Journal of Reading",
+    "container-title-short": "Ex J Read",
+    "volume": "8",
+    "issue": "1",
+    "page": "12-19",
+    "DOI": "https://doi.org/10.0000/example-follow"
+  },
+  {
+    "id": "using",
+    "type": "book",
+    "title": "Using a glossary",
+    "author": [{"family": "Berg", "given": "Liv"}],
+    "issued": {"date-parts": [[2024]]},
+    "publisher": "Example Press",
+    "publisher-place": "Oslo"
+  }
+]

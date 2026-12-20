@@ -382,6 +382,23 @@ class AcademicPackages(unittest.TestCase):
                     self.assertNotIn("semester", run.stdout)
                 self.assertEqual(before, {name: path.read_bytes() for name, path in inventory(sample).items()})
 
+    def test_both_installs_check_the_four_styles_without_an_external_renderer(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                refs = skill / "assets/referansestil/kilder.json"
+                for style in ("apa7", "harvard", "ieee", "vancouver"):
+                    cmd = [sys.executable, "-B", "-S", "-X", "utf8", str(skill / "scripts/sjekk_referanser.py"),
+                           str(refs), "--style", style]
+                    report = json.loads(subprocess.check_output(cmd, cwd=root))
+                    self.assertEqual(report["style"]["key"], style)
+                    self.assertEqual(report["review"], [])
+                    self.assertEqual(report["sequence"]["basis"], "example_list_order")
+                    self.assertNotIn("preview", report)
+
     def test_pdf_passages_are_checked_by_both_installed_ledgers(self):
         from reportlab.pdfgen.canvas import Canvas
 
