@@ -72,13 +72,13 @@ def markdown(lines):
     return blocks, gaps
 
 
-def read_manuscript(path):
+def read_manuscript(path, *, anonymous=False):
     """Locations follow the original line numbers, including intervening blank lines."""
     extension = path.suffix.lower()
     if extension == ".docx":
         from wordkontroll import read_word
 
-        return read_word(path)
+        return read_word(path, anonymous=anonymous)
     if extension not in (".txt", ".md"):
         raise ValueError("Expected .docx or a UTF-8 .txt or .md manuscript")
     raw = path.read_text(encoding="utf-8-sig")

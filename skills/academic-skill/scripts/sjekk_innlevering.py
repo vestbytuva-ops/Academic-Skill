@@ -7,7 +7,7 @@ from pathlib import Path
 import innleveringskrav
 from forskningsdata import read_json, record
 from innleveringsfil import read_manuscript
-from manuskontroll import cross_references, review_text
+from manuskontroll import check_identity, cross_references, review_text
 
 
 def audit(manuscript, plan=None, *, complete=False, check_labels=False):
@@ -32,12 +32,15 @@ def main():
     parser.add_argument("manuscript", type=Path)
     parser.add_argument("--requirements", type=Path, help="Local JSON checklist from the assignment")
     parser.add_argument("--cross-references", action="store_true", help="Compare figure and table numbers")
+    parser.add_argument("--anonymous", action="store_true", help="Locate selected identity markers without printing values")
     parser.add_argument("--complete", action="store_true", help="All relevant parts have been supplied")
     args = parser.parse_args()
     try:
         plan = record(read_json(args.requirements), "Requirements") if args.requirements else None
-        result = audit(read_manuscript(args.manuscript), plan, complete=args.complete,
-                       check_labels=args.cross_references)
+        manuscript = read_manuscript(args.manuscript, anonymous=args.anonymous)
+        result = audit(manuscript, plan, complete=args.complete, check_labels=args.cross_references)
+        if args.anonymous:
+            check_identity(manuscript, args.manuscript.name, result)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, allow_nan=False))

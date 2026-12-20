@@ -1,5 +1,7 @@
 """Run the submission reader on temporary Word documents and minimal XML fixtures."""
 
+import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
@@ -96,3 +98,27 @@ class WordChecks(unittest.TestCase):
         self.assertEqual(report["review"], [{"code": "word_comments"}])
         self.assertNotIn("Example Writer", str(report))
         self.assertNotIn("Pending change", str(report))
+
+    def test_anonymous_check_is_opt_in_and_withholds_metadata_and_personal_values(self):
+        doc = Document()
+        doc.core_properties.author = "Fictional Writer"
+        doc.core_properties.last_modified_by = "Fictional Editor"
+        doc.add_paragraph("Studentnummer: 12345678")
+        doc.add_paragraph("writer@example.org")
+        self.path = self.path.with_name("0000-0000-0000-000X.docx")
+        doc.save(self.path)
+        before = self.path.read_bytes()
+        cmd = [sys.executable, "-S", str(SCRIPTS / "sjekk_innlevering.py"), str(self.path)]
+        basic = json.loads(subprocess.check_output(cmd))
+        self.assertNotIn("anonymity", basic)
+        self.assertFalse(basic["review"])
+        result = subprocess.run(cmd + ["--anonymous"], capture_output=True, encoding="utf-8")
+        self.assertEqual(result.returncode, 1, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertTrue(report["anonymity"]["manual_review_needed"])
+        self.assertEqual([item["code"] for item in report["review"]],
+                         ["possible_email", "possible_orcid", "possible_student_id", "word_author", "word_editor"])
+        self.assertEqual(report["review"][1]["locations"], ["filename"])
+        for value in ("Fictional", "12345678", "@example", "0000-0000"):
+            self.assertNotIn(value, result.stdout)
+        self.assertEqual(self.path.read_bytes(), before)

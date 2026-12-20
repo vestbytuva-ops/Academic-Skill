@@ -49,3 +49,25 @@ def cross_references(manuscript, result):
         if not row["mentions"]:
             result["review"].append({"code": "mention_unseen", "check": key, "locations": row["captions"]})
     result["cross_references"] = targets
+
+
+IDENTIFIERS = {
+    "email": re.compile(r"[\w.+-]+@[\w.-]+\.[^\W\d_]{2,}", re.I),
+    "orcid": re.compile(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b", re.I),
+    "student_id": re.compile(r"\b(?:student(?:nummer|nr\.?|[- ]?id| number)|matrikkelnummer)\s*[:#=-]?\s*\w*\d{4,}\b", re.I),
+}
+
+
+def check_identity(manuscript, filename, result):
+    """Surface locations only. An empty result is never a certificate of anonymity."""
+    checks = ["visible_text", "filename_patterns"]
+    if manuscript.format == "docx":
+        checks.append("word_properties")
+    for code, pattern in IDENTIFIERS.items():
+        locations = [b.location for b in manuscript.blocks if pattern.search(b.text)]
+        if pattern.search(filename):
+            locations.append("filename")
+        if locations:
+            result["review"].append({"code": "possible_" + code, "locations": locations})
+    result["review"].extend({"code": code} for code in manuscript.identity)
+    result["anonymity"] = {"checked": checks, "manual_review_needed": True}

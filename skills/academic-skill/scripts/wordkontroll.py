@@ -98,7 +98,16 @@ def editorial_signals(body, names):
     return tuple(notes)
 
 
-def read_word(path):
+def property_flags(package):
+    if "docProps/core.xml" not in package.namelist():
+        return ()
+    root = part(package, "docProps/core.xml")
+    fields = {"creator": "word_author", "lastModifiedBy": "word_editor"}
+    found = {node.tag.rsplit("}", 1)[-1] for node in root if (node.text or "").strip()}
+    return tuple(code for name, code in fields.items() if name in found)
+
+
+def read_word(path, *, anonymous=False):
     try:
         with ZipFile(path) as package:
             names = package.namelist()
@@ -109,6 +118,7 @@ def read_word(path):
                 raise ValueError("Unsupported DOCX body. Use a text export.")
             levels = heading_styles(package)
             notes = editorial_signals(body, names)
+            identity = property_flags(package) if anonymous else ()
             blocks = []
             for i, (p, table) in enumerate(paragraphs(body), 1):
                 value = paragraph_text(p).strip()
@@ -119,4 +129,4 @@ def read_word(path):
     if not blocks:
         raise ValueError("No readable paragraphs in DOCX body")
     gaps = tuple(block.location for block in blocks if "\ufffd" in block.text)
-    return Manuscript("docx", tuple(blocks), gaps, notes)
+    return Manuscript("docx", tuple(blocks), gaps, notes, identity)
