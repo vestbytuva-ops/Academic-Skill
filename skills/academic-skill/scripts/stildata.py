@@ -1,6 +1,7 @@
 """Project explicit bibliographic fields into an isolated, local citeproc input."""
 
 import re
+from datetime import date
 from urllib.parse import unquote, urlsplit
 
 from doioppslag import lookup_allowed
@@ -28,15 +29,39 @@ def bare_doi(value):
 
 
 def web_link(value):
-    if not isinstance(value, str) or not value.isprintable() or any(c.isspace() for c in value):
+    if (not isinstance(value, str) or not value.isprintable() or any(c.isspace() for c in value)
+            or "\\" in value):
         return None
     try:
         parts = urlsplit(value)
-        if parts.scheme in ("http", "https") and parts.hostname and parts.username is None:
+        if (parts.scheme in ("http", "https") and parts.hostname and parts.username is None
+                and parts.port != 0):
             return clean_url(value)
     except ValueError:
         return None
     return None
+
+
+def date_parts(raw):
+    """Allow partial dates and ranges without treating a deposit or access date as publication."""
+    parts = raw.get("date-parts") if isinstance(raw, dict) else None
+    if not isinstance(parts, list) or len(parts) not in (1, 2):
+        return None
+    checked = []
+    for row in parts:
+        if not isinstance(row, list) or not 1 <= len(row) <= 3:
+            return None
+        if any(type(v) not in (str, int) or not re.fullmatch("[0-9]{1,4}", str(v)) for v in row):
+            return None
+        numbers = [int(v) for v in row]
+        try:
+            date(*(numbers + [1] * (3 - len(numbers))))
+        except ValueError:
+            return None
+        checked.append(numbers)
+    if len(checked) == 2 and tuple(checked[0])[:len(checked[1])] > tuple(checked[1]):
+        return None
+    return checked
 
 
 def bibliographic_item(item, key):
@@ -45,9 +70,9 @@ def bibliographic_item(item, key):
     for name in FIELDS:
         if type(item.get(name)) in (str, int):
             data[name] = item[name]
-    if item.get("type") == "article-journal" and not data.get("number"):
-        if type(item.get("article-number")) in (str, int):
-            data["number"] = item["article-number"]
+    if (item.get("type") == "article-journal" and not data.get("number")
+            and type(item.get("article-number")) in (str, int)):
+        data["number"] = item["article-number"]
     for name in ("DOI", "URL"):
         value = (bare_doi if name == "DOI" else web_link)(item.get(name))
         if value:
@@ -59,11 +84,9 @@ def bibliographic_item(item, key):
                 raise ValueError(f"CSL: expected {role} objects")
             data[role] = [{k: p[k] for k in NAME_FIELDS if isinstance(p.get(k), str)} for p in people]
     for event in ("issued", "accessed", "original-date", "event-date"):
-        raw = item.get(event)
-        if isinstance(raw, dict) and isinstance(raw.get("date-parts"), list):
-            parts = raw["date-parts"]
-            if all(isinstance(row, list) and all(type(v) in (str, int) for v in row) for row in parts):
-                data[event] = {"date-parts": parts}
+        parts = date_parts(item.get(event))
+        if parts:
+            data[event] = {"date-parts": parts}
     return data
 
 

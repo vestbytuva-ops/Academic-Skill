@@ -7,6 +7,7 @@ from xml.etree import ElementTree as ET
 
 import doidata
 import sjekk_referanser as references
+import stildata
 from forskningsdata import entries, record
 
 DIRECTORY = Path(__file__).resolve().parents[1] / "assets/csl"
@@ -75,8 +76,19 @@ def check_common(item):
             family = doidata.string(person.get("family"))
             if not (family or literal) or (literal and (family or doidata.string(person.get("given")))):
                 issues.append(f"check_{role}_{n}")
-    if doidata.first_year(item.get("issued")) is None:
+    if not stildata.date_parts(item.get("issued")):
         issues.append("check_publication_date")
+    for event, issue in (("accessed", "check_access_date"), ("original-date", "check_original_date"),
+                         ("event-date", "check_event_date")):
+        if event in item and not stildata.date_parts(item[event]):
+            issues.append(issue)
+    issued = item.get("issued")
+    if isinstance(issued, dict) and (issued.get("circa") or issued.get("season")):
+        issues.append("check_date_qualifier")
+    if "DOI" in item and not stildata.bare_doi(item["DOI"]):
+        issues.append("doi_omitted_from_preview")
+    if "URL" in item and not stildata.web_link(item["URL"]):
+        issues.append("url_omitted_from_preview")
     return issues
 
 
@@ -109,7 +121,7 @@ def publication_fields(item, key):
     if kind in ("webpage", "post-weblog"):
         if not available(item, "URL"):
             issues.append("check_web_address")
-        if key != "apa7" and doidata.first_year(item.get("accessed")) is None:
+        if key != "apa7" and "accessed" not in item:
             issues.append("check_access_date")
     if kind and kind not in ("article-journal", "book", "chapter", "paper-conference", "report", "thesis",
                              "dataset", "webpage", "post-weblog"):
@@ -149,7 +161,8 @@ def possible_collisions(items, key):
     groups = defaultdict(list)
     threshold = 3 if key == "apa7" else 4
     for position, item in enumerate(items, 1):
-        issued = doidata.first_year(item.get("issued"))
+        dates = stildata.date_parts(item.get("issued"))
+        issued = dates[0][0] if dates else None
         byline = item.get("author") or item.get("editor") or []
         names = tuple(doidata.folded(a.literal or a.family) for a in doidata.names(byline))
         if issued and names and all(names):

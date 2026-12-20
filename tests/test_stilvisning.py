@@ -18,6 +18,25 @@ with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
 
 
 class RenderData(unittest.TestCase):
+    def test_valid_dates_keep_their_precision_and_invalid_dates_are_not_silently_formatted(self):
+        for parts in ([[2024]], [[2024, 2]], [[2024, 2, 29]], [[2023], [2024, 2]]):
+            self.assertEqual(data.date_parts({"date-parts": parts}), parts)
+        for parts in ([[True]], [["April"]], [[2023, 2, 29]], [[2025, 13]], [[2025], [2023]], [[]]):
+            item = {"id": "x", "issued": {"date-parts": parts}, "accessed": {"date-parts": parts}}
+            with self.subTest(parts=parts):
+                self.assertNotIn("issued", data.bibliographic_item(item, "x"))
+                issues = styles.check_common(item)
+                self.assertIn("check_publication_date", issues)
+                self.assertIn("check_access_date", issues)
+
+    def test_omitted_links_cannot_disappear_from_the_preview_without_an_issue(self):
+        item = {"id": "x", "URL": "https://example.org:99999", "DOI": "10.0000/id?private"}
+        report = styles.inspect([item], "ieee")
+        self.assertIn("doi_omitted_from_preview", report["style_checks"][0]["issues"])
+        self.assertIn("url_omitted_from_preview", report["style_checks"][0]["issues"])
+        self.assertNotIn("private", str(report))
+        self.assertNotIn("99999", str(report))
+
     def test_only_explicit_metadata_survives_and_the_original_is_untouched(self):
         entry = {
             "id": "private", "type": "article-journal", "title": "Reading", "abstract": "private",
