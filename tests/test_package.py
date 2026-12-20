@@ -358,6 +358,30 @@ class AcademicPackages(unittest.TestCase):
                 run("lag_intervallfigur.py", assets / "intervallfigur.json", "figure.svg")
                 self.assertEqual(len(ElementTree.parse(root / "figure.svg").findall(".//{*}circle")), 4)
 
+    def test_submission_example_reports_the_draft_and_rechecks_the_revision(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/innlevering"
+                script = skill / "scripts/sjekk_innlevering.py"
+                before = {name: path.read_bytes() for name, path in inventory(sample).items()}
+                for filename, count, code in (("utkast.md", 55, 1), ("revidert.md", 94, 0)):
+                    cmd = [sys.executable, "-B", "-S", "-X", "utf8", str(script), str(sample / filename),
+                           "--requirements", str(sample / "krav.json"), "--complete"]
+                    run = subprocess.run(cmd, cwd=root, capture_output=True, encoding="utf-8")
+                    self.assertEqual(run.returncode, code, run.stderr)
+                    report = json.loads(run.stdout)
+                    self.assertEqual(report["words"]["count"], count)
+                    self.assertEqual(report["criteria"]["K1"]["quote"], "exact")
+                    errors = {row["code"] for row in report["review"]}
+                    self.assertEqual(errors, {"draft_marker", "caption_unseen", "mention_unseen",
+                                              "words_below"} if code else set())
+                    self.assertNotIn("semester", run.stdout)
+                self.assertEqual(before, {name: path.read_bytes() for name, path in inventory(sample).items()})
+
     def test_pdf_passages_are_checked_by_both_installed_ledgers(self):
         from reportlab.pdfgen.canvas import Canvas
 

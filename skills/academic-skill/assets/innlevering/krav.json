@@ -1,0 +1,30 @@
+{
+  "words": {
+    "min": 80,
+    "max": 115,
+    "include_headings": false,
+    "include_tables": false,
+    "exclude_sections": ["Kilder"]
+  },
+  "cross_references": {"exclude_sections": ["Kilder"]},
+  "sections": [
+    {"id": "S1", "titles": ["Resultater", "Funn"]},
+    {"id": "S2", "titles": ["Drøfting", "Diskusjon"]},
+    {"id": "S3", "titles": ["Kilder", "Referanser"]}
+  ],
+  "criteria": [
+    {
+      "id": "K1",
+      "requirement": "Angi hvor mange av de opprinnelige deltakerne som svarte ved oppfølgingen.",
+      "status": "met",
+      "location": "L5",
+      "quote": "I andre semester svarte 8 av de opprinnelige 14."
+    },
+    {
+      "id": "K2",
+      "requirement": "Ved bruk av intervju må fremgangsmåten for koding beskrives.",
+      "status": "not_applicable",
+      "reason": "Eksemplet bygger bare på oppgitte antall fra to rapportutdrag."
+    }
+  ]
+}
