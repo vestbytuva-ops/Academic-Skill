@@ -79,13 +79,50 @@ def check_common(item):
     return issues
 
 
+def available(item, field):
+    value = item.get(field)
+    return type(value) is int or bool(doidata.string(value))
+
+
+def publication_fields(item, key):
+    """Request verification rather than filling absent or inapplicable fields."""
+    kind = doidata.string(item.get("type"))
+    issues = []
+    if kind in ("article-journal", "chapter", "paper-conference"):
+        if not available(item, "container-title"):
+            issues.append("check_container_title")
+        if not any(available(item, field) for field in ("page", "number", "article-number")):
+            issues.append("check_pages_or_article_number")
+    if kind == "article-journal":
+        if not available(item, "volume"):
+            issues.append("check_volume_or_early_release")
+        if key in ("ieee", "vancouver") and not available(item, "container-title-short"):
+            issues.append("check_journal_abbreviation")
+    if kind in ("book", "chapter", "report", "thesis", "dataset"):
+        if not available(item, "publisher"):
+            issues.append("check_publisher_or_institution")
+        if kind in ("book", "chapter") and key != "apa7" and not available(item, "publisher-place"):
+            issues.append("check_publisher_place")
+    if kind == "chapter" and not item.get("editor"):
+        issues.append("check_book_editors")
+    if kind in ("webpage", "post-weblog"):
+        if not available(item, "URL"):
+            issues.append("check_web_address")
+        if key != "apa7" and doidata.first_year(item.get("accessed")) is None:
+            issues.append("check_access_date")
+    if kind and kind not in ("article-journal", "book", "chapter", "paper-conference", "report", "thesis",
+                             "dataset", "webpage", "post-weblog"):
+        issues.append("manual_source_type")
+    return issues
+
+
 def inspect(items, key, document=None):
     """Extend the ordinary reference audit only when a style is requested."""
     report = references.audit(items, document)
     report["style"] = profile(key)
     checks = []
     for n, item in enumerate(items, 1):
-        issues = check_common(item)
+        issues = check_common(item) + publication_fields(item, key)
         checks.append({"entry": n, "id": str(item["id"]), "issues": issues})
         report["review"].extend(f"Reference {n}: {issue}" for issue in issues)
     report["style_checks"] = checks

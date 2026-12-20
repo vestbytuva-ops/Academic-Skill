@@ -72,3 +72,25 @@ class FieldChecks(unittest.TestCase):
         self.assertNotIn("Group", str(out))
         with self.assertRaises(ValueError):
             styles.inspect([dict(example(), author="Private")], "apa7")
+
+    def test_journal_article_identifiers_and_verified_abbreviations(self):
+        entry = dict(example(), type="article-journal", volume=2, number="e29")
+        entry["container-title"] = "Journal of Examples"
+        self.assertEqual(styles.publication_fields(entry, "apa7"), [])
+        self.assertEqual(styles.publication_fields(entry, "vancouver"), ["check_journal_abbreviation"])
+        entry["container-title-short"] = "J Examples"
+        self.assertEqual(styles.publication_fields(entry, "ieee"), [])
+        del entry["number"], entry["volume"]
+        self.assertEqual(styles.publication_fields(entry, "harvard"),
+                         ["check_pages_or_article_number", "check_volume_or_early_release"])
+
+    def test_chapters_reports_and_webpages_get_specific_checks(self):
+        self.assertEqual(styles.publication_fields(dict(example(), type="chapter"), "apa7"),
+                         ["check_container_title", "check_pages_or_article_number", "check_book_editors"])
+        self.assertEqual(styles.publication_fields({"type": "report"}, "apa7"),
+                         ["check_publisher_or_institution"])
+        page = {"type": "webpage", "URL": "https://example.org"}
+        self.assertEqual(styles.publication_fields(page, "harvard"), ["check_access_date"])
+        self.assertFalse(styles.publication_fields(page, "apa7"))
+        self.assertEqual(styles.publication_fields({"type": "map"}, "ieee"), ["manual_source_type"])
+        self.assertIn("check_publisher_place", styles.publication_fields({"type": "book"}, "ieee"))
