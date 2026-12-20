@@ -2,6 +2,8 @@
 
 These four independent style definitions come from the [Citation Style Language project](https://citationstyles.org/). They are redistributed unmodified under the [Creative Commons Attribution-ShareAlike 3.0 Unported license](https://creativecommons.org/licenses/by-sa/3.0/). The original authors, contributors, rights statements and style identifiers remain in each file.
 
+For Vancouver, Academic Skill makes the default CSL `<name/>` elements explicit in a temporary working copy for compatibility with older versions of Pandoc. This copy is discarded after processing. The source files below retain their original bytes.
+
 | Style | Local copy | Upstream source |
 | --- | --- | --- |
 | APA Style 7th edition | [apa.csl](apa.csl) | [APA](https://github.com/citation-style-language/styles/blob/05e461e9af84d4adf3610a9a601c05c02df1d269/apa.csl) |

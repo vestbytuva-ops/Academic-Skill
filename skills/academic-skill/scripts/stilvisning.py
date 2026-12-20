@@ -36,6 +36,22 @@ def as_document(content):
     return doc
 
 
+def stage_style(style, destination):
+    """Make implicit CSL name nodes explicit for older citeproc implementations."""
+    if style != STYLES["vancouver"]:
+        shutil.copyfile(style.file, destination)
+        return
+    # Pandoc 3.1 otherwise prints given names first and skips initialization.
+    # Spell out the CSL default on the temporary copy only. Preserve credits.
+    markup = style.file.read_text(encoding="utf-8")
+    for role in ("author", "editor", "collection-editor"):
+        tag = f'<names variable="{role}">'
+        if markup.count(tag) != 1:
+            raise ValueError("Check Vancouver name handling against the bundled style")
+        markup = markup.replace(tag, tag + "<!-- Academic Skill: explicit CSL default --><name/>")
+    destination.write_text(markup, encoding="utf-8")
+
+
 def render(items, document, report, language):
     trial, bibliography, keys = prepare(items, document, report, language)
     exe = shutil.which("pandoc")
@@ -47,7 +63,7 @@ def render(items, document, report, language):
         version = as_document(pandoc(exe, folder, ["--from=markdown", "--to=json"], b""))
         trial["pandoc-api-version"] = version["pandoc-api-version"]
         (folder / "list.json").write_text(json.dumps(bibliography, allow_nan=False), encoding="utf-8")
-        shutil.copyfile(style.file, folder / "style.csl")
+        stage_style(style, folder / "style.csl")
         options = ["--from=json", "--to=json", "--citeproc", "--csl=style.csl", "--bibliography=list.json"]
         output = pandoc(exe, folder, options, json.dumps(trial, allow_nan=False).encode("utf-8"))
     return as_document(output), keys

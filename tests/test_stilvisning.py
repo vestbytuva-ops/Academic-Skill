@@ -7,6 +7,7 @@ import sys
 import unittest
 from copy import deepcopy
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
@@ -96,6 +97,26 @@ class Formatter(unittest.TestCase):
             report = styles.inspect(self.items, "apa7")
             with self.assertRaisesRegex(ValueError, "Pandoc"):
                 preview.render(self.items, None, report, "nb-NO")
+
+    def test_vancouver_name_compatibility_retains_attribution_and_source_bytes(self):
+        style = styles.STYLES["vancouver"]
+        original = style.file.read_bytes()
+        with TemporaryDirectory() as root:
+            copy = Path(root) / "test.csl"
+            preview.stage_style(style, copy)
+            staged = copy.read_text(encoding="utf-8")
+            self.assertEqual(staged.count("explicit CSL default"), 3)
+            self.assertEqual(staged.split("</info>")[0], original.decode().split("</info>")[0])
+        self.assertEqual(style.file.read_bytes(), original)
+
+    @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
+    def test_vancouver_uses_surname_then_initials_with_both_citeproc_generations(self):
+        self.items[0]["author"] = [{"family": "Example", "given": "Anne Mari"}]
+        report = styles.inspect(self.items, "vancouver")
+        result, _ = preview.render(self.items, None, report, "en-US")
+        entry = result["blocks"][-1]["c"][1][0]
+        self.assertRegex(json.dumps(entry), r'"Example".*"AM\.?"')
+        self.assertNotIn("Anne", json.dumps(entry))
 
     def test_formatter_errors_are_bounded_and_do_not_reprint_sensitive_diagnostics(self):
         with patch.object(preview.subprocess, "run") as run:
