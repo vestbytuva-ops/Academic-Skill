@@ -90,3 +90,35 @@ class WordLimits(unittest.TestCase):
         self.assertEqual(result["review"][0]["locations"], ["L1", "L3"])
         self.assertEqual(result["words"]["count"], 4)
         self.assertEqual(result["words"]["status"], "unknown")
+
+
+class Assessment(unittest.TestCase):
+    def setUp(self):
+        self.doc = md("# Result\nOne comparison.\nAnother point.")
+        self.row = {"id": "A", "requirement": "Compare the accounts."}
+
+    def test_recorded_and_supported_scope_are_separate(self):
+        plan = {"criteria": [dict(self.row, status="met", location="L2"),
+                             dict(self.row, id="B", status="partial", location="L3", action="Add evidence"),
+                             dict(self.row, id="C", status="missing", reason="Appendix absent"),
+                             dict(self.row, id="D", status="not_applicable", reason="No experiment"),
+                             dict(self.row, id="E")]}
+        out = audit(self.doc, plan)
+        self.assertEqual(out["criteria"]["A"], {"recorded": "met", "location": "L2", "status": "met"})
+        self.assertEqual(out["criteria"]["C"], {"recorded": "missing", "status": "unknown"})
+        self.assertEqual([(r["check"], r["action_recorded"]) for r in out["review"]],
+                         [("B", True), ("C", False), ("E", False)])
+        self.assertEqual(audit(self.doc, plan, complete=True)["criteria"]["C"]["status"], "missing")
+        for private in ("Appendix absent", "Add evidence", "Compare the accounts", "One comparison"):
+            self.assertNotIn(private, str(out))
+
+    def test_unknown_location_and_incomplete_justification(self):
+        plan = {"criteria": [dict(self.row, status="met", location="L88")]}
+        result = audit(self.doc, plan, complete=True)
+        self.assertEqual(result["criteria"]["A"]["status"], "unknown")
+        for status in ("met", "partial", "missing", "not_applicable", "pass"):
+            with self.subTest(status=status), self.assertRaises(ValueError):
+                audit(self.doc, {"criteria": [dict(self.row, status=status)]})
+        for invalid in ({"criteria": []}, {"sections": []}, {"words": {}}):
+            with self.assertRaises(ValueError):
+                audit(self.doc, invalid)

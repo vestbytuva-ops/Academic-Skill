@@ -3,7 +3,7 @@
 import re
 import unicodedata
 
-from forskningsdata import entries, record, unique_id
+from forskningsdata import entries, record, text, unique_id
 
 
 def fields(data, allowed, context):
@@ -137,9 +137,50 @@ def word_count(manuscript, rule, result):
         result["review"].append(issue)
 
 
+ASSESSMENTS = ("met", "partial", "missing", "unknown", "not_applicable")
+
+
+def check_criteria(manuscript, plan, result):
+    """Validate a reader's assessment. A cited paragraph alone cannot award a grade."""
+    criteria = {}
+    locations = {block.location for block in manuscript.blocks}
+    for item in entries(plan, "criteria", "Requirements"):
+        fields(item, ("id", "requirement", "status", "location", "reason", "action"), "Criterion")
+        key = unique_id(item, criteria, "Criterion")
+        text(item, "requirement", key)
+        assessment = item.get("status", "unknown")
+        if assessment not in ASSESSMENTS:
+            raise ValueError(f"{key}: status must be one of {', '.join(ASSESSMENTS)}")
+        for name in ("reason", "action", "location"):
+            if name in item:
+                text(item, name, key)
+        state = assessment
+        row = {"recorded": assessment}
+        if assessment in ("met", "partial"):
+            location = text(item, "location", key)
+            if location in locations:
+                row["location"] = location
+            else:
+                result["review"].append({"code": "location_unknown", "check": key})
+                state = "unknown"
+        elif assessment in ("missing", "not_applicable"):
+            text(item, "reason", key)
+            if assessment == "missing" and result["scope"] != "complete":
+                state = "unknown"
+        row["status"] = state
+        criteria[key] = row
+        if state not in ("met", "not_applicable"):
+            result["review"].append({"code": "criterion_" + state, "check": key,
+                                     "action_recorded": "action" in item})
+    result["criteria"] = criteria
+
+
 def apply(manuscript, plan, result):
-    fields(plan, ("sections", "words"), "Requirements")
+    fields(plan, ("sections", "words", "criteria"), "Requirements")
     if not plan:
         raise ValueError("Empty requirements")
     check_sections(manuscript, plan, result)
     word_count(manuscript, plan.get("words", {}), result)
+    check_criteria(manuscript, plan, result)
+    if not (result["sections"] or result["criteria"] or plan.get("words")):
+        raise ValueError("Empty requirements")
