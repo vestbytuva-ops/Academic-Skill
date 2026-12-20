@@ -13,6 +13,13 @@ TIMEOUT = 45
 LANGUAGES = {"nb": "nb-NO", "nn": "nn-NO", "en": "en-US", "en-GB": "en-GB"}
 
 
+def find_pandoc():
+    executable = shutil.which("pandoc")
+    if not executable:
+        raise ValueError("Install Pandoc with citeproc for Markdown or previews, or check CSL JSON on its own")
+    return str(Path(executable).resolve())
+
+
 def pandoc(executable, folder, options, content):
     """Never run filters, user-supplied arguments or document commands."""
     try:
@@ -21,8 +28,10 @@ def pandoc(executable, folder, options, content):
             input=content, cwd=folder, capture_output=True, timeout=TIMEOUT,
         )
     except subprocess.TimeoutExpired:
-        raise ValueError("Pandoc took too long. Try a smaller reference list.") from None
+        raise ValueError("Pandoc took too long. Try a smaller input.") from None
     if result.returncode:
+        if "--from=markdown" in options and content:
+            raise ValueError("Pandoc could not parse the Markdown cleanly. Check the file and its metadata.")
         raise ValueError("Pandoc could not format the references. Check the CSL data and Pandoc version.")
     return result.stdout
 
@@ -35,6 +44,16 @@ def as_document(content):
     if not isinstance(doc, dict) or not isinstance(doc.get("blocks"), list) or not doc.get("pandoc-api-version"):
         raise ValueError("Incomplete Pandoc document")
     return doc
+
+
+def read_markdown(path):
+    """Use the reader only. Never apply the manuscript's metadata to the rendering step."""
+    text = path.read_text(encoding="utf-8-sig")
+    if "\x00" in text:
+        raise ValueError("Expected UTF-8 Markdown without null characters")
+    with TemporaryDirectory() as folder:
+        result = pandoc(find_pandoc(), folder, ["--from=markdown", "--to=json"], text.encode("utf-8"))
+    return as_document(result)
 
 
 def stage_style(style, destination):
@@ -55,9 +74,7 @@ def stage_style(style, destination):
 
 def render(items, document, report, language):
     trial, bibliography, keys = prepare(items, document, report, language)
-    exe = shutil.which("pandoc")
-    if not exe:
-        raise ValueError("Install Pandoc with citeproc or run the style checks without a preview")
+    exe = find_pandoc()
     style = STYLES[report["style"]["key"]]
     with TemporaryDirectory() as temporary:
         folder = Path(temporary)

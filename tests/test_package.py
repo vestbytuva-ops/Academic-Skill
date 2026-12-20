@@ -399,6 +399,31 @@ class AcademicPackages(unittest.TestCase):
                     self.assertEqual(report["sequence"]["basis"], "example_list_order")
                     self.assertNotIn("preview", report)
 
+    @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
+    def test_markdown_to_editable_bibliography_from_both_installs(self):
+        from docx import Document
+
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/referansestil"
+                output = root / "My references.docx"
+                cmd = [sys.executable, "-B", "-X", "utf8", str(skill / "scripts/sjekk_referanser.py"),
+                       str(sample / "kilder.json"), "--markdown", str(sample / "manus.md"),
+                       "--style", "ieee", "--language", "en", "--bibliography-out", str(output)]
+                report = json.loads(subprocess.check_output(cmd, cwd=root))
+                self.assertTrue(report["bibliography_written"])
+                self.assertEqual(report["sequence"]["basis"], "document")
+                rows = report["preview"]
+                self.assertEqual([c["text"] for c in rows["citations"]], ["[1]", "[2]", "[3]", "[1]"])
+                doc = Document(output)
+                self.assertEqual(doc.paragraphs[0].text, "References")
+                self.assertEqual([p.text.split() for p in doc.paragraphs[1:]],
+                                 [item["text"].split() for item in rows["bibliography"]])
+
     def test_pdf_passages_are_checked_by_both_installed_ledgers(self):
         from reportlab.pdfgen.canvas import Canvas
 

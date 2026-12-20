@@ -167,7 +167,9 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("references", type=Path, help="CSL JSON array, for example from Zotero or Pandoc")
-    parser.add_argument("--document", type=Path, help="Compare IDs with a Pandoc JSON document before citeproc")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--document", type=Path, help="Compare IDs with a Pandoc JSON document before citeproc")
+    source.add_argument("--markdown", type=Path, help="Read citation groups from UTF-8 Pandoc Markdown")
     parser.add_argument("--style", choices=tuple(referansestil.STYLES), help="Check CSL fields before formatting")
     parser.add_argument("--preview", action="store_true", help="Render selected references locally with Pandoc")
     parser.add_argument("--bibliography-out", type=Path, metavar="NEW.docx",
@@ -183,7 +185,11 @@ def main():
     if args.language and not args.preview:
         parser.error("--language requires --preview or --bibliography-out")
     try:
-        doc = record(read_json(args.document), "Pandoc document") if args.document else None
+        doc = None
+        if args.markdown:
+            doc = stilvisning.read_markdown(args.markdown)
+        elif args.document:
+            doc = record(read_json(args.document), "Pandoc document")
         items = read_json(args.references)
         result = referansestil.inspect(items, args.style, doc) if args.style else audit(items, doc)
         if args.preview:

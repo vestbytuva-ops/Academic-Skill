@@ -260,3 +260,55 @@ class WorkedExample(unittest.TestCase):
                     else:
                         self.assertEqual(order, ["follow", "using", "design"])
                     self.assertNotIn("https://doi.org/https://", json.dumps(rows))
+
+class MarkdownInput(unittest.TestCase):
+    def test_markdown_requires_pandoc_and_unambiguous_text_input(self):
+        sample = SKILL / "assets/referansestil"
+        with patch.object(preview.shutil, "which", return_value=None), self.assertRaisesRegex(ValueError, "Pandoc"):
+            preview.read_markdown(sample / "manus.md")
+        with TemporaryDirectory() as root:
+            path = Path(root) / "work.md"
+            path.write_bytes(b"\0")
+            with self.assertRaisesRegex(ValueError, "null"):
+                preview.read_markdown(path)
+            result = subprocess.run(
+                [sys.executable, "-S", str(SKILL / "scripts/sjekk_referanser.py"), str(sample / "kilder.json"),
+                 "--markdown", str(path), "--document", str(path)], cwd=root, capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn(b"not allowed with argument", result.stderr)
+
+    @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
+    def test_parser_separates_code_comments_metadata_and_real_groups(self):
+        source = """---
+bibliography: private.json
+csl: private.csl
+nocite: '@design'
+---
+
+<!-- [@hidden] -->
+`[@command]` user@example.org
+
+Private text [@follow, p. 14; @using].
+
+~~~
+[@code]
+~~~
+
+Again [@follow].
+"""
+        with TemporaryDirectory() as root:
+            path = Path(root) / "my notes.md"
+            path.write_text(source, encoding="utf-8-sig")
+            doc = preview.read_markdown(path)
+            items = json.loads((SKILL / "assets/referansestil/kilder.json").read_text(encoding="utf-8"))
+            report = styles.inspect(items, "apa7", doc)
+            self.assertEqual(report["review"], [])
+            self.assertEqual(report["nocite"], ["design"])
+            self.assertEqual(report["sequence"]["first_use"], ["follow", "using"])
+            self.assertEqual([g["ids"] for g in report["sequence"]["groups"]], [["follow", "using"], ["follow"]])
+            preview.add_preview(items, doc, report, "en")
+            self.assertEqual(len(report["preview"]["bibliography"]), 3)
+            self.assertIn("14", report["preview"]["citations"][0]["text"])
+            self.assertNotIn("private", json.dumps(report).lower())
+            self.assertEqual(path.read_text(encoding="utf-8-sig"), source)
+            self.assertEqual(list(Path(root).iterdir()), [path])
