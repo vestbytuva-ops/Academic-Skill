@@ -67,6 +67,10 @@ def check_identity(manuscript, filename, result):
         checks.append("word_properties")
     if manuscript.format == "pdf":
         checks.append("pdf_author")
+    if manuscript.format == "md":
+        checks.append("markdown_metadata")
+        if manuscript.metadata_locations:
+            result["review"].append({"code": "markdown_identity", "locations": list(manuscript.metadata_locations)})
     for code, pattern in IDENTIFIERS.items():
         locations = [b.location for b in manuscript.blocks if pattern.search(b.text)]
         if pattern.search(filename):

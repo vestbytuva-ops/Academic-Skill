@@ -19,11 +19,32 @@ class Manuscript:
     gaps: tuple[str, ...] = ()
     notes: tuple[str, ...] = ()
     identity: tuple[str, ...] = ()
+    metadata_locations: tuple[str, ...] = ()
 
 
 HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 FENCE = re.compile(r"^ {0,3}(\x60{3,}|~{3,})")
 DIVIDER = re.compile(r"^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?$")
+FIELD = re.compile(r"""^["']?[\w.-]+["']?:(?:\s|$)""")
+IDENTITY_FIELD = re.compile(
+    r"""^(?:-\s+)?["']?(?:authors?|creator|forfatt(?:er|ar)(?:e|ar)?|e-?mail|orcid|affiliation)["']?:(?:\s|$)""",
+    re.I,
+)
+
+
+def front_matter_end(lines):
+    """Recognize a simple leading mapping without treating two horizontal rules as metadata."""
+    if not lines or lines[0].rstrip() != "---":
+        return 0
+    found = False
+    for n, line in enumerate(lines[1:], 2):
+        if line.rstrip() in ("---", "..."):
+            return n if found else 0
+        if not found and line.strip() and not line.lstrip().startswith("#"):
+            if not FIELD.match(line):
+                return 0
+            found = True
+    return None if found else 0
 
 
 def markdown(lines):
@@ -32,9 +53,10 @@ def markdown(lines):
     fence = None
     last_line = 0
     table = False
-    start = 0
-    if lines and lines[0].strip() == "---":
-        start = next((i for i, row in enumerate(lines[1:], 2) if row in ("---", "...")), 0)
+    start = front_matter_end(lines)
+    if start is None:
+        gaps.append("L1")
+        start = 0
     for n, line in enumerate(lines[start:], start + 1):
         value = line.strip()
         if fence:
@@ -102,12 +124,17 @@ def read_manuscript(path, *, anonymous=False):
     if "\x00" in raw:
         raise ValueError("Unexpected null character in manuscript")
     lines = raw.splitlines()
+    locations = ()
     if extension == ".md":
         blocks, gaps = markdown(lines)
+        if anonymous:
+            end = front_matter_end(lines)
+            locations = tuple(f"L{n}" for n, row in enumerate(lines[1:end], 2)
+                              if IDENTITY_FIELD.match(row.lstrip()))
     else:
         blocks = [Block(f"L{i}", line.strip()) for i, line in enumerate(lines, 1) if line.strip()]
         gaps = []
     if not blocks:
         raise ValueError("No readable text in manuscript")
     gaps.extend(block.location for block in blocks if "\ufffd" in block.text)
-    return Manuscript(extension[1:], tuple(blocks), tuple(gaps))
+    return Manuscript(extension[1:], tuple(blocks), tuple(gaps), metadata_locations=locations)

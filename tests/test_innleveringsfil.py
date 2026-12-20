@@ -107,3 +107,50 @@ class TextInput(unittest.TestCase):
             self.assertIn("L1 · " + expected, result.stdout)
             self.assertNotIn("Private", result.stdout)
             self.assertNotIn("@", result.stdout)
+
+    def test_markdown_header_identity_fields_are_opt_in_and_never_printed(self):
+        path = self.path.with_suffix(".md")
+        path.write_text("---\ntitle: Anonymous\n'author':\n  - name: Private\n    email: me@example.org\n"
+                        '    orcid: "0000-0001-0002-0003"\nforfattar: Hemmeleg\n...  \n# Manus\nText.\n',
+                        encoding="utf-8")
+        original = path.read_bytes()
+        cmd = [sys.executable, "-S", "-X", "utf8", str(SCRIPTS / "sjekk_innlevering.py"), str(path), "--complete"]
+        ordinary = json.loads(subprocess.check_output(cmd))
+        self.assertEqual(ordinary["words"]["count"], 2)
+        self.assertEqual(ordinary["review"], [])
+        self.assertNotIn("anonymity", ordinary)
+        result = subprocess.run([*cmd, "--anonymous"], capture_output=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertIn("markdown_metadata", report["anonymity"]["checked"])
+        self.assertEqual(report["review"], [{"code": "markdown_identity", "locations": ["L3", "L5", "L6", "L7"]}])
+        for secret in (b"Private", b"@", b"0000", b"Hemmeleg"):
+            self.assertNotIn(secret, result.stdout)
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_unclosed_metadata_limits_scope_but_horizontal_rules_do_not_swallow_text(self):
+        path = self.path.with_suffix(".md")
+        path.write_text("---\nauthor: Example\n# Test\nBody", encoding="utf-8")
+        doc = files.read_manuscript(path, anonymous=True)
+        self.assertEqual(doc.metadata_locations, ("L2",))
+        report = submission.audit(doc, complete=True)
+        self.assertEqual((report["scope"], report["gaps"]), ("partial", ["L1"]))
+        path.write_text("---\nOrdinary prose.\n\n---\nAuthor: literary role", encoding="utf-8")
+        doc = files.read_manuscript(path, anonymous=True)
+        self.assertEqual(doc.metadata_locations, ())
+        self.assertIn(files.Block("L2", "Ordinary prose."), doc.blocks)
+        blocks, _ = files.markdown(["---", "# Conclusion", "---", "Final point."])
+        self.assertIn(files.Block("L2", "Conclusion", level=1), blocks)
+
+    def test_norwegian_report_translates_numbered_items_without_changing_the_json_keys(self):
+        path = self.path.with_suffix(".md")
+        path.write_text("Se tabell 2 og figur 3.\n", encoding="utf-8")
+        cmd = [sys.executable, "-S", "-X", "utf8", str(SCRIPTS / "sjekk_innlevering.py"),
+               str(path), "--cross-references"]
+        for lang, names in (("nb", ["tabell 2", "figur 3"]), ("en", ["table 2", "figure 3"])):
+            result = subprocess.run([*cmd, "--text", lang], capture_output=True, encoding="utf-8")
+            self.assertEqual(result.returncode, 1, result.stderr)
+            for label in names:
+                self.assertIn(f"{label} · L1", result.stdout)
+        report = json.loads(subprocess.run(cmd, capture_output=True).stdout)
+        self.assertEqual(list(report["cross_references"]), ["table 2", "figure 3"])

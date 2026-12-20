@@ -9,6 +9,7 @@ MESSAGES = {
     "word_author": ("Sjekk forfatterfeltet i Word.", "Check the Word author property."),
     "word_editor": ("Sjekk hvem som sist lagret Word-filen.", "Inspect the last editor property."),
     "pdf_author": ("Sjekk forfatterfeltet i PDF-en.", "Check the PDF author property."),
+    "markdown_identity": ("Sjekk identitetsfelt i dokumenthodet.", "Inspect identity fields in the Markdown header."),
     "possible_email": ("Sjekk mulig e-postadresse.", "Inspect a possible email address."),
     "possible_student_id": ("Sjekk mulig studentnummer.", "Inspect a possible student number."),
     "possible_orcid": ("Sjekk mulig ORCID.", "Inspect a possible ORCID."),
@@ -46,7 +47,10 @@ def render(report, language):
     if report["gaps"]:
         rows.append(("Ufullstendig tekst", "Incomplete extraction")[index] + " · " + ", ".join(report["gaps"]))
     for finding in report["review"]:
-        details = [finding.get("check", ""), *finding.get("locations", [])]
+        check = finding.get("check", "")
+        if language == "nb" and finding["code"] in ("caption_unseen", "mention_unseen", "duplicate_caption"):
+            check = check.replace("table ", "tabell ").replace("figure ", "figur ")
+        details = [check, *finding.get("locations", [])]
         if "exclusion" in finding:
             details.append(("Unntak ", "Exclusion ")[index] + str(finding["exclusion"]))
         details.append(MESSAGES[finding["code"]][index])
