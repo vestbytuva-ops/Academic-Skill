@@ -72,8 +72,30 @@ def count_words(text):
     return len(WORD.findall(unicodedata.normalize("NFC", text)))
 
 
+def excluded_sections(manuscript, rule, review):
+    """Exclude a section through its last subsection. Never guess where to stop."""
+    skipped = set()
+    uncertain = False
+    by_title = headings(manuscript)
+    for index, value in enumerate(entries(rule, "exclude_sections", "Words"), 1):
+        matches = by_title.get(heading_key(value), [])
+        if len(matches) != 1:
+            review.append({"code": "exclusion_ambiguous" if matches else "exclusion_unlocated",
+                           "exclusion": index, "locations": [manuscript.blocks[i].location for i in matches]})
+            uncertain = True
+            continue
+        start = matches[0]
+        skipped.add(start)
+        level = manuscript.blocks[start].level
+        for i in range(start + 1, len(manuscript.blocks)):
+            if 0 < manuscript.blocks[i].level <= level:
+                break
+            skipped.add(i)
+    return skipped, uncertain
+
+
 def word_count(manuscript, rule, result):
-    fields(rule, ("min", "max", "include_headings", "include_tables"), "Words")
+    fields(rule, ("min", "max", "include_headings", "include_tables", "exclude_sections"), "Words")
     for bound in ("min", "max"):
         if bound in rule and (type(rule[bound]) is not int or rule[bound] < 0):
             raise ValueError(f"Words: {bound} must be a non-negative integer")
@@ -83,14 +105,19 @@ def word_count(manuscript, rule, result):
     for flag in ("include_headings", "include_tables"):
         if flag in rule and type(rule[flag]) is not bool:
             raise ValueError(f"Words: {flag} must be true or false")
+    skipped, uncertain = excluded_sections(manuscript, rule, result["review"])
     counts = {"body": 0, "headings": 0, "tables": 0}
-    for block in manuscript.blocks:
+    excluded = 0
+    for index, block in enumerate(manuscript.blocks):
+        if index in skipped:
+            excluded += count_words(block.text)
+            continue
         part = "headings" if block.level else "tables" if block.table else "body"
         counts[part] += count_words(block.text)
     total = counts["body"] + sum(counts[key] for key in ("headings", "tables") if rule.get("include_" + key, True))
-    status = "measured"
+    status = "unknown" if uncertain else "measured"
     if "min" in rule or "max" in rule:
-        if result["scope"] != "complete":
+        if uncertain or result["scope"] != "complete":
             status = "unknown"
         elif total < lower:
             status = "below"
@@ -99,6 +126,8 @@ def word_count(manuscript, rule, result):
         else:
             status = "within"
     result["words"] = {"count": total, "parts": counts, "status": status}
+    if "exclude_sections" in rule:
+        result["words"]["excluded_section_words"] = excluded
     if status not in ("within", "measured"):
         issue = {"code": "words_" + status}
         if status == "above":

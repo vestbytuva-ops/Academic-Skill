@@ -74,3 +74,19 @@ class WordLimits(unittest.TestCase):
                      {"min": 8, "max": 5}, {"include_tables": 0}, {"include_headings": "yes"}):
             with self.subTest(rule=rule), self.assertRaises(ValueError):
                 audit(self.doc, {"words": rule}, complete=True)
+
+    def test_nested_exclusions_end_at_the_next_peer_and_are_counted_once(self):
+        doc = md("# Start\nKeep\n# References\nSkip two\n## Sources\nHidden\n# End\nCount")
+        rule = {"exclude_sections": ["References", "sources"], "max": 4}
+        words = audit(doc, {"words": rule}, complete=True)["words"]
+        self.assertEqual((words["count"], words["excluded_section_words"], words["status"]), (4, 5, "within"))
+
+    def test_ambiguous_and_missing_exclusions_never_pass_a_limit(self):
+        doc = md("# Annex\nSome\n# Annex\nMore")
+        rule = {"exclude_sections": ["Annex", "Notes"], "max": 100}
+        result = audit(doc, {"words": rule}, complete=True)
+        self.assertEqual([r["code"] for r in result["review"]],
+                         ["exclusion_ambiguous", "exclusion_unlocated", "words_unknown"])
+        self.assertEqual(result["review"][0]["locations"], ["L1", "L3"])
+        self.assertEqual(result["words"]["count"], 4)
+        self.assertEqual(result["words"]["status"], "unknown")
