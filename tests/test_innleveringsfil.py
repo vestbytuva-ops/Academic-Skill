@@ -46,3 +46,23 @@ class TextInput(unittest.TestCase):
         self.assertEqual((data["scope"], data["gaps"]), ("partial", ["L2"]))
         self.assertNotIn("Sensitive", result.stdout)
         self.assertNotIn(self.path.name, result.stdout)
+
+    def test_markdown_preserves_heading_depth_and_omits_destinations_and_code(self):
+        path = self.path.with_suffix(".md")
+        path.write_text("---\nauthor: Test\n---\nTitle\n===\n## Evidence ##\n"
+                        "See [the study](https://example.org).\n~~~~txt\n# Hidden\n~~~\n~~~~\n"
+                        "Item | Count\n---|---\nA | 4\n\nLast.", encoding="utf-8")
+        doc = files.read_manuscript(path)
+        self.assertEqual(doc.blocks, (
+            files.Block("L4", "Title", 1), files.Block("L6", "Evidence", 2),
+            files.Block("L7", "See the study."), files.Block("L12", "Item | Count", table=True),
+            files.Block("L14", "A | 4", table=True), files.Block("L16", "Last."),
+        ))
+        self.assertEqual(doc.gaps, ())
+
+    def test_unterminated_example_marks_the_start_of_the_gap(self):
+        path = self.path.with_suffix(".md")
+        path.write_text("Text\n~~~py\nhidden\n# Never visible", encoding="utf-8")
+        result = files.read_manuscript(path)
+        self.assertEqual(result.gaps, ("L2",))
+        self.assertEqual(len(result.blocks), 1)
