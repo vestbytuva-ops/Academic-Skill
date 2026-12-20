@@ -150,3 +150,30 @@ class Formatter(unittest.TestCase):
                 self.assertNotIn("https://doi.org/https://", json.dumps(output))
                 self.assertNotIn("private", json.dumps(output))
         self.assertEqual(doc, original)
+
+    def test_visible_text_does_not_copy_link_destinations_or_raw_commands(self):
+        label = [{"t": "Str", "c": "Source"}]
+        link = {"t": "Link", "c": [["", [], []], label, ["private", ""]]}
+        self.assertEqual(preview.visible([link]), "Source")
+        with self.assertRaises(ValueError):
+            preview.visible([{"t": "RawInline", "c": ["html", "private"]}])
+
+    @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
+    def test_rendered_order_is_preserved_and_failed_coverage_is_not_published(self):
+        doc = manuscript(citation("B"), citation("A"), citation("B"))
+        for style, expected in (("ieee", ["[1]", "[2]", "[1]"]), ("vancouver", ["(1)", "(2)", "(1)"])):
+            report = styles.inspect(self.items, style, doc)
+            output, reverse = preview.render(self.items, doc, report, "en-US")
+            rendered = preview.summarize(output, reverse, report)
+            self.assertEqual([c["text"] for c in rendered["citations"]], expected)
+            self.assertEqual([r["id"] for r in rendered["bibliography"]], ["B", "A"])
+            rows = output["blocks"][-1]["c"][1]
+            rows[1] = deepcopy(rows[0])
+            with self.assertRaisesRegex(ValueError, "key"):
+                preview.summarize(output, reverse, report)
+            rows.pop()
+            with self.assertRaisesRegex(ValueError, "Incomplete"):
+                preview.summarize(output, reverse, report)
+            output["blocks"].pop()
+            with self.assertRaises(ValueError):
+                preview.summarize(output, reverse, report)

@@ -67,3 +67,57 @@ def render(items, document, report, language):
         options = ["--from=json", "--to=json", "--citeproc", "--csl=style.csl", "--bibliography=list.json"]
         output = pandoc(exe, folder, options, json.dumps(trial, allow_nan=False).encode("utf-8"))
     return as_document(output), keys
+
+
+def visible(nodes):
+    """Take formatted inline text only. Link targets and identifiers stay out of the text."""
+    parts = []
+    for node in nodes:
+        kind = node["t"]
+        data = node.get("c")
+        if kind == "Str":
+            parts.append(data)
+        elif kind in ("Space", "SoftBreak", "LineBreak"):
+            parts.append(" ")
+        elif kind in ("Cite", "Span", "Link"):
+            parts.append(visible(data[1]))
+        elif kind in ("Strong", "Emph", "SmallCaps", "Superscript", "Subscript", "Underline", "Strikeout"):
+            parts.append(visible(data))
+        elif kind in ("Code", "Math"):
+            parts.append(data[1])
+        elif kind == "Quoted":
+            marks = "“”" if data[0]["t"] == "DoubleQuote" else "‘’"
+            parts.append(marks[0] + visible(data[1]) + marks[1])
+        else:
+            raise ValueError("Unsupported citation output. Inspect the reference manually.")
+    return "".join(parts)
+
+
+def summarize(output, reverse, report):
+    """Preserve the actual sort order and align each formatted group with its source."""
+    groups = report["sequence"]["groups"]
+    blocks = output["blocks"]
+    if len(blocks) != len(groups) + 1 or blocks[-1]["t"] != "Div" or blocks[-1]["c"][0][0] != "refs":
+        raise ValueError("Expected one rendered paragraph per group and a bibliography")
+    citations = []
+    for paragraph, group in zip(blocks[:-1], groups, strict=True):
+        if paragraph["t"] != "Para":
+            raise ValueError("Unexpected citation paragraph")
+        text = visible(paragraph["c"]).strip()
+        if not text:
+            raise ValueError("Empty citation in preview")
+        citations.append({"location": group["location"], "ids": group["ids"], "text": text})
+    bibliography = []
+    seen = set()
+    for entry in blocks[-1]["c"][1]:
+        key = entry["c"][0][0].removeprefix("ref-") if entry["t"] == "Div" else ""
+        if key not in reverse or key in seen:
+            raise ValueError("Unexpected key in rendered bibliography")
+        body = " ".join(visible(p["c"]) for p in entry["c"][1] if p["t"] in ("Para", "Plain")).strip()
+        if not body:
+            raise ValueError("Empty bibliography entry")
+        bibliography.append({"id": reverse[key], "text": body})
+        seen.add(key)
+    if seen != reverse.keys():
+        raise ValueError("Incomplete rendered bibliography")
+    return {"citations": citations, "bibliography": bibliography}
