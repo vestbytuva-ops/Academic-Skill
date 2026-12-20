@@ -19,12 +19,14 @@ def audit(manuscript, plan=None, *, complete=False, check_labels=False):
         "gaps": list(manuscript.gaps), "review": [{"code": code} for code in manuscript.notes],
     }
     result["review"].extend(review_text(manuscript))
-    if check_labels:
-        cross_references(manuscript, result)
     if plan is not None:
         innleveringskrav.apply(manuscript, plan, result)
     else:
         innleveringskrav.word_count(manuscript, {}, result)
+    if check_labels or "cross_references" in (plan or {}):
+        rule = (plan or {}).get("cross_references", {})
+        skipped, _ = innleveringskrav.excluded_sections(manuscript, rule, result["review"], "cross_references")
+        cross_references(manuscript, result, skipped)
     return result
 
 

@@ -162,6 +162,18 @@ class DraftMarkers(unittest.TestCase):
 
 
 class NumberedItems(unittest.TestCase):
+    def test_exclude_bibliography_labels_independently_and_resume_in_the_appendix(self):
+        doc = md("See table 1.\n# Works cited\nReport, table 2.\n# Appendix\nTable 1: Results")
+        plan = {"cross_references": {"exclude_sections": ["Works cited"]}}
+        result = audit(doc, plan)
+        self.assertEqual(result["review"], [])
+        self.assertEqual(list(result["cross_references"]), ["table 1"])
+        self.assertEqual(result["words"], audit(doc)["words"])
+        only_words = {"words": {"exclude_sections": ["Works cited"]}}
+        self.assertIn("table 2", audit(doc, only_words, check_labels=True)["cross_references"])
+        with self.assertRaises(ValueError):
+            audit(doc, {"cross_references": {"exclude": ["Works cited"]}})
+
     def test_captions_and_references_across_languages(self):
         draft = md("Figure 1 shows this. See Fig. 1 and table 2.1.\n**Figur 1:** Reading\nTabell 2.1 – Count")
         self.assertNotIn("cross_references", audit(draft))

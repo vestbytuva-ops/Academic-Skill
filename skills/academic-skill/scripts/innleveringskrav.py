@@ -73,16 +73,17 @@ def count_words(text):
     return len(WORD.findall(unicodedata.normalize("NFC", text)))
 
 
-def excluded_sections(manuscript, rule, review):
+def excluded_sections(manuscript, rule, review, context="words"):
     """Exclude a section through its last subsection. Never guess where to stop."""
     skipped = set()
     uncertain = False
     by_title = headings(manuscript)
-    for index, value in enumerate(entries(rule, "exclude_sections", "Words"), 1):
+    for index, value in enumerate(entries(rule, "exclude_sections", context), 1):
         matches = by_title.get(heading_key(value), [])
         if len(matches) != 1:
             review.append({"code": "exclusion_ambiguous" if matches else "exclusion_unlocated",
-                           "exclusion": index, "locations": [manuscript.blocks[i].location for i in matches]})
+                           "check": context, "exclusion": index,
+                           "locations": [manuscript.blocks[i].location for i in matches]})
             uncertain = True
             continue
         start = matches[0]
@@ -196,11 +197,13 @@ def check_criteria(manuscript, plan, result):
 
 
 def apply(manuscript, plan, result):
-    fields(plan, ("sections", "words", "criteria"), "Requirements")
+    fields(plan, ("sections", "words", "criteria", "cross_references"), "Requirements")
     if not plan:
         raise ValueError("Empty requirements")
     check_sections(manuscript, plan, result)
     word_count(manuscript, plan.get("words", {}), result)
     check_criteria(manuscript, plan, result)
-    if not (result["sections"] or result["criteria"] or plan.get("words")):
+    if "cross_references" in plan:
+        fields(plan["cross_references"], ("exclude_sections",), "Cross references")
+    elif not (result["sections"] or result["criteria"] or plan.get("words")):
         raise ValueError("Empty requirements")

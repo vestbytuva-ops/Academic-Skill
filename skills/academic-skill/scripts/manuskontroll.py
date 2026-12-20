@@ -27,10 +27,12 @@ LABEL = re.compile(
 )
 
 
-def cross_references(manuscript, result):
+def cross_references(manuscript, result, skipped=()):
     """Recognize numbered labels with explicit caption punctuation only."""
     targets = {}
-    for block in manuscript.blocks:
+    for index, block in enumerate(manuscript.blocks):
+        if index in skipped:
+            continue
         for match in LABEL.finditer(block.text):
             kind = "figure" if match["kind"].lower().startswith("fig") else "table"
             label = f"{kind} {match['number']}"
