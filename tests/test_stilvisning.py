@@ -1,6 +1,8 @@
 """Test citation preparation and local Pandoc output on fictional examples."""
 
 import json
+import shutil
+import subprocess
 import sys
 import unittest
 from copy import deepcopy
@@ -11,6 +13,7 @@ SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
     import referansestil as styles
     import stildata as data
+    import stilvisning as preview
 
 
 class RenderData(unittest.TestCase):
@@ -82,3 +85,47 @@ class CitationDocument(unittest.TestCase):
             report = styles.inspect(self.items, "ieee", doc)
             with self.assertRaises(ValueError):
                 data.prepare(self.items, doc, report, "en-US")
+
+
+class Formatter(unittest.TestCase):
+    def setUp(self):
+        self.items = json.loads((SKILL / "assets/doi/kilder.json").read_text(encoding="utf-8"))
+
+    def test_missing_pandoc_does_not_disable_the_local_checks(self):
+        with patch.object(preview.shutil, "which", return_value=None):
+            report = styles.inspect(self.items, "apa7")
+            with self.assertRaisesRegex(ValueError, "Pandoc"):
+                preview.render(self.items, None, report, "nb-NO")
+
+    def test_formatter_errors_are_bounded_and_do_not_reprint_sensitive_diagnostics(self):
+        with patch.object(preview.subprocess, "run") as run:
+            run.return_value = subprocess.CompletedProcess([], 1, b"", b"private")
+            with self.assertRaises(ValueError) as error:
+                preview.pandoc("pandoc", ".", [], b"")
+            self.assertNotIn("private", str(error.exception))
+            self.assertIn("--sandbox", run.call_args.args[0])
+            self.assertNotIn("shell", run.call_args.kwargs)
+            self.assertEqual(run.call_args.kwargs["timeout"], preview.TIMEOUT)
+            run.side_effect = subprocess.TimeoutExpired("pandoc", preview.TIMEOUT)
+            with self.assertRaisesRegex(ValueError, "too long"):
+                preview.pandoc("pandoc", ".", [], b"")
+        for malformed in (b"{}", b"[]", b"not json"):
+            with self.assertRaises(ValueError):
+                preview.as_document(malformed)
+
+    @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
+    def test_real_citeproc_processes_only_the_synthetic_local_document(self):
+        doc = manuscript(citation("B"), citation("A"), citation("B"))
+        doc["meta"]["csl"] = "private"
+        original = deepcopy(doc)
+        for style in styles.STYLES:
+            with self.subTest(style=style):
+                report = styles.inspect(self.items, style, doc)
+                output, reverse = preview.render(self.items, doc, report, "en-US")
+                self.assertEqual(reverse, {"item1": "A", "item2": "B"})
+                self.assertEqual(len(output["blocks"]), 4)
+                self.assertEqual(output["blocks"][-1]["c"][0][0], "refs")
+                self.assertEqual(len(output["blocks"][-1]["c"][1]), 2)
+                self.assertNotIn("https://doi.org/https://", json.dumps(output))
+                self.assertNotIn("private", json.dumps(output))
+        self.assertEqual(doc, original)
