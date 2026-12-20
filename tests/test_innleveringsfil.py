@@ -96,3 +96,14 @@ class TextInput(unittest.TestCase):
             result = submission.audit(files.read_manuscript(self.path), plan, complete=True)
             self.assertEqual(result["words"]["status"], "unknown")
             self.assertIn({"code": "word_scope_unsupported"}, result["review"])
+
+    def test_human_reports_name_follow_up_actions_without_echoing_the_values(self):
+        self.path.write_text("Private writer@example.org TODO", encoding="utf-8")
+        for language, expected in (("nb", "Sjekk mulig e-postadresse."), ("en", "Inspect a possible email address.")):
+            args = [sys.executable, "-S", "-X", "utf8", str(SCRIPTS / "sjekk_innlevering.py"), str(self.path),
+                    "--text", language, "--anonymous"]
+            result = subprocess.run(args, encoding="utf-8", capture_output=True)
+            self.assertEqual(result.returncode, 1, result.stderr)
+            self.assertIn("L1 · " + expected, result.stdout)
+            self.assertNotIn("Private", result.stdout)
+            self.assertNotIn("@", result.stdout)

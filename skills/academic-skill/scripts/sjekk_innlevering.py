@@ -7,6 +7,7 @@ from pathlib import Path
 import innleveringskrav
 from forskningsdata import read_json, record
 from innleveringsfil import read_manuscript
+from innleveringsrapport import render
 from manuskontroll import check_identity, cross_references, review_text
 
 
@@ -34,6 +35,7 @@ def main():
     parser.add_argument("--cross-references", action="store_true", help="Compare figure and table numbers")
     parser.add_argument("--anonymous", action="store_true", help="Locate selected identity markers without printing values")
     parser.add_argument("--complete", action="store_true", help="All relevant parts have been supplied")
+    parser.add_argument("--text", choices=("nb", "en"), help="Short review in Norwegian or English instead of JSON")
     args = parser.parse_args()
     try:
         plan = record(read_json(args.requirements), "Requirements") if args.requirements else None
@@ -43,7 +45,7 @@ def main():
             check_identity(manuscript, args.manuscript.name, result)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    print(json.dumps(result, indent=2, allow_nan=False))
+    print(render(result, args.text) if args.text else json.dumps(result, indent=2, allow_nan=False))
     if result["review"] or result["gaps"]:
         raise SystemExit(1)
 
