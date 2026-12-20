@@ -92,6 +92,39 @@ class Formatter(unittest.TestCase):
     def setUp(self):
         self.items = json.loads((SKILL / "assets/doi/kilder.json").read_text(encoding="utf-8"))
 
+    def test_unresolved_keys_keep_the_original_review_without_launching_pandoc(self):
+        doc = manuscript(citation("Missing"))
+        report = styles.inspect(self.items, "ieee", doc)
+        with patch.object(preview, "render") as run:
+            self.assertIsNone(preview.add_preview(self.items, doc, report, "nb"))
+            run.assert_not_called()
+        self.assertNotIn("preview", report)
+        self.assertEqual(report["missing"], {"Missing": ["block 1"]})
+
+    @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
+    def test_report_retains_page_locators_or_marks_the_need_for_review(self):
+        suffix = [{"t": "Str", "c": ","}, {"t": "Space"}, {"t": "Str", "c": "s. 7"}]
+        doc = manuscript(citation("B", citationSuffix=suffix))
+        for key in ("apa7", "ieee", "harvard", "vancouver"):
+            report = styles.inspect(self.items, key, doc)
+            preview.add_preview(self.items, doc, report, "nb")
+            self.assertEqual(report["preview"]["locale"], "nb-NO")
+            if key == "vancouver":
+                self.assertIn("check locator", report["review"][-1])
+            else:
+                self.assertIn("7", report["preview"]["citations"][0]["text"])
+
+    def test_cli_requires_an_explicit_profile_for_rendering(self):
+        cmd = [sys.executable, "-S", str(SKILL / "scripts/sjekk_referanser.py"),
+               str(SKILL / "assets/doi/kilder.json")]
+        for flags in (["--preview"], ["--language", "en"], ["--style", "unknown"]):
+            result = subprocess.run(cmd + flags, capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertFalse(result.stdout)
+        result = subprocess.run(cmd + ["--style", "apa7"], capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("preview", json.loads(result.stdout))
+
     def test_missing_pandoc_does_not_disable_the_local_checks(self):
         with patch.object(preview.shutil, "which", return_value=None):
             report = styles.inspect(self.items, "apa7")

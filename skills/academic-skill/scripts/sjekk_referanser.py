@@ -145,16 +145,25 @@ def audit(references, document=None, *, only=()):
 
 def main():
     import referansestil
+    import stilvisning
 
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("references", type=Path, help="CSL JSON array, for example from Zotero or Pandoc")
     parser.add_argument("--document", type=Path, help="Compare IDs with a Pandoc JSON document before citeproc")
     parser.add_argument("--style", choices=tuple(referansestil.STYLES), help="Check CSL fields before formatting")
+    parser.add_argument("--preview", action="store_true", help="Render selected references locally with Pandoc")
+    parser.add_argument("--language", choices=tuple(stilvisning.LANGUAGES), help="Preview language (default nb)")
     args = parser.parse_args()
+    if args.preview and not args.style:
+        parser.error("--preview requires --style")
+    if args.language and not args.preview:
+        parser.error("--language requires --preview")
     try:
         doc = record(read_json(args.document), "Pandoc document") if args.document else None
         items = read_json(args.references)
         result = referansestil.inspect(items, args.style, doc) if args.style else audit(items, doc)
+        if args.preview:
+            stilvisning.add_preview(items, doc, result, args.language or "nb")
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))

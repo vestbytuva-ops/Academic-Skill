@@ -6,10 +6,11 @@ import subprocess
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from referansestil import STYLES
+from referansestil import STYLES, sequence
 from stildata import prepare
 
 TIMEOUT = 45
+LANGUAGES = {"nb": "nb-NO", "nn": "nn-NO", "en": "en-US", "en-GB": "en-GB"}
 
 
 def pandoc(executable, folder, options, content):
@@ -121,3 +122,21 @@ def summarize(output, reverse, report):
     if seen != reverse.keys():
         raise ValueError("Incomplete rendered bibliography")
     return {"citations": citations, "bibliography": bibliography}
+
+
+def add_preview(items, document, report, language):
+    """Keep the diagnostic report intact when no unambiguous preview can be made."""
+    citations = report["sequence"]
+    if citations["basis"] == "unresolved" or not citations["groups"]:
+        report["review"].append("Resolve the citation keys and coverage before requesting a preview")
+        return None
+    locale = LANGUAGES[language]
+    output, reverse = render(items, document, report, locale)
+    preview = summarize(output, reverse, report)
+    preview["locale"] = locale
+    if report["style"]["key"] == "vancouver":
+        for n, (_, group) in enumerate(sequence(items, document), 1):
+            if any(cite.get("citationSuffix") for cite in group):
+                report["review"].append(f"Group {n}: check locator manually, Vancouver can omit citation suffixes")
+    report["preview"] = preview
+    return output
