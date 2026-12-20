@@ -7,6 +7,7 @@ from pathlib import Path
 import innleveringskrav
 from forskningsdata import read_json, record
 from innleveringsfil import read_manuscript
+from manuskontroll import review_text
 
 
 def audit(manuscript, plan=None, *, complete=False):
@@ -15,6 +16,7 @@ def audit(manuscript, plan=None, *, complete=False):
         "format": manuscript.format, "scope": scope, "blocks": len(manuscript.blocks),
         "gaps": list(manuscript.gaps), "review": [{"code": code} for code in manuscript.notes],
     }
+    result["review"].extend(review_text(manuscript))
     if plan is not None:
         innleveringskrav.apply(manuscript, plan, result)
     else:

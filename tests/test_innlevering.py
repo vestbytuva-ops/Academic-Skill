@@ -141,3 +141,21 @@ class Assessment(unittest.TestCase):
                 issue = next(item for item in result["review"] if item["code"] == "recheck_quote")
                 self.assertEqual(issue["locations"], locations)
                 self.assertNotIn("One comparison", str(result))
+
+
+class DraftMarkers(unittest.TestCase):
+    def test_markers_are_grouped_without_reproducing_surrounding_text(self):
+        draft = md("# Results\nTODO private FIXME\nSource [citation needed]\n"
+                   "Error! Reference source not found.\nTBD\n[kilde mangler]")
+        self.assertEqual(audit(draft)["review"], [
+            {"code": "draft_marker", "locations": ["L2", "L5"]},
+            {"code": "missing_citation", "locations": ["L3", "L6"]},
+            {"code": "broken_field", "locations": ["L4"]},
+        ])
+        self.assertNotIn("private", str(audit(draft)))
+
+    def test_no_marker_for_ordinary_words_or_fenced_samples(self):
+        draft = md("She keeps a todo list. STK\n~~~\nTODO\n[?]\n~~~\n[Source](https://example.org/TBD)")
+        self.assertEqual(audit(draft)["review"], [])
+        norsk = md("Feil! Fant ikke referansekilden.\n[kjelde manglar]")
+        self.assertEqual([row["code"] for row in audit(norsk)["review"]], ["broken_field", "missing_citation"])
