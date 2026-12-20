@@ -35,7 +35,7 @@ def json_bytes(document):
 
 def read_bytes(path):
     data = path.read_bytes()
-    if path.suffix in {".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css", ".tex", ".bib", ".csv"}:
+    if path.suffix in {".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css", ".tex", ".bib", ".csv", ".csl"}:
         return data.replace(b"\r\n", b"\n")
     return data
 
@@ -87,6 +87,11 @@ def generated_files():
 def distributions(generated):
     paths = {MAIN / rel for rel in (
         "SKILL.md",
+        "assets/csl/apa.csl",
+        "assets/csl/harvard-cite-them-right.csl",
+        "assets/csl/ieee.csl",
+        "assets/csl/nlm-citation-sequence.csl",
+        "assets/csl/ATTRIBUTION.md",
         "assets/innlevering/utkast.md",
         "assets/innlevering/revidert.md",
         "assets/innlevering/krav.json",
