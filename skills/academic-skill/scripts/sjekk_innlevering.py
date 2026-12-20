@@ -11,7 +11,8 @@ from manuskontroll import cross_references, review_text
 
 
 def audit(manuscript, plan=None, *, complete=False, check_labels=False):
-    scope = "complete" if complete and not manuscript.gaps else "partial"
+    incomplete = manuscript.gaps or "word_outside_body" in manuscript.notes
+    scope = "complete" if complete and not incomplete else "partial"
     result = {
         "format": manuscript.format, "scope": scope, "blocks": len(manuscript.blocks),
         "gaps": list(manuscript.gaps), "review": [{"code": code} for code in manuscript.notes],

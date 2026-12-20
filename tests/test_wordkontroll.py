@@ -65,3 +65,34 @@ class WordChecks(unittest.TestCase):
         self.write("<w:p><w:r><w:t>Text</w:t></w:r></w:p>")
         with patch.object(word, "MAX_XML", 10), self.assertRaisesRegex(ValueError, "exceeds"):
             read_manuscript(self.path)
+
+    def test_review_signals_count_the_current_view_and_omit_hidden_or_removed_content(self):
+        self.write('<w:p><w:r><w:t>New </w:t></w:r>'
+                   '<w:ins w:author="Sensitive"><w:r><w:t>text</w:t></w:r></w:ins>'
+                   '<w:del><w:r><w:delText>deleted</w:delText></w:r></w:del>'
+                   '<w:r><w:rPr><w:vanish/></w:rPr><w:t>hidden</w:t></w:r>'
+                   '<w:fldSimple w:dirty="true"><w:r><w:t> here</w:t></w:r></w:fldSimple></w:p>',
+                   **{"word/comments.xml": "<private>comment</private>"})
+        doc = read_manuscript(self.path)
+        self.assertEqual(doc.blocks, (Block("P1", "New text here"),))
+        report = audit(doc)
+        self.assertEqual([r["code"] for r in report["review"]],
+                         ["word_comments", "word_revisions", "word_hidden", "word_stale_field"])
+        self.assertNotIn("Sensitive", str(report))
+
+    def test_out_of_body_content_limits_completeness_even_with_visible_text(self):
+        self.write('<w:p><w:r><w:rPr><w:vanish w:val="off"/></w:rPr><w:t>Main</w:t>'
+                   '<w:footnoteReference w:id="4"/></w:r></w:p>')
+        report = audit(read_manuscript(self.path), complete=True)
+        self.assertEqual(report["scope"], "partial")
+        self.assertEqual(report["review"], [{"code": "word_outside_body"}])
+
+    def test_actual_comment_is_detected_without_extracting_text_or_signatures(self):
+        doc = Document()
+        run = doc.add_paragraph().add_run("Paragraph")
+        doc.add_comment(run, text="Pending change", author="Example Writer", initials="EW")
+        doc.save(self.path)
+        report = audit(read_manuscript(self.path))
+        self.assertEqual(report["review"], [{"code": "word_comments"}])
+        self.assertNotIn("Example Writer", str(report))
+        self.assertNotIn("Pending change", str(report))

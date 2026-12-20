@@ -59,11 +59,17 @@ def paragraphs(element, table=False):
     for child in element:
         if child.tag == W + "p":
             yield child, table
-        else:
+        elif child.tag not in (W + "del", W + "moveFrom"):
             yield from paragraphs(child, table or child.tag == W + "tbl")
 
 
+def enabled(node):
+    return node is not None and node.get(W + "val", "1").lower() not in ("off", "0", "false")
+
+
 def paragraph_text(node):
+    if node.tag == W + "r" and enabled(node.find(f"{W}rPr/{W}vanish")):
+        return ""
     if node.tag == W + "t":
         return node.text or ""
     if node.tag in (W + "tab", W + "br", W + "cr"):
@@ -71,6 +77,25 @@ def paragraph_text(node):
     if node.tag in (W + "del", W + "moveFrom", W + "txbxContent"):
         return ""
     return "".join(paragraph_text(child) for child in node)
+
+
+def editorial_signals(body, names):
+    """Report editing traces without reading comment bodies or accepting changes."""
+    tags = {node.tag for node in body.iter()}
+    notes = []
+    if "word/comments.xml" in names or W + "commentReference" in tags:
+        notes.append("word_comments")
+    revisions = ("ins", "del", "moveFrom", "moveTo", "rPrChange", "pPrChange", "tblPrChange")
+    if any(W + name in tags for name in revisions):
+        notes.append("word_revisions")
+    if any(enabled(node) for node in body.iter(W + "vanish")):
+        notes.append("word_hidden")
+    if any(node.get(W + "dirty", "").lower() in ("on", "1", "true")
+           for node in body.iter() if node.tag in (W + "fldChar", W + "fldSimple")):
+        notes.append("word_stale_field")
+    if any(W + name in tags for name in ("footnoteReference", "endnoteReference", "txbxContent", "altChunk")):
+        notes.append("word_outside_body")
+    return tuple(notes)
 
 
 def read_word(path):
@@ -83,6 +108,7 @@ def read_word(path):
             if body is None:
                 raise ValueError("Unsupported DOCX body. Use a text export.")
             levels = heading_styles(package)
+            notes = editorial_signals(body, names)
             blocks = []
             for i, (p, table) in enumerate(paragraphs(body), 1):
                 value = paragraph_text(p).strip()
@@ -93,4 +119,4 @@ def read_word(path):
     if not blocks:
         raise ValueError("No readable paragraphs in DOCX body")
     gaps = tuple(block.location for block in blocks if "\ufffd" in block.text)
-    return Manuscript("docx", tuple(blocks), gaps)
+    return Manuscript("docx", tuple(blocks), gaps, notes)
