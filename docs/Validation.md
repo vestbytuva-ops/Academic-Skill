@@ -12,9 +12,23 @@ python tools/build.py --check
 python tools/smoke_install.py
 ~~~
 
-The last command also needs Git, Node.js and npm. It installs from the local checkout into disposable project and user directories. To exercise the optional conversion test, make Pandoc available on the command line. Without Pandoc, that test is skipped. The remaining bibliography tests use structured documents directly.
+The last command also needs Git, Node.js and npm. It installs from the local checkout into disposable project and user directories. Make Pandoc with citeproc available on the command line to include the conversion, Markdown, citation preview and Word export tests. The [validation workflow](../.github/workflows/validate.yml) installs a [pinned, hash-checked build](../.github/requirements-pandoc.txt) on all three operating systems.
 
 ## 4.9.0 development checks
+
+### Submission and references, 20 December 2026
+
+The [submission and citation changes](https://github.com/vestbytuva-ops/Academic-Skill/tree/2e8d22af23558e6be76aeccbc17da3bada4aceca) passed 262 tests on Linux using Python 3.10.22, 3.12.14 and 3.13.5 with Pandoc 3.1.11.1. Rebuilding on each Python version produced identical ZIPs. All 262 tests also passed with Python 3.12.14 and Pandoc 3.9. [GitHub Actions](https://github.com/vestbytuva-ops/Academic-Skill/actions/runs/50661466217) ran the full suite with Pandoc 3.9 on Windows, macOS and Ubuntu. A separate local run without Pandoc passed 251 tests and skipped the 11 that need it.
+
+| Check | Result and scope |
+| --- | --- |
+| [Submission example](../skills/academic-skill/references/innleveringskontroll.md) | Both installed archives reported 55 and 94 words with the same exclusions. The draft flagged the word minimum, the unmatched table labels and the unfinished text. The revision cleared these checks. Assessing the claim about individual students requires reading the sources. |
+| [Privacy and coverage](../tests/test_wordkontroll.py) | A synthetic DOCX split an email address across two runs in a header and put a student number in a footer. The optional report showed locations, withheld the values and kept the body count unchanged. Tests also covered notes, comments, revisions, Markdown metadata and missing PDF text. This is a partial check for identity markers. |
+| [Citations](../tests/test_stilvisning.py) | Four styles, four locales and two upload packages produced 32 Word exports using the bundled manuscript. Reopening the files with python-docx 1.2.0 confirmed all 96 entries matched their previews. The 128 citation examples preserved repeated references and the two same-year books. One rendered page per style was also inspected visually in Norwegian Bokmål. |
+| [File handling](../tests/test_litteraturliste.py) | Existing destinations and files created during export were preserved. Missing keys produced a review with no new document. The identity marker check ran against the exported DOCX files. |
+| Installation and provenance | The installer registered one skill for each of seven clients at project and user scope. Codex CLI 0.172.0-alpha.2 discovered one enabled Academic Skill in each of two isolated installations. The four [CSL files](../skills/academic-skill/assets/csl/ATTRIBUTION.md) matched the upstream Git blobs at the recorded revision. |
+
+### Source and DOI checks, 19 December 2026
 
 On 19 December 2026, [the source and DOI changes](https://github.com/vestbytuva-ops/Academic-Skill/tree/b2b32161a59bde5ba896085c4e43e9f8e33409d9) passed 183 tests on Linux with Python 3.10.22, 3.12.14 and 3.13.5. Both ZIPs were byte-identical across these builds. [GitHub Actions](https://github.com/vestbytuva-ops/Academic-Skill/actions/runs/50472956775) passed on Ubuntu, Windows and macOS.
 
@@ -46,7 +60,7 @@ GitHub runs the [validation workflow](../.github/workflows/validate.yml) on Ubun
 
 ## Check behavior separately
 
-The [workflow cases](../tests/workflows.json) contain 42 explicit requests, 30 selection prompts including three unrelated requests, and a missing-source case. The [42 evaluation prompts](../skills/academic-skill/evals/evals.json) include expected outputs, assessment criteria and any required input files. The automated checks validate fixture structure, coverage and resource links. They do not grade generated answers.
+The [workflow cases](../tests/workflows.json) contain 45 explicit requests, 34 selection prompts including three unrelated requests, and a missing-source case. The [50 evaluation prompts](../skills/academic-skill/evals/evals.json) include expected outputs, assessment criteria and any required input files. The automated checks validate fixture structure, coverage and resource links. They do not grade generated answers.
 
 To check behavior in a client, open a fresh conversation, supply only the prompt and its listed files, then compare the answer with the expectations. Record the revision, client, tools available and any unmet criterion. For example, try the selection counts, paired measurements and disputed exam answer. Check whether the answer preserves the denominator, acknowledges missing information and follows the requested interaction format.
 

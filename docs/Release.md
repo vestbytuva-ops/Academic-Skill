@@ -14,7 +14,9 @@ python -m unittest discover -s tests
 python tools/build.py --check
 ```
 
-The package tests use the dependencies in `requirements-dev.txt`. Both archives are generated under the ignored `dist/` directory.
+The package tests use the dependencies in `requirements-dev.txt`. Put Pandoc with citeproc on the command line for the Markdown, conversion, preview and bibliography export checks. Both archives are generated under the ignored `dist/` directory.
+
+For a build containing the [four citation styles](../skills/academic-skill/assets/csl/ATTRIBUTION.md), keep the original CSL files and their attribution together under `assets/csl/` in both uploads. These files come from [Citation Style Language](https://citationstyles.org/) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The Pandoc executable used by the tests stays outside the packages.
 
 | Filename | Upload screen | First relevant paths in the ZIP |
 | --- | --- | --- |

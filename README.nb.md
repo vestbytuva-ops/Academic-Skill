@@ -95,6 +95,18 @@ I [rapport A1](skills/academic-skill/assets/ordliste-A1.txt) oppga 9 av 14 at de
 
 I [DOI-eksemplet](skills/academic-skill/references/doi-kontroll.md) har B feil tittel i litteraturlista. C er meldingen om B. Du kan prøve begge kontrollene med [kommandoene i klientveiledningen](docs/Compatibility.md#try-the-research-commands-locally). Oppslag hos Crossref og OpenAlex er valgfrie og må bestilles særskilt.
 
+## Sjekk innleveringen og litteraturlista
+
+Eksemplene finnes i **utviklingsversjonen av 4.9.0**. Bruk denne revisjonen av kildekoden eller [bygg pakkene selv](#bygg-og-test).
+
+> Sammenlign de to utkastene i `assets/innlevering` mot de samme kravene. Sluttet virkelig fire studenter å bruke ordlisten?
+
+[Innleveringskontrollen](skills/academic-skill/references/innleveringskontroll.md) teller 55 ord i første utkast og 94 i det reviderte. Første utkast viser til feil tabell. Det viktigste problemet oppdager du ved å lese drøftingen. Bare åtte av de opprinnelige fjorten svarte ved oppfølgingen. Tallene alene sier ikke hvem som endret vaner.
+
+> Bruk manuset og kildene i `assets/referansestil`. Forklar hvorfor 2024b kommer før 2024a i teksten, og lag en redigerbar litteraturliste i en ny Word-fil etter APA 7.
+
+Prøv [APA 7, Cite Them Right Harvard, IEEE eller Vancouver](skills/academic-skill/references/referansestiler.md). [Kommandoene i klientveiledningen](docs/Compatibility.md#review-a-submission-and-export-references) viser hvordan du sjekker utkastet, ser henvisningene og lager Word-filen. Begge pakkene inneholder fire stilfiler fra [Citation Style Language](https://citationstyles.org/) under [CC BY-SA 3.0](skills/academic-skill/assets/csl/ATTRIBUTION.md).
+
 ## Fra estimater til figur
 
 > Lag en redigerbar figur av forskjellen mellom gruppene. Vis intervallgrensene og skriv en kort alternativ tekst.

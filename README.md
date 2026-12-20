@@ -95,6 +95,18 @@ In [report A1](skills/academic-skill/assets/ordliste-A1.txt), 9 of 14 students s
 
 In the [DOI example](skills/academic-skill/references/doi-kontroll.md), B has a title mismatch and C is the notice about B. Try both checks with the [local commands](docs/Compatibility.md#try-the-research-commands-locally). Live Crossref and OpenAlex lookups require an explicit request.
 
+## Review a submission and its references
+
+These examples are part of the **4.9.0 development version**. Use a checkout of this revision or [build the uploads](#build-and-validate).
+
+> Compare the draft and revision in `assets/innlevering` against the same requirements. Did four students really stop using the glossary?
+
+The [submission check](skills/academic-skill/references/innleveringskontroll.md) counts 55 words in the draft and 94 in the revision. The draft points to the wrong table. The more important issue takes a reader to spot. Only eight of the original fourteen answered the follow-up. The totals cannot tell us which students changed their habits.
+
+> Use the Markdown and CSL JSON files in `assets/referansestil`. Show me why 2024b comes before 2024a in the text and save the APA 7 references as a new Word file.
+
+Try [APA 7, Cite Them Right Harvard, IEEE or Vancouver](skills/academic-skill/references/referansestiler.md). The [local examples](docs/Compatibility.md#review-a-submission-and-export-references) cover checking a draft, previewing citations and exporting an editable bibliography. Both packages include four styles from [Citation Style Language](https://citationstyles.org/) under [CC BY-SA 3.0](skills/academic-skill/assets/csl/ATTRIBUTION.md).
+
 ## From estimates to a figure
 
 > Plot the differences between groups in an editable figure. Include the interval bounds and a short text alternative.
