@@ -4,6 +4,8 @@ Bruk [datarapportverktøyet](datarapporter.md) når brukeren vil lage nye Word- 
 
 Bruk filen eller utdraget bestillingen gjelder. Gjør rede for hvilket avsnitt, ark eller lysbilde du faktisk har kunnet se når tilgangen er avgrenset.
 
+Når brukeren ber om en egen redigerbar litteraturliste, se [referansestiler](referansestiler.md). Ved gjennomgang før anonym levering, se [innleveringskontroll](innleveringskontroll.md). Bevar kildefelt og sporede endringer ved en ren kontroll.
+
 | Materiale | Sjekk før tolkning eller redigering |
 | --- | --- |
 | Word | Finn riktig avsnitt, tabell eller kommentar. Bevar nødvendig struktur, formatering, kildehenvisninger og sitater. |

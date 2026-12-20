@@ -153,3 +153,13 @@ Vi søkte blant annet etter `"submission" "academic" skill`, `"citation" "APA" s
 ## 21. Fire referansestiler fra Citation Style Language
 
 Begge pakkene inneholder fire uendrede stildefinisjoner fra [Citation Style Language](https://citationstyles.org/) for APA 7, Cite Them Right Harvard, IEEE og NLM/Vancouver. De er XML-data med bevart informasjon om opphavspersonene. Se [filer, revisjon og lisens](../skills/academic-skill/assets/csl/ATTRIBUTION.md). Lisensen [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) gjelder disse fire filene. De er hentet fra CSL-prosjektets versjonsgren `v1.0.2`.
+
+## 22. Veiledninger for henvisninger og referanselister 20. desember 2026
+
+[Referansestilene](../skills/academic-skill/references/referansestiler.md) skiller mellom regler for henvisninger, data om kilden og det som kan kontrolleres i en ferdig fil.
+
+- [Kildekompasset om tidsskriftartikler i APA 7](https://www.kildekompasset.no/references/artikkel-i-tidsskrift/) viser norsk forfatterform, plassering av sidetall og felt for tidsskrift, volum og DOI.
+- [The Open University om Cite Them Right Harvard](https://university.open.ac.uk/library/referencing-and-plagiarism/quick-guide-to-harvard-referencing-cite-them-right) beskriver blant annet flere verk av samme forfatter samme år. [Leeds Harvard](https://library.leeds.ac.uk/info/1402/referencing/50/leeds-harvard-introduction) illustrerer hvorfor institusjonens variant må avklares.
+- [IEEE Author Center](https://journals.ieeeauthorcenter.ieee.org/your-role-in-article-production/ieee-editorial-style-manual/) lenker til *IEEE Reference Style Guide for Authors*. Den beskriver nummer i hakeparentes før punktum og viser hvordan flere referanser skrives ut hver for seg.
+- [ICMJE om innsending av medisinske manus](https://www.icmje.org/recommendations/browse/manuscript-preparation/preparing-for-submission.html) forklarer nummerering etter første omtale, også for kilder som bare står i tabeller eller figurtekster. Tidsskriftforkortelser må avstemmes mot MEDLINE og kravene i det aktuelle tidsskriftet.
+- [CSL-spesifikasjonen](https://docs.citationstyles.org/en/stable/specification.html) beskriver blant annet navn, sortering og behandling av like henvisninger. [Pandoc-manualen](https://pandoc.org/MANUAL.html) beskriver Markdown-henvisninger, `nocite`, `--sandbox` og `--citeproc`. De medfølgende eksempeloppføringene er konstruert for testene.

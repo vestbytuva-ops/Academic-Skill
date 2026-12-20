@@ -25,6 +25,10 @@ Bruk den oppgitte stilen, utgaven eller den lokale veiledningen. Eksemplene nede
 | MLA | Nøkkel fra *Works Cited* og relevant plassmarkør, for eksempel `(Author 12)`. Når forfatteren er nevnt i setningen, holder sidetallet i parentes for et slikt eksempel. |
 | Chicago | Følg *notes and bibliography* med fot- eller sluttnoter og bibliografi, eller *author-date* med henvisninger som `(Author Year, 12)` og referanseliste. |
 | Harvard | Forfatter og år. Hent tegnsetting, sidetallsformat og referanseliste fra institusjonens variant. |
+| IEEE | Nummer i hakeparenteser, for eksempel `[1]`. Gjenbruk nummeret ved neste henvisning til samme verk. |
+| Vancouver | Nummer etter første omtale, for eksempel `(1)`. Sjekk tegnsetting og nummerform mot tidsskriftet. |
+
+Se [referansestiler](referansestiler.md) for kontroll og eksempler på engelsk med APA 7, Cite Them Right Harvard, IEEE eller NLM/Vancouver. Velg `--language en` eller `--language en-GB` ved forhåndsvisning.
 
 Sjekk samsvar mellom henvisningen og oppføringen i litteraturlista. Ved ufullstendige opplysninger, angi hvilke felt brukeren trenger. Hold kontroll av hva en kilde underbygger adskilt fra formatering.
 
