@@ -66,3 +66,33 @@ class TextInput(unittest.TestCase):
         result = files.read_manuscript(path)
         self.assertEqual(result.gaps, ("L2",))
         self.assertEqual(len(result.blocks), 1)
+
+    def test_pdf_reuses_physical_page_numbers_and_flags_author_only_on_request(self):
+        from reportlab.pdfgen.canvas import Canvas
+
+        path = self.path.with_suffix(".pdf")
+        pdf = Canvas(str(path), invariant=1)
+        pdf.setAuthor("Private author")
+        pdf.showPage()
+        pdf.drawString(50, 700, "TODO revision")
+        pdf.save()
+        before = path.read_bytes()
+        doc = files.read_manuscript(path)
+        self.assertEqual(doc.identity, ())
+        self.assertEqual(doc.blocks, (files.Block("PDF2-L1", "TODO revision"),))
+        result = subprocess.run([sys.executable, str(SCRIPTS / "sjekk_innlevering.py"), str(path),
+                                 "--complete", "--anonymous"], capture_output=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual((report["scope"], report["gaps"]), ("partial", ["PDF1"]))
+        self.assertEqual([r["code"] for r in report["review"]], ["draft_marker", "pdf_author"])
+        self.assertNotIn(b"Private", result.stdout)
+        self.assertEqual(before, path.read_bytes())
+
+    def test_flat_text_cannot_reliably_exclude_headings_or_table_cells(self):
+        self.path.write_text("Title\nText", encoding="utf-8")
+        for key in ("include_headings", "include_tables"):
+            plan = {"words": {key: False, "max": 10}}
+            result = submission.audit(files.read_manuscript(self.path), plan, complete=True)
+            self.assertEqual(result["words"]["status"], "unknown")
+            self.assertIn({"code": "word_scope_unsupported"}, result["review"])

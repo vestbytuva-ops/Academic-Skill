@@ -7,7 +7,7 @@ from pathlib import Path
 from forskningsdata import KEY
 
 
-def pdf_pages(path):
+def pdf_content(path, *, anonymous=False):
     """Keep PDF positions one-based in reports, even for blank or image-only pages."""
     try:
         from pypdf import PdfReader
@@ -19,6 +19,9 @@ def pdf_pages(path):
             reader = PdfReader(stream)
             if reader.is_encrypted:
                 raise ValueError("Encrypted PDF. Use an authorized, readable copy.")
+            identity = ()
+            if anonymous and reader.metadata and str(reader.metadata.get("/Author") or "").strip():
+                identity = ("pdf_author",)
             pages = []
             for page in reader.pages:
                 try:
@@ -30,7 +33,11 @@ def pdf_pages(path):
             raise ValueError("Could not read the PDF page structure") from exc
     if not pages:
         raise ValueError("The PDF has no pages")
-    return tuple(pages)
+    return tuple(pages), identity
+
+
+def pdf_pages(path):
+    return pdf_content(path)[0]
 
 
 def read_pages(path):

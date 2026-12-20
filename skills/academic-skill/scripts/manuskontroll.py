@@ -52,7 +52,7 @@ def cross_references(manuscript, result):
 
 
 IDENTIFIERS = {
-    "email": re.compile(r"[\w.+-]+@[\w.-]+\.[^\W\d_]{2,}", re.I),
+    "email": re.compile(r"(?<![\w.+-])[\w.+-]+@[\w.-]+\.[^\W\d_]{2,}", re.I),
     "orcid": re.compile(r"\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b", re.I),
     "student_id": re.compile(r"\b(?:student(?:nummer|nr\.?|[- ]?id| number)|matrikkelnummer)\s*[:#=-]?\s*\w*\d{4,}\b", re.I),
 }
@@ -63,6 +63,8 @@ def check_identity(manuscript, filename, result):
     checks = ["visible_text", "filename_patterns"]
     if manuscript.format == "docx":
         checks.append("word_properties")
+    if manuscript.format == "pdf":
+        checks.append("pdf_author")
     for code, pattern in IDENTIFIERS.items():
         locations = [b.location for b in manuscript.blocks if pattern.search(b.text)]
         if pattern.search(filename):

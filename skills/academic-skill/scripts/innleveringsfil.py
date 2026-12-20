@@ -72,15 +72,32 @@ def markdown(lines):
     return blocks, gaps
 
 
+def pdf_manuscript(path, anonymous):
+    """Number extracted lines within each physical page. No OCR or heading inference."""
+    from kildetekst import pdf_content
+
+    pages, identity = pdf_content(path, anonymous=anonymous)
+    blocks, gaps = [], []
+    for i, page in enumerate(pages, 1):
+        if not page.strip() or "\ufffd" in page:
+            gaps.append(f"PDF{i}")
+        for n, line in enumerate(page.splitlines(), 1):
+            if line.strip():
+                blocks.append(Block(f"PDF{i}-L{n}", line.strip()))
+    return Manuscript("pdf", tuple(blocks), tuple(gaps), identity=identity)
+
+
 def read_manuscript(path, *, anonymous=False):
     """Locations follow the original line numbers, including intervening blank lines."""
     extension = path.suffix.lower()
+    if extension == ".pdf":
+        return pdf_manuscript(path, anonymous)
     if extension == ".docx":
         from wordkontroll import read_word
 
         return read_word(path, anonymous=anonymous)
     if extension not in (".txt", ".md"):
-        raise ValueError("Expected .docx or a UTF-8 .txt or .md manuscript")
+        raise ValueError("Expected .pdf, .docx or a UTF-8 .txt or .md manuscript")
     raw = path.read_text(encoding="utf-8-sig")
     if "\x00" in raw:
         raise ValueError("Unexpected null character in manuscript")

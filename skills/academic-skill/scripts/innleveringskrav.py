@@ -107,6 +107,10 @@ def word_count(manuscript, rule, result):
         if flag in rule and type(rule[flag]) is not bool:
             raise ValueError(f"Words: {flag} must be true or false")
     skipped, uncertain = excluded_sections(manuscript, rule, result["review"])
+    if manuscript.format in ("pdf", "txt") and not all(rule.get(key, True) for key in
+                                                       ("include_headings", "include_tables")):
+        result["review"].append({"code": "word_scope_unsupported"})
+        uncertain = True
     counts = {"body": 0, "headings": 0, "tables": 0}
     excluded = 0
     for index, block in enumerate(manuscript.blocks):
