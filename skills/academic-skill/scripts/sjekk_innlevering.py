@@ -4,24 +4,31 @@ import argparse
 import json
 from pathlib import Path
 
+import innleveringskrav
+from forskningsdata import read_json, record
 from innleveringsfil import read_manuscript
 
 
-def audit(manuscript, *, complete=False):
+def audit(manuscript, plan=None, *, complete=False):
     scope = "complete" if complete and not manuscript.gaps else "partial"
-    return {
+    result = {
         "format": manuscript.format, "scope": scope, "blocks": len(manuscript.blocks),
-        "gaps": list(manuscript.gaps), "review": list(manuscript.notes),
+        "gaps": list(manuscript.gaps), "review": [{"code": code} for code in manuscript.notes],
     }
+    if plan is not None:
+        innleveringskrav.apply(manuscript, plan, result)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("manuscript", type=Path)
+    parser.add_argument("--requirements", type=Path, help="Local JSON checklist from the assignment")
     parser.add_argument("--complete", action="store_true", help="All relevant parts have been supplied")
     args = parser.parse_args()
     try:
-        result = audit(read_manuscript(args.manuscript), complete=args.complete)
+        plan = record(read_json(args.requirements), "Requirements") if args.requirements else None
+        result = audit(read_manuscript(args.manuscript), plan, complete=args.complete)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, allow_nan=False))
