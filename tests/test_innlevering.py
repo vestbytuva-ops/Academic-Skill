@@ -122,3 +122,22 @@ class Assessment(unittest.TestCase):
         for invalid in ({"criteria": []}, {"sections": []}, {"words": {}}):
             with self.assertRaises(ValueError):
                 audit(self.doc, invalid)
+
+    def test_stale_assessments_are_not_silently_reused_after_revision(self):
+        row = dict(self.row, status="met", location="L2", quote="One comparison.")
+        plan = {"criteria": [row]}
+        result = audit(self.doc, plan)
+        self.assertEqual(result["criteria"]["A"]["quote"], "exact")
+        self.assertEqual(result["review"], [])
+        for body, expected, locations in (("Added\n# Result\nOne comparison.", "moved", ["L3"]),
+                                           ("A\nOne   comparison.", "normalized", ["L2"]),
+                                           ("A\nOne comparison. One comparison.", "ambiguous", ["L2"]),
+                                           ("A\nAnother point.", "not_found", []),
+                                           ("One comparison.", "moved", ["L1"])):
+            with self.subTest(body=body):
+                result = audit(md(body), plan, complete=True)
+                self.assertEqual(result["criteria"]["A"]["quote"], expected)
+                self.assertEqual(result["criteria"]["A"]["status"], "unknown")
+                issue = next(item for item in result["review"] if item["code"] == "recheck_quote")
+                self.assertEqual(issue["locations"], locations)
+                self.assertNotIn("One comparison", str(result))

@@ -4,6 +4,7 @@ import re
 import unicodedata
 
 from forskningsdata import entries, record, text, unique_id
+from kildetekst import Document
 
 
 def fields(data, allowed, context):
@@ -143,9 +144,10 @@ ASSESSMENTS = ("met", "partial", "missing", "unknown", "not_applicable")
 def check_criteria(manuscript, plan, result):
     """Validate a reader's assessment. A cited paragraph alone cannot award a grade."""
     criteria = {}
-    locations = {block.location for block in manuscript.blocks}
+    positions = {block.location: i for i, block in enumerate(manuscript.blocks, 1)}
+    document = None
     for item in entries(plan, "criteria", "Requirements"):
-        fields(item, ("id", "requirement", "status", "location", "reason", "action"), "Criterion")
+        fields(item, ("id", "requirement", "status", "location", "quote", "reason", "action"), "Criterion")
         key = unique_id(item, criteria, "Criterion")
         text(item, "requirement", key)
         assessment = item.get("status", "unknown")
@@ -156,13 +158,27 @@ def check_criteria(manuscript, plan, result):
                 text(item, name, key)
         state = assessment
         row = {"recorded": assessment}
+        if assessment not in ("met", "partial") and ("location" in item or "quote" in item):
+            raise ValueError(f"{key}: locations and quotes require met or partial")
         if assessment in ("met", "partial"):
             location = text(item, "location", key)
-            if location in locations:
+            if location in positions:
                 row["location"] = location
             else:
                 result["review"].append({"code": "location_unknown", "check": key})
                 state = "unknown"
+            if "quote" in item:
+                if document is None:
+                    document = Document(tuple(b.text for b in manuscript.blocks))
+                hit = document.locate(text(item, "quote", key), positions.get(location))
+                candidates = hit.get("other_pages", hit["pages"])
+                if hit["status"] != "exact" or location not in positions:
+                    state = "unknown"
+                    result["review"].append({"code": "recheck_quote", "check": key,
+                                             "locations": [manuscript.blocks[i-1].location for i in candidates]})
+                row["quote"] = {"wrong_page": "moved"}.get(hit["status"], hit["status"])
+                if hit["status"] == "exact" and location not in positions:
+                    row["quote"] = "moved"
         elif assessment in ("missing", "not_applicable"):
             text(item, "reason", key)
             if assessment == "missing" and result["scope"] != "complete":
