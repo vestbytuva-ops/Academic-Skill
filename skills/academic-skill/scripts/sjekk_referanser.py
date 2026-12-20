@@ -1,10 +1,12 @@
-"""Check CSL JSON references for duplicates and optionally compare IDs with a Pandoc document."""
+"""Check CSL JSON references and optionally preview citations or export a Word bibliography."""
 
 import argparse
 import json
+import os
 import re
 from collections import defaultdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
 from forskningsdata import read_json, record
@@ -143,6 +145,22 @@ def audit(references, document=None, *, only=()):
     return result
 
 
+def write_bibliography(path, output, report):
+    """Finish the entire Word file before making a new path visible to the caller."""
+    try:
+        from litteraturliste_docx import build
+    except ImportError:
+        raise ValueError("Install python-docx >= 1.2 for Word export") from None
+    content = build(output, report)
+    with TemporaryDirectory(dir=path.parent) as folder:
+        staged = Path(folder) / "bibliography.docx"
+        staged.write_bytes(content)
+        if os.name == "nt":
+            os.rename(staged, path)
+        else:
+            os.link(staged, path)
+
+
 def main():
     import referansestil
     import stilvisning
@@ -152,18 +170,28 @@ def main():
     parser.add_argument("--document", type=Path, help="Compare IDs with a Pandoc JSON document before citeproc")
     parser.add_argument("--style", choices=tuple(referansestil.STYLES), help="Check CSL fields before formatting")
     parser.add_argument("--preview", action="store_true", help="Render selected references locally with Pandoc")
+    parser.add_argument("--bibliography-out", type=Path, metavar="NEW.docx",
+                        help="Save an editable Word list in a new file (includes --preview)")
     parser.add_argument("--language", choices=tuple(stilvisning.LANGUAGES), help="Preview language (default nb)")
     args = parser.parse_args()
+    if args.bibliography_out:
+        if args.bibliography_out.suffix.lower() != ".docx" or os.path.lexists(args.bibliography_out):
+            parser.error("--bibliography-out requires a new .docx file")
+        args.preview = True
     if args.preview and not args.style:
-        parser.error("--preview requires --style")
+        parser.error("--preview or --bibliography-out requires --style")
     if args.language and not args.preview:
-        parser.error("--language requires --preview")
+        parser.error("--language requires --preview or --bibliography-out")
     try:
         doc = record(read_json(args.document), "Pandoc document") if args.document else None
         items = read_json(args.references)
         result = referansestil.inspect(items, args.style, doc) if args.style else audit(items, doc)
         if args.preview:
-            stilvisning.add_preview(items, doc, result, args.language or "nb")
+            output = stilvisning.add_preview(items, doc, result, args.language or "nb")
+            if args.bibliography_out:
+                if output is not None:
+                    write_bibliography(args.bibliography_out, output, result)
+                result["bibliography_written"] = output is not None
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))

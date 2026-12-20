@@ -2,10 +2,12 @@
 
 import json
 import shutil
+import subprocess
 import sys
 import unittest
 from io import BytesIO
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from zipfile import ZipFile
 
@@ -16,6 +18,7 @@ SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
     import litteraturliste_docx as word
     import referansestil as styles
+    import sjekk_referanser as cli
     import stilvisning as preview
 
 
@@ -66,3 +69,70 @@ class Bibliography(unittest.TestCase):
                 with ZipFile(BytesIO(raw)) as package:
                     self.assertNotIn("word/comments.xml", package.namelist())
                     self.assertIsNone(package.testzip())
+
+
+class Export(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        self.output = self.folder / "My list.docx"
+        self.items = SKILL / "assets/referansestil/kilder.json"
+
+    def invoke(self, *args, code, packages=True):
+        cmd = [sys.executable, "-B", "-X", "utf8"]
+        if not packages:
+            cmd.append("-S")
+        cmd.extend([str(SKILL / "scripts/sjekk_referanser.py"), str(self.items), *args])
+        result = subprocess.run(cmd, cwd=self.folder, capture_output=True)
+        self.assertEqual(result.returncode, code, (result.stdout, result.stderr))
+        self.assertNotIn(b"Traceback", result.stderr)
+        return result
+
+    def test_requires_style_and_new_word_path_before_running_renderer(self):
+        self.invoke("--bibliography-out", self.output, code=2)
+        self.assertFalse(self.output.exists())
+        self.invoke("--style", "apa7", "--bibliography-out", "references.pdf", code=2)
+        self.output.write_bytes(b"original")
+        result = self.invoke("--style", "apa7", "--bibliography-out", self.output, code=2)
+        self.assertIn(b"new .docx", result.stderr)
+        self.assertEqual(self.output.read_bytes(), b"original")
+
+    def test_collision_during_publication_preserves_the_other_file(self):
+        self.output.write_bytes(b"original")
+        with patch.object(word, "build", return_value=b"new"), self.assertRaises(FileExistsError):
+            cli.write_bibliography(self.output, {}, {})
+        self.assertEqual(self.output.read_bytes(), b"original")
+        self.assertEqual(list(self.folder.iterdir()), [self.output])
+
+    def test_missing_key_keeps_diagnostics_and_skips_word_dependency(self):
+        doc = {"pandoc-api-version": [1, 22], "meta": {},
+               "blocks": [{"t": "Cite", "c": [[{"citationId": "missing"}], []]}]}
+        source = self.folder / "document.json"
+        source.write_text(json.dumps(doc), encoding="utf-8")
+        result = self.invoke("--style", "ieee", "--document", source, "--bibliography-out", self.output,
+                             code=1, packages=False)
+        report = json.loads(result.stdout)
+        self.assertFalse(report["bibliography_written"])
+        self.assertEqual(report["missing"], {"missing": ["block 1"]})
+        self.assertFalse(self.output.exists())
+
+    @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
+    def test_word_dependency_is_required_only_for_export(self):
+        result = self.invoke("--style", "harvard", "--bibliography-out", self.output, code=2, packages=False)
+        self.assertIn(b"python-docx", result.stderr)
+        self.assertFalse(self.output.exists())
+        self.invoke("--style", "harvard", "--preview", code=0, packages=False)
+
+    @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
+    def test_export_and_anonymous_review_of_same_document(self):
+        result = self.invoke("--style", "apa7", "--language", "nn", "--bibliography-out", self.output, code=0)
+        report = json.loads(result.stdout)
+        self.assertTrue(report["bibliography_written"])
+        doc = Document(self.output)
+        self.assertEqual(doc.paragraphs[0].text, "Referansar")
+        self.assertEqual([p.text for p in doc.paragraphs[1:]],
+                         [row["text"] for row in report["preview"]["bibliography"]])
+        cmd = [sys.executable, "-B", "-S", str(SKILL / "scripts/sjekk_innlevering.py"),
+               str(self.output), "--anonymous"]
+        self.assertFalse(json.loads(subprocess.check_output(cmd))["review"])
