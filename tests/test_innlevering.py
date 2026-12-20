@@ -159,3 +159,25 @@ class DraftMarkers(unittest.TestCase):
         self.assertEqual(audit(draft)["review"], [])
         norsk = md("Feil! Fant ikke referansekilden.\n[kjelde manglar]")
         self.assertEqual([row["code"] for row in audit(norsk)["review"]], ["broken_field", "missing_citation"])
+
+
+class NumberedItems(unittest.TestCase):
+    def test_captions_and_references_across_languages(self):
+        draft = md("Figure 1 shows this. See Fig. 1 and table 2.1.\n**Figur 1:** Reading\nTabell 2.1 – Count")
+        self.assertNotIn("cross_references", audit(draft))
+        result = audit(draft, check_labels=True)
+        self.assertEqual(result["review"], [])
+        self.assertEqual(result["cross_references"], {
+            "figure 1": {"captions": ["L2"], "mentions": ["L1"]},
+            "table 2.1": {"captions": ["L3"], "mentions": ["L1"]},
+        })
+
+    def test_duplicate_label_and_unseen_targets_keep_separate_locations(self):
+        draft = md("Se figur 2 og tabell 1.\nTabell 1. Antall\nTable 1: Changes\nFigur 1: Unntak")
+        issues = audit(draft, check_labels=True)["review"]
+        self.assertEqual(issues, [
+            {"code": "caption_unseen", "check": "figure 2", "locations": ["L1"]},
+            {"code": "duplicate_caption", "check": "table 1", "locations": ["L2", "L3"]},
+            {"code": "mention_unseen", "check": "figure 1", "locations": ["L4"]},
+        ])
+        self.assertFalse(audit(md("Figure 1a. See table 2b."), check_labels=True)["cross_references"])

@@ -19,3 +19,33 @@ def review_text(manuscript):
             if pattern.search(block.text):
                 findings[code].append(block.location)
     return [{"code": code, "locations": locations} for code, locations in findings.items()]
+
+
+LABEL = re.compile(
+    r"\b(?P<kind>figur(?:e)?|fig\.|tabell|table)\s+(?P<number>[1-9]\d{0,4}(?:\.\d{1,4})*)"
+    r"(?!\w|\.\d)", re.I,
+)
+
+
+def cross_references(manuscript, result):
+    """Recognize numbered labels with explicit caption punctuation only."""
+    targets = {}
+    for block in manuscript.blocks:
+        for match in LABEL.finditer(block.text):
+            kind = "figure" if match["kind"].lower().startswith("fig") else "table"
+            label = f"{kind} {match['number']}"
+            data = targets.setdefault(label, {"captions": [], "mentions": []})
+            at_start = not block.text[:match.start()].strip(" *_")
+            rest = block.text[match.end():].lstrip("*_")
+            caption = at_start and re.match(r"^(?:[.:](?!\d)|\s+[-–—]\s+)", rest)
+            locations = data["captions" if caption else "mentions"]
+            if not locations or locations[-1] != block.location:
+                locations.append(block.location)
+    for key, row in targets.items():
+        if len(row["captions"]) > 1:
+            result["review"].append({"code": "duplicate_caption", "check": key, "locations": row["captions"]})
+        if not row["captions"]:
+            result["review"].append({"code": "caption_unseen", "check": key, "locations": row["mentions"]})
+        if not row["mentions"]:
+            result["review"].append({"code": "mention_unseen", "check": key, "locations": row["captions"]})
+    result["cross_references"] = targets
