@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
+    import referansestil as styles
     import stildata as data
 
 
@@ -38,3 +39,46 @@ class RenderData(unittest.TestCase):
         self.assertEqual(data.bare_doi("doi: 10.0000/Test"), "10.0000/Test")
         with self.assertRaises(ValueError):
             data.bibliographic_item({"translator": ["A"]}, "item")
+
+
+def citation(key, **fields):
+    return {"t": "Cite", "c": [[dict(citationId=key, **fields)], []]}
+
+
+def manuscript(*nodes):
+    return {"pandoc-api-version": [1, 22], "meta": {}, "blocks": [{"t": "Para", "c": list(nodes)}]}
+
+
+class CitationDocument(unittest.TestCase):
+    def setUp(self):
+        self.items = [{"id": "A", "title": "Unused"}, {"id": "B", "title": "Used"}]
+
+    def test_only_citations_and_selected_entries_are_sent_to_the_formatter(self):
+        cite = citation("B", citationSuffix=[{"t": "Str", "c": "p. 17"}], citationMode={"t": "AuthorInText"})
+        doc = manuscript({"t": "Str", "c": "Private text"}, cite)
+        doc["meta"].update({"bibliography": "private.json", "csl": "https://example.org/other.csl"})
+        report = styles.inspect(self.items, "apa7", doc)
+        trial, records, reverse = data.prepare(self.items, doc, report, "nb-NO")
+        self.assertEqual(records, [{"title": "Used", "id": "item2"}])
+        self.assertEqual(reverse, {"item2": "B"})
+        self.assertEqual(set(trial["meta"]), {"lang"})
+        self.assertNotIn("private", json.dumps(trial).lower())
+        self.assertIn("p. 17", json.dumps(trial))
+        self.assertIn("AuthorInText", json.dumps(trial))
+
+    def test_nocite_and_wildcard_add_bibliography_entries_without_fake_citations(self):
+        for value in ("*", "A"):
+            doc = manuscript(citation("B"))
+            doc["meta"]["nocite"] = citation(value)
+            report = styles.inspect(self.items, "ieee", doc)
+            trial, records, _ = data.prepare(self.items, doc, report, "en-US")
+            self.assertEqual(len(records), 2)
+            self.assertEqual(len(trial["blocks"]), 1)
+            self.assertIn("item1", str(trial["meta"]["nocite"]))
+
+    def test_invalid_or_unresolved_documents_are_not_rendered(self):
+        for doc in (manuscript(citation("B", citationSuffix=[{"t": "RawInline", "c": ["html", "private"]}])),
+                    manuscript(citation("C")), manuscript(), manuscript(citation("A", citationMode={}))):
+            report = styles.inspect(self.items, "ieee", doc)
+            with self.assertRaises(ValueError):
+                data.prepare(self.items, doc, report, "en-US")

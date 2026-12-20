@@ -65,3 +65,60 @@ def bibliographic_item(item, key):
             if all(isinstance(row, list) and all(type(v) in (str, int) for v in row) for row in parts):
                 data[event] = {"date-parts": parts}
     return data
+
+
+def affix(nodes):
+    """Allow text and simple emphasis in a locator but never copy arbitrary document blocks."""
+    if not isinstance(nodes, list):
+        raise ValueError("Malformed citation prefix or suffix")
+    result = []
+    for node in nodes:
+        tag = node.get("t") if isinstance(node, dict) else None
+        if tag == "Str" and isinstance(node.get("c"), str):
+            result.append({"t": "Str", "c": node["c"]})
+        elif tag in ("Space", "SoftBreak", "LineBreak"):
+            result.append({"t": "Space"})
+        elif tag in ("Emph", "Strong", "SmallCaps", "Superscript", "Subscript"):
+            result.append({"t": tag, "c": affix(node.get("c"))})
+        else:
+            raise ValueError("Review complex citation prefixes or suffixes manually")
+    return result
+
+
+def citation_node(group, ids, number):
+    citations = []
+    for cite in group:
+        mode = cite.get("citationMode", {"t": "NormalCitation"})
+        if not isinstance(mode, dict) or mode.get("t") not in ("NormalCitation", "AuthorInText", "SuppressAuthor"):
+            raise ValueError("Unknown citation mode")
+        citations.append({
+            "citationId": ids[str(cite["citationId"])],
+            "citationPrefix": affix(cite.get("citationPrefix", [])),
+            "citationSuffix": affix(cite.get("citationSuffix", [])),
+            "citationMode": {"t": mode["t"]}, "citationNoteNum": number, "citationHash": 0,
+        })
+    return {"t": "Cite", "c": [citations, []]}
+
+
+def prepare(items, document, report, language):
+    """Create synthetic citation paragraphs with no document metadata, paths or filters."""
+    from referansestil import sequence
+
+    if report["sequence"]["basis"] == "unresolved" or not report["sequence"]["groups"]:
+        raise ValueError("Resolve missing or duplicate keys and confirm citation coverage first")
+    if language not in ("en-US", "en-GB", "nb-NO", "nn-NO"):
+        raise ValueError("Unknown bibliography language")
+    cited = set(report["sequence"]["first_use"])
+    selected = cited | set(report.get("nocite", []))
+    index = {str(item["id"]): f"item{i}" for i, item in enumerate(items, 1)
+             if "*" in selected or str(item["id"]) in selected}
+    bibliography = [bibliographic_item(item, index[str(item["id"])]) for item in items if str(item["id"]) in index]
+    meta = {"lang": {"t": "MetaString", "c": language}}
+    uncited = [key for key in index if key not in cited]
+    if uncited:
+        node = citation_node([{"citationId": key} for key in uncited], index, 0)
+        meta["nocite"] = {"t": "MetaInlines", "c": [node]}
+    blocks = []
+    for n, (_, group) in enumerate(sequence(items, document), 1):
+        blocks.append({"t": "Para", "c": [citation_node(group, index, n)]})
+    return {"meta": meta, "blocks": blocks}, bibliography, {value: key for key, value in index.items()}
