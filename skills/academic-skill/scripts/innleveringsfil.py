@@ -20,6 +20,7 @@ class Manuscript:
     notes: tuple[str, ...] = ()
     identity: tuple[str, ...] = ()
     metadata_locations: tuple[str, ...] = ()
+    identity_markers: tuple[tuple[str, str], ...] = ()
 
 
 HEADING = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")

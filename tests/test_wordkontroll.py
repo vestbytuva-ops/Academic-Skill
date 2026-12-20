@@ -122,3 +122,51 @@ class WordChecks(unittest.TestCase):
         for value in ("Fictional", "12345678", "@example", "0000-0000"):
             self.assertNotIn(value, result.stdout)
         self.assertEqual(self.path.read_bytes(), before)
+
+    def test_anonymous_review_includes_running_text_without_adding_it_to_the_word_count(self):
+        doc = Document()
+        doc.core_properties.author = ""
+        doc.add_paragraph("Two words")
+        header = doc.sections[0].header.paragraphs[0]
+        header.add_run("writer@")
+        header.add_run("example.org").italic = True
+        doc.sections[0].footer.add_paragraph("Student ID: 1234567")
+        doc.save(self.path)
+        original = self.path.read_bytes()
+        cmd = [sys.executable, "-S", str(SCRIPTS / "sjekk_innlevering.py"), str(self.path), "--complete"]
+        plain = json.loads(subprocess.check_output(cmd))
+        self.assertEqual(plain["review"], [])
+        self.assertEqual(plain["words"]["count"], 2)
+        self.assertFalse(read_manuscript(self.path).identity_markers)
+        result = subprocess.run([*cmd, "--anonymous"], capture_output=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(report["words"], plain["words"])
+        self.assertIn("word_headers_footers_notes", report["anonymity"]["checked"])
+        self.assertEqual(report["review"], [
+            {"code": "possible_email", "locations": ["header1-P1"]},
+            {"code": "possible_student_id", "locations": ["footer1-P2"]},
+        ])
+        for value in (b"writer", b"example.org", b"1234567"):
+            self.assertNotIn(value, result.stdout)
+        self.assertEqual(self.path.read_bytes(), original)
+
+    def test_note_locations_are_independent_of_body_paragraphs_and_comments_stay_private(self):
+        paragraph = "<w:p><w:r><w:t>0000-0001-0002-000X</w:t></w:r></w:p>"
+        note = f'<w:footnotes xmlns:w="{word.W[1:-1]}"><w:footnote>{paragraph}</w:footnote></w:footnotes>'
+        self.write("<w:p><w:r><w:t>One</w:t></w:r></w:p>",
+                   **{"word/footnotes.xml": note, "word/endnotes.xml": note.replace("footnote", "endnote"),
+                      "word/comments.xml": "<private>unparsed", "word/header-private.xml": "<ignored>"})
+        doc = read_manuscript(self.path, anonymous=True)
+        self.assertEqual(doc.blocks, (Block("P1", "One"),))
+        self.assertEqual(doc.notes, ("word_comments",))
+        self.assertEqual(doc.identity_markers, (("orcid", "endnotes-P1"), ("orcid", "footnotes-P1")))
+        self.assertNotIn("0000-0001", repr(doc))
+        with patch.object(word, "MAX_XML", len(note.encode()) + 5), self.assertRaisesRegex(ValueError, "notes exceed"):
+            read_manuscript(self.path, anonymous=True)
+
+    def test_unreadable_header_prevents_anonymous_clearance_only_when_requested(self):
+        self.write("<w:p><w:r><w:t>Body</w:t></w:r></w:p>", **{"word/header1.xml": "<unclosed>"})
+        self.assertEqual(read_manuscript(self.path).blocks, (Block("P1", "Body"),))
+        with self.assertRaisesRegex(ValueError, "Could not read DOCX"):
+            read_manuscript(self.path, anonymous=True)

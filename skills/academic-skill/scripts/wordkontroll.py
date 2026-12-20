@@ -5,9 +5,11 @@ from xml.etree import ElementTree as ET
 from zipfile import BadZipFile, ZipFile
 
 from innleveringsfil import Block, Manuscript
+from manuskontroll import IDENTIFIERS
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 MAX_XML = 16 * 1024 * 1024
+SUPPLEMENT = re.compile(r"word/(header[0-9]*|footer[0-9]*|footnotes|endnotes)\.xml")
 
 
 def part(package, name):
@@ -107,6 +109,26 @@ def property_flags(package):
     return tuple(code for name, code in fields.items() if name in found)
 
 
+def supplementary_markers(package):
+    """Keep only marker types and paragraph locations outside the document body."""
+    hits = []
+    remaining = MAX_XML
+    for info in sorted(package.infolist(), key=lambda item: item.filename):
+        match = SUPPLEMENT.fullmatch(info.filename)
+        if not match:
+            continue
+        remaining -= info.file_size
+        if remaining < 0:
+            raise ValueError("Word headers, footers and notes exceed 16 MiB. Inspect them separately.")
+        root = part(package, info.filename)
+        for n, (paragraph, _) in enumerate(paragraphs(root), 1):
+            value = paragraph_text(paragraph)
+            for kind, pattern in IDENTIFIERS.items():
+                if pattern.search(value):
+                    hits.append((kind, f"{match[1]}-P{n}"))
+    return tuple(hits)
+
+
 def read_word(path, *, anonymous=False):
     try:
         with ZipFile(path) as package:
@@ -119,6 +141,7 @@ def read_word(path, *, anonymous=False):
             levels = heading_styles(package)
             notes = editorial_signals(body, names)
             identity = property_flags(package) if anonymous else ()
+            markers = supplementary_markers(package) if anonymous else ()
             blocks = []
             for i, (p, table) in enumerate(paragraphs(body), 1):
                 value = paragraph_text(p).strip()
@@ -129,4 +152,4 @@ def read_word(path, *, anonymous=False):
     if not blocks:
         raise ValueError("No readable paragraphs in DOCX body")
     gaps = tuple(block.location for block in blocks if "\ufffd" in block.text)
-    return Manuscript("docx", tuple(blocks), gaps, notes, identity)
+    return Manuscript("docx", tuple(blocks), gaps, notes, identity, identity_markers=markers)

@@ -64,7 +64,7 @@ def check_identity(manuscript, filename, result):
     """Surface locations only. An empty result is never a certificate of anonymity."""
     checks = ["visible_text", "filename_patterns"]
     if manuscript.format == "docx":
-        checks.append("word_properties")
+        checks.extend(("word_properties", "word_headers_footers_notes"))
     if manuscript.format == "pdf":
         checks.append("pdf_author")
     if manuscript.format == "md":
@@ -73,6 +73,7 @@ def check_identity(manuscript, filename, result):
             result["review"].append({"code": "markdown_identity", "locations": list(manuscript.metadata_locations)})
     for code, pattern in IDENTIFIERS.items():
         locations = [b.location for b in manuscript.blocks if pattern.search(b.text)]
+        locations.extend(where for kind, where in manuscript.identity_markers if kind == code)
         if pattern.search(filename):
             locations.append("filename")
         if locations:
