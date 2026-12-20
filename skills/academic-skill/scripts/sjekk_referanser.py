@@ -130,13 +130,17 @@ def audit(references, document=None, *, only=()):
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    import referansestil
+
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("references", type=Path, help="CSL JSON array, for example from Zotero or Pandoc")
     parser.add_argument("--document", type=Path, help="Compare IDs with a Pandoc JSON document before citeproc")
+    parser.add_argument("--style", choices=tuple(referansestil.STYLES), help="Check CSL fields before formatting")
     args = parser.parse_args()
     try:
         doc = record(read_json(args.document), "Pandoc document") if args.document else None
-        result = audit(read_json(args.references), doc)
+        items = read_json(args.references)
+        result = referansestil.inspect(items, args.style, doc) if args.style else audit(items, doc)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))

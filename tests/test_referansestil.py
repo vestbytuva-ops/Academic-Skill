@@ -39,3 +39,36 @@ class StyleCatalog(unittest.TestCase):
                 path.write_bytes(data)
                 with self.assertRaises(ValueError):
                     styles.profile("ieee")
+
+
+def example(key="book"):
+    return {
+        "id": key, "type": "book", "title": "An example", "issued": {"date-parts": [[2022]]},
+        "author": [{"family": "Example", "given": "Anne"}],
+        "publisher": "Example Press", "publisher-place": "Oslo",
+    }
+
+
+class FieldChecks(unittest.TestCase):
+    def test_style_review_is_opt_in_and_avoids_reprinting_personal_data(self):
+        items = [{"id": "A", "note": "Private note"}]
+        self.assertEqual(styles.references.audit(items)["review"], [])
+        out = styles.inspect(items, "apa7")
+        self.assertEqual(out["style"]["key"], "apa7")
+        self.assertEqual(out["style_checks"][0]["issues"], [
+            "check_type", "check_title", "check_authorship", "check_publication_date",
+        ])
+        self.assertNotIn("Private note", str(out))
+
+    def test_organizations_edited_books_and_incomplete_names(self):
+        for entry in (example(), dict(example(), author=[], editor=[{"family": "Writer"}]),
+                      dict(example(), author=[{"literal": "Reading Council"}])):
+            self.assertEqual(styles.inspect([entry], "harvard")["review"], [])
+        wrong = dict(example(), author=[{"family": "Example"}, {"given": "Anne"}],
+                     editor=[{"literal": "Group", "family": "Name"}], issued={"raw": "forthcoming"})
+        out = styles.inspect([wrong], "apa7")
+        self.assertEqual(out["style_checks"][0]["issues"],
+                         ["check_author_2", "check_editor_1", "check_publication_date"])
+        self.assertNotIn("Group", str(out))
+        with self.assertRaises(ValueError):
+            styles.inspect([dict(example(), author="Private")], "apa7")
