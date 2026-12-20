@@ -38,11 +38,11 @@ def reference_id(value, context):
     return value
 
 
-def cite_keys(node):
+def cite_groups(node):
     """Walk Pandoc inlines and blocks. Plain text, code and email addresses are not citations."""
     if isinstance(node, list):
         for child in node:
-            yield from cite_keys(child)
+            yield from cite_groups(child)
     elif isinstance(node, dict):
         if node.get("t") == "Cite":
             content = node.get("c")
@@ -50,10 +50,28 @@ def cite_keys(node):
                     not isinstance(content[0], list) or not content[0]):
                 raise ValueError("Malformed Pandoc Cite")
             for citation in content[0]:
-                yield reference_id(record(citation, "Cite").get("citationId"), "Citation")
+                reference_id(record(citation, "Cite").get("citationId"), "Citation")
+            yield content[0]
         else:
             for child in node.values():
-                yield from cite_keys(child)
+                yield from cite_groups(child)
+
+
+def cite_keys(node):
+    for group in cite_groups(node):
+        for citation in group:
+            yield str(citation["citationId"])
+
+
+def placed_groups(document):
+    """Use the same traversal for coverage, numbering and style previews."""
+    for name, item in document["meta"].items():
+        if name != "nocite":
+            for group in cite_groups(item):
+                yield f"meta.{name}", group
+    for index, block in enumerate(document["blocks"], 1):
+        for group in cite_groups(record(block, f"Block {index}")):
+            yield f"block {index}", group
 
 
 def compare_document(document, ids):
@@ -65,13 +83,9 @@ def compare_document(document, ids):
         raise ValueError("Export embedded references to the CSL JSON list before checking a document without them")
 
     used = defaultdict(list)
-    for name, item in meta.items():
-        if name != "nocite":
-            for key in cite_keys(item):
-                used[key].append(f"meta.{name}")
-    for index, block in enumerate(doc["blocks"], 1):
-        for key in cite_keys(record(block, f"Block {index}")):
-            used[key].append(f"block {index}")
+    for location, group in placed_groups(doc):
+        for citation in group:
+            used[str(citation["citationId"])].append(location)
 
     nocite = set(cite_keys(meta.get("nocite")))
     missing = {key: positions for key, positions in used.items() if key not in ids}

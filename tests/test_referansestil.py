@@ -94,3 +94,39 @@ class FieldChecks(unittest.TestCase):
         self.assertFalse(styles.publication_fields(page, "apa7"))
         self.assertEqual(styles.publication_fields({"type": "map"}, "ieee"), ["manual_source_type"])
         self.assertIn("check_publisher_place", styles.publication_fields({"type": "book"}, "ieee"))
+
+
+def group(*ids):
+    return {"t": "Cite", "c": [[{"citationId": key} for key in ids], []]}
+
+
+def document(*groups):
+    return {"pandoc-api-version": [1, 23], "meta": {}, "blocks": [{"t": "Para", "c": list(groups)}]}
+
+
+class CitationOrder(unittest.TestCase):
+    def test_nested_groups_reuse_numbers_and_nocite_does_not_consume_them(self):
+        items = [example(i) for i in ("A", "B", "C", "D")]
+        doc = document(group("B", "A"), {"t": "Note", "c": [group("A", "C", "B")]})
+        doc["meta"] = {"nocite": group("D"), "abstract": group("C")}
+        for style in ("ieee", "vancouver"):
+            result = styles.inspect(items, style, doc)
+            self.assertEqual(result["review"], [])
+            self.assertEqual(result["sequence"], {
+                "basis": "document", "first_use": ["C", "B", "A"],
+                "groups": [
+                    {"location": "meta.abstract", "ids": ["C"], "numbers": [1]},
+                    {"location": "block 1", "ids": ["B", "A"], "numbers": [2, 3]},
+                    {"location": "block 1", "ids": ["A", "C", "B"], "numbers": [3, 1, 2]},
+                ],
+            })
+
+    def test_author_date_and_no_document_never_imply_an_observed_numeric_order(self):
+        items = [example(3), example("A")]
+        result = styles.inspect(items, "apa7")
+        self.assertEqual(result["sequence"]["basis"], "example_list_order")
+        self.assertEqual(result["sequence"]["first_use"], ["3", "A"])
+        self.assertNotIn("numbers", result["sequence"]["groups"][0])
+        result = styles.inspect(items, "vancouver", document(group("A", "miss")))
+        self.assertEqual(result["missing"], {"miss": ["block 1"]})
+        self.assertEqual(result["unused"], ["3"])

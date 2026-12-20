@@ -116,10 +116,35 @@ def publication_fields(item, key):
     return issues
 
 
+def sequence(items, document):
+    """Without a document use a labelled illustration, never infer first citation order."""
+    if document is not None:
+        yield from references.placed_groups(document)
+    else:
+        for n, item in enumerate(items, 1):
+            yield f"entry {n}", [{"citationId": str(item["id"])}]
+
+
+def citation_map(items, document, style):
+    order = {}
+    groups = []
+    for location, group in sequence(items, document):
+        ids = [str(cite["citationId"]) for cite in group]
+        row = {"location": location, "ids": ids}
+        for key in ids:
+            order.setdefault(key, len(order) + 1)
+        if style.family == "numeric":
+            row["numbers"] = [order[key] for key in ids]
+        groups.append(row)
+    return {"basis": "document" if document is not None else "example_list_order",
+            "first_use": list(order), "groups": groups}
+
+
 def inspect(items, key, document=None):
     """Extend the ordinary reference audit only when a style is requested."""
     report = references.audit(items, document)
     report["style"] = profile(key)
+    report["sequence"] = citation_map(items, document, STYLES[key])
     checks = []
     for n, item in enumerate(items, 1):
         issues = check_common(item) + publication_fields(item, key)
