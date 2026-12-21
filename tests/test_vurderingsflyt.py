@@ -78,3 +78,47 @@ class ReviewWorkflow(unittest.TestCase):
         self.invoke("--template", self.left, code=2)
         self.invoke("--reviews", self.left, self.left, code=2)
         self.assertEqual(self.log.read_bytes(), before)
+
+    def test_from_two_reviews_to_a_new_log_without_changing_the_inputs(self):
+        self.invoke("--template", self.left)
+        self.invoke("--template", self.right)
+        pair = ["--reviews", self.left, self.right]
+        sheet = self.root / "draft.csv"
+        draft = self.invoke(*pair, "--decision-sheet", sheet, code=1)
+        self.assertFalse(draft["decision_sheet_written"])
+        self.assertFalse(sheet.exists())
+        rows = read_csv(self.left)
+        rows[0].update(decision="include")
+        rows[1].update(decision="exclude", reason="Age")
+        write_csv(self.left, rows)
+        rows[0].update(decision="uncertain", reason="Missing details")
+        write_csv(self.right, rows)
+        draft = self.invoke(*pair, "--decision-sheet", sheet, code=1)
+        self.assertTrue(draft["decision_sheet_written"])
+        self.assertEqual(draft["initial_agreement"]["n"], 1)
+        output = self.root / "result.json"
+        apply = [*pair, "--decisions", sheet, "--output", output]
+        self.invoke(*apply, code=2)
+        self.assertFalse(output.exists())
+        rows = read_csv(sheet)
+        rows[0].update(decision="include", rationale="Read full text")
+        write_csv(sheet, rows)
+        before = {p: p.read_bytes() for p in (self.left, self.right, self.log, sheet)}
+        report = self.invoke(*apply)
+        self.assertEqual(report["initial_agreement"], draft["initial_agreement"])
+        self.assertEqual(report["initial_review"], draft["review"])
+        self.assertEqual(report["remaining_checks"], 1)
+        self.assertTrue(report["log_written"])
+        self.assertEqual(report["flow"]["pending_retrieval"], 1)
+        self.assertNotIn("Read full text", str(report))
+        self.assertEqual(json.loads(output.read_bytes())["records"][1]["status"], "pending_retrieval")
+        self.invoke(*apply, code=2)
+        for path, original in before.items():
+            self.assertEqual(path.read_bytes(), original)
+
+    def test_no_partial_or_ambiguous_apply_commands(self):
+        for args in (("--template", "a.csv", "--decision-sheet", "both.csv"),
+                     ("--reviews", self.left, self.right, "--decisions", "both.csv"),
+                     ("--reviews", self.left, self.right, "--output", "result.json")):
+            self.invoke(*args, code=2)
+        self.assertEqual(list(self.root.iterdir()), [self.log])
