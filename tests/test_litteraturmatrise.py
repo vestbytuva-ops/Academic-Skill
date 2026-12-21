@@ -77,3 +77,41 @@ class Matrix(unittest.TestCase):
         self.log["criteria"] += " Changed"
         with self.assertRaisesRegex(ValueError, "source changed"):
             self.loaded([row])
+
+    def completed(self):
+        rows = self.sample()[0]
+        for i, row in enumerate(rows):
+            row.update(sample="One private course", method="Survey", outcome="Use", timepoint=f"T{i}",
+                       group="Course", status="count", numerator="0", denominator="14",
+                       location="Table 1", limitation="Self-report")
+        return rows
+
+    def analyzed(self, rows, **kwargs):
+        self.path.write_bytes(csv_bytes(matrix.COLUMNS, rows))
+        return matrix.analyze(self.log, self.path, **kwargs)[1]
+
+    def test_dropped_study_report_links_cannot_hide_behind_other_measurements(self):
+        self.log["records"][0]["study_ids"].append("kurs2")
+        rows = self.completed()
+        result = self.analyzed([*rows[:2], dict(rows[0], timepoint="T3")])
+        self.assertEqual((result["studies"], result["reports"], result["rows"]), (2, 2, 3))
+        self.assertEqual((result["represented_links"], result["expected_links"]), (2, 3))
+        self.assertEqual(result["review"], [{"code": "missing_link", "study_id": "kurs2", "report_id": "A1"}])
+        self.assertNotIn("private", str(result))
+        self.assertEqual(len(self.analyzed([])["review"]), 3)
+        self.assertEqual(self.analyzed(rows)["review"], [])
+
+    def test_report_distinguishes_blank_unclear_and_unreported_evidence(self):
+        self.log["searches"][0]["hits"] += 1
+        a, b = self.completed()
+        a.update(status="not_reported", numerator="", denominator="")
+        b.update(status="unclear", numerator="", denominator="", timepoint="")
+        report = self.analyzed([a, b, self.sample()[0][0]])
+        self.assertEqual(report["unclassified"], 1)
+        self.assertEqual(report["statuses"]["not_reported"], 1)
+        self.assertEqual(report["statuses"]["count"], 0)
+        self.assertEqual([i["code"] for i in report["review"]],
+                         ["selection_pending", "missing_context", "unclear_result", "missing_context"])
+        self.assertEqual(report["review"][1]["fields"], ["timepoint"])
+        self.assertEqual(report["review"][2]["row"], 3)
+        self.assertNotIn("Use", str(report))

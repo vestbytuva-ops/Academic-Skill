@@ -1,6 +1,7 @@
 """Link extraction rows to included studies and reports without pooling outcomes."""
 
 import re
+from collections import Counter
 from dataclasses import dataclass
 
 from forskningsdata import KEY
@@ -12,6 +13,7 @@ FIELDS = ("sample", "method", "outcome", "timepoint", "group", "status", "numera
           "denominator", "finding", "location", "claim_id", "limitation")
 COLUMNS = (*IDENTITY, *FIELDS)
 STATUSES = ("count", "text", "not_reported", "not_measured", "unclear")
+CONTEXT = ("sample", "method", "outcome", "timepoint", "group", "status", "location", "limitation")
 
 
 def index(log):
@@ -80,3 +82,32 @@ def parse_observation(number, row, links):
 
 def observations(path, links):
     return [parse_observation(number, row, links) for number, row in read_rows(path, COLUMNS)]
+
+
+def analyze(log, path):
+    """Return private observations separately from a report limited to IDs, counts and checks."""
+    selection, links = index(log)
+    if not links:
+        raise ValueError("No included reports with study IDs to extract")
+    rows = observations(path, links)
+    seen = {row.link for row in rows}
+    statuses = Counter(row.fields["status"] for row in rows)
+    review = []
+    if selection["review"]:
+        review.append({"code": "selection_pending", "checks": len(selection["review"])})
+    for study, report in links:
+        if (study, report) not in seen:
+            review.append({"code": "missing_link", "study_id": study, "report_id": report})
+    for row in rows:
+        missing = [key for key in CONTEXT if not row.fields[key]]
+        if missing:
+            review.append({"code": "missing_context", "row": row.number, "fields": missing})
+        if row.fields["status"] == "unclear":
+            review.append({"code": "unclear_result", "row": row.number})
+    summary = {
+        "scope": "matrix", "rows": len(rows), "studies": selection["flow"]["included_studies"],
+        "reports": selection["flow"]["included_reports"], "expected_links": len(links),
+        "represented_links": len(seen), "statuses": {key: statuses[key] for key in STATUSES},
+        "unclassified": statuses[""], "review": review,
+    }
+    return rows, summary
