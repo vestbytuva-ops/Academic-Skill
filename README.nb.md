@@ -95,6 +95,14 @@ I [rapport A1](skills/academic-skill/assets/ordliste-A1.txt) oppga 9 av 14 at de
 
 I [DOI-eksemplet](skills/academic-skill/references/doi-kontroll.md) har B feil tittel i litteraturlista. C er meldingen om B. Du kan prøve begge kontrollene med [kommandoene i klientveiledningen](docs/Compatibility.md#try-the-research-commands-locally). Oppslag hos Crossref og OpenAlex er valgfrie og må bestilles særskilt.
 
+## Følg søketreffene fram til studiene
+
+> Sju treff ga to inkluderte rapporter. Hvor mange studier fant vi, og hva skjedde med de andre treffene?
+
+I [den fiktive utvalgsloggen](skills/academic-skill/assets/litteraturutvalg.json) gjelder begge rapportene samme kurs. [Flytdiagrammet](skills/academic-skill/references/litteraturutvalg.md) skiller rapporten som ikke lot seg hente fra den som ble utelatt etter fulltekstlesing.
+
+[![Sju treff, én dublett, seks treff vurdert, fire rapporter søkt i fulltekst, tre lest, to inkluderte rapporter og én studie.](assets/readme/utvalg.svg)](assets/readme/utvalg.svg)
+
 ## Sjekk innleveringen og litteraturlista
 
 Eksemplene finnes i **utviklingsversjonen av 4.9.0**. Bruk denne revisjonen av kildekoden eller [bygg pakkene selv](#bygg-og-test).

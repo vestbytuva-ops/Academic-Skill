@@ -59,3 +59,19 @@ python -X utf8 scripts/sjekk_litteraturutvalg.py assets/litteraturutvalg.json
 Les `review` før du bruker tallene i `flow`. Kode 0 betyr at tellingen går opp, 1 viser åpne saker eller treff som mangler i eksporten og 2 betyr ugyldig logg. `not_retrieved` vises også når tellingen går opp. Skriptet forutsetter én rapport per treff som går videre til fulltekst. Hvis et treff viser til flere rapporter, må du avstemme dem separat. Skriptet leser bare loggen. Det kan ikke bekrefte identitet, kontrollere vurderingene eller fylle ut hele PRISMA-skjemaet.
 
 Med eller uten Python, avstem hver overgang. I eksemplet gjenstår seks av sju treff etter én dublett. To utgår på tittel. Fire rapporter søkes opp i fulltekst. Én er utilgjengelig. Tre fulltekster vurderes og én utelates. De to inkluderte rapportene gjelder samme studie. Bruk `reports_by_study` som utgangspunkt for sammenligningen.
+
+## Vis hva som gjenstår
+
+Hvis `reused_original_ids` vises ved import, har flere rader i samme eksport samme opprinnelige nøkkel. Finn dem med rad-ID-ene før du kobler dem til et manus. Med `--match-titles` får du også `matching_titles` for like titler etter utjevning av mellomrom, tegnkoding og store og små bokstaver. `different_dois` betyr at gruppen inneholder ulike gjenkjennelige DOI-er. Det kan for eksempel være ulike utgaver. Behold radene fram til vurderingen.
+
+Bruk `--details` for antall per søk. En dublett hører til søket som ga den aktuelle posten. Én studie kan likevel finnes i flere søk. Tell ulike studier på tvers av hele utvalget. For en kort oversikt uten titler eller utelatelsesgrunner kan du bruke `--text` med `nb`, `nn` eller `en`.
+
+~~~sh
+python -X utf8 scripts/sjekk_litteraturutvalg.py assets/litteraturutvalg.json --details
+python -X utf8 scripts/sjekk_litteraturutvalg.py assets/litteraturutvalg.json --text nn
+python -X utf8 scripts/lag_utvalgsfigur.py assets/litteraturutvalg.json utvalg.svg --language nb
+~~~
+
+[Figurverktøyet](../scripts/lag_utvalgsfigur.py) lager et redigerbart SVG-diagram med tekstalternativ. Velg et nytt filnavn. Kode 1 betyr at diagrammet er foreløpig. Kontroller ueksporterte treff og gjenstående vurderinger i hvert trinn. Et avsluttet henteforsøk uten fulltekst vises som «Ikke hentet», adskilt fra en utelatelse etter fulltekstlesing. Kode 2 betyr at figuren ikke ble laget.
+
+Velg riktig [PRISMA 2020-mal](https://www.prisma-statement.org/prisma-2020-flow-diagram) hvis du trenger formell rapportering. Denne enkle figuren gjelder ett samlet utvalg. Oppgi søkekilder, oppdateringer og hovedgrunner for utelatelse separat. Sjekk `full_text_reasons` mot loggen før du deler en oppsummering. Grunnene kan inneholde private notater.

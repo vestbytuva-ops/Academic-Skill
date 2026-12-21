@@ -95,6 +95,14 @@ In [report A1](skills/academic-skill/assets/ordliste-A1.txt), 9 of 14 students s
 
 In the [DOI example](skills/academic-skill/references/doi-kontroll.md), B has a title mismatch and C is the notice about B. Try both checks with the [local commands](docs/Compatibility.md#try-the-research-commands-locally). Live Crossref and OpenAlex lookups require an explicit request.
 
+## Follow the search results to the studies
+
+> Seven records produced two included reports. How many studies did we find, and what happened to the other records?
+
+The [fictional selection log](skills/academic-skill/assets/litteraturutvalg.json) follows two reports on the same course. The [selection diagram](skills/academic-skill/references/litteraturutvalg.md) distinguishes a report that could not be retrieved from one excluded after reading the full text.
+
+[![Seven records, one duplicate, six screened, four reports sought, three assessed, two included reports and one study.](assets/readme/selection.svg)](assets/readme/selection.svg)
+
 ## Review a submission and its references
 
 These examples are part of the **4.9.0 development version**. Use a checkout of this revision or [build the uploads](#build-and-validate).

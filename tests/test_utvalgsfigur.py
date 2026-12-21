@@ -80,3 +80,8 @@ class SelectionDiagram(unittest.TestCase):
             cmd = [sys.executable, "-S", str(SKILL / "scripts/lag_utvalgsfigur.py"), str(log), str(out)]
             self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 2)
             self.assertFalse(out.exists())
+
+    def test_readme_previews_reproduce_from_the_installed_example(self):
+        for name, language in (("utvalg", "nb"), ("selection", "en")):
+            expected = SKILL.parents[1] / "assets/readme" / (name + ".svg")
+            self.assertEqual(chart.diagram(selection.audit(self.log), language), expected.read_bytes())
