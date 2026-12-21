@@ -50,3 +50,31 @@ class ReviewPairs(unittest.TestCase):
                 reviews.read_pair({}, [path, path])
         with self.assertRaises(ValueError):
             reviews.compare({"A": None}, {"B": NO}, {})
+
+class InitialAgreement(unittest.TestCase):
+    def test_known_two_by_two_table_reports_denominators_before_adjudication(self):
+        pairs = [(YES, YES)] * 4 + [(YES, NO)] + [(NO, YES)] * 2 + [(NO, NO)] * 3
+        result = compare(pairs + [(MAYBE, MAYBE), (None, YES), (NO, MAYBE)])
+        metric = result["initial_agreement"]
+        self.assertEqual((result["assigned"], metric["n"], metric["same"]), (13, 10, 7))
+        self.assertEqual(metric["table"]["include"], {"include": 4, "exclude": 1})
+        self.assertEqual(metric["table"]["exclude"], {"include": 2, "exclude": 3})
+        self.assertAlmostEqual(metric["observed"], 0.7)
+        self.assertAlmostEqual(metric["expected"], 0.5)
+        self.assertAlmostEqual(metric["kappa"], 0.4)
+
+    def test_missing_pairs_and_constant_categories_do_not_imply_perfect_kappa(self):
+        none = reviews.agreement([(None, NO), (MAYBE, YES)])
+        self.assertEqual(none["unavailable"], "no_paired_binary_decisions")
+        self.assertIsNone(none["observed"])
+        self.assertIsNone(none["kappa"])
+        same = reviews.agreement([(YES, YES)] * 5)
+        self.assertEqual(same["unavailable"], "no_variation")
+        self.assertIsNone(same["kappa"])
+        self.assertEqual(same["observed"], 1)
+
+    def test_binary_agreement_is_distinct_from_matching_reasons(self):
+        report = compare([(NO, Vote("exclude", "Different")), (YES, YES)])
+        self.assertEqual(report["pairs"]["agree"], 1)
+        self.assertEqual(report["initial_agreement"]["kappa"], 1)
+        self.assertEqual(reviews.agreement([(YES, NO), (NO, YES)])["kappa"], -1)

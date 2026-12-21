@@ -27,6 +27,25 @@ def pair_state(first, second):
     return ("different_details" if differences else "agree"), differences
 
 
+def agreement(pairs):
+    """Unweighted Cohen kappa on original paired binary decisions only."""
+    counts = Counter((a.decision, b.decision) for a, b in pairs
+                     if a and b and "uncertain" not in (a.decision, b.decision))
+    codes = ("include", "exclude")
+    table = {a: {b: counts[a, b] for b in codes} for a in codes}
+    n = counts.total()
+    same = sum(counts[x, x] for x in codes)
+    result = {"table": table, "n": n, "same": same, "observed": None, "expected": None, "kappa": None}
+    if not n:
+        return {**result, "unavailable": "no_paired_binary_decisions"}
+    expected_product = sum(sum(counts[x, b] for b in codes) * sum(counts[a, x] for a in codes) for x in codes)
+    result.update(observed=same / n, expected=expected_product / n**2)
+    if expected_product == n**2:
+        return {**result, "unavailable": "no_variation"}
+    result["kappa"] = (same * n - expected_product) / (n**2 - expected_product)
+    return result
+
+
 def compare(assigned, first, second):
     """Report categories and local IDs. The original sheets retain the free text."""
     if (first.keys() | second.keys()) - assigned.keys():
@@ -40,7 +59,9 @@ def compare(assigned, first, second):
         if state != "agree":
             review.append({"id": key, "status": state, "fields": fields,
                            "first": a.decision if a else None, "second": b.decision if b else None})
-    return {"assigned": len(assigned), "pairs": {state: counts[state] for state in STATES}, "review": review}
+    metric = agreement((first.get(key), second.get(key)) for key in assigned)
+    return {"assigned": len(assigned), "pairs": {state: counts[state] for state in STATES},
+            "initial_agreement": metric, "review": review}
 
 
 def read_pair(assigned, paths):
