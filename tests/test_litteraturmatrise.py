@@ -11,7 +11,7 @@ SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
     import litteraturmatrise as matrix
     from forskningsdata import read_json
-    from utvalgstabell import read_rows
+    from utvalgstabell import csv_bytes, read_rows
 
 
 class Matrix(unittest.TestCase):
@@ -44,3 +44,36 @@ class Matrix(unittest.TestCase):
         self.log["records"].clear()
         with self.assertRaisesRegex(ValueError, "No included"):
             matrix.template(self.log)
+
+    def loaded(self, rows):
+        self.path.write_bytes(csv_bytes(matrix.COLUMNS, rows))
+        return matrix.observations(self.path, matrix.index(self.log)[1])
+
+    def test_measured_zero_remains_distinct_from_unavailable_or_qualitative_results(self):
+        row = self.sample()[0][0]
+        rows = [dict(row, status="count", numerator="0", denominator="14"),
+                dict(row, status="text", finding="Mixed experiences"),
+                *(dict(row, status=status) for status in ("not_measured", "not_reported", "unclear", ""))]
+        parsed = self.loaded(rows)
+        self.assertEqual(parsed[0].count, (0, 14))
+        self.assertTrue(all(r.count is None for r in parsed[1:]))
+        self.assertEqual([r.fields["status"] for r in parsed], [r["status"] for r in rows])
+
+    def test_impossible_counts_and_incompatible_fields_are_never_repaired_silently(self):
+        row = self.sample()[0][0]
+        counts = [dict(status="count", numerator=a, denominator=b) for a, b in (
+            ("1", ""), ("0", "0"), ("2", "1"), ("1.5", "2"), ("-1", "2"), ("2", "1,000"))]
+        for edits in [*counts, dict(status="unknown"), dict(status="not_reported", numerator="0"),
+                      dict(status="not_measured", finding="None"), dict(status="text"), dict(claim_id="A B")]:
+            with self.subTest(edits=edits), self.assertRaisesRegex(ValueError, "Row 2"):
+                self.loaded([{**row, **edits}])
+
+    def test_rekeyed_excluded_and_stale_rows_are_refused(self):
+        row = self.sample()[0][0]
+        for edits in ({"title": "Private"}, {"report_id": "B2"}, {"study_id": "S2"}, {"version": "old"}):
+            with self.assertRaises(ValueError) as error:
+                self.loaded([{**row, **edits}])
+            self.assertNotIn("Private", str(error.exception))
+        self.log["criteria"] += " Changed"
+        with self.assertRaisesRegex(ValueError, "source changed"):
+            self.loaded([row])
