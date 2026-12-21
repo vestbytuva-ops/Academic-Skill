@@ -445,6 +445,16 @@
         "references/referansestiler.md",
         "references/referanseliste.md"
       ]
+    },
+    {
+      "language": "nb",
+      "skill": "academic-skill",
+      "prompt": "Vi har to uavhengige vurderinger av samme utvalg. Hvilke artikler trenger en felles beslutning?",
+      "check": "Skill uenighet i selve valget fra ulike grunner, ubesvarte rader og tvil. Behold de opprinnelige valgene.",
+      "references": [
+        "references/samlesing.md",
+        "references/litteraturutvalg.md"
+      ]
     }
   ],
   "selection": [
@@ -683,6 +693,13 @@
       "expect": "academic-skill",
       "references": [
         "references/innleveringskontroll.md"
+      ]
+    },
+    {
+      "prompt": "Can you reconcile these full-text decisions and compute unweighted Cohen’s kappa on the original paired votes?",
+      "expect": "academic-skill",
+      "references": [
+        "references/samlesing.md"
       ]
     }
   ],

@@ -13,6 +13,8 @@ Start med det brukeren trenger. Ved et søkeforslag leverer du søkestrenger og 
 
 ## Følg treffet til riktig studie
 
+Når to lesere vurderer samme materiale, bruk [separate skjemaer og felles avgjørelser](samlesing.md). Oppgi hvilke trinn som faktisk hadde to lesere.
+
 - Gi hver eksporterte post en stabil ID og behold kilde og originalpost. Kontroller mulige dubletter mot identifikator, tittel, forfattere, år og utgave. Koble en bekreftet dublett til den beholdte posten. Lik tittel alene er utilstrekkelig.
 - Vurder tittel og sammendrag mot kriteriene. Ved tvil går treffet videre til fulltekst eller står åpent. Skill en rapport du ennå leter etter fra en du har forsøkt å hente uten å lykkes.
 - For hver fulltekst som utelates, noter én primær grunn og hvor den framgår. Ved uenighet, vis vurderingene og hva som avgjør saken. Oppgi hvem som faktisk vurderte materialet. To gjennomlesinger med samme agent teller ikke som uavhengig dobbeltvurdering.

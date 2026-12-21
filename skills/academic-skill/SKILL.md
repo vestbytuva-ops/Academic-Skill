@@ -35,7 +35,8 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Referansestil og Word-liste | Formatere henvisninger etter APA 7, Harvard, IEEE eller Vancouver og lage en redigerbar litteraturliste | [Referansestiler](references/referansestiler.md) |
 | DOI og publiseringsstatus | Kontrollere referansedata mot Crossref eller OpenAlex eller undersøke rettelser og tilbaketrekking | [DOI-kontroll](references/doi-kontroll.md) |
 | Forskningsarbeid | Forskningsspørsmål, prosjektdesign, forskningslogg, manus eller fagfellekritikk | [Forskningsarbeid](references/forskningsarbeid.md) og [Kildekontroll](references/kildekontroll.md) |
-| Litteratursøk og utvalg | Søkestrategi, systematisk oversikt, screening, dubletter eller antall til et PRISMA-diagram | [Litteratursøk og utvalg](references/litteraturutvalg.md) |
+| Litteratursøk og utvalg | Søkestrategi, systematisk oversikt, screening, dubletter eller flytdiagram for utvalget | [Litteratursøk og utvalg](references/litteraturutvalg.md) |
+| To lesere | Sammenligne utvalgsbeslutninger, måle enighet med Cohens kappa eller avklare uenighet om fulltekster | [Sammenlign vurderinger](references/samlesing.md) |
 | Litteraturmatrise | Sammenligne flere studier, syntetisere motstridende funn eller avgrense kunnskapshull | [Litteraturmatrise](references/litteraturmatrise.md) |
 | Kvantitativ analyse | Undersøke rådata, manglende målinger, statistikk, forskjeller, usikkerhet eller valg av test | [Kvantitativ analyse](references/kvantitativ-analyse.md) |
 | Kvalitativ analyse | Intervjuguide, koding av utdrag, kodebok, temautvikling eller moteksempler i intervjumateriale | [Kvalitativ analyse](references/kvalitativ-analyse.md) |
