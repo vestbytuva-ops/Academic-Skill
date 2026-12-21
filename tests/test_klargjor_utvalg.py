@@ -46,6 +46,27 @@ class ReferenceImport(unittest.TestCase):
         _, summary = importer.prepare(self.plan, [("A", self.a), ("B", self.b)])
         self.assertEqual(summary["reused_original_ids"], [["B.1", "B.2"]])
 
+    def test_title_matches_survive_case_and_spacing_but_never_resolve_identity(self):
+        self.a[0]["title"] = "Måling i nord"
+        self.b[1]["title"] = "MA\u030aLING  i\tnord"
+        rows = [("A", self.a), ("B", self.b)]
+        original = deepcopy(rows)
+        log, summary = importer.prepare(self.plan, rows, match_titles=True)
+        self.assertEqual(summary["matching_titles"], [{"records": ["A.1", "B.2"], "different_dois": False}])
+        self.assertEqual(rows, original)
+        self.assertNotIn("nord", str(summary))
+        self.b[1]["DOI"] = "10.0000/other"
+        self.assertTrue(importer.prepare(self.plan, rows, match_titles=True)[1]["matching_titles"][0]["different_dois"])
+        log["records"][2].update(status="duplicate", reason="Checked", duplicate_of="A.1")
+        self.assertEqual(importer.title_candidates(log["records"]), [])
+
+    def test_same_doi_is_not_reported_twice_and_title_symbols_are_retained(self):
+        self.b[0]["title"] = self.a[0]["title"]
+        self.b[1]["title"] += "+"
+        _, summary = importer.prepare(self.plan, [("A", self.a), ("B", self.b)], match_titles=True)
+        self.assertEqual(summary["matching_titles"], [])
+        self.assertEqual(summary["possible_duplicates"], [["A.1", "B.1"]])
+
     def test_updates_keep_the_old_log_and_its_decisions(self):
         log, summary = importer.prepare(self.plan, [("A", self.a)])
         self.assertEqual(summary["export_gaps"], {"B": 2})
