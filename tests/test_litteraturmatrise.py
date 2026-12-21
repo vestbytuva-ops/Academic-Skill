@@ -10,6 +10,7 @@ from unittest.mock import patch
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
     import litteraturmatrise as matrix
+    import matrisetekst
     from forskningsdata import read_json
     from utvalgstabell import csv_bytes, read_rows
 
@@ -209,3 +210,28 @@ class Matrix(unittest.TestCase):
         self.assertEqual(result["linked_rows"], [2, 3])
         self.assertIn({"code": "check_source_file", "row": 4}, result["review"])
         self.assertNotIn("Fire av", str(result))
+
+    def test_markdown_keeps_each_measurement_and_never_uses_ledger_text_as_a_result(self):
+        raw, ledger = self.example()
+        self.loaded(raw)
+        rows, summary = matrix.analyze(self.log, self.path, ledger=ledger)
+        for lang, heading, scope in (("nb", "Studie", "Sitater"), ("nn", "Studie", "Sitat"),
+                                     ("en", "Study", "Recorded quotations")):
+            body = matrisetekst.markdown(rows, summary, lang)
+            self.assertEqual(body.count(f"## {heading} kurs1"), 1)
+            for token in (scope, "9/14", "8/14", "5/8", "B3 · Metode s. 4", "bruk2", "2, 4"):
+                self.assertIn(token, body)
+            self.assertNotIn("studentene svarte", body)
+            self.assertNotIn("14/22", body)
+
+    def test_markdown_marks_pending_rows_and_contains_multiline_markup_in_one_cell(self):
+        a, b = self.completed()
+        a.update(status="text", numerator="", denominator="", finding="a|b\n![x](local) <img> *x* \x60data\x60")
+        b.update(status="unclear", numerator="", denominator="")
+        self.loaded([a, b])
+        rows, summary = matrix.analyze(self.log, self.path)
+        body = matrisetekst.markdown(rows, summary, "en")
+        self.assertIn("Open checks · 1", body)
+        self.assertIn("Unclear", body)
+        self.assertIn(r"a\|b \!\[x\]\(local\) &lt;img&gt; \*x\*", body)
+        self.assertEqual(len([line for line in body.splitlines() if line.startswith("|")]), 4)
