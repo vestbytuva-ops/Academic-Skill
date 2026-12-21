@@ -37,7 +37,7 @@ Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbe
 | Forskningsarbeid | Forskningsspørsmål, prosjektdesign, forskningslogg, manus eller fagfellekritikk | [Forskningsarbeid](references/forskningsarbeid.md) og [Kildekontroll](references/kildekontroll.md) |
 | Litteratursøk og utvalg | Søkestrategi, systematisk oversikt, screening, dubletter eller flytdiagram for utvalget | [Litteratursøk og utvalg](references/litteraturutvalg.md) |
 | To lesere | Sammenligne utvalgsbeslutninger, måle enighet med Cohens kappa eller avklare uenighet om fulltekster | [Sammenlign vurderinger](references/samlesing.md) |
-| Litteraturmatrise | Sammenligne flere studier, syntetisere motstridende funn eller avgrense kunnskapshull | [Litteraturmatrise](references/litteraturmatrise.md) |
+| Litteraturmatrise | Trekke ut funn i CSV, kontrollere nevnere og tekststeder, sammenligne studier eller avgrense kunnskapshull | [Litteraturmatrise og faglig syntese](references/litteraturmatrise.md) |
 | Kvantitativ analyse | Undersøke rådata, manglende målinger, statistikk, forskjeller, usikkerhet eller valg av test | [Kvantitativ analyse](references/kvantitativ-analyse.md) |
 | Kvalitativ analyse | Intervjuguide, koding av utdrag, kodebok, temautvikling eller moteksempler i intervjumateriale | [Kvalitativ analyse](references/kvalitativ-analyse.md) |
 | Tilsvar til fagfeller | Svarbrev, motstridende fagfelleråd eller oppfølging av mottatte kommentarer i en revisjonslogg | [Tilsvar til fagfeller](references/fagfellesvar.md) |

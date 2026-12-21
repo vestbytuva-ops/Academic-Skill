@@ -4,6 +4,8 @@ Bruk [datarapportverktøyet](datarapporter.md) når brukeren vil lage nye Word- 
 
 Bruk filen eller utdraget bestillingen gjelder. Gjør rede for hvilket avsnitt, ark eller lysbilde du faktisk har kunnet se når tilgangen er avgrenset.
 
+Ved import av [vurderingsskjemaer](samlesing.md) eller en [litteraturmatrise](litteraturmatrise.md), bruk tekstformat for ID-er og versjoner. Kontroller særlig innledende nuller og tegn som kan starte formler. Eksporter en egen UTF-8-kopi av det aktuelle arket som CSV. Behold arbeidsboken med formler separat.
+
 Når brukeren ber om en egen redigerbar litteraturliste, se [referansestiler](referansestiler.md). Ved gjennomgang før anonym levering, se [innleveringskontroll](innleveringskontroll.md). Bevar kildefelt og sporede endringer ved en ren kontroll.
 
 | Materiale | Sjekk før tolkning eller redigering |

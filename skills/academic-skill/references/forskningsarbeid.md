@@ -10,6 +10,8 @@ Bruk [litteratursøk og utvalg](litteraturutvalg.md) for søkestrenger, utvalgsk
 
 ## Spor belegg fra påstand til tekststed
 
+Når flere rapporter bidrar til samme syntese, registrer hvert funn i [litteraturmatrisen](litteraturmatrise.md). Bruk samme rapport-ID, påstands-ID og tekststed i matrisen og forskningsloggen. Vurder om to rapporter gjelder samme utvalg før du teller studier eller sammenfatter tall.
+
 Registrer versjonen du leste, forfatter og år når de er kjent, og DOI, nettadresse eller lokalt filnavn. Hvis et forhåndsmanus og en artikkel beskriver samme studie, noter forholdet i søkeloggen. Hold metadata, sammendrag, utdrag og fulltekst fra hverandre. Et nummerert funn eller et sitat får side, seksjon, tabell, figur eller radnummer fra det leste materialet.
 
 Bruk [forskningsloggen](../assets/forskningslogg.json) når flere påstander må kontrolleres. `sources` registrerer kilder og faktisk tilgang. `claims` registrerer etterprøvbare utsagn og deres belegg. Sett `access` til `full-text`, `excerpt`, `abstract`, `metadata` eller `missing`. Hver kobling i `evidence` peker til en kilde-ID. Bruk `supports`, `limits`, `contradicts` eller `pending` i `assessment`. Bruk `location` til stedet du faktisk leste. Før endelig manus, sjekk referanser og litteraturliste begge veier og åpne de oppgitte stedene igjen.
