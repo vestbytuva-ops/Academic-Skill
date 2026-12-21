@@ -5,6 +5,7 @@ import io
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
@@ -31,3 +32,23 @@ class Tables(unittest.TestCase):
             self.assertEqual(list(parsed), [dict(row, note="'=2+2")])
         with self.assertRaises(ValueError):
             table.csv_bytes(("id", "title"), [row])
+
+    def test_read_supports_reordered_columns_and_reports_logical_row_numbers(self):
+        with TemporaryDirectory() as root:
+            source = Path(root) / "review.csv"
+            for name in table.DELIMITERS:
+                rows = [{"id": "a", "value": "Line 1\nLine 2"}, {"id": "b", "value": "Ø"}]
+                source.write_bytes(table.csv_bytes(("value", "id"), rows, name))
+                self.assertEqual(list(table.read_rows(source, ("id", "value"))), list(enumerate(rows, 2)))
+            source.write_bytes(b"id,value\r\n1,text\r\n")
+            self.assertEqual(list(table.read_rows(source, ("id", "value"))), [(2, {"id": "1", "value": "text"})])
+
+    def test_malformed_headers_quotes_and_inconsistent_fields_stop_import(self):
+        with TemporaryDirectory() as root:
+            source = Path(root) / "review.csv"
+            for text in ("", "id,id\n", "id\n", "id,title,other\n", "id,title\nA\n",
+                         "id,title\nA,1,private\n", 'id,title\nA,"private\n', "id,title\nA,private\0"):
+                source.write_text(text, encoding="utf-8")
+                with self.subTest(text=text), self.assertRaises(ValueError) as error:
+                    list(table.read_rows(source, ("id", "title")))
+                self.assertNotIn("private", str(error.exception))

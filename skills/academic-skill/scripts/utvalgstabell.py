@@ -31,3 +31,28 @@ def csv_bytes(columns, rows, delimiter="semicolon"):
             raise ValueError("Row does not match the selected columns")
         writer.writerow(plain_cell(row[key]) for key in columns)
     return buffer.getvalue().encode("utf-8-sig")
+
+
+def read_rows(path, columns):
+    """Read comma or semicolon CSV with an exact, unique set of column names."""
+    try:
+        with path.open(encoding="utf-8-sig", newline="") as source:
+            head = source.readline()
+            for symbol in DELIMITERS.values():
+                try:
+                    header = next(csv.reader([head], delimiter=symbol, strict=True))
+                except csv.Error:
+                    continue
+                if len(header) == len(columns) and set(header) == set(columns):
+                    break
+            else:
+                raise ValueError("Expected one of each column: " + ", ".join(columns))
+            reader = csv.reader(source, delimiter=symbol, strict=True)
+            for number, row in enumerate(reader, 2):
+                if not row:
+                    continue
+                if len(row) != len(columns) or any("\x00" in cell for cell in row):
+                    raise ValueError(f"Invalid cells in record {number}")
+                yield number, dict(zip(header, row, strict=True))
+    except csv.Error:
+        raise ValueError("Cannot parse the CSV. Check quoting and field lengths.") from None
