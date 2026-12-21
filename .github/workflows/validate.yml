@@ -18,6 +18,19 @@ jobs:
         with:
           node-version: '22'
       - run: python -m pip install -r requirements-dev.txt
+      - name: Install Pandoc for the conversion, citation and Word tests
+        run: |
+          python -m pip install --only-binary=:all: --no-deps --require-hashes -r .github/requirements-pandoc.txt
+      - name: Expose the bundled Pandoc executable to the test suite
+        shell: python
+        run: |
+          import os
+          from importlib.metadata import distribution
+
+          folder = distribution("pypandoc-binary").locate_file("pypandoc/files")
+          with open(os.environ["GITHUB_PATH"], "a", encoding="utf-8") as stream:
+              print(folder, file=stream)
+      - run: pandoc --version
       - run: python tools/build.py
       - run: python -m unittest discover -s tests
       - run: python tools/build.py --check

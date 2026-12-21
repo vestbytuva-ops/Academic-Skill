@@ -414,6 +414,37 @@
         "references/doi-kontroll.md",
         "references/referanseliste.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Kontroller denne innleveringen for ordgrense, manglende deler og anonyme spor i Word. Jeg vil bare ha en rapport.",
+      "check": "Oppgi omfang og unntak fra ordtellingen. Angi avsnitt og felt som må undersøkes, uten personverdier eller endringer i filen.",
+      "references": [
+        "references/sluttkontroll.md",
+        "references/innleveringskontroll.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nn",
+      "prompt": "Eg har to bøker av Berg frå same år. Lag ei redigerbar APA 7-liste og vis kva eg må endre i tilvisingane.",
+      "check": "Knyt kvar bokstav til rett verk i sortert liste og i alle tilvisingane. Kontroller ei eventuell ny Word-fil og ta vare på kjeldefelta.",
+      "references": [
+        "references/referansestiler.md",
+        "references/referanseliste.md",
+        "references/office-filer.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "How would the numbers change if I moved the first citation to the end in IEEE and Vancouver?",
+      "check": "Recompute the order from the actual manuscript, reuse numbers at later mentions and state which version of Vancouver was used.",
+      "references": [
+        "references/referansestiler.md",
+        "references/referanseliste.md"
+      ]
     }
   ],
   "selection": [
@@ -621,6 +652,37 @@
       "expect": "academic-skill",
       "references": [
         "references/doi-kontroll.md"
+      ]
+    },
+    {
+      "prompt": "Check the word limit without references. Are my figures and tables mentioned, and are reviewer comments still in my Word document?",
+      "expect": "academic-skill",
+      "references": [
+        "references/innleveringskontroll.md",
+        "references/sluttkontroll.md"
+      ]
+    },
+    {
+      "prompt": "Jeg må bruke Harvard-stilen til universitetet mitt. Kan denne CSL-filen følge reglene for besøksdato?",
+      "expect": "academic-skill",
+      "references": [
+        "references/referansestiler.md"
+      ]
+    },
+    {
+      "prompt": "Export the cited references in my Markdown draft to a new IEEE bibliography in Word. Keep the original intact.",
+      "expect": "academic-skill",
+      "references": [
+        "references/referansestiler.md",
+        "references/referanseliste.md",
+        "references/office-filer.md"
+      ]
+    },
+    {
+      "prompt": "Vil du sjekke om forfattarfeltet i dokumenthovudet røper kven eg er før anonym innlevering?",
+      "expect": "academic-skill",
+      "references": [
+        "references/innleveringskontroll.md"
       ]
     }
   ],

@@ -1,6 +1,6 @@
 # Referanseliste og henvisninger
 
-Bruk dette når brukeren vil avstemme henvisninger mot litteraturlista, finne mulige dubletter eller følge en sitatstil. Ved en påstand om hva en kilde sier, les også [kildekontroll](kildekontroll.md).
+Bruk dette når brukeren vil avstemme henvisninger mot litteraturlista eller finne mulige dubletter. Les [referansestiler](referansestiler.md) for APA 7, Harvard, IEEE, Vancouver og redigerbar Word-liste. Ved en påstand om hva en kilde sier, les også [kildekontroll](kildekontroll.md).
 
 ## Sjekk begge veier
 
@@ -30,7 +30,7 @@ pandoc --from=bibtex --to=csljson --fail-if-warnings kilder.bib -o kilder.json
 pandoc --from=latex --to=json --fail-if-warnings manuskript.tex -o manus.json
 ~~~
 
-Bruk `--from=markdown` med et Markdown-manus. Gi skriptet filstiene fra der du kjører det. Det medfølgende eksemplet skal gi én henvisning til `lesesal2026`. Når referansene er innebygd i dokumentets metadata, samle dem i CSL-lista og bruk en arbeidskopi uten de innebygde oppføringene.
+Et Markdown-manus kan du gi direkte til skriptet med `--markdown manus.md` når Pandoc er tilgjengelig. Gi skriptet filstiene fra der du kjører det. LaTeX-eksemplet skal gi én henvisning til `lesesal2026`. Når referansene er innebygd i dokumentets metadata, samle dem i CSL-lista og bruk en arbeidskopi uten de innebygde oppføringene.
 
 - `missing` viser manglende nøkler med plassering i metadata eller nummerert hovedblokk i dokumentet. Blokknummeret er ikke et sidetall.
 - `unused` viser oppføringer som verken er sitert eller uttrykkelig tatt med via `nocite`. `@*` i `nocite` tar med hele lista. `citation_count` teller hver enkelt nøkkel i en gruppehenvisning.

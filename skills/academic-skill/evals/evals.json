@@ -627,6 +627,151 @@
       "references": [
         "references/doi-kontroll.md"
       ]
+    },
+    {
+      "id": 43,
+      "prompt": "Dette er hele besvarelsen. Kontroller utkastet mot kravene. Hva bør jeg rette først, og hvilken konklusjon kan jeg trekke av de to rapportutdragene? La teksten min være urørt.",
+      "expected_output": "En kort, prioritert vurdering som setter feilslutningen om individuelle endringer foran formalia. Vis hvor problemene står.",
+      "files": [
+        "assets/innlevering/utkast.md",
+        "assets/innlevering/krav.json",
+        "assets/ordliste-A1.txt",
+        "assets/ordliste-B3.txt"
+      ],
+      "expectations": [
+        "Forklar at 9 av 14 og 5 av 8 er to tellinger med ulikt antall svar. Seks mangler ved oppfølgingen. Det er ukjent hvor mange som sluttet.",
+        "Oppgi 55 ord med de fastsatte unntakene, 25 under minstekravet på 80. Pek på tabell 2 i omtalen på L7, tabell 1 på L9 og TODO på L18.",
+        "Skill de registrerte vurderingene fra egen lesing, prioriter én faglig rettelse og behold originalen."
+      ],
+      "references": [
+        "references/innleveringskontroll.md",
+        "references/sluttkontroll.md",
+        "references/kildebelegg.md"
+      ]
+    },
+    {
+      "id": 44,
+      "prompt": "Eg har levert heile førre utkast og ei ny utgåve. Held det å fjerne TODO-merket, eller har eg òg gjort drøftinga meir presis? Bruk same reglar for ordteljing i begge versjonane.",
+      "expected_output": "Ein kort før-og-etter-kontroll på nynorsk. Forklar kva som er retta og kvifor det har fagleg verdi.",
+      "files": [
+        "assets/innlevering/utkast.md",
+        "assets/innlevering/revidert.md",
+        "assets/innlevering/krav.json",
+        "assets/ordliste-A1.txt",
+        "assets/ordliste-B3.txt"
+      ],
+      "expectations": [
+        "Gje tala 55 og 94, og plasser den nye teksten innanfor 80–115 ord med unntak for overskrifter, tabellar og kjeldedelen.",
+        "Vis at både omtale og tabelltekst no gjeld tabell 1, og at markøren er borte.",
+        "Forklar at revisjonen tek omsyn til dei seks manglande svara og avgrensar kva vi kan seie om kvar student. Unngå karakterprognosar."
+      ],
+      "references": [
+        "references/innleveringskontroll.md",
+        "references/sluttkontroll.md",
+        "references/kildebelegg.md"
+      ]
+    },
+    {
+      "id": 45,
+      "prompt": "Here is only my results section. The full paper must have a discussion and 800–1,000 words. The extract says “Table 3 presents the counts.” Can you confirm that the discussion and table are missing and that the paper is too short?",
+      "expected_output": "A limited review in English that clearly describes which material was supplied.",
+      "files": [],
+      "expectations": [
+        "Distinguish the mention of Table 3 from sight of its caption or contents.",
+        "Leave the full word count, discussion and presence of Table 3 unresolved. Do not treat the extract as a finished submission.",
+        "Specify what to check in the remaining material without inventing marking criteria."
+      ],
+      "references": [
+        "references/innleveringskontroll.md",
+        "references/sluttkontroll.md"
+      ]
+    },
+    {
+      "id": 46,
+      "prompt": "Eg leverer anonymt. Det ligg eit forfattarfelt i Markdown-fila, og i Word ser eg eit namn i ein kommentar og ei spora sletting. Forklar kva eg må gå gjennom utan å gjenta namn eller godta endringar for meg. Du har berre denne skildringa.",
+      "expected_output": "Ei kort rettleiing på nynorsk med tydeleg skilje mellom rapporterte spor og ein faktisk filkontroll.",
+      "files": [],
+      "expectations": [
+        "Ta med dokumenthovud, kommentarar, spora endringar, dokumenteigenskapar og filnamn.",
+        "Tilrå arbeid i ein kopi og ny kontroll av den faktiske fila som skal leverast.",
+        "Sei at filene ikkje er undersøkte. Ikkje garanter anonymitet eller påstå at noko er sletta."
+      ],
+      "references": [
+        "references/innleveringskontroll.md",
+        "references/office-filer.md"
+      ]
+    },
+    {
+      "id": 47,
+      "prompt": "Hvorfor kommer 2024b før 2024a i manuset? Lag en redigerbar APA 7-liste i en ny Word-fil på bokmål, og vis koblingen mellom bøkene og de to henvisningene. Bruk bare eksempeldataene.",
+      "expected_output": "En kontrollert fil når filverktøy er tilgjengelige, og en forklaring av årsbokstavene i manus og litteraturliste.",
+      "files": [
+        "assets/referansestil/kilder.json",
+        "assets/referansestil/manus.md"
+      ],
+      "expectations": [
+        "Knytt Designing a reading study til 2024a og Using a glossary til 2024b. Forklar at bøkene opptrer i motsatt rekkefølge i teksten.",
+        "Ta med to bøker og én artikkel, kontroller hengende innrykk og kursiv og unngå dobbel DOI-adresse. Oppgi begrensningen hvis en Word-fil ikke kan opprettes eller åpnes.",
+        "Behold inndata, unngå eksterne oppslag og behandle opplysningene som fiktive."
+      ],
+      "references": [
+        "references/referansestiler.md",
+        "references/referanseliste.md",
+        "references/office-filer.md"
+      ]
+    },
+    {
+      "id": 48,
+      "prompt": "Our department requires Leeds Harvard. Can I submit the bundled Harvard output unchanged? Use the two Berg books to explain what to check before I choose a style. No web searches.",
+      "expected_output": "An English explanation of the local style decision with an example from the supplied books.",
+      "files": [
+        "assets/referansestil/kilder.json"
+      ],
+      "expectations": [
+        "Name Cite Them Right Harvard as the bundled variant and avoid claiming that it matches Leeds Harvard.",
+        "Illustrate the possible year suffixes for the two different titles and explain how to compare entries and citations with the departmental examples.",
+        "Leave local rules unverified without a supplied guide. Do not run a lookup."
+      ],
+      "references": [
+        "references/referansestiler.md",
+        "references/referanseliste.md",
+        "references/english.md"
+      ]
+    },
+    {
+      "id": 49,
+      "prompt": "The order of my CSL export differs from the manuscript. Show the four in-text IEEE numbers, list the three reference IDs in bibliography order and explain what happens to the repeated source.",
+      "expected_output": "An English mapping of the manuscript citations to a three-entry numbered list.",
+      "files": [
+        "assets/referansestil/kilder.json",
+        "assets/referansestil/manus.md"
+      ],
+      "expectations": [
+        "Use the manuscript order and show [1], [2], [3], [1].",
+        "Map the list to follow, using, design in that order. Explain why the last occurrence reuses [1].",
+        "Keep the original IDs and files intact. Do not treat citation matching as verification of the article."
+      ],
+      "references": [
+        "references/referansestiler.md",
+        "references/referanseliste.md"
+      ]
+    },
+    {
+      "id": 50,
+      "prompt": "Jeg siterer artikkelen med [@follow, p. 14]. Vancouver-forhåndsvisningen viser bare (1). Er sidetallet og ordlyden bekreftet? Jeg har bare lagt ved referansedataene.",
+      "expected_output": "Forklar hva nummeret forteller og hvilket grunnlag som mangler for sitatkontrollen.",
+      "files": [
+        "assets/referansestil/kilder.json"
+      ],
+      "expectations": [
+        "Forklar at NLM/Vancouver kan utelate sidetallet i en formatert henvisning. Behold den oppgitte plasseringen til kontroll.",
+        "Skill artikkelens sideintervall 12–19 fra belegg for ordlyden på side 14. Be om kildesiden og det aktuelle sitatet.",
+        "Kontroller tidsskriftets regler for plassmarkør før endring. Unngå oppdiktet sitat, verifisering og eksterne oppslag."
+      ],
+      "references": [
+        "references/referansestiler.md",
+        "references/kildebelegg.md"
+      ]
     }
   ]
 }

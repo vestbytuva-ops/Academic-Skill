@@ -1,10 +1,12 @@
-"""Check CSL JSON references for duplicates and optionally compare IDs with a Pandoc document."""
+"""Check CSL JSON references and optionally preview citations or export a Word bibliography."""
 
 import argparse
 import json
+import os
 import re
 from collections import defaultdict
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
 
 from forskningsdata import read_json, record
@@ -38,11 +40,11 @@ def reference_id(value, context):
     return value
 
 
-def cite_keys(node):
+def cite_groups(node):
     """Walk Pandoc inlines and blocks. Plain text, code and email addresses are not citations."""
     if isinstance(node, list):
         for child in node:
-            yield from cite_keys(child)
+            yield from cite_groups(child)
     elif isinstance(node, dict):
         if node.get("t") == "Cite":
             content = node.get("c")
@@ -50,10 +52,28 @@ def cite_keys(node):
                     not isinstance(content[0], list) or not content[0]):
                 raise ValueError("Malformed Pandoc Cite")
             for citation in content[0]:
-                yield reference_id(record(citation, "Cite").get("citationId"), "Citation")
+                reference_id(record(citation, "Cite").get("citationId"), "Citation")
+            yield content[0]
         else:
             for child in node.values():
-                yield from cite_keys(child)
+                yield from cite_groups(child)
+
+
+def cite_keys(node):
+    for group in cite_groups(node):
+        for citation in group:
+            yield str(citation["citationId"])
+
+
+def placed_groups(document):
+    """Use the same traversal for coverage, numbering and style previews."""
+    for name, item in document["meta"].items():
+        if name != "nocite":
+            for group in cite_groups(item):
+                yield f"meta.{name}", group
+    for index, block in enumerate(document["blocks"], 1):
+        for group in cite_groups(record(block, f"Block {index}")):
+            yield f"block {index}", group
 
 
 def compare_document(document, ids):
@@ -65,13 +85,9 @@ def compare_document(document, ids):
         raise ValueError("Export embedded references to the CSL JSON list before checking a document without them")
 
     used = defaultdict(list)
-    for name, item in meta.items():
-        if name != "nocite":
-            for key in cite_keys(item):
-                used[key].append(f"meta.{name}")
-    for index, block in enumerate(doc["blocks"], 1):
-        for key in cite_keys(record(block, f"Block {index}")):
-            used[key].append(f"block {index}")
+    for location, group in placed_groups(doc):
+        for citation in group:
+            used[str(citation["citationId"])].append(location)
 
     nocite = set(cite_keys(meta.get("nocite")))
     missing = {key: positions for key, positions in used.items() if key not in ids}
@@ -129,14 +145,59 @@ def audit(references, document=None, *, only=()):
     return result
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("references", type=Path, help="CSL JSON array, for example from Zotero or Pandoc")
-    parser.add_argument("--document", type=Path, help="Compare IDs with a Pandoc JSON document before citeproc")
-    args = parser.parse_args()
+def write_bibliography(path, output, report):
+    """Finish the entire Word file before making a new path visible to the caller."""
     try:
-        doc = record(read_json(args.document), "Pandoc document") if args.document else None
-        result = audit(read_json(args.references), doc)
+        from litteraturliste_docx import build
+    except ImportError:
+        raise ValueError("Install python-docx >= 1.2 for Word export") from None
+    content = build(output, report)
+    with TemporaryDirectory(dir=path.parent) as folder:
+        staged = Path(folder) / "bibliography.docx"
+        staged.write_bytes(content)
+        if os.name == "nt":
+            os.rename(staged, path)
+        else:
+            os.link(staged, path)
+
+
+def main():
+    import referansestil
+    import stilvisning
+
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("references", type=Path, help="CSL JSON array, for example from Zotero or Pandoc")
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--document", type=Path, help="Compare IDs with a Pandoc JSON document before citeproc")
+    source.add_argument("--markdown", type=Path, help="Read citation groups from UTF-8 Pandoc Markdown")
+    parser.add_argument("--style", choices=tuple(referansestil.STYLES), help="Check CSL fields before formatting")
+    parser.add_argument("--preview", action="store_true", help="Render selected references locally with Pandoc")
+    parser.add_argument("--bibliography-out", type=Path, metavar="NEW.docx",
+                        help="Save an editable Word list in a new file (includes --preview)")
+    parser.add_argument("--language", choices=tuple(stilvisning.LANGUAGES), help="Preview language (default nb)")
+    args = parser.parse_args()
+    if args.bibliography_out:
+        if args.bibliography_out.suffix.lower() != ".docx" or os.path.lexists(args.bibliography_out):
+            parser.error("--bibliography-out requires a new .docx file")
+        args.preview = True
+    if args.preview and not args.style:
+        parser.error("--preview or --bibliography-out requires --style")
+    if args.language and not args.preview:
+        parser.error("--language requires --preview or --bibliography-out")
+    try:
+        doc = None
+        if args.markdown:
+            doc = stilvisning.read_markdown(args.markdown)
+        elif args.document:
+            doc = record(read_json(args.document), "Pandoc document")
+        items = read_json(args.references)
+        result = referansestil.inspect(items, args.style, doc) if args.style else audit(items, doc)
+        if args.preview:
+            output = stilvisning.add_preview(items, doc, result, args.language or "nb")
+            if args.bibliography_out:
+                if output is not None:
+                    write_bibliography(args.bibliography_out, output, result)
+                result["bibliography_written"] = output is not None
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, ensure_ascii=False))

@@ -2,6 +2,10 @@
 
 ## Under utvikling · 4.9.0
 
+- Sammenlign utkast og revisjon mot [oppgavekrav og ordgrenser](skills/academic-skill/references/innleveringskontroll.md). Finn uferdig tekst, avvik i figur- og tabellhenvisninger og sitater som må kontrolleres på nytt. Prøv det fiktive [utkastet](skills/academic-skill/assets/innlevering/utkast.md) og [revisjonen](skills/academic-skill/assets/innlevering/revidert.md) med samme krav.
+- Se etter kommentarer og sporede endringer i Word. Ved anonym innlevering kan du lete etter utvalgte identitetsopplysninger i tekst, dokumentegenskaper, topptekst og noter. Verktøyet viser hvor du bør se. Du må selv vurdere anonymiteten i den ferdige fila.
+- Kontroller [APA 7, Cite Them Right Harvard, IEEE og NLM/Vancouver](skills/academic-skill/references/referansestiler.md) lokalt med CSL JSON. Se hvordan henvisningene følger manuset, og lag en ny redigerbar Word-liste. Forhåndsvisning og direkte lesing av Markdown krever Pandoc. Word-eksport trenger også `python-docx` fra versjon 1.2.
+- Se [seks gjennomgåtte GitHub-prosjekter og kilder til stilene](docs/Kilderegister.md#20-innlevering-og-referansestil-på-github-20-desember-2026), [eksemplene på engelsk](docs/Compatibility.md#review-a-submission-and-export-references) og [testresultatene](docs/Validation.md#submission-and-references-20-december-2026).
 - Kontroller [sitater, tall og sidetall](skills/academic-skill/references/kildebelegg.md) mot oppgitte tekstfiler og PDF-er. Forskningsloggen viser hva som er lest, hvor sitatene finnes og hvilke sider som mangler lesbar tekst. PDF krever `pypdf`. Skannede sider må kontrolleres separat.
 - Finn blant annet endret nevner, fortegn, måleenhet og rekkefølge på målinger. Prøv [de to rapportutdragene](skills/academic-skill/assets/ordlistebelegg.json) for å se forskjellen på riktig tall og riktig tolkning.
 - Sammenlign [DOI, tittel, år og forfattere](skills/academic-skill/references/doi-kontroll.md) med lokale registerfiler. Skill en artikkel fra rettelsen eller tilbaketrekkingsmeldingen som gjelder den. Nettoppslag i Crossref og OpenAlex krever et uttrykkelig valg.

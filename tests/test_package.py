@@ -358,6 +358,72 @@ class AcademicPackages(unittest.TestCase):
                 run("lag_intervallfigur.py", assets / "intervallfigur.json", "figure.svg")
                 self.assertEqual(len(ElementTree.parse(root / "figure.svg").findall(".//{*}circle")), 4)
 
+    def test_submission_example_reports_the_draft_and_rechecks_the_revision(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/innlevering"
+                script = skill / "scripts/sjekk_innlevering.py"
+                before = {name: path.read_bytes() for name, path in inventory(sample).items()}
+                for filename, count, code in (("utkast.md", 55, 1), ("revidert.md", 94, 0)):
+                    cmd = [sys.executable, "-B", "-S", "-X", "utf8", str(script), str(sample / filename),
+                           "--requirements", str(sample / "krav.json"), "--complete"]
+                    run = subprocess.run(cmd, cwd=root, capture_output=True, encoding="utf-8")
+                    self.assertEqual(run.returncode, code, run.stderr)
+                    report = json.loads(run.stdout)
+                    self.assertEqual(report["words"]["count"], count)
+                    self.assertEqual(report["criteria"]["K1"]["quote"], "exact")
+                    errors = {row["code"] for row in report["review"]}
+                    self.assertEqual(errors, {"draft_marker", "caption_unseen", "mention_unseen",
+                                              "words_below"} if code else set())
+                    self.assertNotIn("semester", run.stdout)
+                self.assertEqual(before, {name: path.read_bytes() for name, path in inventory(sample).items()})
+
+    def test_both_installs_check_the_four_styles_without_an_external_renderer(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                refs = skill / "assets/referansestil/kilder.json"
+                for style in ("apa7", "harvard", "ieee", "vancouver"):
+                    cmd = [sys.executable, "-B", "-S", "-X", "utf8", str(skill / "scripts/sjekk_referanser.py"),
+                           str(refs), "--style", style]
+                    report = json.loads(subprocess.check_output(cmd, cwd=root))
+                    self.assertEqual(report["style"]["key"], style)
+                    self.assertEqual(report["review"], [])
+                    self.assertEqual(report["sequence"]["basis"], "example_list_order")
+                    self.assertNotIn("preview", report)
+
+    @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
+    def test_markdown_to_editable_bibliography_from_both_installs(self):
+        from docx import Document
+
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/referansestil"
+                output = root / "My references.docx"
+                cmd = [sys.executable, "-B", "-X", "utf8", str(skill / "scripts/sjekk_referanser.py"),
+                       str(sample / "kilder.json"), "--markdown", str(sample / "manus.md"),
+                       "--style", "ieee", "--language", "en", "--bibliography-out", str(output)]
+                report = json.loads(subprocess.check_output(cmd, cwd=root))
+                self.assertTrue(report["bibliography_written"])
+                self.assertEqual(report["sequence"]["basis"], "document")
+                rows = report["preview"]
+                self.assertEqual([c["text"] for c in rows["citations"]], ["[1]", "[2]", "[3]", "[1]"])
+                doc = Document(output)
+                self.assertEqual(doc.paragraphs[0].text, "References")
+                self.assertEqual([p.text.split() for p in doc.paragraphs[1:]],
+                                 [item["text"].split() for item in rows["bibliography"]])
+
     def test_pdf_passages_are_checked_by_both_installed_ledgers(self):
         from reportlab.pdfgen.canvas import Canvas
 
@@ -441,7 +507,7 @@ class AcademicPackages(unittest.TestCase):
         available = {p.relative_to(MAIN).as_posix() for p in (MAIN / "references").rglob("*.md")}
         suite = document(MAIN / "evals/evals.json")
         self.assertEqual(suite["skill_name"], NAME)
-        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 43)))
+        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 51)))
         for case in suite["evals"]:
             self.assertTrue(case["prompt"] and case["expected_output"] and case["expectations"])
             self.assertEqual(bool(case["references"]), case.get("expect_skill", NAME) == NAME)
@@ -450,8 +516,8 @@ class AcademicPackages(unittest.TestCase):
                 resource = (MAIN / path).resolve()
                 self.assertTrue(resource.is_relative_to(MAIN) and resource.is_file(), path)
         trials = document(ROOT / "tests/workflows.json")
-        self.assertEqual(len(trials["explicit"]), 42)
-        self.assertEqual(len(trials["selection"]), 30)
+        self.assertEqual(len(trials["explicit"]), 45)
+        self.assertEqual(len(trials["selection"]), 34)
         self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 3)
         self.assertEqual({row["language"] for row in trials["explicit"]}, {"nb", "nn", "en"})
         for cases in (suite["evals"], trials["explicit"], trials["selection"]):

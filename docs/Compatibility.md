@@ -60,6 +60,8 @@ The new workflows run through the same `academic-skill` entry. Choose local file
 | Task | Local tool | Text-only option |
 | --- | --- | --- |
 | Literature selection, evidence and citation checks | Python 3.10+ standard library for JSON checks. Optional Pandoc for conversion of Markdown, LaTeX and BibTeX. | Record decisions and compare identifiers and passages in a table. |
+| Submission review | Python 3.10+ standard library for TXT, Markdown and DOCX. Searchable PDFs require `pypdf`. | Compare each criterion with a passage and identify any material you could not inspect. |
+| Citation styles and Word bibliographies | Python 3.10+ for checks on CSL JSON. Pandoc with citeproc for Markdown input or previews. Word export also needs `python-docx` 1.2+. | Show a citation and reference for each source type and label any unresolved fields or local rules. |
 | Quotations and figures in sources | UTF-8 text and Markdown work with standard Python 3.10+. PDF extraction uses `pypdf`. | Inspect the quoted words, units, table headings and surrounding lines in the original. |
 | DOI metadata and notices | Python 3.10+ with local JSON files. Network access only for requested live checks. | Compare the byline, title and dates on the publication and read any notice. |
 | Paired measurements and descriptive statistics | Python 3.10+ standard library and UTF-8 CSV | Show the denominator and calculate differences for complete pairs. |
@@ -102,6 +104,33 @@ For a PDF, install `pypdf` in your Python environment and supply `--source ID pa
 For a private bibliography, start with `python -X utf8 scripts/sjekk_doi.py references.json --id Study1`, using the relevant ID from your file. Review `unique_dois` locally. Only when the user requests live lookups, add `--online crossref`, `--online openalex` or both. Each selected registry receives the selected DOIs. Omitting `--id` selects the whole file. The report keeps each registry's findings separate. Check the publisher's notice before drawing conclusions about an article's status.
 
 The `sjekk_` commands shown here return 0 for a completed check without review items, 1 for items needing review and 2 for invalid input. The importer, CSV tool and figure generator return 0 on success or 2 on input or file errors. In particular, inspect `export_gaps` even after a successful import.
+
+## Review a submission and export references
+
+These examples use fictional material in the 4.9.0 development checkout. Run the commands separately from `skills/academic-skill/`. The first command intentionally returns 1 to draw attention to the draft. The second returns 0.
+
+~~~sh
+python -X utf8 scripts/sjekk_innlevering.py assets/innlevering/utkast.md --requirements assets/innlevering/krav.json --complete --text en
+python -X utf8 scripts/sjekk_innlevering.py assets/innlevering/revidert.md --requirements assets/innlevering/krav.json --complete --text en
+~~~
+
+The [requirements](../skills/academic-skill/assets/innlevering/krav.json) exclude headings, tables and the sources section. The 55-word draft falls 25 words short and mentions Table 2 above the caption for Table 1. In the 94-word revision the numbers agree. Read the conclusion against the source excerpts as a separate step. A correct word count cannot tell you whether the interpretation is sound.
+
+For your own [submission](../skills/academic-skill/references/innleveringskontroll.md), give the script a path and supply only the rules that apply. Omit `--complete` for excerpts and `--text en` for JSON. Add `--cross-references` to compare simple numbered captions and mentions without a requirements file. Use `--anonymous` to flag selected identifiers and author fields without printing their values. Before you submit, check names, revision history and attachments in the final file.
+
+Use the following [citation example](../skills/academic-skill/references/referansestiler.md) to move from a field check to a preview and a new file. Choose a writable, unused path for the Word export.
+
+~~~sh
+python -X utf8 scripts/sjekk_referanser.py assets/referansestil/kilder.json --style apa7
+python -X utf8 scripts/sjekk_referanser.py assets/referansestil/kilder.json --markdown assets/referansestil/manus.md --style ieee --preview --language en
+python -X utf8 scripts/sjekk_referanser.py assets/referansestil/kilder.json --markdown assets/referansestil/manus.md --style apa7 --language en --bibliography-out references.docx
+~~~
+
+- The first command works without Pandoc. Review `style_checks` and `similar_citations`. The list alone can only illustrate citation order.
+- In the manuscript the four IEEE references read [1], [2], [3] and [1]. Switch to `vancouver` for the NLM citation-sequence variant. The same article appears twice and has a single entry. Check page locators manually, especially in Vancouver.
+- In APA 7 and the bundled Cite Them Right `harvard` variant, the book cited first is Berg (2024b). The other title sorts ahead of it in the bibliography. Confirm the required Harvard edition against the course guide.
+- Preview languages are `nb` (default), `nn`, `en` and `en-GB`. A preview can show names, titles, links and citation prefixes or suffixes. The scripts use local files and make no registry calls.
+- Word export includes the preview and creates editable paragraphs. It leaves the manuscript and citation manager fields untouched. Read `review` even when `bibliography_written` is true. Missing or duplicate keys block export. Check manually entered citations and confirm the wording of quotations in the sources.
 
 ## Marketplace installation
 
