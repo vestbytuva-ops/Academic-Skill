@@ -235,3 +235,21 @@ class Matrix(unittest.TestCase):
         self.assertIn("Unclear", body)
         self.assertIn(r"a\|b \!\[x\]\(local\) &lt;img&gt; \*x\*", body)
         self.assertEqual(len([line for line in body.splitlines() if line.startswith("|")]), 4)
+
+    def test_one_aggregate_must_not_be_assigned_to_several_studies_without_review(self):
+        rows, ledger = self.example()
+        self.log["records"][0]["study_ids"].append("kurs2")
+        other = dict(rows[0], study_id="kurs2", version=self.completed()[2]["version"], claim_id="new_id")
+        claim = deepcopy(ledger["claims"][0])
+        claim["id"] = "new_id"
+        ledger["claims"].append(claim)
+        result = self.analyzed([*rows, other], ledger=ledger)
+        self.assertEqual(result["linked_rows"], [2, 3, 4, 5])
+        self.assertEqual(result["review"], [{"code": "shared_result", "rows": [2, 5]}])
+        self.assertNotIn("studenter", str(result))
+
+        # One report can still contribute distinct passages for distinct studies.
+        other.update(numerator="4", denominator="7", location="Tabell 3")
+        claim["text"] = "I andre kurs oppga 4 av 7 bruk."
+        claim["evidence"][0].update(location="Tabell 3", quote="I andre kurs oppga 4 av 7 bruk.")
+        self.assertEqual(self.analyzed([*rows, other], ledger=ledger)["review"], [])

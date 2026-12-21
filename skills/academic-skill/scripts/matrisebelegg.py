@@ -58,6 +58,7 @@ def check(rows, selection, ledger, summary, bindings):
     index = passages(ledger)
     matches = {(m["claim"], m["evidence"]): m["status"] for m in audit["matches"]}
     summary["linked_rows"] = []
+    reused = defaultdict(list)
     for row in rows:
         key = row.fields["claim_id"]
         source = row.link[1]
@@ -81,3 +82,11 @@ def check(rows, selection, ledger, summary, bindings):
             continue
         summary["linked_rows"].append(row.number)
         compare_finding(row, entry["quote"], review)
+        if row.fields["status"] in ("count", "text"):
+            # A report may cover several studies. One aggregate is not automatically
+            # a separate observation for each study, even under different claim IDs.
+            value = row.count or label(row.fields["finding"])
+            reused[source, label(entry["quote"]), value].append(row)
+    for group in reused.values():
+        if len({row.link[0] for row in group}) > 1:
+            review.append({"code": "shared_result", "rows": [row.number for row in group]})
