@@ -39,3 +39,44 @@ def reconcile(report):
 
 def is_open(counts):
     return any(counts[key] for key in OPEN)
+
+LANGUAGES = ("nb", "nn", "en")
+LABELS = {
+    "title": ("Fra søketreff til studier", "Frå søkjetreff til studiar", "From search results to studies"),
+    "open": ("Foreløpige tall", "Førebelse tal", "Provisional counts"),
+    "closed": ("Alle treff er gjort rede for", "Alle treff er gjorde greie for", "All records accounted for"),
+    "identified": ("Treff i søkene", "Treff i søka", "Records identified"),
+    "unexported": ("Mangler i eksporten", "Manglar i eksporten", "Missing from exports"),
+    "exported": ("Eksporterte treff", "Eksporterte treff", "Records exported"),
+    "duplicates": ("Dubletter", "Dublettar", "Duplicates removed"),
+    "pending_screen": ("Til første vurdering", "Til første vurdering", "Awaiting screening"),
+    "screened": ("Vurderte treff", "Vurderte treff", "Records screened"),
+    "excluded_screen": ("Utelatt ved første vurdering", "Utelatne ved første vurdering", "Excluded at screening"),
+    "reports_sought": ("Rapporter søkt i fulltekst", "Rapportar søkte i fulltekst", "Reports sought for retrieval"),
+    "pending_retrieval": ("Venter på fulltekst", "Ventar på fulltekst", "Awaiting retrieval"),
+    "not_retrieved": ("Ikke hentet", "Ikkje henta", "Not retrieved"),
+    "pending_full_text": ("Uleste eller uavklarte fulltekster", "Ulesne eller uavklarte fulltekstar",
+                          "Awaiting full-text decision"),
+    "reports_assessed": ("Fulltekster vurdert", "Fulltekstar vurderte", "Reports assessed in full"),
+    "excluded_full_text": ("Utelatt etter fulltekstlesing", "Utelatne etter fulltekstlesing", "Excluded after full review"),
+    "included_reports": ("Inkluderte rapporter", "Inkluderte rapportar", "Included reports"),
+    "included_studies": ("Ulike studier", "Ulike studiar", "Distinct studies"),
+    "note": ("Flere rapporter kan gjelde samme studie. En rapport kan beskrive flere studier.",
+             "Fleire rapportar kan gjelde same studie. Ein rapport kan omtale fleire studiar.",
+             "Several reports can describe one study. A report can cover several studies."),
+}
+
+
+def labels(language):
+    index = LANGUAGES.index(language)
+    return {key: words[index] for key, words in LABELS.items()}
+
+
+def summary(counts, language):
+    words = labels(language)
+    lines = [words["title"], words["open" if is_open(counts) else "closed"], ""]
+    for stage, outcomes in STAGES:
+        lines.append(f"{words[stage]} · {counts[stage]}")
+        lines.extend(f"  {words[key]} · {counts[key]}" for key in outcomes if counts[key])
+    lines.extend((f"{words['included_studies']} · {counts['included_studies']}", "", words["note"]))
+    return "\n".join(lines)

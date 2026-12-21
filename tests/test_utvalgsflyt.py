@@ -1,10 +1,13 @@
 """Verify the flow independently of the format used to present it."""
 
+import json
+import subprocess
 import sys
 import unittest
 from copy import deepcopy
 from itertools import product
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
@@ -51,3 +54,23 @@ class Transitions(unittest.TestCase):
             self.assertEqual(result["unexported"], gap)
             self.assertEqual(result["included_reports"], 1 + (first, second).count("included"))
             self.assertEqual(result["included_studies"], 1 + int("included" in (first, second)))
+
+    def test_plain_reports_localize_totals_without_titles_queries_or_reasons(self):
+        self.log["records"][5]["reason"] = "Private reason"
+        self.log["searches"][0]["hits"] += 2
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "private.json"
+            path.write_text(json.dumps(self.log), encoding="utf-8")
+            cmd = [sys.executable, "-S", "-X", "utf8", str(SKILL / "scripts/sjekk_litteraturutvalg.py"), str(path)]
+            for lang, heading, count in (("nb", "Foreløpige tall", "Ulike studier"),
+                                         ("nn", "Førebelse tal", "Ulike studiar"),
+                                         ("en", "Provisional counts", "Distinct studies")):
+                run = subprocess.run([*cmd, "--text", lang], capture_output=True, encoding="utf-8")
+                self.assertEqual(run.returncode, 1, run.stderr)
+                self.assertIn(heading, run.stdout)
+                self.assertIn(count + " · 1", run.stdout)
+                self.assertNotIn("Private", run.stdout)
+                self.assertNotIn("Glossary", run.stdout)
+                self.assertNotIn("AND", run.stdout)
+            details = subprocess.run([*cmd, "--details"], capture_output=True)
+            self.assertEqual(json.loads(details.stdout)["by_search"]["A"]["unexported"], 2)

@@ -6,6 +6,7 @@ from collections import Counter, defaultdict
 from datetime import date
 from pathlib import Path
 
+import utvalgsflyt
 from forskningsdata import KEY, entries, read_json, record, text, unique_id
 
 STATUSES = (
@@ -138,13 +139,16 @@ def audit(data, *, details=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
-    parser.add_argument("--details", action="store_true", help="Break down statuses and unexported hits per search")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--details", action="store_true", help="Break down statuses and unexported hits per search")
+    output.add_argument("--text", choices=utvalgsflyt.LANGUAGES, help="Show counts only in the selected language")
     args = parser.parse_args()
     try:
         result = audit(read_json(args.log), details=args.details)
+        counts = utvalgsflyt.reconcile(result)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    print(json.dumps(result, ensure_ascii=False, indent=2))
+    print(utvalgsflyt.summary(counts, args.text) if args.text else json.dumps(result, ensure_ascii=False, indent=2))
     if result["review"]:
         raise SystemExit(1)
 
