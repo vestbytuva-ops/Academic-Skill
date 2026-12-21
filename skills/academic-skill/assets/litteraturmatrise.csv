@@ -1,0 +1,4 @@
+﻿"study_id";"report_id";"title";"version";"sample";"method";"outcome";"timepoint";"group";"status";"numerator";"denominator";"finding";"location";"claim_id";"limitation"
+"kurs1";"A1";"Ordliste i første semester";"v1-d3a13b2177419f07fb592a60";"14 studenter";"Selvrapportering";"Oppgitt bruk siste uke";"Første semester";"Samme kurs";"count";"9";"14";"";"Tabell 1";"bruk1";"Utdraget måler ikke læring."
+"kurs1";"B3";"Glossary use one term later";"v1-ebb660cf54a735b683470a46";"De opprinnelige 14";"Registrerte svar";"Svar ved oppfølgingen";"Andre semester";"Samme kurs";"count";"8";"14";"";"Metode s. 4";"bruk2";"Seks svarte ikke ved oppfølgingen."
+"kurs1";"B3";"Glossary use one term later";"v1-ebb660cf54a735b683470a46";"8 som svarte";"Selvrapportering";"Oppgitt bruk siste uke";"Andre semester";"Samme kurs";"count";"5";"8";"";"Tabell 2";"bruk2";"Vi mangler individuelle svarpar."

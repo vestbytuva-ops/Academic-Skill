@@ -389,6 +389,25 @@ class AcademicPackages(unittest.TestCase):
                           str(logs), str(chart), "--language", "en"]
                 subprocess.run(figure, cwd=root, capture_output=True, check=True)
                 self.assertEqual(chart.read_bytes(), (ROOT / "assets/readme/selection.svg").read_bytes())
+                assets = skill / "assets"
+                matrix = assets / "litteraturmatrise.csv"
+                check = [sys.executable, "-B", "-S", "-X", "utf8", str(skill / "scripts/sjekk_litteraturmatrise.py"),
+                         str(logs), "--ledger", str(assets / "ordlistebelegg.json"),
+                         "--source", "A1", str(assets / "ordliste-A1.txt"),
+                         "--source", "B3", str(assets / "ordliste-B3.txt"), "--matrix"]
+                table = root / "findings.md"
+                clean = subprocess.check_output([*check, str(matrix), "--markdown", str(table)], cwd=root)
+                report = json.loads(clean)
+                self.assertEqual(report["scope"], "source_files")
+                self.assertEqual(report["linked_rows"], [2, 3, 4])
+                self.assertEqual(report["different_denominators"], [[2, 4]])
+                self.assertEqual(report["review"], [])
+                self.assertIn("5/8", table.read_text(encoding="utf-8"))
+                changed = root / "changed.csv"
+                changed.write_bytes(matrix.read_bytes().replace(b'"5";"8"', b'"5";"14"'))
+                invalid = subprocess.run([*check, str(changed)], cwd=root, capture_output=True)
+                self.assertEqual(invalid.returncode, 1, invalid.stderr)
+                self.assertEqual(json.loads(invalid.stdout)["review"], [{"code": "count_mismatch", "row": 4}])
 
     def test_submission_example_reports_the_draft_and_rechecks_the_revision(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
