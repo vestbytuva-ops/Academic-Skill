@@ -1,8 +1,11 @@
 """Check the editable SVG against the same counts used by the text report."""
 
+import json
+import subprocess
 import sys
 import unittest
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 from xml.etree import ElementTree as ET
 
@@ -48,3 +51,32 @@ class SelectionDiagram(unittest.TestCase):
         for key in flow.OPEN:
             group = svg.find(f".//*[@id='{key}']")
             self.assertEqual(group.findall("{*}text")[-1].text, "123456789" if key == "unexported" else "1")
+
+    def test_cli_creates_provisional_output_but_never_replaces_existing_files(self):
+        with TemporaryDirectory() as folder:
+            log = Path(folder) / "selection.json"
+            out = Path(folder) / "figure.svg"
+            self.log["searches"][0]["hits"] += 1
+            log.write_text(json.dumps(self.log), encoding="utf-8")
+            cmd = [sys.executable, "-S", "-X", "utf8", str(SKILL / "scripts/lag_utvalgsfigur.py"),
+                   "--language", "en", str(log)]
+            run = subprocess.run([*cmd, str(out)], capture_output=True)
+            self.assertEqual(run.returncode, 1, run.stderr)
+            saved = out.read_bytes()
+            self.assertEqual(run.stdout.decode().strip().replace("\r\n", "\n"), ET.fromstring(saved).find("{*}desc").text)
+            for target in (out, log, out.with_suffix(".html")):
+                result = subprocess.run([*cmd, str(target)], capture_output=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(out.read_bytes(), saved)
+                self.assertEqual(selection.read_json(log), self.log)
+            self.assertEqual(set(Path(folder).iterdir()), {out, log})
+
+    def test_unbalanced_log_never_creates_a_diagram(self):
+        with TemporaryDirectory() as folder:
+            log = Path(folder) / "selection.json"
+            out = Path(folder) / "figure.svg"
+            self.log["searches"][0]["hits"] = 0
+            log.write_text(json.dumps(self.log), encoding="utf-8")
+            cmd = [sys.executable, "-S", str(SKILL / "scripts/lag_utvalgsfigur.py"), str(log), str(out)]
+            self.assertEqual(subprocess.run(cmd, capture_output=True).returncode, 2)
+            self.assertFalse(out.exists())

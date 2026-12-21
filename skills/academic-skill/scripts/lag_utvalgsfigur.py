@@ -1,8 +1,12 @@
 """Draw an original, accessible selection diagram from checked local counts."""
 
+import argparse
+from pathlib import Path
 from xml.etree import ElementTree as ET
 
-from utvalgsflyt import OPEN, STAGES, is_open, labels, reconcile, summary
+from forskningsdata import read_json, write_new
+from sjekk_litteraturutvalg import audit
+from utvalgsflyt import LANGUAGES, OPEN, STAGES, is_open, labels, reconcile, summary
 
 INK, SOFT, TEAL = "#142F46", "#486173", "#096459"
 PAPER, WHITE = "#F8FAF9", "#FFFFFF"
@@ -79,3 +83,24 @@ def diagram(report, language="nb"):
     row(root, "included_studies", words, counts, side, top, right, final=True)
     label(root, 40, height - 42, words["note"], 17, SOFT)
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("log", type=Path, help="Selection log with searches and records")
+    parser.add_argument("output", type=Path, help="New SVG file")
+    parser.add_argument("--language", choices=LANGUAGES, default="nb")
+    args = parser.parse_args()
+    try:
+        report = audit(read_json(args.log))
+        svg = diagram(report, args.language)
+        write_new(args.output, svg, ".svg")
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(summary(reconcile(report), args.language))
+    if report["review"]:
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

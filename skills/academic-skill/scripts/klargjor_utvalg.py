@@ -6,7 +6,7 @@ import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
-from forskningsdata import read_json, record, text
+from forskningsdata import read_json, record, text, write_new
 from sjekk_litteraturutvalg import audit
 from sjekk_referanser import doi_key, reference_id
 
@@ -93,8 +93,7 @@ def main():
         exports = ((key, read_json(Path(path))) for key, path in args.export)
         log, summary = prepare(read_json(args.plan), exports, match_titles=args.match_titles)
         content = json.dumps(log, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
-        with args.output.open("xb") as output:
-            output.write(content.encode("utf-8"))
+        write_new(args.output, content.encode("utf-8"), ".json")
         print(json.dumps(summary, indent=2))
     except (OSError, ValueError) as exc:
         parser.error(str(exc))

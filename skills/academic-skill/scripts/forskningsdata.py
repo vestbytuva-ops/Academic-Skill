@@ -1,7 +1,10 @@
 """Read local research data without silently discarding duplicate fields."""
 
 import json
+import os
 import re
+from pathlib import Path
+from tempfile import TemporaryDirectory
 
 
 def distinct_fields(pairs):
@@ -21,6 +24,19 @@ def read_json(path, *, parse_float=float):
     with path.open(encoding="utf-8-sig") as handle:
         return json.load(handle, object_pairs_hook=distinct_fields, parse_constant=invalid_constant,
                          parse_float=parse_float)
+
+
+def write_new(path, content, suffix):
+    """Publish a complete local export without replacing files, even on a race."""
+    if path.suffix.lower() != suffix or os.path.lexists(path):
+        raise ValueError(f"Choose a new {suffix} file")
+    with TemporaryDirectory(dir=path.parent) as folder:
+        staged = Path(folder) / "output"
+        staged.write_bytes(content)
+        if os.name == "nt":
+            os.rename(staged, path)
+        else:
+            os.link(staged, path)
 
 
 KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*")
