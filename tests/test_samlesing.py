@@ -78,3 +78,18 @@ class InitialAgreement(unittest.TestCase):
         self.assertEqual(report["pairs"]["agree"], 1)
         self.assertEqual(report["initial_agreement"]["kappa"], 1)
         self.assertEqual(reviews.agreement([(YES, NO), (NO, YES)])["kappa"], -1)
+
+    def test_counts_only_text_distinguishes_missing_uncertain_and_undefined_kappa(self):
+        absent = compare([(YES, MAYBE), (None, YES)])
+        constant = compare([(NO, NO), (NO, NO)])
+        mixed = compare([(YES, YES), (NO, NO), (YES, NO), (MAYBE, NO), (None, None)])
+        for language in ("nb", "nn", "en"):
+            explanation = reviews.summary(absent, "screen", language)
+            self.assertNotIn("0/0", explanation)
+            self.assertIn(reviews.LABELS[language]["no_paired_binary_decisions"], explanation)
+            self.assertIn(reviews.LABELS[language]["no_variation"], reviews.summary(constant, "screen", language))
+            result = reviews.summary(mixed, "full_text", language)
+            self.assertIn("2/3", result)
+            self.assertIn("0.400" if language == "en" else "0,400", result)
+            self.assertNotIn("Private", result)
+            self.assertNotIn("method", result)

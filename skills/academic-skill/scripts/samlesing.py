@@ -69,3 +69,58 @@ def read_pair(assigned, paths):
     if first.samefile(second):
         raise ValueError("Provide two separate review files")
     return read_votes(first, assigned), read_votes(second, assigned)
+
+
+LABELS = {
+    "nb": {
+        "screen": "Tittel og sammendrag", "full_text": "Fulltekst", "assigned": "Tildelte poster",
+        "missing": "Par med manglende svar", "uncertain": "Fullførte par med tvil",
+        "different_decisions": "Ulike valg", "different_details": "Samme valg med ulike detaljer",
+        "same": "Like valg før avklaring", "expected": "Forventet enighet ut fra lesernes andeler",
+        "kappa": "Cohens kappa", "no_paired_binary_decisions": "Ingen par med to entydige valg",
+        "no_variation": "Ikke definert fordi alle valg i beregningen var like",
+        "note": "Beregningen gjelder bare par der begge valgte å inkludere eller utelate.",
+    },
+    "nn": {
+        "screen": "Tittel og samandrag", "full_text": "Fulltekst", "assigned": "Tildelte postar",
+        "missing": "Par med manglande svar", "uncertain": "Fullførte par med tvil",
+        "different_decisions": "Ulike val", "different_details": "Same val med ulike detaljar",
+        "same": "Like val før avklaring", "expected": "Forventa semje ut frå delane til kvar lesar",
+        "kappa": "Cohens kappa", "no_paired_binary_decisions": "Ingen par med to eintydige val",
+        "no_variation": "Ikkje definert fordi alle vala i utrekninga var like",
+        "note": "Utrekninga gjeld berre par der begge valde å inkludere eller utelate.",
+    },
+    "en": {
+        "screen": "Title and abstract", "full_text": "Full text", "assigned": "Assigned records",
+        "missing": "Pairs with missing responses", "uncertain": "Complete pairs with uncertainty",
+        "different_decisions": "Different choices", "different_details": "Same choice with different details",
+        "same": "Matching choices before adjudication", "expected": "Expected agreement from reviewer proportions",
+        "kappa": "Cohen’s kappa", "no_paired_binary_decisions": "No pairs with two binary decisions",
+        "no_variation": "Undefined because all decisions in the calculation were identical",
+        "note": "The calculation covers only pairs where both readers chose to include or exclude.",
+    },
+}
+
+
+def summary(result, stage, language):
+    """Show agreement and its denominator without disclosing identifiers or notes."""
+    labels = LABELS[language]
+    pairs = result["pairs"]
+    available = result["initial_agreement"]
+    missing = sum(pairs[k] for k in ("missing_first", "missing_second", "missing_both"))
+    lines = [labels[stage], f"{labels['assigned']} · {result['assigned']}", f"{labels['missing']} · {missing}"]
+    for key in ("uncertain", "different_decisions", "different_details"):
+        lines.append(f"{labels[key]} · {pairs[key]}")
+    lines.extend(["", labels["note"]])
+
+    def number(value, spec):
+        s = format(value, spec)
+        return s if language == "en" else s.replace(".", ",").replace("%", " %")
+
+    if available["n"]:
+        lines.append(f"{labels['same']} · {available['same']}/{available['n']} "
+                     f"({number(available['observed'], '.1%')})")
+        lines.append(f"{labels['expected']} · {number(available['expected'], '.1%')}")
+    kappa = labels[available["unavailable"]] if "unavailable" in available else number(available["kappa"], ".3f")
+    lines.append(f"{labels['kappa']} · {kappa}")
+    return "\n".join(lines)

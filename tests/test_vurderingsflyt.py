@@ -122,3 +122,18 @@ class ReviewWorkflow(unittest.TestCase):
                      ("--reviews", self.left, self.right, "--output", "result.json")):
             self.invoke(*args, code=2)
         self.assertEqual(list(self.root.iterdir()), [self.log])
+
+    def test_counts_only_output_does_not_expose_records_or_change_the_exit_code(self):
+        folder = SKILL / "assets/samlesing"
+        cmd = [sys.executable, "-B", "-S", "-X", "utf8", str(SKILL / "scripts/sammenlign_vurderinger.py"),
+               str(folder / "start.json"), "--stage", "full_text", "--reviews",
+               str(folder / "forste.csv"), str(folder / "andre.csv"), "--text", "nb"]
+        result = subprocess.run(cmd, cwd=self.root, encoding="utf-8", capture_output=True)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("2/3 (66,7 %)", result.stdout)
+        self.assertIn("44,4 %", result.stdout)
+        self.assertIn("Cohens kappa · 0,400", result.stdout)
+        for text in ("A1", "B2", "B3", "Skoleelever", "Glossary"):
+            self.assertNotIn(text, result.stdout)
+        self.invoke("--template", self.left, "--text", "en", code=2)
+        self.assertFalse(self.left.exists())

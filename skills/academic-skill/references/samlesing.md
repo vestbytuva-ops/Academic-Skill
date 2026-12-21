@@ -46,6 +46,12 @@ Kode 0 betyr at den valgte operasjonen var vellykket. Ved oppdatering viser `rem
 
 ## Tolk enigheten før avgjørelsen
 
+For en oversikt over opprinnelige valg uten titler, ID-er eller begrunnelser kan du bruke `--text nb`, `--text nn` eller `--text en` sammen med `--reviews`. Kjør dette separat fra eksport av filer. Også små grupper og antall kan være gjenkjennelige.
+
+~~~sh
+python -X utf8 scripts/sammenlign_vurderinger.py assets/samlesing/start.json --stage full_text --reviews assets/samlesing/forste.csv assets/samlesing/andre.csv --text nb
+~~~
+
 `initial_agreement` teller bare par der begge valgte `include` eller `exclude`. Oppgi også hvor mange som manglet eller var usikre. Tabellen har første leser i radene og andre leser i kolonnene. Ulike grunner kan kreve avklaring selv når leserne har gjort samme valg.
 
 I øvelsen er 2 av 3 valg like. Forventet enighet ut fra lesernes andeler er 4/9. Uvektet Cohens kappa er dermed `(2/3 − 4/9) / (1 − 4/9) = 0,40`. Ved ingen tellende par eller forventet enighet lik 1 står kappa som `null`. Tre par gir et tynt grunnlag for å vurdere praksis. Les uenighetene og sammenhold dem med kriteriene før du tolker tallet.
