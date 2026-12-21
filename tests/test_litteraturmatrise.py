@@ -181,3 +181,31 @@ class Matrix(unittest.TestCase):
                 self.assertEqual(result["linked_rows"], [3, 4])
                 self.assertIn({"code": "insufficient_evidence", "row": 2}, result["review"])
                 self.assertNotIn("Other edition", str(result))
+
+    def test_counts_cannot_borrow_a_numerator_or_denominator_from_another_passage(self):
+        rows, ledger = self.example()
+        rows[1].update(numerator="5", denominator="8")
+        rows[2].update(numerator="5", denominator="14")
+        issues = self.analyzed(rows, ledger=ledger)["review"]
+        self.assertEqual(issues, [{"code": "count_mismatch", "row": 3}, {"code": "count_mismatch", "row": 4}])
+        rows[0].update(status="text", numerator="", denominator="", finding="«Åtte av de opprinnelige 14»")
+        issues = self.analyzed(rows, ledger=ledger)["review"]
+        self.assertIn({"code": "finding_number_mismatch", "row": 2}, issues)
+        self.assertIn({"code": "finding_quote_mismatch", "row": 2}, issues)
+
+    def test_file_mode_requires_exact_passages_even_with_matching_recorded_counts(self):
+        rows, ledger = self.example()
+        files = [(key, SKILL / f"assets/ordliste-{key}.txt") for key in ("A1", "B3")]
+        with self.assertRaisesRegex(ValueError, "ledger"):
+            self.analyzed(rows, bindings=files)
+        result = self.analyzed(rows, ledger=ledger, bindings=files)
+        self.assertEqual((result["scope"], result["review"]), ("source_files", []))
+        self.assertEqual(result["linked_rows"], [2, 3, 4])
+        partial = self.analyzed(rows, ledger=ledger, bindings=files[1:])
+        self.assertEqual(partial["linked_rows"], [3, 4])
+        changed = self.path.with_suffix(".txt")
+        changed.write_text(files[1][1].read_text(encoding="utf-8").replace("Fem av", "Fire av"), encoding="utf-8")
+        result = self.analyzed(rows, ledger=ledger, bindings=[files[0], ("B3", changed)])
+        self.assertEqual(result["linked_rows"], [2, 3])
+        self.assertIn({"code": "check_source_file", "row": 4}, result["review"])
+        self.assertNotIn("Fire av", str(result))

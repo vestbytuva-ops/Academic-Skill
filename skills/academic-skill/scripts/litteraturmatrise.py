@@ -109,7 +109,7 @@ def repeated_measures(rows, review):
             if len({t for t, _, _ in points}) > 1 and len({d for _, _, d in points}) > 1]
 
 
-def analyze(log, path, *, ledger=None):
+def analyze(log, path, *, ledger=None, bindings=()):
     """Return private observations separately from a report limited to IDs, counts and checks."""
     selection, links = index(log)
     if not links:
@@ -137,5 +137,7 @@ def analyze(log, path, *, ledger=None):
         "unclassified": statuses[""], "different_denominators": changes, "review": review,
     }
     if ledger is not None:
-        check(rows, log, ledger, summary)
+        check(rows, log, ledger, summary, bindings)
+    elif bindings:
+        raise ValueError("Source files require a research ledger")
     return rows, summary
