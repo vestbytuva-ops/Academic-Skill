@@ -1,0 +1,71 @@
+{
+  "question": "Hvordan bruker studenter ordlister i fagtekster? Fiktiv øvelse.",
+  "criteria": "Inkluder undersøkelser av studenters faktiske bruk av ordlister i høyere utdanning.",
+  "searches": [
+    {
+      "id": "A",
+      "database": "Øvingsarkiv A",
+      "date": "2026-10-01",
+      "query": "ordliste AND student",
+      "filters": "ingen",
+      "hits": 4
+    },
+    {
+      "id": "B",
+      "database": "Øvingsarkiv B",
+      "date": "2026-10-02",
+      "query": "glossary AND student",
+      "filters": "ingen",
+      "hits": 3
+    }
+  ],
+  "records": [
+    {
+      "id": "A1",
+      "search": "A",
+      "title": "Ordliste i første semester",
+      "status": "pending_full_text"
+    },
+    {
+      "id": "A2",
+      "search": "A",
+      "title": "Ordlister for småskolen",
+      "status": "excluded_screen",
+      "reason": "Feil aldersgruppe"
+    },
+    {
+      "id": "A3",
+      "search": "A",
+      "title": "Utforming av ordlister",
+      "status": "excluded_screen",
+      "reason": "Ingen undersøkelse av bruk"
+    },
+    {
+      "id": "A4",
+      "search": "A",
+      "title": "Oppslag i pensum",
+      "status": "not_retrieved",
+      "reason": "Ingen fulltekst i arkivet etter forespørsel"
+    },
+    {
+      "id": "B1",
+      "search": "B",
+      "title": "Ordliste i første semester",
+      "status": "duplicate",
+      "duplicate_of": "A1",
+      "reason": "Samme rapportnummer og utgave"
+    },
+    {
+      "id": "B2",
+      "search": "B",
+      "title": "Glossary use in schools",
+      "status": "pending_full_text"
+    },
+    {
+      "id": "B3",
+      "search": "B",
+      "title": "Glossary use one term later",
+      "status": "pending_full_text"
+    }
+  ]
+}

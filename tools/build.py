@@ -87,6 +87,10 @@ def generated_files():
 def distributions(generated):
     paths = {MAIN / rel for rel in (
         "SKILL.md",
+        "assets/samlesing/start.json",
+        "assets/samlesing/forste.csv",
+        "assets/samlesing/andre.csv",
+        "assets/samlesing/vedtak.csv",
         "scripts/utvalgsvedtak.py",
         "scripts/sammenlign_vurderinger.py",
         "scripts/samlesing.py",

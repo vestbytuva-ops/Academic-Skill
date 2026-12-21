@@ -358,6 +358,38 @@ class AcademicPackages(unittest.TestCase):
                 run("lag_intervallfigur.py", assets / "intervallfigur.json", "figure.svg")
                 self.assertEqual(len(ElementTree.parse(root / "figure.svg").findall(".//{*}circle")), 4)
 
+    def test_both_review_installs_reproduce_the_selection_log_and_figure(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/samlesing"
+                logs = root / "selection.json"
+                cmd = [sys.executable, "-B", "-S", "-X", "utf8", str(skill / "scripts/sammenlign_vurderinger.py"),
+                       str(sample / "start.json"), "--stage", "full_text", "--reviews",
+                       str(sample / "forste.csv"), str(sample / "andre.csv")]
+                initial = subprocess.run(cmd, capture_output=True, cwd=root)
+                self.assertEqual(initial.returncode, 1, initial.stderr)
+                comparison = json.loads(initial.stdout)
+                self.assertEqual([r["id"] for r in comparison["review"]], ["B2", "B3"])
+                metric = comparison["initial_agreement"]
+                self.assertEqual((metric["same"], metric["n"], metric["kappa"]), (2, 3, 0.4))
+                resolve = [*cmd, "--decisions", str(sample / "vedtak.csv"), "--output", str(logs)]
+                result = json.loads(subprocess.check_output(resolve, cwd=root))
+                self.assertEqual(result["remaining_checks"], 0)
+                self.assertEqual(result["initial_agreement"], metric)
+                final = document(logs)
+                for record in final["records"]:
+                    record.pop("review_rounds", None)
+                self.assertEqual(final, document(skill / "assets/litteraturutvalg.json"))
+                chart = root / "output.svg"
+                figure = [sys.executable, "-S", "-X", "utf8", str(skill / "scripts/lag_utvalgsfigur.py"),
+                          str(logs), str(chart), "--language", "en"]
+                subprocess.run(figure, cwd=root, capture_output=True, check=True)
+                self.assertEqual(chart.read_bytes(), (ROOT / "assets/readme/selection.svg").read_bytes())
+
     def test_submission_example_reports_the_draft_and_rechecks_the_revision(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:

@@ -1,0 +1,4 @@
+﻿"record_id";"title";"stage";"version";"decision";"reason";"location";"study_ids"
+"A1";"Ordliste i første semester";"full_text";"v1-a99dd2d772d2c76315e1e5f0";"include";"";"Metode s. 2 og tabell 1";"kurs1"
+"B2";"Glossary use in schools";"full_text";"v1-d6d86f4e3162e0d3033f2da9";"exclude";"Skoleelever";"Utvalg s. 3";""
+"B3";"Glossary use one term later";"full_text";"v1-a323235b248f92d6508621f5";"exclude";"Mulig dobbeltføring av A1";"Metode s. 4";""
