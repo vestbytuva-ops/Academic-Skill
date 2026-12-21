@@ -11,7 +11,7 @@ SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
     import vurderingsskjema as sheets
     from forskningsdata import read_json
-    from utvalgstabell import read_rows
+    from utvalgstabell import csv_bytes, read_rows
 
 
 def example():
@@ -58,3 +58,45 @@ class Assignments(unittest.TestCase):
         for stage in ("screen", "full_text", "other"):
             with self.assertRaises(ValueError):
                 sheets.tasks(read_json(SKILL / "assets/litteraturutvalg.json"), stage)
+
+class ReaderInput(unittest.TestCase):
+    def setUp(self):
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = Path(folder.name) / "reader.csv"
+        self.assigned = sheets.tasks(example(), "screen")
+        self.blank = dict.fromkeys(sheets.FIELDS, "")
+
+    def test_blank_rows_and_missing_records_remain_open_across_sort_orders(self):
+        a, b = self.assigned.values()
+        first = {**a.identity(), **self.blank}
+        second = {**b.identity(), **self.blank, "decision": "uncertain", "reason": "Missing abstract"}
+        self.path.write_bytes(csv_bytes(sheets.COLUMNS, [second, first]))
+        votes = sheets.read_votes(self.path, self.assigned)
+        self.assertIsNone(votes["A2"])
+        self.assertEqual(votes["A3"], sheets.Vote("uncertain", "Missing abstract"))
+        self.path.write_bytes(csv_bytes(sheets.COLUMNS, [first]))
+        self.assertNotIn("A3", sheets.read_votes(self.path, self.assigned))
+
+    def test_stale_or_duplicate_entries_fail_without_echoing_cell_data(self):
+        task = self.assigned["A2"]
+        row = {**task.identity(), **self.blank, "decision": "include"}
+        for data in [[row, row], *[[dict(row, **{key: "Private"})] for key in sheets.IDENTITY]]:
+            self.path.write_bytes(csv_bytes(sheets.COLUMNS, data))
+            with self.assertRaises(ValueError) as error:
+                sheets.read_votes(self.path, self.assigned)
+            self.assertNotIn("Private", str(error.exception))
+
+    def test_full_text_needs_a_location_and_identifies_studies_only_on_inclusion(self):
+        good = dict(self.blank, decision="include", location="Table 1", study_ids="Trial1 | Trial2")
+        vote = sheets.parse_vote(good, "full_text", 2)
+        self.assertEqual(vote.studies, ("Trial1", "Trial2"))
+        self.assertEqual(sheets.parse_vote(vote.fields(), "full_text", 2), vote)
+        for edits in (dict(location=""), dict(study_ids=""), dict(study_ids="A|A"),
+                      dict(study_ids="A|"), dict(study_ids="A B"), dict(decision="exclude", reason="Other")):
+            with self.subTest(edits=edits), self.assertRaises(ValueError):
+                sheets.parse_vote({**good, **edits}, "full_text", 2)
+        for edits in (dict(reason="Orphan"), dict(decision="uncertain"), dict(decision="exclude"),
+                      dict(decision="include", location="Table 1"), dict(decision="yes")):
+            with self.assertRaises(ValueError):
+                sheets.parse_vote({**self.blank, **edits}, "screen", 2)
