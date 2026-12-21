@@ -455,6 +455,27 @@
         "references/samlesing.md",
         "references/litteraturutvalg.md"
       ]
+    },
+    {
+      "language": "nn",
+      "skill": "academic-skill",
+      "prompt": "Lag ei litteraturmatrise. Same rapport dekkjer to studiar, og den eine studien har også ei eiga oppfølging.",
+      "check": "Bevar tre koplingar mellom studiar og rapportar. Finn ut kva utval kvart funn gjeld, og hald felles resultat frå kvarandre.",
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/litteraturutvalg.md"
+      ]
+    },
+    {
+      "language": "en",
+      "skill": "academic-skill",
+      "prompt": "Please compare my extraction sheet with the quoted passages in the ledger. Only one original file is available.",
+      "check": "Separate recorded quotes from text found in the supplied file. Identify the missing evidence without guessing its contents.",
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/forskningsarbeid.md",
+        "references/kildebelegg.md"
+      ]
     }
   ],
   "selection": [
@@ -700,6 +721,28 @@
       "expect": "academic-skill",
       "references": [
         "references/samlesing.md"
+      ]
+    },
+    {
+      "prompt": "Bruk har gått frå 9 av 14 til 5 av 8 i same kurs. Har kvar deltakar brukt ordlista mindre?",
+      "expect": "academic-skill",
+      "references": [
+        "references/litteraturmatrise.md"
+      ]
+    },
+    {
+      "prompt": "Can you draw an accessible diagram of our literature screening and keep the records that were never exported visible?",
+      "expect": "academic-skill",
+      "references": [
+        "references/litteraturutvalg.md"
+      ]
+    },
+    {
+      "prompt": "Gjør funnene fra disse artiklene redigerbare i Excel, med kildeplassering og nevner ved hver måling.",
+      "expect": "academic-skill",
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/office-filer.md"
       ]
     }
   ],

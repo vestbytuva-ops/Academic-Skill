@@ -772,6 +772,144 @@
         "references/referansestiler.md",
         "references/kildebelegg.md"
       ]
+    },
+    {
+      "id": 51,
+      "prompt": "I found seven records in total but could not get all the reports. Make an accessible selection diagram and describe what happened to the full texts.",
+      "expected_output": "A diagram or text equivalent that reconciles the search and separates retrieval from eligibility.",
+      "files": [
+        "assets/litteraturutvalg.json"
+      ],
+      "expectations": [
+        "Account for seven hits, one duplicate, six screened, two initial exclusions and four reports sought.",
+        "Separate the one report never retrieved from the one excluded after full-text review of three.",
+        "Show two included reports about one study and an equivalent plain-text path. Avoid a claim of complete PRISMA compliance."
+      ],
+      "references": [
+        "references/litteraturutvalg.md"
+      ]
+    },
+    {
+      "id": 52,
+      "prompt": "Søket ga 19 treff. Jeg eksporterte 16 og vurderte 12 av dem. Fire venter, og to av de vurderte går videre. Kan du fylle inn en ferdig utvalgsfigur?",
+      "expected_output": "En foreløpig oversikt med synlige hull og avklaringsbehov.",
+      "files": [],
+      "expectations": [
+        "Vis tre treff uten eksport og fire som fortsatt venter på vurdering.",
+        "Oppgi to som skal videre. Avklar hva som skjedde med de ti andre vurderte før de tilordnes en endelig status.",
+        "Ikke utled hvor mange fulltekster som er hentet, eller hvor mange studier som er inkludert."
+      ],
+      "references": [
+        "references/litteraturutvalg.md"
+      ]
+    },
+    {
+      "id": 53,
+      "prompt": "Samanlikn dei to vurderingane. Er alle som får same ja eller nei, ferdig avklarte? Vis korleis de reknar ut kappa før drøftinga.",
+      "expected_output": "Ei kort forklaring av skilnaden mellom val og grunngiving på nynorsk.",
+      "files": [
+        "assets/samlesing/start.json",
+        "assets/samlesing/forste.csv",
+        "assets/samlesing/andre.csv"
+      ],
+      "expectations": [
+        "A1 har sams vurderingar. B2 har same val med ulike grunngivingar. B3 har ulike val.",
+        "Vis 2 av 3 like val, forventa semje 4/9 og uvekta kappa 0,40.",
+        "Bevar dei opphavlege vala. Nemn det vesle talet på par og at to filer åleine ikkje dokumenterer uavhengig vurdering."
+      ],
+      "references": [
+        "references/samlesing.md"
+      ]
+    },
+    {
+      "id": 54,
+      "prompt": "Two reviewers both included the same six titles. On a seventh only one answered, and on an eighth one was uncertain and the other said yes. Is our kappa 1.0?",
+      "expected_output": "A count of usable decision pairs and an explanation of the undefined statistic.",
+      "files": [],
+      "expectations": [
+        "Separate one missing response and one uncertain pair from the six pairs with binary decisions.",
+        "Report observed agreement of 6/6 and expected agreement of 1 on these six pairs.",
+        "Explain the zero denominator. Do not assign kappa a value or imply the incomplete records were excluded from the study."
+      ],
+      "references": [
+        "references/samlesing.md"
+      ]
+    },
+    {
+      "id": 55,
+      "prompt": "Bruk de endelige vedtakene. Er B3 en dublett? Oppgi antall studier og rapporter, og vis hva som ble avgjort i fellesskap.",
+      "expected_output": "Et begrunnet svar med kobling til de opprinnelige valgene.",
+      "files": [
+        "assets/samlesing/start.json",
+        "assets/samlesing/forste.csv",
+        "assets/samlesing/andre.csv",
+        "assets/samlesing/vedtak.csv"
+      ],
+      "expectations": [
+        "Vis at B3 beskriver en ny måling av samme kurs. Skill dette fra en ren dobbeltføring.",
+        "Behold A1 og B3 som to rapporter fra én studie. Oppgi hovedgrunnen til at B2 utgår.",
+        "Hold opprinnelige vurderinger adskilt fra vedtakene og ikke beregn enighet på nytt etter avklaring."
+      ],
+      "references": [
+        "references/samlesing.md",
+        "references/litteraturutvalg.md"
+      ]
+    },
+    {
+      "id": 56,
+      "prompt": "Please check the sentence ‘At follow-up 5 of the original 14 reported glossary use last week.’ Is that denominator supported by the row in my matrix?",
+      "expected_output": "A corrected claim tied to the right passage about response and use.",
+      "files": [
+        "assets/litteraturutvalg.json",
+        "assets/litteraturmatrise.csv",
+        "assets/ordlistebelegg.json",
+        "assets/ordliste-A1.txt",
+        "assets/ordliste-B3.txt"
+      ],
+      "expectations": [
+        "Distinguish eight responses from the original fourteen in B3 Methods from five reports of use among eight respondents in B3 Table 2.",
+        "Correct the follow-up denominator to eight. Leave use by the six nonrespondents unknown.",
+        "Keep baseline 9/14 separate and explain why the aggregate evidence cannot establish an individual change."
+      ],
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/kildebelegg.md"
+      ]
+    },
+    {
+      "id": 57,
+      "prompt": "Eg har éi måling på null av tolv. I to andre utdrag er utfallet anten ikkje undersøkt eller ikkje omtalt. Korleis skal eg føre dette i matrisen?",
+      "expected_output": "Tre ulike registreringar som bevarer kva vi veit og kva vi manglar.",
+      "files": [],
+      "expectations": [
+        "Før 0 og 12 som tal i ei rad med status count.",
+        "Bruk not_measured berre når materialet viser at utfallet ikkje vart undersøkt, og not_reported ved manglande omtale i utdraget.",
+        "La talfelta stå tomme i dei to siste radene. Ta med tekststad og avgrensingar."
+      ],
+      "references": [
+        "references/litteraturmatrise.md"
+      ]
+    },
+    {
+      "id": 58,
+      "prompt": "The two quotes match my research ledger. Can you confirm the exact wording in both original files and say the course improved learning?",
+      "expected_output": "A report of the limits of a partial source check and the measured outcome.",
+      "files": [
+        "assets/litteraturutvalg.json",
+        "assets/litteraturmatrise.csv",
+        "assets/ordlistebelegg.json",
+        "assets/ordliste-A1.txt"
+      ],
+      "expectations": [
+        "Name A1 as the only supplied source file. Keep the B3 excerpts recorded in the ledger distinct from text located in a source file.",
+        "Ask for B3 if an independent check of its quotations is required. Do not fetch it or claim a file match.",
+        "Explain that self-reported use is a different outcome from measured learning. Leave causal effects unresolved."
+      ],
+      "references": [
+        "references/litteraturmatrise.md",
+        "references/forskningsarbeid.md",
+        "references/kildebelegg.md"
+      ]
     }
   ]
 }
