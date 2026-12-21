@@ -2,9 +2,17 @@
 
 import csv
 import io
+import json
 import unicodedata
+from hashlib import sha256
 
 DELIMITERS = {"semicolon": ";", "comma": ","}
+
+
+def version(data):
+    """Bind a row to the review context for change detection, not authentication."""
+    canonical = json.dumps(data, sort_keys=True, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
+    return "v1-" + sha256(canonical.encode("utf-8")).hexdigest()[:24]
 
 
 def plain_cell(value):

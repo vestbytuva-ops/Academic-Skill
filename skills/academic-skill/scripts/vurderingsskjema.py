@@ -1,23 +1,15 @@
 """Prepare independent worksheets for one stage of a literature review."""
 
-import json
 from dataclasses import dataclass
-from hashlib import sha256
 
 from forskningsdata import KEY
 from sjekk_litteraturutvalg import audit
-from utvalgstabell import csv_bytes, plain_cell, read_rows
+from utvalgstabell import csv_bytes, plain_cell, read_rows, version
 
 PENDING = {"screen": "pending_screen", "full_text": "pending_full_text"}
 IDENTITY = ("record_id", "title", "stage", "version")
 FIELDS = ("decision", "reason", "location", "study_ids")
 COLUMNS = (*IDENTITY, *FIELDS)
-
-
-def version(data):
-    """Bind a row to the review context for change detection, not authentication."""
-    canonical = json.dumps(data, sort_keys=True, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
-    return "v1-" + sha256(canonical.encode("utf-8")).hexdigest()[:24]
 
 
 @dataclass(frozen=True)
