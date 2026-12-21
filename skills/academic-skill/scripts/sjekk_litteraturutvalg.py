@@ -50,12 +50,13 @@ def link_studies(row, key, studies):
         studies[study].append(key)
 
 
-def audit(data):
+def audit(data, *, details=False):
     """Count records, reports and studies separately, retaining unresolved steps."""
     log = record(data, "Log")
     text(log, "question", "Log")
     text(log, "criteria", "Log")
     searches = search_counts(log)
+    stages = {key: Counter() for key in searches}
     if "records" not in log:
         raise ValueError("Log: expected records, even for an empty export")
     statuses = {}
@@ -75,6 +76,7 @@ def audit(data):
         if status not in STATUSES:
             raise ValueError(f"{key}: unknown status {status!r}")
         statuses[key] = status
+        stages[search][status] += 1
         if status.startswith("pending_"):
             review.append(f"{key}: {status}")
         if status == "duplicate":
@@ -122,16 +124,24 @@ def audit(data):
         "included_reports": count["included"],
         "included_studies": len(studies),
     }
-    return {"searches": searches, "flow": flow, "full_text_reasons": reasons,
-            "reports_by_study": studies, "review": review}
+    result = {"searches": searches, "flow": flow, "full_text_reasons": reasons,
+              "reports_by_study": studies, "review": review}
+    if details:
+        result["by_search"] = {
+            key: {"unexported": counts["hits"] - counts["exported"],
+                  **{status: stages[key][status] for status in STATUSES}}
+            for key, counts in searches.items()
+        }
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("log", type=Path)
+    parser.add_argument("--details", action="store_true", help="Break down statuses and unexported hits per search")
     args = parser.parse_args()
     try:
-        result = audit(read_json(args.log))
+        result = audit(read_json(args.log), details=args.details)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, ensure_ascii=False, indent=2))

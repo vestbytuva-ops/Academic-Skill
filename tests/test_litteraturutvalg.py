@@ -41,6 +41,22 @@ class LiteratureSelection(unittest.TestCase):
         self.assertEqual(result["flow"]["included_studies"], 3)
         self.assertEqual(result["reports_by_study"]["kurs2"], ["A1"])
 
+    def test_search_details_keep_a_cross_search_duplicate_with_its_original_export(self):
+        self.searches[0]["hits"] += 1
+        self.searches.append(dict(self.searches[1], id="C", hits=0))
+        self.assertNotIn("by_search", screening.audit(self.log))
+        result = screening.audit(self.log, details=True)
+        by_search = result["by_search"]
+        self.assertEqual(by_search["A"]["unexported"], 1)
+        self.assertEqual(by_search["A"]["duplicate"], 0)
+        self.assertEqual(by_search["B"]["duplicate"], 1)
+        self.assertEqual(by_search["A"]["included"], 1)
+        self.assertEqual(by_search["B"]["included"], 1)
+        self.assertEqual(result["flow"]["included_studies"], 1)
+        for key, counts in by_search.items():
+            self.assertEqual(sum(counts.values()), result["searches"][key]["hits"])
+        self.assertNotIn("title", str(by_search))
+
     def test_partial_search_and_pending_decisions_stay_in_the_right_stage(self):
         self.searches[0]["hits"] += 2
         for i, stage in enumerate(("screen", "retrieval", "full_text"), 1):
