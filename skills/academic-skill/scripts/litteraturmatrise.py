@@ -1,11 +1,11 @@
 """Link extraction rows to included studies and reports without pooling outcomes."""
 
 import re
-import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 from forskningsdata import KEY
+from matrisebelegg import check, label
 from sjekk_litteraturutvalg import audit
 from utvalgstabell import csv_bytes, plain_cell, read_rows, version
 
@@ -85,10 +85,6 @@ def observations(path, links):
     return [parse_observation(number, row, links) for number, row in read_rows(path, COLUMNS)]
 
 
-def label(value):
-    return unicodedata.normalize("NFC", " ".join(value.split()).casefold())
-
-
 def repeated_measures(rows, review):
     """Identify possible overlap. Never infer paired observations or pool counts."""
     measurements = defaultdict(list)
@@ -113,7 +109,7 @@ def repeated_measures(rows, review):
             if len({t for t, _, _ in points}) > 1 and len({d for _, _, d in points}) > 1]
 
 
-def analyze(log, path):
+def analyze(log, path, *, ledger=None):
     """Return private observations separately from a report limited to IDs, counts and checks."""
     selection, links = index(log)
     if not links:
@@ -140,4 +136,6 @@ def analyze(log, path):
         "represented_links": len(seen), "statuses": {key: statuses[key] for key in STATUSES},
         "unclassified": statuses[""], "different_denominators": changes, "review": review,
     }
+    if ledger is not None:
+        check(rows, log, ledger, summary)
     return rows, summary

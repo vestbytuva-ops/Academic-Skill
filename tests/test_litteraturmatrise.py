@@ -139,3 +139,45 @@ class Matrix(unittest.TestCase):
         self.assertEqual(summary["different_denominators"], [[2, 4]])
         self.assertEqual(self.analyzed([a, dict(b, group="Other")])["different_denominators"], [])
         self.assertEqual(self.analyzed([a, dict(b, timepoint="T0")])["different_denominators"], [])
+
+    def example(self):
+        a, b = self.completed()
+        a.update(numerator="9", location="Tabell 1", claim_id="bruk1")
+        b.update(numerator="5", denominator="8", location="tabell   2", claim_id="bruk2")
+        response = dict(b, outcome="Response", location="Metode s. 4", numerator="8", denominator="14")
+        return [a, response, b], read_json(SKILL / "assets/ordlistebelegg.json")
+
+    def test_claim_report_and_location_must_all_match_a_single_passage(self):
+        rows, ledger = self.example()
+        report = self.analyzed(rows, ledger=ledger)
+        self.assertEqual(report["scope"], "recorded_quotes")
+        self.assertEqual(report["linked_rows"], [2, 3, 4])
+        self.assertEqual(report["review"], [])
+        self.assertNotIn("semester", str(report))
+        rows[0]["claim_id"] = ""
+        rows[2]["claim_id"] = "bruk1"
+        entries = ledger["claims"][1]["evidence"]
+        entries.append(deepcopy(entries[0]))
+        result = self.analyzed(rows, ledger=ledger)
+        self.assertEqual(result["linked_rows"], [])
+        self.assertEqual([i["code"] for i in result["review"]],
+                         ["missing_claim", "ambiguous_passage", "missing_passage"])
+
+    def test_existence_of_an_id_does_not_establish_support(self):
+        for edit in ("metadata", "title", "assessment", "quote"):
+            rows, ledger = self.example()
+            source = ledger["sources"][0]
+            entry = ledger["claims"][0]["evidence"][0]
+            if edit == "metadata":
+                source.update(access="abstract")
+            elif edit == "title":
+                source.update(title="Other edition")
+            elif edit == "assessment":
+                entry.update(assessment="contradicts")
+            else:
+                entry.pop("quote")
+            with self.subTest(edit=edit):
+                result = self.analyzed(rows, ledger=ledger)
+                self.assertEqual(result["linked_rows"], [3, 4])
+                self.assertIn({"code": "insufficient_evidence", "row": 2}, result["review"])
+                self.assertNotIn("Other edition", str(result))
