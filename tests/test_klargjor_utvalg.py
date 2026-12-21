@@ -35,6 +35,17 @@ class ReferenceImport(unittest.TestCase):
         self.assertEqual(result["flow"]["screened"], 0)
         self.assertEqual(result["flow"]["pending_screen"], 3)
 
+    def test_reused_source_keys_are_local_to_one_export_and_never_collapse_records(self):
+        self.b[0]["id"] = self.b[1]["id"] = "private-source-key"
+        log, summary = importer.prepare(self.plan, [("A", self.a), ("B", self.b)])
+        self.assertEqual(summary["reused_original_ids"], [["B.1", "B.2"]])
+        self.assertNotIn("private-source-key", str(summary))
+        self.assertEqual(len(log["records"]), 3)
+        self.assertEqual([row["status"] for row in log["records"]], ["pending_screen"] * 3)
+        self.b[0]["id"], self.b[1]["id"] = 3, "3"
+        _, summary = importer.prepare(self.plan, [("A", self.a), ("B", self.b)])
+        self.assertEqual(summary["reused_original_ids"], [["B.1", "B.2"]])
+
     def test_updates_keep_the_old_log_and_its_decisions(self):
         log, summary = importer.prepare(self.plan, [("A", self.a)])
         self.assertEqual(summary["export_gaps"], {"B": 2})

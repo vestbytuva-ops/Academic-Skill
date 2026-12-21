@@ -18,6 +18,7 @@ def prepare(plan, exports):
     rows = list(log["records"])
     added = 0
     imported = set()
+    original_ids = defaultdict(list)
     for search, items in exports:
         if search not in initial:
             raise ValueError(f"Unknown search {search!r}")
@@ -36,6 +37,7 @@ def prepare(plan, exports):
             }
             if "DOI" in entry:
                 row["DOI"] = text(entry, "DOI", key)
+            original_ids[search, row["original_id"]].append(key)
             rows.append(row)
             added += 1
 
@@ -49,7 +51,11 @@ def prepare(plan, exports):
         if doi and row["status"] != "duplicate":
             by_doi[doi].append(row["id"])
     candidates = [ids for ids in by_doi.values() if len(ids) > 1]
-    return log, {"added": added, "export_gaps": gaps, "possible_duplicates": candidates}
+    summary = {"added": added, "export_gaps": gaps, "possible_duplicates": candidates}
+    repeated = [ids for ids in original_ids.values() if len(ids) > 1]
+    if repeated:
+        summary["reused_original_ids"] = repeated
+    return log, summary
 
 
 def main():
