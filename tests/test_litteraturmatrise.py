@@ -253,3 +253,25 @@ class Matrix(unittest.TestCase):
         claim["text"] = "I andre kurs oppga 4 av 7 bruk."
         claim["evidence"][0].update(location="Tabell 3", quote="I andre kurs oppga 4 av 7 bruk.")
         self.assertEqual(self.analyzed([*rows, other], ledger=ledger)["review"], [])
+
+    def test_export_names_unconfirmed_rows_without_copying_ledger_passages(self):
+        raw, ledger = self.example()
+        raw[0].update(numerator="2", group="")
+        self.loaded(raw)
+        files = [("A1", SKILL / "assets/ordliste-A1.txt")]
+        rows, summary = matrix.analyze(self.log, self.path, ledger=ledger, bindings=files)
+        for lang, unconfirmed in (("en", "Quotation unconfirmed"), ("nb", "Sitatet er ikke"),
+                                  ("nn", "Sitatet er ikkje")):
+            body = matrisetekst.markdown(rows, summary, lang)
+            self.assertEqual(body.count(unconfirmed), 2)
+            self.assertNotIn("opprinnelige", body)
+            self.assertIn("group", body)
+        self.assertIn("Row 2 · Check the numerator", matrisetekst.markdown(rows, summary, "en"))
+
+    def test_empty_matrix_identifies_the_missing_studies_and_has_no_fabricated_table(self):
+        self.loaded([])
+        rows, summary = matrix.analyze(self.log, self.path)
+        body = matrisetekst.markdown(rows, summary, "en")
+        self.assertIn("Missing study and report link · kurs1 · A1", body)
+        self.assertIn("Missing study and report link · kurs1 · B3", body)
+        self.assertNotIn("## Study", body)
