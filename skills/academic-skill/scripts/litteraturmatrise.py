@@ -1,7 +1,8 @@
 """Link extraction rows to included studies and reports without pooling outcomes."""
 
 import re
-from collections import Counter
+import unicodedata
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 from forskningsdata import KEY
@@ -84,6 +85,34 @@ def observations(path, links):
     return [parse_observation(number, row, links) for number, row in read_rows(path, COLUMNS)]
 
 
+def label(value):
+    return unicodedata.normalize("NFC", " ".join(value.split()).casefold())
+
+
+def repeated_measures(rows, review):
+    """Identify possible overlap. Never infer paired observations or pool counts."""
+    measurements = defaultdict(list)
+    series = defaultdict(list)
+    for row in rows:
+        outcome, group, when = (label(row.fields[key]) for key in ("outcome", "group", "timepoint"))
+        if not (outcome and group and when):
+            continue
+        key = row.link[0], outcome, group
+        measurements[key, when].append(row)
+        if row.count is not None:
+            series[key].append((when, row.number, row.count[1]))
+    for group in measurements.values():
+        if len(group) == 1:
+            continue
+        numbers = [row.number for row in group]
+        code = "possible_overlap" if len({row.link for row in group}) > 1 else "repeated_measure"
+        review.append({"code": code, "rows": numbers})
+        if len({row.count for row in group if row.count is not None}) > 1:
+            review.append({"code": "conflicting_counts", "rows": numbers})
+    return [[number for _, number, _ in points] for points in series.values()
+            if len({t for t, _, _ in points}) > 1 and len({d for _, _, d in points}) > 1]
+
+
 def analyze(log, path):
     """Return private observations separately from a report limited to IDs, counts and checks."""
     selection, links = index(log)
@@ -104,10 +133,11 @@ def analyze(log, path):
             review.append({"code": "missing_context", "row": row.number, "fields": missing})
         if row.fields["status"] == "unclear":
             review.append({"code": "unclear_result", "row": row.number})
+    changes = repeated_measures(rows, review)
     summary = {
         "scope": "matrix", "rows": len(rows), "studies": selection["flow"]["included_studies"],
         "reports": selection["flow"]["included_reports"], "expected_links": len(links),
         "represented_links": len(seen), "statuses": {key: statuses[key] for key in STATUSES},
-        "unclassified": statuses[""], "review": review,
+        "unclassified": statuses[""], "different_denominators": changes, "review": review,
     }
     return rows, summary

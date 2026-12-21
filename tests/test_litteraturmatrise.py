@@ -115,3 +115,27 @@ class Matrix(unittest.TestCase):
         self.assertEqual(report["review"][1]["fields"], ["timepoint"])
         self.assertEqual(report["review"][2]["row"], 3)
         self.assertNotIn("Use", str(report))
+
+    def test_possible_overlap_is_visible_between_reports_or_within_one_table(self):
+        a, b = self.completed()
+        a.update(outcome="På skolen")
+        b.update(outcome=" PA\u030A   skolen ", timepoint="t0", numerator="7")
+        self.assertEqual(self.analyzed([a, b])["review"], [
+            {"code": "possible_overlap", "rows": [2, 3]}, {"code": "conflicting_counts", "rows": [2, 3]}])
+        self.assertEqual(self.analyzed([a, a, dict(b, group="Control")])["review"],
+                         [{"code": "repeated_measure", "rows": [2, 3]}])
+        self.log["records"][-1]["study_ids"] = ["kurs2"]
+        updated = self.completed()[1]
+        updated.update(outcome=a["outcome"], timepoint=a["timepoint"])
+        self.assertEqual(self.analyzed([a, updated])["review"], [])
+
+    def test_changed_denominators_are_context_and_only_within_the_same_outcome_and_group(self):
+        a, b = self.completed()
+        a.update(numerator="9")
+        b.update(numerator="5", denominator="8")
+        response = dict(b, outcome="Response", numerator="8", denominator="14")
+        summary = self.analyzed([a, response, b])
+        self.assertEqual(summary["review"], [])
+        self.assertEqual(summary["different_denominators"], [[2, 4]])
+        self.assertEqual(self.analyzed([a, dict(b, group="Other")])["different_denominators"], [])
+        self.assertEqual(self.analyzed([a, dict(b, timepoint="T0")])["different_denominators"], [])
