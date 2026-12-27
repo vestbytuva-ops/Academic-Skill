@@ -182,6 +182,46 @@ class AcademicPackages(unittest.TestCase):
                     self.assertFalse(is_zipfile(io.BytesIO(content)), path)
                     self.assertEqual(content, original.read_bytes(), path)
 
+    def test_new_workflows_from_both_installs_without_network_or_credentials(self):
+        version = document(ROOT / "plugin.json")["version"]
+        newer = f"{int(version.split('.')[0]) + 1}.0.0"
+        env = {k: v for k, v in os.environ.items() if k not in {"DEVIN_ORG_ID", "DEVIN_API_KEY"}}
+        env["ACADEMIC_SKILL_NO_UPDATE_CHECK"] = "1"
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+
+                def run(script, *args):
+                    # Invoke from outside the skill without site packages or a checkout on sys.path.
+                    output = subprocess.check_output(
+                        [sys.executable, "-E", "-B", "-S", str(skill / "scripts" / script), *args],
+                        cwd=root, env=env,
+                    )
+                    return json.loads(output)
+
+                self.assertEqual(run("curriculum.py", "--system", "Canada")["status"], "clarify")
+                norway = run("curriculum.py", "--system", "Noreg")
+                self.assertEqual(urlsplit(norway["url"]).hostname, "www.udir.no")
+                programme = run("curriculum.py", "--system", "Norway", "--programme", "IB")
+                self.assertEqual(urlsplit(programme["url"]).hostname, "www.ibo.org")
+
+                self.assertEqual(run("check_updates.py")["status"], "disabled")
+                release = root / "release.json"
+                release.write_text(json.dumps({"tag_name": "v" + newer, "prerelease": False,
+                                               "draft": False}), encoding="utf-8")
+                result = run("check_updates.py", "--release-file", release)
+                self.assertEqual((result["installed"], result["latest"], result["status"]),
+                                 (version, newer, "outdated"))
+
+                preview = run("devin.py", "preview", skill / "assets/devin.json", "--max-acu", "2")
+                self.assertFalse(preview["sent"])
+                self.assertIsNone(preview["organization"])
+                self.assertEqual(preview["body"]["max_acu_limit"], 2)
+                self.assertNotIn("review_code", preview)
+
     def test_visual_tools_work_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
