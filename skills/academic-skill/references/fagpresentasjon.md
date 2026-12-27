@@ -1,37 +1,36 @@
-# Faglige presentasjoner
+# Academic presentations
 
-Bruk denne veiledningen til konferanseinnlegg, seminar, oppgaveforsvar og faglige prosjektpresentasjoner. Velg problemstilling, målgruppe og taletid før du lager lysbilder. Bruk [presentasjonsveiledningen](presentasjoner.md) for talepunkter og [PowerPoint-design](powerpoint-design.md) for utforming og eventuell animasjon.
+For a conference talk, seminar, defence or project presentation, identify the question, audience and speaking time. Use [presentation planning](presentasjoner.md) for talking points and [PowerPoint design](powerpoint-design.md) for layout and requested animation.
 
-## Bygg et argument
+## Build an argument
 
-Vis tidlig hvilket spørsmål publikum skal kunne svare på etter innlegget. Hva vet vi fra før, hva står uavklart, og hva legger dette arbeidet til? I et kort innlegg eller en orientering kan du gi svaret først og bruke resten av tiden på å vise grunnlaget. I et forsvar må utvalg, fremgangsmåte og viktigste begrensning være tydelige nok til at publikum kan vurdere slutningen.
+Decide which question the audience should be able to answer afterwards. Explain what was known, where the uncertainty lay and what this work adds. For a short briefing, lead with the finding and spend the remaining time showing the evidence. In a defence, include enough detail about the sample, method and main limitation for the audience to judge the inference.
 
-Skriv én tittel per innholdsside som uttrykker hva publikum skal forstå, for eksempel «Tolv besøk ble registrert mandag» fremfor «Resultater». Les titlene i rekkefølge. Spør ved hver overgang om neste lysbilde svarer på, avgrenser eller følger av det forrige. Legg et resultats forbehold på samme lysbilde når det endrer hvordan tittelen skal tolkes.
+Give each content slide an informative title such as “The reading room recorded twelve visits on Monday”. Read the titles in sequence. At each transition, check whether the next slide answers, qualifies or follows from the previous one. Put a qualification on the same slide as a finding when it changes how the audience should interpret the title.
 
-## Vis belegget ved påstanden
+## Keep evidence close to the claim
 
-- Bruk én figur, tabell eller illustrasjon per resultatlysbilde når det er nok til å vise påstanden. Fremhev det taleren omtaler med en leselig etikett, kontrast eller kort merknad.
-- Oppgi enhet, grupper og relevant sammenligningsgrunnlag. Bruk diagram til mønstre og tabell når nøyaktige verdier er viktige. Gi figurtekst og aksetitler plass i projisert størrelse. Se [kildekontroll](kildekontroll.md) for å sjekke at omfang og tall samsvarer med materialet.
-- Siter hvert lånt funn og hver lånte figur på lysbildet der de brukes. Gi figurens kilde og relevant sted under figuren. Samle fullstendige referanser etter konklusjonen eller i et eget notat når formatet krever det. Bruk [forskningsloggen](forskningsarbeid.md) dersom kildene allerede er registrert der.
+- A single figure, table or illustration may carry the result. Highlight the part the speaker will discuss with a legible label, contrast or brief note.
+- Include units, groups and the basis for comparison. Use a chart to show patterns or a table where exact values matter. Check captions and axis labels at projection size. Check [scope and numbers against sources](kildekontroll.md) and [scales and interval definitions](forskningsfigurer.md).
+- Cite each borrowed result and graphic on the slide where it appears. Place the source and location below the graphic. Give full references after the conclusion or in separate notes if required. Reuse the [research log](forskningsarbeid.md) where available.
 
-Bruk [forskningsfigurer](forskningsfigurer.md) til å kontrollere måleskala, intervaller og bildetekst ved resultatformidling.
+## Rehearse and review
 
-## Forbered framføring
+Keep details and short transitions in the speaker notes. Split dense slides before reducing type size. Budget time for transitions and the closing answer. Return to the conclusion for questions. Reserve sensitivity analyses, alternative explanations and detailed methods for backup slides where useful.
 
-Skriv detaljer og korte overganger i talernotatene. Lesbarheten på avstand avgjør hvor mye som får stå på lysbildet. Del heller opp et tett lysbilde før du reduserer skriften. Regn inn tid til skifte og avslutning. La konklusjonen svare på spørsmålet, og la den stå synlig når spørsmålsrunden starter. Legg detaljer om følsomhetsanalyser, alternative forklaringer og metodevalg i reservematerialet når det er nyttig.
+Rehearse at display size. Check contrast, sequence, citations, units and agreement between charts and titles. Reopen an editable file to check the native chart and speaker notes. In a text-only client, provide titles, figure descriptions, sources and talking points in Markdown.
 
-Kjør gjennom presentasjonen i visningsstørrelse. Sjekk kontrast, rekkefølge, kildetekst, enheter og samsvar mellom figur og tittel. Hvis verktøyet gir tilgang til en redigerbar fil, kontroller at diagrammet og talernotatene følger med. Med teksttilgang kan du gi lysbildetitler, figurbeskrivelse, kilder og talepunkter i Markdown.
+## Build an editable PowerPoint
 
-## Bygg PowerPoint lokalt
+Copy the [fictional slide plan](../assets/fagpresentasjon.json). Supply a title, points, notes and optional `seconds` for each content slide. Set `language` to the requested output language. The helper accepts `nb`, `nn`, `en`, `en-GB`, `de`, `fr`, `es` and `pt-BR`, plus `nb-NO`, `nn-NO`, `en-US`, `de-DE`, `fr-FR` and `es-ES`. Older plans without a language default to `nb`. Language controls generated headings, continuation text, time labels and document metadata. Supply the actual text in the desired language.
 
-Fyll ut [lysbildemalen](../assets/fagpresentasjon.json) med titler, tekstpunkter, talernotater, eventuelle sekunder og kilder. Bruk `language` lik `nb` eller `en`. Registrer kildenes korte og fullstendige referanser under `sources`. Bruk kilde-ID-ene i `citations`. En valgfri `chart` blir et redigerbart stolpediagram med kategorier, tall, enhet og kilde med tekststed. Fyll `values` med par av kategorinavn og verdi. Byggeren setter kildereferansen under figuren og bruker bare siterte kilder i referanselisten.
+- Define each source once under `sources` with a short citation in `short` and the full entry in `reference`. Use the IDs in `citations`. Only cited sources appear in the bibliography. Nynorsk, German, French, Spanish and Brazilian Portuguese add singular and plural source labels automatically. English and Bokmål keep the supplied citation lines.
+- For an editable column chart, give `chart` a `category`, `unit`, `values`, `source` ID and precise `location`. Supply each observation as a label and JSON number, such as `["Monday", 12.5]`. PowerPoint controls the display of numeric separators. The helper keeps numbers editable and cites the source below the chart.
 
-Kjør [byggeren](../scripts/lag_fagpresentasjon.py) med Python 3.10 eller nyere og `python-pptx`. Bruk et nytt filnavn. Hvis Python mangler biblioteket, kan det installeres i et prosjektmiljø med `python -m pip install python-pptx`. Brukertitler og notater beholdes på innsendt språk.
+Run the [builder](../scripts/lag_fagpresentasjon.py) from the skill directory with Python 3.10 or later and `python-pptx`. If needed, install the library in your project environment with `python -m pip install python-pptx`. Choose a new output filename.
 
 ```sh
-python scripts/lag_fagpresentasjon.py assets/fagpresentasjon.json innlegg.pptx
+python scripts/lag_fagpresentasjon.py assets/fagpresentasjon.json talk.pptx
 ```
 
-Byggeren fordeler tekstpunkter over flere lysbilder når de tar mer plass enn tekstfeltet. Diagram og talernotater blir på det første lysbildet i delen. Sjekk antall lysbilder og lesbarheten før du planlegger overganger, animasjon eller taletid.
-
-Se [PowerPoint-design og animasjon](powerpoint-design.md) for å legge til animasjon i den redigerbare filen når det er bestilt. Bruk tilgjengelige presentasjonsverktøy for en annen diagramtype, en tabell eller en påkrevd mal.
+When points overflow, the helper adds continuation slides and keeps the chart and notes on the first slide in that section. Check the final count and readability before planning transitions, animation or timing. Use another presentation tool for a required template, table, chart type or output language outside this helper's scope.
