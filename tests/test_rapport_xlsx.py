@@ -2,8 +2,10 @@
 
 import importlib.util
 from pathlib import Path
+import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
@@ -11,7 +13,8 @@ from zipfile import ZipFile
 SCRIPT = Path(__file__).resolve().parents[1] / "skills/academic-skill/scripts/rapport_xlsx.py"
 spec = importlib.util.spec_from_file_location("rapport_xlsx", SCRIPT)
 rapport_xlsx = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(rapport_xlsx)
+with patch.object(sys, "path", [str(SCRIPT.parent), *sys.path]):
+    spec.loader.exec_module(rapport_xlsx)
 
 NS = {
     "s": "http://schemas.openxmlformats.org/spreadsheetml/2006/main",
@@ -41,6 +44,8 @@ class ExcelReport(unittest.TestCase):
             self.raw = part("worksheets/sheet2")
             self.chart = part("charts/chart1")
             self.workbook = part("workbook")
+            self.language = ET.fromstring(book.read("docProps/core.xml")).findtext(
+                "{http://purl.org/dc/elements/1.1/}language")
             self.strings = ["".join(si.itertext()) for si in part("sharedStrings")]
 
     def cell(self, sheet, address):
@@ -101,6 +106,30 @@ class ExcelReport(unittest.TestCase):
         self.assertEqual(self.text_value(self.raw, "A3"), "Unit")
         self.assertEqual(self.cell(self.overview, "B6").findtext("s:v", namespaces=NS), "0")
         self.assertEqual(len(self.chart.findall(".//c:ser", NS)), 1)
+
+    def test_translated_sheet_names_reach_formulas_chart_and_metadata(self):
+        cases = [
+            ("nn-NO", "Oversikt", "Data", "Kjelde", "Eining", "Gjennomsnitt"),
+            ("fr-FR", "Synthèse", "Données", "Source\u00a0", "Unité", "Moyenne"),
+            ("de-DE", "Übersicht", "Daten", "Quelle", "Einheit", "Mittelwert"),
+            ("es-ES", "Resumen", "Datos", "Fuente", "Unidad", "Media"),
+            ("pt-BR", "Resumo", "Dados", "Fonte", "Unidade", "Média"),
+        ]
+        for tag, summary, raw, source, unit, mean in cases:
+            with self.subTest(tag=tag):
+                self.data["language"] = tag
+                self.generate()
+                self.assertEqual(self.language, tag)
+                self.assertEqual(self.chart.find("c:lang", NS).get("val"), tag)
+                self.assertEqual([s.get("name") for s in self.workbook.findall(".//s:sheet", NS)], [summary, raw])
+                self.assertEqual(self.text_value(self.raw, "A2"), source + ": " + self.data["source"])
+                self.assertEqual(self.text_value(self.raw, "A3"), unit)
+                self.assertEqual(self.text_value(self.overview, "B5"), mean)
+                self.assertEqual(self.cell(self.raw, "B6").findtext("s:v", namespaces=NS), "-3.5")
+                self.assertEqual(self.cell(self.overview, "B6").findtext("s:f", namespaces=NS),
+                                 f"AVERAGE({raw}!$B$6:$B$8)")
+                for formula in self.chart.findall(".//c:f", NS):
+                    self.assertTrue(formula.text.startswith(raw + "!"), formula.text)
 
     def test_numeric_looking_category_labels_remain_linked_text(self):
         labels = ["001", "002", "1e3"]
