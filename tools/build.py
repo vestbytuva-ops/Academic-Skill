@@ -91,6 +91,8 @@ def distributions(generated):
     paths = {MAIN / rel for rel in (
         "SKILL.md",
         "scripts/check_updates.py",
+        "scripts/curriculum.py",
+        "assets/curriculum.json",
         "scripts/devin.py",
         "assets/devin.json",
         "scripts/litteraturliste_docx.py",
