@@ -6,6 +6,7 @@ from decimal import ROUND_CEILING, ROUND_FLOOR, Decimal
 from pathlib import Path
 from xml.etree import ElementTree as ET
 
+from figure_labels import labels_for
 from forskningsdata import entries, read_json, record, text
 
 INVALID_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
@@ -35,7 +36,7 @@ def number(value, context):
 
 def format_number(value, language):
     result = format(value.normalize(), "f").replace("-", "−")
-    return result.replace(".", ",") if language == "nb" else result
+    return result.replace(".", labels_for(language).decimal)
 
 
 def axis_ticks(bounds):
@@ -56,8 +57,7 @@ def axis_ticks(bounds):
 def prepare(data):
     record(data, "Figure")
     language = data.get("language", "nb")
-    if language not in ("nb", "en"):
-        raise ValueError("Figure: language must be nb or en")
+    labels = labels_for(language)
     fields = {key: label(data, key, "Figure") for key in ("title", "axis", "category", "interval", "source")}
     reference = number(data["reference"], "reference") if "reference" in data else None
     rows = []
@@ -68,9 +68,8 @@ def prepare(data):
         low, estimate, high = (number(row.get(field), f"{context}, {field}") for field in ("low", "estimate", "high"))
         if not low <= estimate <= high:
             raise ValueError(f"{context}: expected low <= estimate <= high")
-        limits = " til " if language == "nb" else " to "
         values = [format_number(v, language) for v in (low, estimate, high)]
-        shown = f"{values[1]}  [{values[0]}{limits}{values[2]}]"
+        shown = f"{values[1]}  [{values[0]} {labels.to} {values[2]}]"
         rows.append((name, low, estimate, high, shown))
     if not rows:
         raise ValueError("Figure: supply one or more rows")
@@ -126,7 +125,7 @@ def render(data):
     element(svg, "title", id="heading").text = fields["title"]
     description = [fields["axis"], fields["interval"], *(f"{row[0]} {row[-1]}" for row in rows), fields["source"]]
     if reference is not None:
-        name = "Referanseverdi" if language == "nb" else "Reference value"
+        name = labels_for(language).reference_value
         reference_label = f"{name} {format_number(reference, language)}"
         description.append(reference_label)
     element(svg, "desc", id="details").text = ". ".join(description)
