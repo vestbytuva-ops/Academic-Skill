@@ -149,6 +149,7 @@ class AcademicPackages(unittest.TestCase):
         codex = document(ROOT / ".codex-plugin/plugin.json")
         self.assertEqual(codex["interface"], ui)
         self.assertEqual((ROOT / codex["skills"]).resolve(), ROOT / "skills")
+        self.assertEqual((MAIN / "VERSION").read_text(encoding="ascii"), manifest["version"] + "\n")
         for path in (MANIFEST, ".codex-plugin/plugin.json"):
             adapter = document(ROOT / path)
             self.assertEqual((adapter["name"], adapter["version"]), (NAME, manifest["version"]))
@@ -484,6 +485,13 @@ class AcademicPackages(unittest.TestCase):
             run_build(checkout)
             self.assertEqual({name: p.read_bytes() for name, p in inventory(dist).items()}, expected)
             run_build(checkout, "--check")
+            version = checkout / "skills" / NAME / "VERSION"
+            version.write_text("0.0.0\n", encoding="ascii")
+            stale = run_build(checkout, "--check", check=False)
+            self.assertNotEqual(stale.returncode, 0)
+            self.assertIn("VERSION", stale.stderr)
+            run_build(checkout)
+            self.assertEqual(version.read_bytes(), (MAIN / "VERSION").read_bytes())
             (dist / SKILL_ZIP).write_bytes(b"stale")
             self.assertNotEqual(run_build(checkout, "--check", check=False).returncode, 0)
             run_build(checkout)

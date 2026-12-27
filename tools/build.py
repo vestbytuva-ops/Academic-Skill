@@ -56,6 +56,9 @@ def generated_files():
     name = manifest["name"]
     if name != MAIN.name or set(CATALOG) != {name}:
         raise ValueError("The plugin, catalog and skill directory must all identify academic-skill")
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", manifest["version"]):
+        raise ValueError("Expected a numeric major.minor.patch version in plugin.json")
+    yield MAIN / "VERSION", (manifest["version"] + "\n").encode("ascii")
     identity = {k: manifest[k] for k in ("name", "version", "description", "author", "homepage", "repository", "keywords")}
     interface = manifest["extensions"]["com.openai"]["interface"]
     yield ROOT / ".codex-plugin/plugin.json", json_bytes(dict(identity, skills="./skills/", interface=interface))

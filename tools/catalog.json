@@ -1,7 +1,7 @@
 {
   "academic-skill": {
     "display_name": "Academic Skill",
-    "short_description": "Study, research, write, present, code and build games",
+    "short_description": "Study, check sources and apply your course criteria",
     "prompt_nb": "Velg arbeidsmåtene som passer til oppgaven min.",
     "prompt_en": "Choose the workflows that fit my task."
   }

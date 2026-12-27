@@ -1,7 +1,7 @@
 {
   "name": "academic-skill",
-  "version": "4.8.0",
-  "description": "One skill for academic work, visuals, readable code and game development in Norwegian and English.",
+  "version": "5.0.0",
+  "description": "Multilingual academic guidance for local curricula, research, study, editable documents, code and games.",
   "author": {
     "name": "vestbytuva-ops",
     "url": "https://github.com/vestbytuva-ops"
@@ -16,8 +16,9 @@
     "citation-management",
     "statistics",
     "qualitative-analysis",
-    "Norwegian",
-    "English",
+    "curriculum",
+    "assessment",
+    "multilingual",
     "programming",
     "powerpoint",
     "latex",
