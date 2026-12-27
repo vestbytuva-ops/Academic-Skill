@@ -37,6 +37,11 @@ class CitationLocales(unittest.TestCase):
             self.assertIn(b"--language", result.stderr)
             self.assertFalse(filename.exists())
 
+    def test_paper_size_requires_an_export(self):
+        result = subprocess.run(COMMAND + ["--preview", "--paper-size", "a4"], capture_output=True)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn(b"--paper-size requires --bibliography-out", result.stderr)
+
     @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
     def test_legacy_default_and_explicit_languages_render_native_word_entries(self):
         cases = [
@@ -44,6 +49,7 @@ class CitationLocales(unittest.TestCase):
             ("nb", "nb-NO", "og", "Referanser"),
             ("nn", "nn-NO", "og", "Referansar"),
             ("en", "en-US", "and", "References"),
+            ("en-US", "en-US", "and", "References"),
             ("en-GB", "en-GB", "and", "References"),
             ("es", "es-ES", "y", "Referencias"),
             ("fr", "fr-FR", "et", "Références"),
@@ -59,6 +65,10 @@ class CitationLocales(unittest.TestCase):
                     cmd = COMMAND + ["--markdown", str(SAMPLE / "manus.md"), "--bibliography-out", str(output)]
                     if key:
                         cmd.extend(["--language", key])
+                    if key == "en-US":
+                        cmd.extend(["--paper-size", "a4"])
+                    elif key == "fr":
+                        cmd.extend(["--paper-size", "letter"])
                     report = json.loads(subprocess.check_output(cmd, cwd=folder))
                     self.assertTrue(report["bibliography_written"])
                     rows = report["preview"]
@@ -67,6 +77,9 @@ class CitationLocales(unittest.TestCase):
                     self.assertEqual(rows["citations"][0]["text"], rows["citations"][-1]["text"])
                     self.assertEqual([row["id"] for row in rows["bibliography"]], ["design", "using", "follow"])
                     doc = Document(output)
+                    width, height = (215.9, 279.4) if key in ("en", "fr") else (210, 297)
+                    self.assertAlmostEqual(doc.sections[0].page_width.mm, width, delta=0.02)
+                    self.assertAlmostEqual(doc.sections[0].page_height.mm, height, delta=0.02)
                     self.assertEqual(doc.core_properties.language, tag)
                     lang, = doc.styles.element.xpath("./w:docDefaults/w:rPrDefault/w:rPr/w:lang")
                     self.assertEqual(lang.get(qn("w:val")), tag)

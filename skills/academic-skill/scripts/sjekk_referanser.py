@@ -145,13 +145,13 @@ def audit(references, document=None, *, only=()):
     return result
 
 
-def write_bibliography(path, output, report):
+def write_bibliography(path, output, report, *, paper_size=None):
     """Finish the entire Word file before making a new path visible to the caller."""
     try:
         from litteraturliste_docx import build
     except ImportError:
         raise ValueError("Install python-docx >= 1.2 for Word export") from None
-    content = build(output, report)
+    content = build(output, report, paper_size=paper_size)
     with TemporaryDirectory(dir=path.parent) as folder:
         staged = Path(folder) / "bibliography.docx"
         staged.write_bytes(content)
@@ -176,6 +176,8 @@ def main():
                         help="Save an editable Word list in a new file (includes --preview)")
     parser.add_argument("--language", choices=tuple(stilvisning.LANGUAGES),
                         help="Citation and Word bibliography locale (legacy default nb)")
+    parser.add_argument("--paper-size", choices=("a4", "letter"),
+                        help="Override the Word page size independently of the citation language")
     args = parser.parse_args()
     if args.bibliography_out:
         if args.bibliography_out.suffix.lower() != ".docx" or os.path.lexists(args.bibliography_out):
@@ -185,6 +187,8 @@ def main():
         parser.error("--preview or --bibliography-out requires --style")
     if args.language and not args.preview:
         parser.error("--language requires --preview or --bibliography-out")
+    if args.paper_size and not args.bibliography_out:
+        parser.error("--paper-size requires --bibliography-out")
     try:
         doc = None
         if args.markdown:
@@ -197,7 +201,7 @@ def main():
             output = stilvisning.add_preview(items, doc, result, args.language or "nb")
             if args.bibliography_out:
                 if output is not None:
-                    write_bibliography(args.bibliography_out, output, result)
+                    write_bibliography(args.bibliography_out, output, result, paper_size=args.paper_size)
                 result["bibliography_written"] = output is not None
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
