@@ -32,7 +32,7 @@ Use **Academic-Skill** in a request, or select Academic Skill using your client'
 | “Academic-Skill, use only UML for this question.” | Uses the requested workflow and follows that choice for subsequent turns on the same task. |
 | “Academic-Skill, suggest a workflow for this task so I can choose before you start.” | Suggests the best fit, explains what it would deliver and waits for your choice. |
 
-Use the selector in the client table above when your client needs explicit activation. [Skill routing instructions](../skills/academic-skill/SKILL.md#velg-arbeidsmåte-i-samtalen)
+Use the selector in the client table above when your client needs explicit activation. [Skill routing instructions](../skills/academic-skill/SKILL.md#choose-the-workflow)
 
 ## Project or user installation
 

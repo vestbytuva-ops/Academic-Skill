@@ -8,6 +8,8 @@ description: >-
 
 Start from the user's goal, draft, evidence and assessment criteria. Read [language, evidence and privacy](references/arbeidsgrunnlag.md). Follow the requested language even when a guide or example uses another one.
 
+On first use in a conversation, if Python and online checks are already allowed, run `python -B scripts/check_updates.py` from this skill's directory alongside the task. Skip routine checks for offline, source-limited or exact-output requests. Follow the [update guide](references/updates.md) for version questions. Only for `outdated` from GitHub or its cache, add one short notice in the user's language with both versions and the release link, outside the deliverable. Never auto-install, interrupt the task or request access for a routine check.
+
 ## Choose the workflow
 
 “Academic Skill”, “Academic-Skill” and the client's skill selector lead here. Continue a clear task already in progress. If given only the name and no task, ask one short question in the user's language, such as “What would you like to work on?” Give examples relevant to the conversation.
@@ -52,6 +54,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Create an editable draw.io file, flowchart or method map | [Visual tools](references/visuelle-arbeidsmater.md) |
 | Explain, check or draw class, sequence, state or activity diagrams | [UML](references/uml-notasjon.md) and [visual tools](references/visuelle-arbeidsmater.md) for file output |
 | Write readable code, refactor or remove hardcoded values | [Programming](references/enkel-programmering.md) |
+| Explicitly prepare a coding task for Devin, start it or check a session | [Devin](references/devin.md). Preview locally. Sending a task requires explicit approval of its contents, destination and ACU limit. |
 | Plan, implement, debug, test or release a game | [Game development](references/spillutvikling/arbeidsflyt.md) |
 | Deliver Word, Excel or PowerPoint files | [Office](references/office-filer.md) |
 | Create a data report, spreadsheet with formulas or editable chart | [Data reports](references/datarapporter.md) |
