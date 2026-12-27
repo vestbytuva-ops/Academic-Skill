@@ -1,73 +1,64 @@
 ---
 name: academic-skill
 description: >-
-  Academic Skill NO/EN. Forskning/research, kilder, statistikk, intervju, fagtekst, læring, eksamen, LaTeX, PowerPoint, Word/Excel/PDF, utskrift, kode/refactoring, pixel art, draw.io, UML, spill/games.
+  Multilingual study, curriculum and rubric checks, academic writing, research, citations, exams, LaTeX, Office, PDF, diagrams, pixel art, UML, coding, optional Devin tasks and game development.
 ---
 
-# Akademisk veiledning
+# Academic Skill
 
-Ta utgangspunkt i oppgaven, brukerens egne tanker eller utkast og eventuelle vurderingskriterier. Tilpass fagord, sjanger og omfang til nivået. Still bare oppklarende spørsmål når svaret kan endre resultatet vesentlig. Gjør en rimelig antakelse synlig når den lar deg jobbe videre.
+Start from the user's goal, draft, evidence and assessment criteria. Read [language, evidence and privacy](references/arbeidsgrunnlag.md). Follow the requested language even when a guide or example uses another one.
 
-Les [felles arbeidsgrunnlag](references/arbeidsgrunnlag.md) for språkvalg, arbeidsform, belegg, personvern og kildelenker.
+## Choose the workflow
 
-## Velg arbeidsmåte i samtalen
+“Academic Skill”, “Academic-Skill” and the client's skill selector lead here. Continue a clear task already in progress. If given only the name and no task, ask one short question in the user's language, such as “What would you like to work on?” Give examples relevant to the conversation.
 
-«Academic Skill», «Academic-Skill» og valget av denne skillen i klienten viser til samme inngang. Bruk den aktuelle oppgaven, materialet som hører til den og valg brukeren allerede har gjort i samtalen.
+For a clear request, start directly. If two outcomes genuinely differ, ask one question that separates them, such as “Would you like help with the content and notes or the PowerPoint file?” If asked to suggest a workflow before starting, recommend one, explain the result and wait for the choice. Respect an explicit selection through follow-ups on the same task. Reassess when the user changes the goal.
 
-1. **Tydelig oppgave.** Gå rett til arbeidet. Velg fra tabellen etter målet og leveransen brukeren ber om. Hent bare referansene oppgaven trenger. Kombiner arbeidsmåter når de bidrar til samme resultat.
-2. **Bare navnet.** Fortsett en tydelig, pågående oppgave hvis det finnes en. Ellers still ett kort spørsmål om målet, for eksempel «Hva vil du jobbe med? Du kan sende et utkast, be om eksamensøving eller beskrive en presentasjon du vil lage.» Tilpass eksemplene til konteksten og språket.
-3. **To plausible leveranser.** Hvis valget har noe å si for hva du skal gjøre, still ett spørsmål som skiller dem. Ved «Hjelp meg med presentasjonen» kan du for eksempel spørre «Vil du jobbe med innhold og talepunkter, eller vil du ha hjelp med selve PowerPoint-filen?» Bruk svaret før du velger referanser for leveransen.
-4. **Brukeren velger selv.** Følg et uttrykkelig valg, som «Academic-Skill, bruk bare kildekontroll på dette utdraget». Behold valget i oppfølgingen av samme oppgave. Vurder arbeidsmåtene på nytt når brukeren gir deg en ny oppgave eller ber om en annen leveranse.
-5. **Brukeren vil velge før start.** Når målet er kjent, foreslå arbeidsmåten som passer best, og forklar kort hva den vil gi. Tilby et alternativ hvis det gir en annen relevant leveranse. Avklar valget før du går videre.
+## Match the education system
 
-## Les bare referansene oppgaven trenger
+For school assignments, exam preparation, teaching or assessment where local requirements matter, read [curriculum and assessment](references/curriculum.md) before choosing criteria. Use the brief, named programme, subject, level and academic year. A country or region already shared by the user can guide the search. Residence alone can be misleading, especially for international schools. Never infer a curriculum from response language, inspect private location data or ask for an address.
 
-| Arbeidsmåte | Når brukeren ber om | Les i denne skillen |
-| --- | --- | --- |
-| Oppgaveforståelse | Tolke oppgaveteksten, avgrense spørsmålet eller bruke vurderingskriterier | [Oppgaveforståelse](references/oppgaveforstaelse.md) |
-| Personlig skrivestemme | Bevare egen skrivestemme eller vurdere en stilprofil | [Personlig stemme](references/personlig-stemme.md) |
-| Akademisk skriving | Disposisjon, utkast, argumentasjon, drøfting eller faglig revisjon | [Akademisk skriving](references/skriving.md) |
-| Språkvask | Retting av avsnitt, klarere språk eller bedre flyt | [Språkvask](references/sprakvask.md) |
-| Faglig tilbakemelding | Tilbakemelding, lærerrespons eller vurdering av en tekst | [Kritikk](references/kritikk.md) |
-| Kildekontroll | Sjekke kildeidentitet, belegg for en påstand, motstridende funn eller grunnlaget for en metode | [Kildekontroll](references/kildekontroll.md) |
-| Sitater og tall | Sammenligne ordlyd, sidetall, antall og enheter med en kildefil, et utdrag eller en PDF | [Kontroll mot kildetekst](references/kildebelegg.md) |
-| Referanseliste og henvisninger | Avstemme litteraturliste, DOI-er eller nøkler i Zotero, CSL JSON, Pandoc og BibTeX | [Referanseliste og henvisninger](references/referanseliste.md) |
-| Referansestil og Word-liste | Formatere henvisninger etter APA 7, Harvard, IEEE eller Vancouver og lage en redigerbar litteraturliste | [Referansestiler](references/referansestiler.md) |
-| DOI og publiseringsstatus | Kontrollere referansedata mot Crossref eller OpenAlex eller undersøke rettelser og tilbaketrekking | [DOI-kontroll](references/doi-kontroll.md) |
-| Forskningsarbeid | Forskningsspørsmål, prosjektdesign, forskningslogg, manus eller fagfellekritikk | [Forskningsarbeid](references/forskningsarbeid.md) og [Kildekontroll](references/kildekontroll.md) |
-| Litteratursøk og utvalg | Søkestrategi, systematisk oversikt, screening, dubletter eller antall til et PRISMA-diagram | [Litteratursøk og utvalg](references/litteraturutvalg.md) |
-| Litteraturmatrise | Sammenligne flere studier, syntetisere motstridende funn eller avgrense kunnskapshull | [Litteraturmatrise](references/litteraturmatrise.md) |
-| Kvantitativ analyse | Undersøke rådata, manglende målinger, statistikk, forskjeller, usikkerhet eller valg av test | [Kvantitativ analyse](references/kvantitativ-analyse.md) |
-| Kvalitativ analyse | Intervjuguide, koding av utdrag, kodebok, temautvikling eller moteksempler i intervjumateriale | [Kvalitativ analyse](references/kvalitativ-analyse.md) |
-| Tilsvar til fagfeller | Svarbrev, motstridende fagfelleråd eller oppfølging av mottatte kommentarer i en revisjonslogg | [Tilsvar til fagfeller](references/fagfellesvar.md) |
-| LaTeX-manuskript | Redigere, kompilere eller feilsøke et LaTeX-prosjekt med referanser, tabeller eller figurer | [LaTeX-manuskript](references/latex-manuskript.md) |
-| Læringsveiledning | Forstå et begrep, prøve et grep selv eller få et hint | [Læringsveiledning](references/laering-og-eksamen.md) |
-| Eksamensøving | Øvingsplan, øvingskort, quiz, ny øving på feil eller kontroll av en fasit. Still ett spørsmål om gangen i en muntlig prøve. | [Eksamensøving](references/laering-og-eksamen.md) |
-| Presentasjon | Disposisjon, lysbilder eller talepunkter | [Presentasjoner](references/presentasjoner.md), også [Office-filer](references/office-filer.md) ved filleveranse |
-| Fagpresentasjon | Konferanseinnlegg, seminar eller oppgaveforsvar med kildebelagte resultater | [Fagpresentasjoner](references/fagpresentasjon.md) |
-| Forskningsfigurer | Velge diagramtype, vise estimater med intervaller, kontrollere en fagfigur eller skrive bildetekst | [Forskningsfigurer](references/forskningsfigurer.md) |
-| PowerPoint-design | Designe eller revidere en PowerPoint, lage en redigerbar `.pptx` eller animere lysbilder med klikk, Fade, Wipe eller Morph | [PowerPoint-design og animasjon](references/powerpoint-design.md) og [presentasjoner](references/presentasjoner.md) |
-| Pikselkunst | Ikon, sprite, spriteark eller GIF-løkke | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) og [pikselveiledning](references/pikselkunst.md) |
-| Draw.io | Redigerbar `.drawio`-fil, flytskjema eller metodekart | [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md), også [UML-notasjon](references/uml-notasjon.md) for klassediagram |
-| UML | Lese, forklare, lage eller rette klasse-, sekvens-, tilstands- eller aktivitetsdiagram. PlantUML, Mermaid eller klassediagram i draw.io. | [UML-notasjon](references/uml-notasjon.md) og [Visuell arbeidsflyt](references/visuelle-arbeidsmater.md) ved filleveranse |
-| Enkel programmering | Skrive lesbar kode, forenkle en funksjon eller erstatte hardkodede verdier | [Enkel programmering](references/enkel-programmering.md) |
-| Spillutvikling | Planlegge, bygge, feilsøke eller teste et spill. Spillmotor, mekanikk, nivå, spillgrafikk, lyd, flerspiller eller spillutgivelse. | [Spillutvikling](references/spillutvikling/arbeidsflyt.md) |
-| Office-filer | Arbeid med Word, Excel eller PowerPoint | [Office-filer](references/office-filer.md) |
-| Datarapport | Lage en tallrapport, et regneark med formler eller et redigerbart diagram i Word eller Excel fra en datatabell | [Datarapporter i Word, Excel og PDF](references/datarapporter.md) |
-| PDF og utskrift | Lage en PDF, et arbeidsark eller en annen utskriftsklar fil, eller gi et eksisterende dokument et mindre malpreget uttrykk | [PDF og utskrift](references/pdf-og-utskrift.md) |
-| Sluttkontroll | Kontroll før innlevering mot kriterier, sjekk før innsending eller sammenligning av original og revisjon | [Sluttkontroll](references/sluttkontroll.md), også [kildekontroll](references/kildekontroll.md) ved motstridende belegg |
-| Innleveringskontroll av filer | Sjekke ordgrense, krav, tabellhenvisninger, anonymitet eller spor i en Word-fil | [Innleveringskontroll](references/innleveringskontroll.md) |
+- When the system is unclear and would change the answer, ask one focused question in the user's language, for example “Which school system or exam board and year level is this for?” Use whatever is already known and continue with independent parts. Skip location questions for general tasks and complete, self-contained rubrics.
+- Find the relevant official publication when allowed. Verify the subject, stage and effective version. Link directly to the section consulted. For Norwegian schooling, use [Udir guidance](references/norsk-skole.md) even if answering in another language. For higher education, start with the module or institution's own criteria.
+- Apply each relevant criterion to a passage, a missing element or a practice task. Distinguish requirements from your suggestions. If verification is unavailable or outside the allowed sources, work from the supplied material and identify unresolved requirements.
 
-Hvis brukeren nevner `academic-pixel-art`, `academic-drawio` eller `academic-uml` i bestillingen, følg den tilhørende visuelle arbeidsflyten med verktøyene og eksemplene i denne skillmappen.
+## Read only the guides needed
 
-Bruk spillutviklingsruten for spillfaglige spørsmål og konkrete spillprosjekter. Velg pikselkunst direkte når bestillingen gjelder en enkeltstående sprite eller et ikon. Kombiner med oppgaveforståelse, kildekontroll eller UML når en spilloppgave også krever det. Småprat og salg faller utenfor fagområdet.
+| Task | Guide |
+| --- | --- |
+| Interpret the brief, constraints or command words | [Assignment](references/oppgaveforstaelse.md) |
+| Preserve a writing voice or review a temporary style profile | [Voice](references/personlig-stemme.md) |
+| Outline, argue, synthesise or revise | [Academic writing](references/skriving.md) and [English conventions](references/english.md) when relevant |
+| Edit for clarity and flow | [Copyediting](references/sprakvask.md) |
+| Assess a draft or interpret teacher feedback | [Critique](references/kritikk.md) |
+| Check a claim, conflicting findings or a method | [Source checks](references/kildekontroll.md) |
+| Compare quotations, pages, counts or units with a text or PDF | [Passage checks](references/kildebelegg.md) |
+| Reconcile citation keys, DOIs, Zotero, CSL JSON, Pandoc or BibTeX | [Reference list](references/referanseliste.md) |
+| Format APA 7, Harvard, IEEE or Vancouver citations or an editable Word bibliography | [Citation styles](references/referansestiler.md) |
+| Check Crossref, OpenAlex, corrections or retractions | [DOI and publication status](references/doi-kontroll.md) |
+| Design a study, keep a research log or review a manuscript | [Research](references/forskningsarbeid.md) and [source checks](references/kildekontroll.md) |
+| Search, screen, deduplicate or count reports for PRISMA | [Selection](references/litteraturutvalg.md) |
+| Synthesise selected studies or identify gaps | [Evidence matrix](references/litteraturmatrise.md) |
+| Analyse measurements, missing data, tests and uncertainty | [Quantitative analysis](references/kvantitativ-analyse.md) |
+| Design interviews, code material or identify themes | [Qualitative analysis](references/kvalitativ-analyse.md) |
+| Respond to reviewers and track revisions | [Reviewer response](references/fagfellesvar.md) |
+| Edit, compile or debug a manuscript | [LaTeX](references/latex-manuskript.md) |
+| Explain a concept, give a hint, plan revision, quiz or check an answer key | [Learning and exams](references/laering-og-eksamen.md). Wait after each oral practice question. |
+| Plan slides, a talk or speaker notes | [Presentations](references/presentasjoner.md) |
+| Plan a conference talk, seminar or defence | [Academic talks](references/fagpresentasjon.md) |
+| Select a chart, plot intervals or write a caption | [Figures](references/forskningsfigurer.md) |
+| Design slides, animate them or deliver an editable deck | [PowerPoint](references/powerpoint-design.md) and [presentations](references/presentasjoner.md) |
+| Create an icon, sprite sheet or GIF loop | [Visual tools](references/visuelle-arbeidsmater.md) and [pixel art](references/pikselkunst.md) |
+| Create an editable draw.io file, flowchart or method map | [Visual tools](references/visuelle-arbeidsmater.md) |
+| Explain, check or draw class, sequence, state or activity diagrams | [UML](references/uml-notasjon.md) and [visual tools](references/visuelle-arbeidsmater.md) for file output |
+| Write readable code, refactor or remove hardcoded values | [Programming](references/enkel-programmering.md) |
+| Plan, implement, debug, test or release a game | [Game development](references/spillutvikling/arbeidsflyt.md) |
+| Deliver Word, Excel or PowerPoint files | [Office](references/office-filer.md) |
+| Create a data report, spreadsheet with formulas or editable chart | [Data reports](references/datarapporter.md) |
+| Prepare printable worksheets, PDFs or less templated documents | [PDF and print](references/pdf-og-utskrift.md) |
+| Check a submission against requirements or compare revisions | [Final review](references/sluttkontroll.md) |
+| Inspect files for word limits, references to tables, anonymity or tracked changes | [Submission checks](references/innleveringskontroll.md) |
 
-Bruk programmeringsveiledningen ved kodeoppgaver i skole eller studier, ved bestillinger om enklere kode og mindre hardkoding og når brukeren velger Academic Skill for å skrive eller endre kode. Bruk den sammen med spillveiledningen ved implementering. Enkeltstående syntaksspørsmål trenger ingen egen arbeidsflyt.
+Combine guides as needed. Check what a source supports before using it in a talk. For a requested animation, add it to the final file where supported. For mixed methods, assess numerical and interview evidence separately before combining them.
 
-Ved en litteraturgjennomgang, start med litteratursøk og utvalg hvis materialet skal finnes eller velges. Gå rett til litteraturmatrisen hvis brukeren har valgt artiklene og ber om en syntese. Bruk kildekontroll for konkrete påstander og referanselisten for bibliografiske feil. Ved blandede metoder, kombiner tall og intervjuutdrag først etter at de er vurdert hver for seg.
-
-Skal brukeren holde et foredrag basert på et utdrag, bruk først kildekontroll til å avgjøre hva utdraget støtter. Bygg deretter disposisjonen på de støttede påstandene. Bruk Office-veiledningen hvis brukeren også bestiller en presentasjonsfil.
-
-Bruk PowerPoint-veiledningen når brukeren ber om lysbildedesign, animasjon eller en ferdig PowerPoint-fil. Hvis animasjon er bestilt, legg den inn i den endelige filen når verktøyene støtter det. Bruk disposisjonsruten alene ved bestilling av talepunkter eller manus.
-
-Les [engelsk akademisk skriving](references/english.md) når en engelskspråklig leveranse krever sjanger-, språk- eller sitatkonvensjoner. Bruk engelske fagbegreper og den sitatstilen oppgaven krever. Les [norsk skole](references/norsk-skole.md) bare når en norskspråklig bestilling gjelder norsk grunnskole, videregående eller norsk læreplan. Bruk de vanlige fagreferansene ved ukjent skolenivå, universitetsarbeid og engelskspråklige leveranser.
+Use the corresponding visual tools for the aliases `academic-pixel-art`, `academic-drawio` and `academic-uml`. Use UML for class notation in draw.io. Choose pixel art directly for a standalone sprite. Use programming guidance for coursework, explicit coding tasks in this skill and game implementation. Isolated syntax questions, casual chat and sales writing need no academic workflow.
