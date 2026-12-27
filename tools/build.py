@@ -130,6 +130,7 @@ def distributions(generated):
         "scripts/rens_kildelenker.py",
         "scripts/animate_powerpoint.py",
         "scripts/lag_fagpresentasjon.py",
+        "scripts/figure_labels.py",
         "scripts/lag_intervallfigur.py",
         "scripts/bygg_latex.py",
         "scripts/lag_rapport.py",
