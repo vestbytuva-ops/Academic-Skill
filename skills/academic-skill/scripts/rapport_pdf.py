@@ -14,6 +14,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import CondPageBreak, LongTable, Paragraph, SimpleDocTemplate, Spacer, TableStyle
 from reportlab.platypus.doctemplate import LayoutError
 
+from report_labels import labels_for
+
 
 REGULAR, BOLD = "AcademicVera", "AcademicVeraBold"
 PALETTE = ["#234650", "#8a5c36", "#607b6d", "#88718e"]
@@ -33,12 +35,7 @@ def register_fonts(data):
                 raise ValueError(f"PDF font lacks U+{ord(char):04X} ({char}). Choose DOCX or supply a suitable font for PDF export.")
 
 
-def formatted(value, english):
-    number = format(value, ".15g")
-    return number if english else number.replace(".", ",")
-
-
-def compact_chart(data, width, english):
+def compact_chart(data, width, labels):
     """Use a grouped horizontal chart only when every label fits at reading size."""
     rows, series = data["rows"], data["series"]
     measure = lambda value: pdfmetrics.stringWidth(value, REGULAR, 9)
@@ -80,14 +77,14 @@ def compact_chart(data, width, english):
         ticks.append(0)
     for value in ticks:
         anchor = "end" if value == high else "start" if value == low else "middle"
-        figure.add(String(x(value), 3, formatted(value, english), textAnchor=anchor, fontName=REGULAR, fontSize=8))
+        figure.add(String(x(value), 3, labels.number(value), textAnchor=anchor, fontName=REGULAR, fontSize=8))
     return figure
 
 
 def write_pdf(path, data):
     register_fonts(data)
-    english = data.get("language") == "en"
-    document = SimpleDocTemplate(str(path), pagesize=A4, title=data["title"], author="",
+    labels = labels_for(data.get("language", "nb"))
+    document = SimpleDocTemplate(str(path), pagesize=A4, title=data["title"], author="", lang=labels.tag,
                                  leftMargin=21*mm, rightMargin=21*mm, topMargin=19*mm, bottomMargin=19*mm)
     width = document.width - 12  # SimpleDocTemplate uses a six-point inset on each side.
     body = ParagraphStyle("Body", fontName=REGULAR, fontSize=10.5, leading=15, spaceAfter=9)
@@ -103,17 +100,17 @@ def write_pdf(path, data):
     story = [para(data["title"], title)]
     if data["summary"]:
         story.append(para(data["summary"], body))
-    story.append(para(("Source: " if english else "Kilde: ") + data["source"], small))
-    chart = compact_chart(data, width, english)
+    story.append(para(labels.caption(labels.source, data["source"]), small))
+    chart = compact_chart(data, width, labels)
     story.append(CondPageBreak((chart.height if chart else 0) + 75))
-    story.append(para(data["unit"], heading))
+    story.append(para(labels.caption(labels.unit, data["unit"]), heading))
     if chart:
         story.extend((chart, Spacer(1, 8)))
     names = [data["category"], *data["series"]]
     cells = [[para(name, ParagraphStyle("Header", parent=cell if i == 0 else numeric, fontName=BOLD))
               for i, name in enumerate(names)]]
     for label, *values in data["rows"]:
-        cells.append([para(label, cell), *(para(formatted(v, english), numeric) for v in values)])
+        cells.append([para(label, cell), *(para(labels.number(v), numeric) for v in values)])
     first = width * (0.45 if len(names) <= 3 else 0.32)
     table = LongTable(cells, colWidths=[first] + [(width-first)/(len(names)-1)]*(len(names)-1),
                       repeatRows=1, splitInRow=1, hAlign="LEFT")
@@ -127,7 +124,7 @@ def write_pdf(path, data):
 
     def footer(canvas, doc):
         canvas.setFont(REGULAR, 8)
-        canvas.drawRightString(A4[0]-21*mm, 11*mm, ("Page " if english else "Side ") + str(doc.page))
+        canvas.drawRightString(A4[0]-21*mm, 11*mm, f"{labels.page} {doc.page}")
 
     try:
         document.build(story, onFirstPage=footer, onLaterPages=footer)
