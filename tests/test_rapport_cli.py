@@ -8,11 +8,26 @@ from unittest.mock import patch
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 sys.path.insert(0, str(SKILL / "scripts"))
 import lag_rapport
+from report_labels import labels_for
 
 
 class ReportCommandTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((SKILL / "assets/rapport-eksempel.json").read_text(encoding="utf-8"))
+
+    def test_language_validation_preserves_legacy_default_and_supplied_fields(self):
+        del self.data["language"]
+        self.assertEqual(lag_rapport.validate(self.data)["language"], "nb")
+        for code, tag in (("nb", "nb-NO"), ("nn", "nn-NO"), ("en", "en-US"), ("en-GB", "en-GB"),
+                          ("fr", "fr-FR"), ("de", "de-DE"), ("es", "es-ES"), ("pt-BR", "pt-BR")):
+            with self.subTest(language=code):
+                report = {**self.data, "language": code}
+                self.assertEqual(lag_rapport.validate(report), report)
+                self.assertEqual(labels_for(code).tag, tag)
+                self.assertEqual(labels_for(tag), labels_for(code))
+        for invalid in ("", "unknown", None, ["en"], False):
+            with self.subTest(language=invalid), self.assertRaisesRegex(ValueError, "language"):
+                lag_rapport.validate({**self.data, "language": invalid})
 
     def test_rejects_invalid_or_unrepresentable_observations(self):
         for value in (None, True, "0", float("nan"), float("inf"), 12345678901234567):
