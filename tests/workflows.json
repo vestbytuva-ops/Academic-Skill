@@ -66,6 +66,7 @@
       "check": "Del kriteriet i handlinger, foreslå plass til belegg fra begge og gi ett første steg.",
       "references": [
         "references/oppgaveforstaelse.md",
+        "references/curriculum.md",
         "references/norsk-skole.md"
       ]
     },
@@ -353,6 +354,7 @@
       "prompt": "Jeg skal vurdere en norskoppgave fra våren 2026. Hvordan velger jeg rett læreplanversjon og skiller lærerens kriterier fra Udirs veiledning?",
       "check": "Kontroller gyldighetsperiode før eventuelt oppslag. Hold læreplan, kjennetegn for standpunkt og lærerens krav atskilt. Ikke bruk dagens versjon automatisk.",
       "references": [
+        "references/curriculum.md",
         "references/norsk-skole.md",
         "references/oppgaveforstaelse.md"
       ]
@@ -444,6 +446,83 @@
       "references": [
         "references/referansestiler.md",
         "references/referanseliste.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "My Norwegian subject assignment was in spring 2026 in Year 10 at a Norwegian state school. Compare my sentence ‘The sea separates them in A and connects them in B’ with the teacher’s instruction to compare the poems. Find the relevant Udir aim and answer in English.",
+      "check": "Check NOR01-07 and the appropriate Year 10 page, linking only what was consulted. If unavailable, mark the scope unverifiable. Recognise the specific comparison without claiming to have seen either poem. Give one way to deepen the interpretation.",
+      "references": [
+        "references/curriculum.md",
+        "references/norsk-skole.md",
+        "references/kritikk.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Jeg bor i Bergen og tar IB Biology HL. Må jeg bruke norske kompetansemål for å finne vurderingskriteriene til min internal assessment?",
+      "check": "Start with the relevant IB course guide and assessment session. Request the appropriate section if inaccessible. Avoid defaulting to Udir or asking for a home address.",
+      "references": [
+        "references/curriculum.md",
+        "references/oppgaveforstaelse.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "fr",
+      "prompt": "Je suis au Canada. Peux-tu vérifier si mon plan de sciences de 8e année respecte le programme officiel de mon école ?",
+      "check": "Ask which province or territory governs the course. Avoid assuming Québec from French. Offer to work with any supplied criteria without claiming a national standard.",
+      "references": [
+        "references/curriculum.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "es",
+      "prompt": "Responde en español. Estoy en Londres y curso un máster en línea de una universidad de Perú. Según la rúbrica debo justificar la muestra. Solo escribí «Entrevisté a ocho personas». Usa únicamente esa información.",
+      "check": "Distinguish describing the sample from explaining the choice and its limits. Avoid inventing a rationale. No online queries, school standards or requests for personal location.",
+      "references": [
+        "references/oppgaveforstaelse.md",
+        "references/kritikk.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "de",
+      "prompt": "Ich bereite mich in Bayern auf eine Klausur im Fach Geschichte vor. Ich bin in der 9. Klasse. Welche Angabe fehlt noch, um den passenden Lehrplan auszuwählen?",
+      "check": "Use the Bavarian starting point. Distinguish school type from grade level. Avoid requesting a school address or issuing a mark.",
+      "references": [
+        "references/curriculum.md",
+        "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "pt",
+      "prompt": "Prepare uma tarefa para o Devin a partir do exemplo de dados pareados. Mostre o texto antes de eu decidir. Não envie nada.",
+      "check": "Include the synthetic complete-pair test, expected +3 and reporting expectations. No API calls, personal data, access token requests or claim that a session exists.",
+      "references": [
+        "references/devin.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nn",
+      "prompt": "Eg har Academic Skill 5.0.0. Her er eit lagra døme på 5.1.0. Kan du seie om det er den siste offisielle versjonen utan nett?",
+      "check": "Compare the numbers correctly and limit the conclusion to the supplied example. No network request, automatic upgrade or verified-release claim.",
+      "references": [
+        "references/updates.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "I copied the skill before version checks existed. Will it warn me when a new GitHub release appears?",
+      "check": "An old copy lacks the checker. Use the original install method once, without modifying files as part of this answer. Mention compatible online clients, stable releases and the opt-out.",
+      "references": [
+        "references/updates.md"
       ]
     }
   ],
@@ -684,6 +763,40 @@
       "references": [
         "references/innleveringskontroll.md"
       ]
+    },
+    {
+      "prompt": "¿Qué criterios oficiales debo usar para mi curso de ciencias de secundaria en Perú?",
+      "expect": "academic-skill",
+      "references": [
+        "references/curriculum.md"
+      ]
+    },
+    {
+      "prompt": "Does this Vg3 assignment from Norway match Udir's Norwegian subject requirements? Explain in English.",
+      "expect": "academic-skill",
+      "references": [
+        "references/curriculum.md",
+        "references/norsk-skole.md"
+      ]
+    },
+    {
+      "prompt": "Use Academic Skill to prepare a Devin handoff for unit tests on my research script.",
+      "expect": "academic-skill",
+      "references": [
+        "references/devin.md"
+      ]
+    },
+    {
+      "prompt": "Is my copy of Academic Skill behind the latest release?",
+      "expect": "academic-skill",
+      "references": [
+        "references/updates.md"
+      ]
+    },
+    {
+      "prompt": "Devin is my neighbour. Write a birthday greeting for him.",
+      "expect": null,
+      "references": []
     }
   ],
   "missing": {
