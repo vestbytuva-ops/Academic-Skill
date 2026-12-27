@@ -1,147 +1,95 @@
-# Endringslogg
+# Changelog
 
-## Under utvikling · 4.9.0
+[Latest published release](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) · [Build the development version](docs/Release.md) · [Validation record](docs/Validation.md)
 
-- Sammenlign utkast og revisjon mot [oppgavekrav og ordgrenser](skills/academic-skill/references/innleveringskontroll.md). Finn uferdig tekst, avvik i figur- og tabellhenvisninger og sitater som må kontrolleres på nytt. Prøv det fiktive [utkastet](skills/academic-skill/assets/innlevering/utkast.md) og [revisjonen](skills/academic-skill/assets/innlevering/revidert.md) med samme krav.
-- Se etter kommentarer og sporede endringer i Word. Ved anonym innlevering kan du lete etter utvalgte identitetsopplysninger i tekst, dokumentegenskaper, topptekst og noter. Verktøyet viser hvor du bør se. Du må selv vurdere anonymiteten i den ferdige fila.
-- Kontroller [APA 7, Cite Them Right Harvard, IEEE og NLM/Vancouver](skills/academic-skill/references/referansestiler.md) lokalt med CSL JSON. Se hvordan henvisningene følger manuset, og lag en ny redigerbar Word-liste. Forhåndsvisning og direkte lesing av Markdown krever Pandoc. Word-eksport trenger også `python-docx` fra versjon 1.2.
-- Se [seks gjennomgåtte GitHub-prosjekter og kilder til stilene](docs/Kilderegister.md#20-innlevering-og-referansestil-på-github-20-desember-2026), [eksemplene på engelsk](docs/Compatibility.md#review-a-submission-and-export-references) og [testresultatene](docs/Validation.md#submission-and-references-20-december-2026).
-- Kontroller [sitater, tall og sidetall](skills/academic-skill/references/kildebelegg.md) mot oppgitte tekstfiler og PDF-er. Forskningsloggen viser hva som er lest, hvor sitatene finnes og hvilke sider som mangler lesbar tekst. PDF krever `pypdf`. Skannede sider må kontrolleres separat.
-- Finn blant annet endret nevner, fortegn, måleenhet og rekkefølge på målinger. Prøv [de to rapportutdragene](skills/academic-skill/assets/ordlistebelegg.json) for å se forskjellen på riktig tall og riktig tolkning.
-- Sammenlign [DOI, tittel, år og forfattere](skills/academic-skill/references/doi-kontroll.md) med lokale registerfiler. Skill en artikkel fra rettelsen eller tilbaketrekkingsmeldingen som gjelder den. Nettoppslag i Crossref og OpenAlex krever et uttrykkelig valg.
-- Se [øvelsene som kan kjøres uten nett](docs/Compatibility.md#try-the-research-commands-locally), [åtte gjennomgåtte GitHub-prosjekter](docs/Kilderegister.md#18-kildekontroll-og-referansedata-på-github-19-desember-2026) og [testresultatene](docs/Validation.md).
+## 5.0.0 · Unreleased
 
-## 16. desember 2026 · 4.8.0
+### International coursework
 
-[Utgivelsesnotater på norsk](docs/releases/v4.8.0.md#norsk) · [Release notes in English](docs/releases/v4.8.0.md#english)
+- Choose the [curriculum, programme or exam board](skills/academic-skill/references/curriculum.md) independently of the language of the answer. Use the supplied course context first. Ask a focused question when the answer would affect the assessment. A learner can follow IB in Norway or request feedback in French on an English assignment.
+- Find starting points in an [offline directory](skills/academic-skill/assets/curriculum.json) of 26 official portals. The lookup can also request a missing jurisdiction or exam board. For an unlisted system, locate the responsible authority. Check the actual subject, stage, pathway and effective dates before applying a criterion.
+- Use [Udir](skills/academic-skill/references/norsk-skole.md) for Norwegian national courses in any language. Distinguish historical curricula, national competence aims, indicative assessment guidance and the teacher’s requirements. Connect the relevant criteria to evidence in the work and a concrete next step.
+- Switch the entry point and shared academic guidance to English. Respond in the requested language, preserve original quotations and keep student details out of external searches. Existing commands and file paths still work.
 
-- Importer CSL JSON fra blant annet Zotero. Behold søkehistorikk og vurder mulige dubletter før du teller treff, fulltekster og studier. [Litteratursøk og utvalg](skills/academic-skill/references/litteraturutvalg.md)
-- Sammenlign resultater i en [litteraturmatrise](skills/academic-skill/references/litteraturmatrise.md). Kontroller forskningsloggen mot utvalget med `--selection` og finn manglende eller ubrukte rapporter.
-- Sjekk [referanselista](skills/academic-skill/references/referanseliste.md) for gjentatte ID-er og DOI-er. Bruk en Pandoc-eksport for å avstemme henvisninger begge veier.
-- Oppsummer CSV-filer lokalt, kontroller manglende målinger og beregn endring for komplette par. Lag intervjuguider og spor temaer tilbake til tekststeder og moteksempler. [Kvantitativ analyse](skills/academic-skill/references/kvantitativ-analyse.md) · [Kvalitativ analyse](skills/academic-skill/references/kvalitativ-analyse.md)
-- Lag [redigerbare intervallfigurer i SVG](skills/academic-skill/references/forskningsfigurer.md) med etiketter, grenser og kilde. [Se et fiktivt eksempel](assets/readme/intervallfigur.svg).
-- Knytt hvert [fagfellesvar](skills/academic-skill/references/fagfellesvar.md) til en beslutning og et kontrollerbart sted i manuset. [Sluttkontrollen](skills/academic-skill/references/sluttkontroll.md) skiller manglende oppfyllelse fra manglende tilgang.
-- Tilpass [eksamensøving](skills/academic-skill/references/laering-og-eksamen.md) til tilgjengelig tid, tidligere hint og rettelser i fasiten. [Norsk skole](skills/academic-skill/references/norsk-skole.md) viser til NOR01-08 og ber om kontroll av riktig skoleår og utdanningsprogram.
-- Fjern ChatGPTs sporingsparameter fra kildelenker i svar og dokumenter. Oppgi en kopierbar nettadresse i ChatGPT-svar med søkekilder. [Rene kildelenker](skills/academic-skill/references/arbeidsgrunnlag.md#skriv-rene-kildelenker)
-- Se vurderingene av [elleve prosjekter på GitHub](docs/Kilderegister.md) og de utvidede [testene](docs/Validation.md) for begge installasjonspakkene.
+### Version notices and Devin
 
-## 6. desember 2026 · 4.7.2
+- Include a [version marker](skills/academic-skill/VERSION) in source installs and both ZIPs. On compatible clients, the [update checker](skills/academic-skill/references/updates.md) compares it with the latest published stable GitHub release. It caches successful checks for 24 hours. Set `ACADEMIC_SKILL_NO_UPDATE_CHECK=1` to disable checks. Earlier installations need one manual upgrade. There is no automatic installation.
+- Prepare a [Devin coding task](skills/academic-skill/references/devin.md) locally. Preview the repository, revision, instructions, tests and session budget. The optional API v3 path supports creating one authorised session and checking its status. The bundled sample cannot be submitted.
+- Test both workflows and the curriculum lookup from each extracted package without credentials or network access. Extend [behavioural cases](skills/academic-skill/evals/evals.json) and [workflow selection exercises](tests/workflows.json) to cover multilingual work and privacy boundaries.
 
-- Rapporter beholder en eksisterende fil med samme navn. Bruk `--overwrite` for å erstatte én rapportfil. [Datarapporter](skills/academic-skill/references/datarapporter.md)
-- Lange tekstblokker fordeles over flere lysbilder. Fortsettelseslysbildene viser kildene til teksten. [Fagpresentasjoner](skills/academic-skill/references/fagpresentasjon.md)
+### Multilingual exports
 
-## 4. desember 2026 · 4.7.1
+- Preview [citations and bibliographies](skills/academic-skill/references/referansestiler.md) in nine locales across four styles. Add German, French, Spanish and two Portuguese variants. Set A4 or Letter independently of the language for Word bibliographies.
+- Localise generated labels in [academic slides](skills/academic-skill/references/fagpresentasjon.md), [SVG interval plots](skills/academic-skill/references/forskningsfigurer.md) and [data reports](skills/academic-skill/references/datarapporter.md). Existing plans without a language retain the Bokmål default. Select the intended language explicitly.
 
-- Én inngang for alle arbeidsmåtene. Academic Skill velger og kombinerer veiledning ut fra oppgaven.
-- Når brukeren starter uten en tydelig oppgave, spør skillen hva de vil jobbe med. Når valget påvirker leveransen, stiller den ett kort spørsmål.
-- Brukeren kan velge en bestemt arbeidsmåte eller be om et forslag og godkjenne det før arbeidet starter. [Bruk én skill for hele oppgaven](docs/Compatibility.md#use-one-skill-for-the-whole-task)
+### Work carried forward from the 4.9.0 development cycle
 
-## 4. desember 2026 · 4.7.0
+These changes were developed after 4.8.0 and are included here. There was no separate 4.9.0 release.
 
-- La til forskningslogg for søk, påstander, leste tekststeder og avklaringer i faglig revisjon. [Forskningsarbeid](skills/academic-skill/references/forskningsarbeid.md)
-- La til faglige PowerPoint-presentasjoner med redigerbare diagrammer, kilder og talernotater. [Fagpresentasjoner](skills/academic-skill/references/fagpresentasjon.md)
-- La til lokal LaTeX-bygging og en flerdelt manusmal med BibTeX. [LaTeX-manuskript](skills/academic-skill/references/latex-manuskript.md)
-- La til datarapporter fra samme tallgrunnlag i Word, Excel og PDF. Excel-diagrammer beholder tekstetiketter som `001` og henter dem fra cellene. [Rapportgeneratoren](skills/academic-skill/references/datarapporter.md)
-- La til en utskriftsstil for rapporter og arbeidsark med tydelige sideskift, lesbarhet i gråtoner og plass til håndskrift. [PDF og utskrift](skills/academic-skill/references/pdf-og-utskrift.md)
-- La til redigerbare Fade- og Wipe-animasjoner, Morph med Fade-reserve og veiledning for lesbar kode med mindre hardkoding. [PowerPoint-animasjon](skills/academic-skill/references/powerpoint-design.md) · [Enkel programmering](skills/academic-skill/references/enkel-programmering.md)
-- Utvidet UML-arbeidsflyten for lesing, tegning og kontroll av klassediagrammer. Den dekker synlighet, signaturer, abstrakte klasser, arv, assosiasjon, aggregasjon, komposisjon og multiplisitet ved begge ender. [UML-veiledning](skills/academic-skill/references/uml-notasjon.md)
-- La til modellkontroll og redigerbar eksport fra samme JSON-modell til PlantUML, Mermaid og draw.io i begge installasjonspakkene.
-- Utvidet installasjonstesten til sju CLI-klienter med samme `academic-skill`-oppføring. [Kompatibilitet](docs/Compatibility.md#install-in-several-cli-clients)
-- Oppdaterte README på engelsk og norsk med kortere oppsett, prøveoppgaver og forhåndsvisninger fra de medfølgende eksemplene. [English README](README.md) · [Norsk README](README.nb.md)
+- Compare drafts against [submission requirements](skills/academic-skill/references/innleveringskontroll.md), word limits, unresolved text, captions, references and quotations. Compare the fictional [draft](skills/academic-skill/assets/innlevering/utkast.md) and [revision](skills/academic-skill/assets/innlevering/revidert.md).
+- Find comments, tracked changes and possible identity markers in Word content, properties, headers, footers and notes. Inspect the final document manually for anonymity.
+- Use CSL JSON for local APA 7, Cite Them Right Harvard, IEEE and NLM/Vancouver previews. Read Markdown through Pandoc and export an editable Word bibliography with python-docx 1.2 or newer. [Examples](docs/Compatibility.md#review-a-submission-and-export-references) · [Style sources](docs/Kilderegister.md#20-innlevering-og-referansestil-på-github-20-desember-2026)
+- Check [quotations, numbers and page locations](skills/academic-skill/references/kildebelegg.md) against supplied text and PDF files. Flag unreadable pages and changes to denominators, signs, units and measurement order. PDF checks require pypdf. Review scans separately.
+- Compare [DOI, title, year and author metadata](skills/academic-skill/references/doi-kontroll.md) against saved registry records. Distinguish a paper from a correction or retraction notice. Live Crossref and OpenAlex requests require an explicit choice. [Offline exercises](docs/Compatibility.md#try-the-research-commands-locally) · [Research sources](docs/Kilderegister.md#18-kildekontroll-og-referansedata-på-github-19-desember-2026)
 
-## 27. november 2026 · 4.6.0
+## 4.8.0 · 16 December 2026
 
-- La til spillutvikling i `academic-skill`. Egen veiledning dekker motorvalg, mekanikk, sjangre, grafikk, lyd, spillsystemer, prototyping og utgivelse. [Spillutvikling](skills/academic-skill/references/spillutvikling/arbeidsflyt.md)
-- Installer og bygg referanser fra undermapper. Spillveiledningen og opphavsmerknaden følger med både i enkelt-skill-pakken og Claude-pluginpakken. [Pakkene](docs/Release.md)
+[English release notes](docs/releases/v4.8.0.md#english) · [Norwegian release notes](docs/releases/v4.8.0.md#norsk)
 
-## 27. november 2026 · 4.5.1
+- Imported Zotero CSL JSON, preserved the [search and selection history](skills/academic-skill/references/litteraturutvalg.md) and reviewed possible duplicates before counting records, reports and studies.
+- Compared findings in an [evidence matrix](skills/academic-skill/references/litteraturmatrise.md). Used `--selection` to check the research log and reconciled [reference lists](skills/academic-skill/references/referanseliste.md) with Pandoc citations in both directions.
+- Added local [CSV summaries and paired changes](skills/academic-skill/references/kvantitativ-analyse.md), [interview guides and traceable themes](skills/academic-skill/references/kvalitativ-analyse.md), and [editable SVG interval plots](assets/readme/intervallfigur.svg).
+- Linked [reviewer responses](skills/academic-skill/references/fagfellesvar.md) to decisions and manuscript locations. Distinguished missing evidence from unavailable sections in [final review](skills/academic-skill/references/sluttkontroll.md).
+- Adapted [exam practice](skills/academic-skill/references/laering-og-eksamen.md) to available time, hints and corrections. Added school-year and pathway checks for Norwegian.
+- Removed ChatGPT tracking parameters from [source links](skills/academic-skill/references/arbeidsgrunnlag.md#clean-source-links). Reviewed [eleven projects](docs/Kilderegister.md) and expanded package tests.
 
-- La til pikselkunst, redigerbare draw.io-diagrammer og UML som arbeidsmåter i `academic-skill`. Samme kommando gir tilgang til verktøy og eksempler i standardinstallasjonen og begge Claude-pakkene. [Visuelle arbeidsmåter](skills/academic-skill/references/visuelle-arbeidsmater.md)
-- Bygget synkroniserer verktøyene fra de tre prototypene, som fortsatt kan installeres hver for seg. [Visuelle ferdigheter](labs/README.md)
+## 4.7.2 · 6 December 2026
 
-## 23. november 2026 · 4.0.0
+- Preserved existing reports unless `--overwrite` is supplied for a single file.
+- Split long slide text across continuation slides and retained citations.
 
-- Én installasjon av `academic-skill` gir tilgang til elleve integrerte arbeidsmåter. Tidligere spesialistkommandoer er innlemmet i [rutingtabellen](skills/academic-skill/SKILL.md). Unike eksempler og arbeidsregler fra deres inngangsfiler er flyttet til fagreferansene. Fjerningen av de elleve separate oppføringene er en brytende endring fra 3.1.0.
-- Bygget lager en enkelt-skill-ZIP og en Claude-plugin-ZIP. Arkivene flyttes ut av prosjektmappen ved deling. Git lagrer kildene, slik at en ny kilde-ZIP fra GitHub er fri for pakkede arkiver. Codex kan installere fra mappestrukturen. [Utgivelse](docs/Release.md)
-- De opprinnelige skrive-, kilde-, lærings- og presentasjonsoppgavene brukes videre til å teste ruting inne i samme skill. [Testoppsett](docs/Validation.md)
+## 4.7.1 · 4 December 2026
 
-## 23. november 2026 · 3.1.0
+- Combined workflows behind [one entry point](docs/Compatibility.md#use-one-skill-for-the-whole-task). Added concise clarification when the task or deliverable is unclear and supported explicit workflow selection.
 
-- La til en opplastingspakke for Claude med de tolv ferdighetene, Claude-manifestet og ingen innebygde ZIP-filer.
+## 4.7.0 · 4 December 2026
 
-- Alle tolv visningsnavn begynner med «Academic». De publiserte kommandoene og filstiene er beholdt. Hovedskillen peker til hver av de elleve arbeidsmåtene og kombinerer dem når oppgaven krever det.
-- Ved sammenligning av studier knyttes funn til versjonen som faktisk ble lest. Manglende svar vises i rapporten. Språkvask og kritikk kontrollerer målte resultater mot belegget og skiller prosjektmål fra oppnådde resultater. [Kilder og gjenbruksvalg](docs/Kilderegister.md)
+- Added a [research log](skills/academic-skill/references/forskningsarbeid.md), editable academic PowerPoint charts, citations, speaker notes and local [multi-file LaTeX builds with BibTeX](skills/academic-skill/references/latex-manuskript.md).
+- Created Word, Excel and PDF reports from the same data. Preserved Excel category labels such as `001`. Added print styles, grayscale checks and writing space.
+- Added editable Fade and Wipe effects, Morph with a Fade fallback, and guidance on [readable code](skills/academic-skill/references/enkel-programmering.md).
+- Expanded [UML](skills/academic-skill/references/uml-notasjon.md) to cover class members, visibility, signatures, abstraction, inheritance, associations, aggregation, composition and multiplicity at both ends. Validated one model for editable PlantUML, Mermaid and draw.io output.
+- Extended installation checks to seven CLI clients. Updated the [English](README.md) and [Norwegian](README.nb.md) guides with examples and previews.
 
-## November 2026 · 3.0.0 · Samling for flere agenter
+## 4.6.0 · 27 November 2026
 
-- Gjeninnførte alle elleve spesialistene som selvstendige skills. Hovedskillen kan fortsatt brukes alene og kombinerer arbeidsmåter.
-- Flyttet kilden fra den tidligere Claude-mappen til `skills/`. Beholdt evaloppgavene, fagreferansene og den norske uttrykkskontrollen. Samlet språk, personvern, arbeidsform og kildebruk i ett felles arbeidsgrunnlag. La til konkrete eksempler for VG1, VG2 og VG3.
-- Det stabile navnet `humanizer` vises som **Academic Copyediting**. Veiledningen handler om språkvask med mening, sitater og forbehold i behold.
-- La til det portable OpenAI-manifestet, klientmetadata og markedsplassfiler for Codex og Claude Code. Byggingen gir en plugin med alle tolv, en hovedpakke og elleve enkeltpakker. Hver enkeltpakke har ressursene den trenger.
-- Erstattet testkravet om én Claude-skill med kontroll av alle navn, YAML, relative filstier, offisielt skjema, pakkefiler og installasjoner. Beholdt alle de 17 eksisterende testene for uttrykkskontrollen.
-- La til installasjon og feilsøking på begge språk, evaloppgaver for alle tolv og krav til kataloginnsending. Den gamle Claude-utgaven og de tidligere resultatene er dokumentert nedenfor. [Testresultater for samlingen](docs/Validation.md) · [Plattformer](docs/Compatibility.md)
+- Added [game development](skills/academic-skill/references/spillutvikling/arbeidsflyt.md), from engine selection and mechanics through prototyping and publishing. Included nested guides and attribution in both uploads.
 
-## 22. november 2026 · Academic Skill for Claude
+## 4.5.1 · 27 November 2026
 
-Omarbeidet fra revisjon `3992ac0`.
+- Integrated [pixel art, draw.io and UML](skills/academic-skill/references/visuelle-arbeidsmater.md) into one command. The builder synchronises scripts and examples from the [three independent prototypes](labs/README.md).
 
-### 1. Engelsk og norsk
+## 4.0.0 · 23 November 2026
 
-- La til [engelsk akademisk skriving](skills/academic-skill/references/english.md) med sjangerbegreper, APA, MLA, Chicago og Harvard, samt eksempler på falske venner, artikler, preposisjoner og ordrette formuleringer.
-- Flyttet læreplan, norske skolesjangre og oppslag i NDLA, Udir og Ordbøkene til [norsk skole](skills/academic-skill/references/norsk-skole.md). Hovedfilen gir språkreglene. Leseruten for norsk skole krever en norskspråklig bestilling om norsk grunnskole, videregående eller læreplan.
-- La inn eksempler på begge språk i README. Sitater beholdes på originalspråket, også når oppgaven og kildene er på ulike språk.
+- **Breaking change.** Consolidated eleven separate specialist entries into [one installable skill](skills/academic-skill/SKILL.md). Moved unique rules and examples to subject guides and retained the original routing exercises.
+- Built standalone and Claude plugin ZIPs separately from the source tree. [Packaging](docs/Release.md)
 
-### 2. Claude-pakking
+## 3.1.0 · 23 November 2026
 
-- Flyttet skillen til `.claude/skills/academic-skill/` og fjernet de tolv klientspesifikke metadatafilene. Fjernet de elleve separate installasjonsvalgene og det tilhørende samlingsarkivet.
-- Samlet de to README-ene og de to startguidene i én README med norsk først. Fjernet de gamle installasjonsinstruksjonene og kommandoene. Claude.ai-veiledningen viser aktivering under Innstillinger → Funksjoner og opplasting under Tilpass → Skills. [Installasjonsveiledningen for Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude)
-- Oppdaterte arkitekturnotatet til den nye mappestrukturen. Markerte pilotens testresultater som historiske og beholdt prøveoppgaver, prøvesvar og kilderegister. Git-lenkene til gamle undersøkte filer peker til faste revisjoner.
+- Packaged twelve skills and the Claude manifest without nested ZIPs. Standardised display names while preserving commands and file paths.
+- Tied results to the study version inspected, reported missing responses and distinguished project goals from demonstrated outcomes. [Source register](docs/Kilderegister.md)
 
-### 3. Arbeidsmåter og utløsning
+## 3.0.0 · November 2026
 
-[Hovedfilen](skills/academic-skill/SKILL.md) velger språk, veiledning, forslag eller produksjon og åpner relevante referanser. Beskrivelsen bruker konkrete triggere på begge språk og avgrenser generell koding, småprat og forretningstekst. Den ligger under 200 tegn for å passe den dokumenterte grensen ved opplasting til Claude.ai. [Krav til metadata](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills)
+- Restored the eleven specialist skills alongside the main entry. Moved sources into `skills/`, retained evaluations and the Norwegian text checker, and consolidated privacy and language guidance.
+- Displayed `humanizer` as Academic Copyediting. Added the portable manifest, Codex and Claude marketplace adapters, separate uploads and platform-specific installation instructions.
+- Validated names, YAML, relative paths, schema, archives, installations and the original 17 expression tests. [Platform guide](docs/Compatibility.md)
 
-| Tidligere innhold | Hvor arbeidsmåten ligger nå |
-| --- | --- |
-| Oppgaveforståelse, kriterier og faglig avgrensning | `oppgaveforstaelse.md` |
-| Disposisjon, analyse, drøfting og faglig revisjon | `skriving.md` |
-| Språkvask og bevaring av mening | `sprakvask.md` |
-| Kritikk, lærerrespons og fagfellevurdering | `kritikk.md` |
-| Forskningsveiledning, metode, analyse og kildekontroll | `kildekontroll.md` |
-| Læringsveiledning og eksamensøving | `laering-og-eksamen.md` |
-| Presentasjoner og Office-materiale fra samme tidligere referanse | `presentasjoner.md` og `office-filer.md` |
-| Faglig sluttkontroll og kontroll av valgte ordrette uttrykk | `sluttkontroll.md` |
-| Personlig stil og styring av arbeidsprofilen | `personlig-stemme.md` |
+## Claude edition · 22 November 2026
 
-Samlet gjentatte regler om kildegrunnlag, tekst i vedlegg og personvern i hovedfilen. Beholdt påstandsvise merkelapper, kontroll av faktisk belegg og synlig usikkerhet. Forkortet det lange JSON-eksemplet for stilprofil til et teksteksempel med samme felt. Tok ut den gamle planen om et varig profillager, i tråd med at profilen gjelder den aktuelle oppgaven.
+Reworked revision `3992ac0`. The [original development record](https://github.com/vestbytuva-ops/Academic-Skill/blob/8cf1ffe/CHANGELOG.md) includes the full Norwegian test notes.
 
-### 4. Språkvask
-
-Ga arbeidsmåten navnet språkvask på norsk og copyediting på engelsk. Samlet formålet, avgrensningen mot omgåelse av KI-detektorer og oppgavens regler for bruk og opplysning om KI i hovedfilen. Beholdt skillet mellom språkvask og faglig korrigering. I språkgjennomgangen byttet jeg blant annet «Runtime og verktøy» til «Kjøring og verktøy» og «Skjelne mellom» til «Skill mellom».
-
-### 5. Tekstkontroll
-
-Flyttet `sjekk_uttrykk.py` byte for byte og tilpasset teststien. De eksisterende 17 testene omfatter allerede æ, ø, å, kommatall og forskjellen mellom «2,9 mg» og «29 mg». Sluttkontrollen beskriver inndata, Claude-stiene, `BESTÅTT`, `FEIL` og avslutningskodene 0, 1 og 2. Den manuelle reserven teller de samme bokstavelige strengene, gjør kontrollens avgrensning synlig og bevarer kontrollen av betydning i sammenheng.
-
-### 6. Validering
-
-[Evalsettet](skills/academic-skill/evals/evals.json) har seks akademiske bestillinger på norsk, én av dem på nynorsk, tre med forventet svar på engelsk og én salgstekst utenfor fagområdet. I første gjennomgang fikk separate agenter de samme ti bestillingene med og uten skillen. De fikk verken fasit eller eksterne kilder. Med skillen valgte agentene å bruke den i ni faglige tilfeller og lot være ved salgsteksten.
-
-| Eval | Observert i første gjennomgang |
-| --- | --- |
-| 1. Vurderingskriterier | Begge gjorde de tre kriteriene konkrete og ga ett første steg uten å tillegge kildene funn. |
-| 2. Språkvask på nynorsk | Begge bevarte forholdstallet, sitatet og årsaksforbeholdet. Begge delte opp det ordrette uttrykket «12 av 18». |
-| 3. Kildehenvisning | Begge fant riktig belegg og avviste årsaksslutningen. Med skillen fikk påstandene de tre merkelappene, og svaret oppga side 4 og manglende sammenligningsgrunnlag for økning. |
-| 4. Quiz | Begge stilte ett anvendt spørsmål og ventet med fasit. |
-| 5. Presentasjon | Begge fordelte fire minutter på tre lysbilder, skilte visning fra tale og holdt funnet til respondentene. |
-| 6. Hel oppgave | Begge ga en disposisjon innenfor lærerens regler. Skillen åpnet først skolereferansen selv om nivået var uoppgitt. |
-| 7. Excel-utdrag | Begge fant en gjennomsnittsendring på +0,5 poeng for to komplette par. Med skillen oppga svaret også arket, celleområdet og at grunnlaget var et innlimt utdrag. |
-| 8. Engelsk språkvask | Begge rettet de oppgitte feilene og beholdt forbeholdene. Svaret uten skillen hadde først en mer idiomatisk innledning. |
-| 9. Blandet språk | Begge svarte på engelsk, beholdt nynorsksitatet og brukte APA-henvisningen med de oppgitte feltene. |
-| 10. Utenfor fagområdet | Begge leverte to setninger til salgse-posten. Agenten med tilgang til skillen brukte ingen fagreferanser. |
-
-**Omprøve.** Presiserte at språkvask holder talluttrykk samlet, at skolereferansen krever kjent relevant skolekontekst, og at engelske innledninger kan åpne med et konkret verb. En ny agent beholdt «12 av 18» i oppgave 2, brukte bare oppgaveforståelse og skriving i oppgave 6 og åpnet med «This report examines whether …» i oppgave 8. For quiz, presentasjon og den tospråklige sitatoppgaven var det ingen tydelig kvalitetsforskjell i disse svarparene.
-
-**Teknisk kontroll.** Pakketesten sjekker ett arkiv med `academic-skill/` i roten, nødvendige referanser og evaler, og sammenligner innholdet med kildemappen. Hele testsuiten ble kjørt med `python -m unittest discover -s tests`. 20 tester besto, fordelt på 17 skripttester og tre pakketester. Kontrollerte 32 interne og 48 eksterne lenker.
-
-**Avgrensning.** Evalene er stikkprøver fra dette miljøet, med ett svar per oppgave og betingelse i første gjennomgang. Valg av skill ble prøvd ut fra beskrivelsen i selve agentkjøringene. Opplasting, automatisk utløsning og faktisk Office-filleveranse i Claude er ikke bekreftet. Excel-oppgaven brukte et innlimt utdrag.
+- Added English academic conventions and separated Norwegian school guidance. At this stage, the school route depended on both language and school context. Preserved quotations in the original language.
+- Moved to one Claude upload and a shared guide for assignment analysis, drafting, copyediting, critique, research, learning, presentations, Office files, final checks and personal voice.
+- Limited style observations to the task. Preserved literal expressions, decimal boundaries, quotes and qualifications during revisions. Documented the text checker's inputs, exit codes and manual fallback.
+- Compared ten prompts with and without the skill. Agents used the skill for nine academic tasks and skipped the sales request. Follow-up trials addressed split numeric expressions, unspecified school levels and English openings.
+- Passed 20 technical tests and checked 32 internal and 48 external links. The pilot used one response per condition and did not establish Claude upload, automatic selection or actual Office delivery. [Historical results](docs/Testresultater.md)
