@@ -33,6 +33,8 @@ class UpdateTests(unittest.TestCase):
         self.start_patch(patch.dict(os.environ, {"ACADEMIC_SKILL_NO_UPDATE_CHECK": ""}))
         self.opener = self.start_patch(patch.object(updates, "build_opener"))
         self.open = self.opener.return_value.open
+        self.cache = self.root / "cache" / "latest.json"
+        self.location = self.start_patch(patch.object(updates, "cache_path", return_value=self.cache))
 
     def start_patch(self, context):
         self.addCleanup(context.stop)
@@ -139,6 +141,56 @@ class UpdateTests(unittest.TestCase):
     def test_opt_out_still_allows_a_local_comparison(self):
         os.environ["ACADEMIC_SKILL_NO_UPDATE_CHECK"] = "1"
         self.assertEqual(updates.check()["status"], "disabled")
+        self.assertEqual(updates.check(refresh=True)["status"], "disabled")
         self.file.write_bytes(release())
         self.assertEqual(updates.check(self.file)["status"], "outdated")
         self.opener.assert_not_called()
+        self.location.assert_not_called()
+
+    def test_release_cache_recomputes_status_after_an_installation_change(self):
+        with patch.object(updates.time, "time", return_value=100000) as clock:
+            response = io.BytesIO(release(body="untrusted release notes"))
+            response.status = 200
+            self.open.return_value = response
+            self.assertEqual(updates.check()["status"], "outdated")
+            self.assertEqual(json.loads(self.cache.read_bytes()), {"latest": "4.10.0", "checked": 100000})
+            self.version.write_text("4.10.0\n", encoding="utf-8")
+            clock.return_value += 24 * 3600 - 1
+            cached = updates.check()
+            self.assertEqual((cached["status"], cached["source"]), ("current", "cache"))
+            self.open.assert_called_once()
+            clock.return_value += 1
+            self.open.side_effect = TimeoutError()
+            unavailable = updates.check()
+            self.assertEqual((unavailable["status"], unavailable["source"]), ("unknown", "github"))
+            self.assertNotIn("latest", unavailable)
+            self.assertEqual(self.open.call_count, 2)
+
+    def test_failures_are_cached_briefly_and_can_be_refreshed(self):
+        self.open.side_effect = OSError()
+        with patch.object(updates.time, "time", return_value=100000) as clock:
+            self.assertEqual(updates.check()["source"], "github")
+            clock.return_value += 899
+            self.assertEqual(updates.check(), {"installed": "4.9.0", "status": "unknown", "source": "cache"})
+            self.open.assert_called_once()
+            clock.return_value += 1
+            self.assertEqual(updates.check()["source"], "github")
+            self.assertEqual(updates.check(refresh=True)["source"], "github")
+            self.assertEqual(self.open.call_count, 3)
+
+    def test_a_malformed_or_future_cache_cannot_supply_a_version(self):
+        self.cache.parent.mkdir()
+        self.open.side_effect = OSError()
+        for content in (b"{", b"{}", b'{"latest":"99","checked":9999999999999}',
+                        b'{"latest":"99.10-bad","checked":100000}'):
+            self.cache.write_bytes(content)
+            with patch.object(updates.time, "time", return_value=100000):
+                self.assertEqual(updates.check(), {"installed": "4.9.0", "status": "unknown", "source": "github"})
+
+    def test_unwritable_or_missing_cache_does_not_discard_a_real_release(self):
+        self.cache.parent.write_text("Existing file", encoding="utf-8")
+        with patch.object(updates, "fetch_release", return_value="4.10.0"):
+            self.assertEqual(updates.check()["status"], "outdated")
+            self.assertEqual(self.cache.parent.read_text(encoding="utf-8"), "Existing file")
+            self.location.side_effect = RuntimeError("No home directory")
+            self.assertEqual(updates.check()["status"], "outdated")
