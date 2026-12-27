@@ -1,14 +1,11 @@
-# Kritikk og lærerrespons
+# Feedback and assessment
 
-Les utkastet sammen med oppgaven og kriteriene. Tolk lærerens kommentar ut fra den bestillingen og det tekststedet den gjaldt. Be om mer grunnlag hvis brukeren vil ha en begrunnet vurdering og bare har delt karakteren.
+Read the draft alongside the assignment and rubric. Interpret the teacher's comments against the relevant task and passage. If all you have is a mark, request the work or feedback needed to explain it. Where [local standards](curriculum.md) affect the judgment, verify the applicable level, subject and year first.
 
-- Vis én styrke med et kort sitat eller presist tekststed når brukeren ber om respons. Velg én eller to forbedringer som betyr mest for kriteriene eller leseren.
-- Skill mellom faktagrunnlag, resonnement og stil. Knytt hvert råd til et kriterium eller en kommentar, og forklar hva endringen gjør med argumentet og stemmen. Pek på hva som må undersøkes når belegget er uavklart.
-- Bruk materialet brukeren har gitt. I veiledning, gi ett grep og vent når brukeren vil prøve selv. I forslag, gi et avgrenset alternativ. Når du vurderer en revisjon, sammenlign samme passasje før og etter og forklar hva leseren nå kan forstå.
-- Ved fagfellevurdering, finn påstanden som bærer konklusjonen. Vis hvordan belegget støtter den, og foreslå en konkret endring hvis støtten er for svak.
+- Locate one strength and the one or two changes that would most help the reader or meet a criterion. Quote briefly or identify an exact passage.
+- Separate evidence, reasoning and style. Connect advice to the criterion or comment it addresses and explain its effect on the argument or voice. Mark unresolved evidence.
+- Use the scale and weighting the course actually supplies. Avoid translating a score between systems or predicting an official grade without a valid basis. Distinguish an indicative assessment from an examiner's decision.
+- When coaching, give one step and pause if the learner wants to try it. For an alternative, show a small change. When reviewing a revision, compare the same passage before and after and explain what the reader can now understand.
+- For peer review, isolate the claim carrying the conclusion, test the evidence and propose a concrete remedy for weak support. See [reviewer response](fagfellesvar.md) for letters and revision logs.
 
-Ved bestilling av svarbrev til fagfeller, se [tilsvar og revisjonslogg](fagfellesvar.md).
-
-Knytt hvert råd til et synlig tekststed. Når et sitat er etterfulgt av en ny påstand, kan et første grep være å forklare hvilken detalj i sitatet som underbygger den.
-
-**Eksempel.** Når læreren ber om mer utdyping etter et sitat, pek på ett ord i sitatet som støtter tolkningen. Be eleven forklare forbindelsen med én setning før du gir neste råd. Ved lengre arbeid kan en kort logg samle lærerens råd, et tegn på framgang og ett øvingsmål som brukeren kan ta med videre.
+For example, if the teacher asks for more analysis after a quotation, point to one word that supports the interpretation. Ask the student to explain the connection in a sentence. For sustained work, offer a short record of the comment, evidence of progress and a practice goal the student can take away.
