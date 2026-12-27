@@ -5,6 +5,7 @@ from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
@@ -75,6 +76,12 @@ class Handoffs(unittest.TestCase):
     def test_limit_must_be_positive(self):
         for limit in ("0", "-1", "0.2"):
             self.rejected("preview", str(self.path), "--max-acu", limit)
+
+    def test_piped_cli_preview_preserves_the_original_language_on_legacy_consoles(self):
+        result = subprocess.run(
+            [sys.executable, "-B", "-S", str(SKILL / "scripts/devin.py"), "preview", *self.args],
+            env=dict(os.environ, PYTHONIOENCODING="cp1252"), capture_output=True, check=True)
+        self.assertEqual(json.loads(result.stdout.decode("utf-8")), self.invoke("preview", *self.args))
 
     def prepare(self):
         self.preview = self.invoke("preview", *self.args)
