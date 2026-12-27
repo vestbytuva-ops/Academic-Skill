@@ -1,6 +1,7 @@
 """Compare localized citeproc output with the editable bibliography users receive."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -14,8 +15,8 @@ from docx.oxml.ns import qn
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 SAMPLE = SKILL / "assets/referansestil"
-COMMAND = [sys.executable, "-B", "-X", "utf8", str(SKILL / "scripts/sjekk_referanser.py"),
-           str(SAMPLE / "kilder.json"), "--style", "harvard"]
+CLI = [sys.executable, "-B", "-X", "utf8", str(SKILL / "scripts/sjekk_referanser.py")]
+COMMAND = [*CLI, str(SAMPLE / "kilder.json"), "--style", "harvard"]
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
     import stildata
 
@@ -41,6 +42,16 @@ class CitationLocales(unittest.TestCase):
         result = subprocess.run(COMMAND + ["--preview", "--paper-size", "a4"], capture_output=True)
         self.assertEqual(result.returncode, 2)
         self.assertIn(b"--paper-size requires --bibliography-out", result.stderr)
+
+    def test_non_latin_keys_round_trip_through_a_legacy_console_without_pandoc(self):
+        with TemporaryDirectory() as folder:
+            items = json.loads((SAMPLE / "kilder.json").read_bytes())
+            items[0]["id"] = "調査‑2024"
+            source = Path(folder) / "sample.json"
+            source.write_text(json.dumps(items), encoding="utf-8")
+            command = [*CLI, str(source), "--style", "harvard"]
+            result = subprocess.check_output(command, cwd=folder, env={**os.environ, "PYTHONIOENCODING": "cp1252"})
+            self.assertEqual(json.loads(result)["sequence"]["first_use"][0], items[0]["id"])
 
     @unittest.skipUnless(shutil.which("pandoc"), "Pandoc is optional")
     def test_legacy_default_and_explicit_languages_render_native_word_entries(self):

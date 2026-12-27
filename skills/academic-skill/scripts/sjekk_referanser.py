@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -205,7 +206,9 @@ def main():
                 result["bibliography_written"] = output is not None
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
-    print(json.dumps(result, indent=2, ensure_ascii=False))
+    # A legacy console can reject localized punctuation after the Word file was written.
+    ascii_only = (sys.stdout.encoding or "").lower() != "utf-8"
+    print(json.dumps(result, indent=2, ensure_ascii=ascii_only))
     if result["review"]:
         raise SystemExit(1)
 
