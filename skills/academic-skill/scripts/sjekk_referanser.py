@@ -174,7 +174,8 @@ def main():
     parser.add_argument("--preview", action="store_true", help="Render selected references locally with Pandoc")
     parser.add_argument("--bibliography-out", type=Path, metavar="NEW.docx",
                         help="Save an editable Word list in a new file (includes --preview)")
-    parser.add_argument("--language", choices=tuple(stilvisning.LANGUAGES), help="Preview language (default nb)")
+    parser.add_argument("--language", choices=tuple(stilvisning.LANGUAGES),
+                        help="Citation and Word bibliography locale (legacy default nb)")
     args = parser.parse_args()
     if args.bibliography_out:
         if args.bibliography_out.suffix.lower() != ".docx" or os.path.lexists(args.bibliography_out):

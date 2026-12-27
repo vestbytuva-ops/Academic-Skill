@@ -9,10 +9,9 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor
-from stildata import web_link
+from stildata import LOCALES, web_link
 from stilvisning import visible
 
-TITLES = {"nb-NO": "Referanser", "nn-NO": "Referansar", "en-US": "References", "en-GB": "References"}
 FORMATS = {"Emph": "italic", "Strong": "bold", "Superscript": "superscript", "Subscript": "subscript",
            "Underline": "underline", "SmallCaps": "small_caps", "Strikeout": "strike"}
 
@@ -53,6 +52,9 @@ def append_text(paragraph, nodes, flags=()):
 
 
 def setup(doc, locale, style):
+    doc.core_properties.language = locale
+    for language in doc.styles.element.xpath("./w:docDefaults/w:rPrDefault/w:rPr/w:lang"):
+        language.set(qn("w:val"), locale)
     section = doc.sections[0]
     if locale == "en-US":
         section.page_width, section.page_height = Inches(8.5), Inches(11)
@@ -83,7 +85,7 @@ def setup(doc, locale, style):
     fmt.space_after = Pt(0 if style == "apa7" else 6)
     doc.core_properties.author = ""
     doc.core_properties.last_modified_by = ""
-    doc.add_paragraph(TITLES[locale], "Title")
+    doc.add_paragraph(LOCALES[locale].heading, "Title")
 
 
 def build(output, report):
