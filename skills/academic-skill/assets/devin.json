@@ -1,0 +1,6 @@
+{
+  "repository": "example-owner/study-tools",
+  "revision": "main",
+  "task": "Add a regression test for paired changes in the CSV summary. Use synthetic rows with missing values.",
+  "checks": "For pairs (2, 5), (8, missing) and (missing, 4), report one complete pair and a mean change of +3. Run the existing tests."
+}
