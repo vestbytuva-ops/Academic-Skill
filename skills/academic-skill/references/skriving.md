@@ -1,15 +1,14 @@
-# Akademisk skriving
+# Academic writing
 
-Avgrens spørsmålet, velg et mulig svar og avgjør hva som må underbygges. Gi hvert avsnitt én funksjon i argumentet. Skriv fram forbindelsen mellom påstand, belegg og begrunnelse slik at leseren kan vurdere den.
+Narrow the question, identify a possible answer and decide what needs support. Give each paragraph a job in the argument. Show how the evidence supports the claim so the reader can judge the reasoning. Match the genre and permitted help in the [assignment](oppgaveforstaelse.md).
 
-- Ved **analyse**, forklar hvordan en detalj støtter en tolkning i sammenheng. Prøv en annen lesning hvis teksten gir belegg for den.
-- Ved **drøfting**, prøv argumentet mot en relevant innvending eller alternativ forklaring. Begrunn hva som veier tyngst, og konkluder innenfor det materialet dekker.
-- I **litteraturgjennomgang**, ordne studier etter hva de belyser og hva som kan forklare uenighet. I **teoridelen**, velg begreper som får en funksjon i analysen.
-- I **metodebegrunnelsen**, vis hvordan datagrunnlag og design avgrenser slutningen. Et spørreskjema eller en intervjuguide gir grunnlag for å beskrive metoden. Resultatdelen trenger faktiske svar.
-- I et **vitenskapelig manus**, la leseren følge spørsmålet gjennom metode, resultater og diskusjon. I en **prosjektsøknad**, knytt målene til utlysningens kriterier, gjennomføring og ressursbehov.
+- **Analysis.** Explain how a detail supports an interpretation in context. Test another reading when the text allows it.
+- **Discussion.** Weigh a relevant objection or alternative explanation and justify which argument carries more weight. Bound the conclusion by the evidence.
+- **Literature review and theory.** Organise studies around what they explain and why they disagree. Introduce concepts that have a role in the analysis.
+- **Method.** Explain how design and data limit the inference. A questionnaire or interview guide can document a method. Results require actual responses.
+- **Research manuscript.** Let readers follow the question through method, results and discussion.
+- **Proposal.** Distinguish documented findings from proposed work. Connect objectives to the call's criteria, method, execution and resources. If a later objective depends on an uncertain outcome, flag any missing contingency.
 
-For en prosjektsøknad, skill mellom allerede dokumenterte resultater og det prosjektet skal undersøke. Knytt hvert mål til metoden eller ressursen som gjør det gjennomførbart. Når et senere delmål avhenger av et usikkert resultat, be om en reserveplan hvis søknaden mangler en.
+For a full draft, follow the course rules and use the available material. Deliver a coherent text where evidence permits. Otherwise draft the supported part or outline and use clear placeholders for missing observations or findings. Where AI assistance is limited to planning or coaching, give a concrete first step within those limits.
 
-Ved bestilling av en hel tekst, bruk oppgavens tillatte arbeidsform og materialet som finnes. Skriv et sammenhengende utkast når grunnlaget holder. Når belegg mangler, lever den delen du kan skrive, for eksempel et avsnitt eller en disposisjon. Bruk tydelige plassholdere for manglende egne funn eller annet faglig innhold brukeren må fylle inn. Når oppgaven avgrenser KI-hjelp til disposisjon eller veiledning, gi et konkret første steg innenfor det handlingsrommet.
-
-**Fiktivt eksempel.** «Alle studentene foretrakk gruppearbeid» kan avgrenses til «Begge studentene jeg intervjuet, foretrakk gruppearbeid.» Forklar hvilken gruppe utsagnet dekker når endringen har betydning for argumentet.
+For example, if only two students were interviewed, “Both students I interviewed preferred group work” names the population covered. A statement about all students would require wider evidence.
