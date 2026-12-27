@@ -1,7 +1,8 @@
-"""Preview a bounded engineering task for Devin without reading a project or its history."""
+"""Preview a Devin task offline, submit a reviewed request or check one session."""
 
 import argparse
 from hashlib import sha256
+from http.client import HTTPException, HTTPSConnection
 import json
 import os
 from pathlib import Path
@@ -10,7 +11,9 @@ import re
 from forskningsdata import distinct_fields, invalid_constant
 
 MAX_BRIEF_BYTES = 8192
+MAX_RESPONSE_BYTES = 512 * 1024
 SAMPLE_REPO = "example-owner/study-tools"
+SESSION_ID = re.compile(r"devin-[A-Za-z0-9_-]+")
 
 
 def parse_json(raw):
@@ -63,24 +66,101 @@ def review_code(org, body):
     return sha256(reviewed).hexdigest()[:16]
 
 
+def session_summary(raw, org, expected_id):
+    """Expose only session metadata, never arbitrary links, titles, attachments or messages."""
+    data = parse_json(raw)
+    if not isinstance(data, dict) or data.get("org_id") != org:
+        raise ValueError()
+    session_id = data.get("session_id")
+    if not isinstance(session_id, str) or not SESSION_ID.fullmatch(session_id):
+        raise ValueError()
+    if expected_id and session_id != expected_id:
+        raise ValueError()
+    if data.get("status") not in ("new", "claimed", "running", "exit", "error", "suspended", "resuming"):
+        raise ValueError()
+    result = {"session_id": session_id, "status": data["status"]}
+    if data.get("status_detail") in (
+        "working", "waiting_for_user", "waiting_for_approval", "finished", "inactivity",
+        "user_request", "usage_limit_exceeded", "out_of_credits", "out_of_quota",
+        "no_quota_allocation", "payment_declined", "org_usage_limit_exceeded",
+        "user_usage_limit_exceeded", "total_session_limit_exceeded", "contract_expired", "error",
+    ):
+        result["status_detail"] = data["status_detail"]
+    for suffix in (session_id, session_id.removeprefix("devin-")):
+        if data.get("url") == f"https://app.devin.ai/sessions/{suffix}":
+            result["url"] = data["url"]
+    return result
+
+
+def request_session(org, *, session_id=None, body=None):
+    """Make one API v3 call without following redirects or retrying a possible creation."""
+    key = os.environ.get("DEVIN_API_KEY", "")
+    if not re.fullmatch(r"cog_[!-~]+", key):
+        raise ValueError("Configure a Devin v3 token in DEVIN_API_KEY through your secret manager.")
+    headers = {"Authorization": "Bearer " + key, "Accept": "application/json"}
+    path = f"/v3/organizations/{org}/sessions"
+    payload = None
+    if session_id is not None:
+        if not SESSION_ID.fullmatch(session_id):
+            raise ValueError("Use a session ID starting with devin-.")
+        path += "/" + session_id
+    else:
+        payload = json.dumps(body).encode()
+        headers["Content-Type"] = "application/json"
+    message = "Could not verify the Devin response."
+    try:
+        connection = HTTPSConnection("api.devin.ai", timeout=15)
+        try:
+            connection.request("GET" if session_id else "POST", path, body=payload, headers=headers)
+            with connection.getresponse() as response:
+                if response.status == 200:
+                    raw = response.read(MAX_RESPONSE_BYTES + 1)
+                    if len(raw) <= MAX_RESPONSE_BYTES:
+                        return session_summary(raw, org, session_id)
+                else:
+                    message = f"Devin returned HTTP {response.status}."
+        finally:
+            connection.close()
+    except (OSError, HTTPException, ValueError, RecursionError):
+        pass
+    if session_id is None:
+        message += " Check Devin for an existing session before retrying."
+    raise ValueError(message)
+
+
 def run(args):
     org = os.environ.get("DEVIN_ORG_ID", "")
-    if org and not re.fullmatch(r"org-[A-Za-z0-9_-]+", org):
+    if (org or args.command != "preview") and not re.fullmatch(r"org-[A-Za-z0-9_-]+", org):
         raise ValueError("Expected an organization ID starting with org- in DEVIN_ORG_ID.")
+    if args.command == "status":
+        return request_session(org, session_id=args.session_id)
+
     brief = read_brief(args.brief)
     body = session_body(brief, args.max_acu)
-    preview = {"sent": False, "organization": org or None, "body": body}
-    if org and brief["repository"] != SAMPLE_REPO:
-        preview["review_code"] = review_code(org, body)
-    return preview
+    sample = brief["repository"].lower() == SAMPLE_REPO
+    if args.command == "preview":
+        preview = {"sent": False, "organization": org or None, "body": body}
+        if org and not sample:
+            preview["review_code"] = review_code(org, body)
+        return preview
+    if sample:
+        raise ValueError("The example is for offline practice. Select your own repository.")
+    if args.confirm != review_code(org, body):
+        raise ValueError("Review code mismatch. Preview the task and budget again.")
+    return request_session(org, body=body)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     preview = commands.add_parser("preview", help="Print the proposed request offline.")
-    preview.add_argument("brief", type=Path, help="A short JSON task specification.")
-    preview.add_argument("--max-acu", required=True, type=int, help="Requested session limit in ACUs.")
+    create = commands.add_parser("create", allow_abbrev=False, help="Start one potentially billable session.")
+    for command in (preview, create):
+        command.add_argument("brief", type=Path, help="A short JSON task specification.")
+        command.add_argument("--max-acu", required=True, type=int, help="Requested session limit in ACUs.")
+    create.add_argument("--confirm", required=True, help="Review code from the authorized preview.")
+    status = commands.add_parser("status", help="Request the current status once.")
+    status.add_argument("session_id", help="Session identifier beginning with devin-.")
     try:
         result = run(parser.parse_args(argv))
     except ValueError as exc:
