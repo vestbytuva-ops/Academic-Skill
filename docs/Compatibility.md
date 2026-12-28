@@ -34,6 +34,31 @@ Use **Academic-Skill** in a request, or select Academic Skill using your client'
 
 Use the selector in the client table above when your client needs explicit activation. [Skill routing instructions](../skills/academic-skill/SKILL.md#choose-the-workflow)
 
+## Language and curriculum
+
+You can request feedback in one language on work in another. Your subject, programme, school system and assessment year determine the relevant criteria. You can also supply the complete rubric and restrict the work to it. For an unlisted system, use its official publication. In a client without internet access, share the relevant public section or an authorised excerpt.
+
+The main workflow and shared guidance use English. The original Norwegian file names are stable. Some specialist guides, examples and diagnostic strings are still in Norwegian. The agent should explain results in the requested language.
+
+| Feature | What the host needs |
+| --- | --- |
+| [Curriculum selection](../skills/academic-skill/references/curriculum.md) | Read the bundled directory as text or run the local lookup. Current official sources require browsing or supplied material. |
+| [Stable release check](../skills/academic-skill/references/updates.md) | A copy containing the helper, Python and access to the public GitHub API. Online checks can be disabled. Older copies need one manual upgrade. |
+| [Devin](../skills/academic-skill/references/devin.md) | Any text client can draft a brief. The optional API path needs Python, network access and an authorised Devin organisation and token. Creating a session can incur charges. |
+| Reports, academic slides and SVG plots | Select `nb`, `nn`, `en`, `en-GB`, `de`, `fr`, `es` or `pt-BR` in the plan. Supply your own translated content. |
+| [Bibliography previews](../skills/academic-skill/references/referansestiler.md) | Pandoc with citeproc. These support the same language choices and `pt-PT`. Editable Word export also requires python-docx. |
+
+From `skills/academic-skill/`, try these offline examples. No API token is required.
+
+~~~sh
+python scripts/curriculum.py --system Norway
+python scripts/curriculum.py --system Norway --programme IB
+python scripts/curriculum.py --system Canada
+python scripts/devin.py preview assets/devin.json --max-acu 2
+~~~
+
+The first command identifies Udir. The second selects IB. The third asks for a province or territory. The fourth prints a reviewable task with `sent` set to `false`. The directory supplies starting points. Verify the actual syllabus before citing requirements.
+
 ## Project or user installation
 
 With Node.js/npm available, run in the target project:
@@ -107,7 +132,7 @@ The `sjekk_` commands shown here return 0 for a completed check without review i
 
 ## Review a submission and export references
 
-These examples use fictional material in the 4.9.0 development checkout. Run the commands separately from `skills/academic-skill/`. The first command intentionally returns 1 to draw attention to the draft. The second returns 0.
+These examples use fictional material in the development checkout. Run the commands separately from `skills/academic-skill/`. The first command intentionally returns 1 to draw attention to the draft. The second returns 0.
 
 ~~~sh
 python -X utf8 scripts/sjekk_innlevering.py assets/innlevering/utkast.md --requirements assets/innlevering/krav.json --complete --text en
