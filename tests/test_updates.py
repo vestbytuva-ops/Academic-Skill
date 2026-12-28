@@ -30,7 +30,7 @@ class UpdateTests(unittest.TestCase):
         self.version = self.root / "VERSION"
         self.version.write_text("4.9.0\n", encoding="utf-8")
         self.start_patch(patch.object(updates, "VERSION", self.version))
-        self.start_patch(patch.dict(os.environ, {"ACADEMIC_SKILL_NO_UPDATE_CHECK": ""}))
+        self.start_patch(patch.object(os, "environ", {"ACADEMIC_SKILL_NO_UPDATE_CHECK": ""}))
         self.opener = self.start_patch(patch.object(updates, "build_opener"))
         self.open = self.opener.return_value.open
         self.cache = self.root / "cache" / "latest.json"

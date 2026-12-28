@@ -25,7 +25,8 @@ class Handoffs(unittest.TestCase):
         self.brief = dict(devin.read_brief(self.example), repository="research/tools", task="Vérifier π.")
         self.path.write_text(json.dumps(self.brief), encoding="utf-8")
         self.args = [str(self.path), "--max-acu", "2"]
-        env = patch.dict(os.environ, {"DEVIN_ORG_ID": "org-test"}, clear=True)
+        # Isolate the test without clearing and rewriting the Windows process environment.
+        env = patch.object(os, "environ", {"DEVIN_ORG_ID": "org-test"})
         env.start()
         self.addCleanup(env.stop)
         mock = patch.object(devin, "HTTPSConnection")
