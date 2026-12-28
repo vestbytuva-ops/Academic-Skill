@@ -5,8 +5,8 @@
 <h1 align="center">Academic Skill</h1>
 
 <p align="center">
-  Forskning, skolearbeid og redigerbare faglige filer fra én skill.<br />
-  Norsk først, med støtte for engelsk.
+  Jobb på språket ditt med kriteriene som gjelder for faget ditt.<br />
+  Forskning, skolearbeid og redigerbare faglige filer fra én skill.
 </p>
 
 <p align="center">
@@ -18,6 +18,8 @@
 **Academic Skill** er en Agent Skill for elever, studenter og forskere. Bruk den til å spore en påstand tilbake til kilden, øve fra egne notater, bygge en PowerPoint med redigerbart diagram eller kompilere et LaTeX-manus. Prosjektet er i beta. [Nettside](https://academic-skill.netlify.app) · [Endringslogg](CHANGELOG.md)
 
 ## Installer
+
+**5.0.0 er under utvikling.** Nedlastingslenkene nedenfor gir siste publiserte versjon. For å prøve det nye før utgivelse kan du [bygge pakkene](#bygg-og-test) fra denne revisjonen eller kjøre `npx skills add . --skill academic-skill -a codex --copy -y` i prosjektmappen.
 
 Velg [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill.zip) når klienten ber deg laste opp en ferdighet.
 
@@ -50,11 +52,29 @@ Bruk repoets rotmanifest for GitHub-import i et ChatGPT Work-arbeidsområde som 
 
 </details>
 
-Hvis en arbeidsmåte her er nyere enn [siste utgivelse](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest), kan du [bygge begge pakkene](#bygg-og-test) fra den aktuelle Git-revisjonen.
+### Versjonsvarsel
+
+Fra 5.0.0 kan klienter med Python og tillatt nettilgang varsle om en nyere stabil utgivelse når du bruker skillen. Eldre kopier må oppdateres manuelt én gang for å få funksjonen. Varselet vises høyst én gang per samtale. Et vellykket oppslag lagres i 24 timer. Ingen oppgavetekst eller stedsopplysninger sendes med, og ingen oppdatering installeres automatisk. Sett `ACADEMIC_SKILL_NO_UPDATE_CHECK=1` for å slå av kontrollen. [Slik fungerer versjonskontrollen](skills/academic-skill/references/updates.md)
 
 ## Prøv den
 
 Når skillen er tilgjengelig i klienten din, kan du starte med **Academic-Skill**. Legger du til en oppgave, velger agenten de relevante arbeidsmåtene. Skriver du bare navnet, spør den hva du vil jobbe med. Når valget har noe å si for resultatet, stiller den ett kort spørsmål. Du kan også velge arbeidsmåte selv. [Slik velges arbeidsmåten](docs/Compatibility.md#use-one-skill-for-the-whole-task)
+
+### Finn riktig læreplan
+
+> Jeg skal se på en norskoppgave fra 10. trinn våren 2026. Svar på engelsk. Læreren ba meg sammenligne to dikt. Hvilket kompetansemål gjaldt da, og hva mangler i avsnittet mitt?
+
+Skillen bruker fag, trinn, utdanningsprogram og skoleår fra oppgaven. Oppgitt bosted kan hjelpe, men en IB-elev i Oslo kan følge IBs vurderingskriterier. For norsk skole finner skillen [riktig læreplan hos Udir](skills/academic-skill/references/norsk-skole.md) uansett svarspråk. På universitetet er emnebeskrivelsen og de lokale kriteriene utgangspunktet.
+
+[Oppslagslisten](skills/academic-skill/assets/curriculum.json) har 26 offisielle innganger. For andre systemer finner skillen ansvarlig myndighet eller eksamensorgan når den har nettilgang. Mangler en viktig detalj, kan den spørre om for eksempel provins eller program. Den trenger ingen adresse. Uten nett kan den vurdere arbeidet mot kravene du har delt. [Slik brukes kriteriene](skills/academic-skill/references/curriculum.md)
+
+### Bruk Devin til en kodeoppgave
+
+> Lag et oppdrag til Devin som tester endringen for komplette målepar med fiktive data. Vis meg oppdraget uten å sende det.
+
+Du kan forhåndsvise oppdraget uten nett eller API-nøkkel. En økt kan koste penger. Kontroller oppgavetekst, kodelager, revisjon, tester og ACU-grense før du godkjenner innsending. Integrasjonen bruker `DEVIN_ORG_ID` og en hemmelig `DEVIN_API_KEY` i kjøremiljøet. Du kan også sjekke status på en økt. Hold elevtekster og nøkler utenfor oppdraget. [Eksempel og oppsett](skills/academic-skill/references/devin.md)
+
+### Flere eksempler
 
 > Sammenlign «9 av 14 fikk bedre karakterer» med rapport A1 i eksemplet. Vis hva tallet gjelder, og foreslå en setning som har dekning i kilden.
 
@@ -97,7 +117,7 @@ I [DOI-eksemplet](skills/academic-skill/references/doi-kontroll.md) har B feil t
 
 ## Sjekk innleveringen og litteraturlista
 
-Eksemplene finnes i **utviklingsversjonen av 4.9.0**. Bruk denne revisjonen av kildekoden eller [bygg pakkene selv](#bygg-og-test).
+Velg språk for referanselisten uavhengig av referansestil. Du kan bruke [ni språkvarianter](skills/academic-skill/references/referansestiler.md) og velge A4 eller Letter for Word-listen.
 
 > Sammenlign de to utkastene i `assets/innlevering` mot de samme kravene. Sluttet virkelig fire studenter å bruke ordlisten?
 
