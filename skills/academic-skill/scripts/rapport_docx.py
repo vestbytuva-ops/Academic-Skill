@@ -1,7 +1,6 @@
 """Write a Word report with a native chart and its editable Excel data."""
 
 from io import BytesIO
-from zipfile import ZipFile
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -13,7 +12,8 @@ from docx.oxml.ns import nsdecls, qn
 from docx.shared import Inches, Mm, Pt, RGBColor
 from xlsxwriter import Workbook
 
-from rapport_xlsx import XLSX_CHART, preserve_chart_labels
+from rapport_xlsx import finish_workbook
+from report_labels import labels_for
 
 
 FONT = "Cambria"
@@ -21,12 +21,13 @@ COLORS = ("#234C67", "#C47738", "#587861", "#805E82")
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 
 
-def _chart_and_workbook(data):
+def _chart_and_workbook(data, locale):
     """Let Excel's chart and Word's chart share the same series and cell ranges."""
     buffer = BytesIO()
     rows = data["rows"]
+    sheet_name = locale.data_sheet
     with Workbook(buffer, {"in_memory": True}) as book:
-        sheet = book.add_worksheet("Data")
+        sheet = book.add_worksheet(sheet_name)
         headers = [data["category"], *data["series"]]
         header = book.add_format({"bold": True, "font_name": FONT})
         body = book.add_format({"font_name": FONT})
@@ -44,16 +45,16 @@ def _chart_and_workbook(data):
         chart = book.add_chart({"type": "column"})
         for column in range(1, len(headers)):
             chart.add_series({
-                "name": ["Data", 0, column],
-                "categories": ["Data", 1, 0, len(rows), 0],
-                "values": ["Data", 1, column, len(rows), column],
+                "name": [sheet_name, 0, column],
+                "categories": [sheet_name, 1, 0, len(rows), 0],
+                "values": [sheet_name, 1, column, len(rows), column],
                 "fill": {"color": COLORS[(column - 1) % len(COLORS)]},
                 "border": {"none": True},
             })
         axis_font = {"name": FONT, "size": 10}
         chart.set_x_axis({"num_font": axis_font, "label_position": "low"})
         chart.set_y_axis({
-            "name": ["Data", len(rows) + 2, 0], "name_font": axis_font, "num_font": axis_font,
+            "name": [sheet_name, len(rows) + 2, 0], "name_font": axis_font, "num_font": axis_font,
             "major_gridlines": {"visible": True, "line": {"color": "#D6DADD"}},
         })
         chart.set_legend({"position": "bottom", "font": axis_font})
@@ -61,9 +62,8 @@ def _chart_and_workbook(data):
         chart.set_plotarea({"border": {"none": True}})
         sheet.insert_chart(0, len(headers) + 1, chart)
 
-    workbook = buffer.getvalue()
-    with ZipFile(BytesIO(workbook)) as archive:
-        chart_xml = parse_xml(archive.read(XLSX_CHART))
+    workbook = BytesIO()
+    chart_xml = parse_xml(finish_workbook(buffer, workbook, rows, locale.tag))
     # Word hides axes and overlays the legend when these Excel defaults are
     # implicit. Spell them out on the chart displayed in the document.
     for tag in ("c:catAx", "c:valAx"):
@@ -76,16 +76,17 @@ def _chart_and_workbook(data):
             overlay = OxmlElement("c:overlay")
             overlay.set("val", "0")
             layout_owner.find(qn("c:layout")).addnext(overlay)
-    preserve_chart_labels(chart_xml, rows)
-    return chart_xml, workbook
+    return chart_xml, workbook.getvalue()
 
 
-def _add_chart(doc, data):
-    root, workbook = _chart_and_workbook(data)
+def _add_chart(doc, data, locale):
+    root, workbook = _chart_and_workbook(data, locale)
     package = doc.part.package
     chart = XmlPart(PackURI("/word/charts/chart1.xml"), CONTENT_TYPE.DML_CHART, root, package)
     embedded = Part(PackURI("/word/embeddings/data.xlsx"), XLSX, workbook, package)
-    external_data = OxmlElement("c:externalData")
+    # The workbook serializer may already use ns0 for chart elements. Bind the
+    # relationship prefix explicitly so r:id cannot shadow that chart namespace.
+    external_data = parse_xml(f'<c:externalData {nsdecls("c", "r")}/>')
     external_data.set(qn("r:id"), chart.relate_to(embedded, RELATIONSHIP_TYPE.PACKAGE))
     settings = root.find(qn("c:printSettings"))
     root.insert(root.index(settings) if settings is not None else len(root), external_data)
@@ -105,9 +106,12 @@ def _add_chart(doc, data):
     paragraph.add_run()._r.add_drawing(inline)
 
 
-def _style_document(doc, language):
+def _style_document(doc, tag):
+    doc.core_properties.language = tag
+    for language in doc.styles.element.xpath("./w:docDefaults/w:rPrDefault/w:rPr/w:lang"):
+        language.set(qn("w:val"), tag)
     section = doc.sections[0]
-    if language == "en":
+    if tag == "en-US":
         section.page_width, section.page_height = Inches(8.5), Inches(11)
     else:
         section.page_width, section.page_height = Mm(210), Mm(297)
@@ -129,7 +133,7 @@ def _style_document(doc, language):
     normal.line_spacing = 1.12
 
 
-def _add_table(doc, data):
+def _add_table(doc, data, locale):
     headings = [data["category"], *data["series"]]
     table = doc.add_table(rows=0, cols=len(headings))
     table.style = "Light Shading Accent 1"
@@ -146,22 +150,23 @@ def _add_table(doc, data):
             paragraph.paragraph_format.keep_with_next = index == 0
             if column:
                 paragraph.alignment = WD_ALIGN_PARAGRAPH.RIGHT
-            paragraph.add_run(str(value)).bold = index == 0
+            text = locale.number(value) if index and column else value
+            paragraph.add_run(text).bold = index == 0
 
 
 def write_docx(path, data):
     """Write a DOCX from the shared, validated report data."""
     doc = Document()
-    _style_document(doc, data.get("language", "nb"))
+    locale = labels_for(data.get("language", "nb"))
+    _style_document(doc, locale.tag)
     doc.core_properties.title = data["title"][:255]  # Word limits this metadata field.
     doc.core_properties.author = ""
     doc.add_paragraph(data["title"], "Title")
     if data["summary"]:
         doc.add_paragraph(data["summary"])
-    _add_chart(doc, data)
-    source_label, unit_label = ("Source", "Unit") if data.get("language") == "en" else ("Kilde", "Enhet")
-    doc.add_paragraph(f'{source_label}: {data["source"]}', "Caption")
-    unit = doc.add_paragraph(f'{unit_label}: {data["unit"]}', "Caption")
+    _add_chart(doc, data, locale)
+    doc.add_paragraph(locale.caption(locale.source, data["source"]), "Caption")
+    unit = doc.add_paragraph(locale.caption(locale.unit, data["unit"]), "Caption")
     unit.paragraph_format.keep_with_next = True
-    _add_table(doc, data)
+    _add_table(doc, data, locale)
     doc.save(path)

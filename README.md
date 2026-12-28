@@ -5,12 +5,13 @@
 <h1 align="center">Academic Skill</h1>
 
 <p align="center">
-  Research, study and create editable academic files from one skill.<br />
-  Built for Norwegian, with English support.
+  Study in your language. Check work against the criteria for your course.<br />
+  Research, write and create editable academic files from one skill.
 </p>
 
 <p align="center">
   <a href="#install">Install</a> · <a href="#try-it">Try it</a> ·
+  <a href="#choose-the-right-curriculum">Curricula</a> · <a href="#use-devin-for-a-coding-task">Devin</a> ·
   <a href="https://github.com/vestbytuva-ops/Academic-Skill/releases/latest">Latest release</a> ·
   <a href="README.nb.md">Norsk bokmål</a>
 </p>
@@ -18,6 +19,8 @@
 **Academic Skill** is an Agent Skill for students and researchers. Use it to trace a claim to its source, practise from your notes, build a PowerPoint with an editable chart, or compile a LaTeX manuscript. The project is in beta. [Website](https://academic-skill.netlify.app) · [Changelog](CHANGELOG.md)
 
 ## Install
+
+**5.0.0 is in development.** The release links below serve the latest published version. To try the features on this page before release, [build both ZIPs](#build-and-validate) from this revision or install from the local checkout with `npx skills add . --skill academic-skill -a codex --copy -y`.
 
 For **Upload a skill**, choose [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill.zip).
 
@@ -50,11 +53,36 @@ Use the repository's root manifest for GitHub import where your ChatGPT Work wor
 
 </details>
 
-For workflows added since the [latest release](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest), [build both uploads](#build-and-validate) from the corresponding Git revision.
+### Update notices
+
+Starting with 5.0.0, clients with Python and permitted internet access can give a short notice when a newer stable release exists. Older copies need one manual update to gain this feature. The check runs when the skill is used, at most once per conversation, and caches a successful lookup for 24 hours. It sends no coursework or location, and it never installs anything. Set `ACADEMIC_SKILL_NO_UPDATE_CHECK=1` to opt out. [How it works and how to check manually](skills/academic-skill/references/updates.md)
 
 ## Try it
 
 Once the skill is available in your client, start with **Academic-Skill**. Include a task and the agent picks the relevant workflows. With the name alone, it asks what you want to work on. If the choice affects the result, it asks one short question. You can also choose the workflow yourself. [How workflow selection works](docs/Compatibility.md#use-one-skill-for-the-whole-task)
+
+### Choose the right curriculum
+
+> Please answer in English. I’m reviewing a Year 10 Norwegian assignment from spring 2026. My teacher asked me to compare two poems. Which Udir aim applied then, and what does my paragraph still need?
+
+The skill uses the course, level, subject and school year you give it. A location you have already shared can help identify the system. Your programme takes priority. For example, a student in Oslo taking IB Biology needs the IB guide. If a detail changes the outcome, the skill can ask which province, board or programme applies. No address is needed.
+
+| When you ask about | Where the skill starts |
+| --- | --- |
+| A national course in Norway | [Udir](skills/academic-skill/references/norsk-skole.md), with the subject code, pathway and dates checked |
+| A Canadian course | The relevant province or territory, then the grade or course code |
+| A GCSE or IB assessment | The board or programme, syllabus, assessment session and component |
+| A university assignment | The module handbook, lecturer’s rubric and institutional rules |
+
+The [directory](skills/academic-skill/assets/curriculum.json) includes 26 official starting points. For other systems, the skill can look for the relevant authority. It checks the actual publication before citing a requirement, connects each criterion to your work and flags what it could not verify. Offline, it can work from your rubric. [Curriculum guide](skills/academic-skill/references/curriculum.md)
+
+### Use Devin for a coding task
+
+> Prepare a Devin task to test the complete-pair calculation using synthetic data. Show me the brief without sending it.
+
+Previewing a brief works offline without a token. To start a potentially billable session, review the repository, revision, task, checks and ACU limit first. The optional API integration uses `DEVIN_ORG_ID` and a secret `DEVIN_API_KEY` in the host environment. It can also check a session’s status. Keep student work and credentials out of the brief. [Example, setup and approval steps](skills/academic-skill/references/devin.md)
+
+### More examples
 
 > Check “9 of 14 students got better grades” against the bundled report A1. What did the students report? Suggest a sentence the source supports.
 
@@ -97,7 +125,7 @@ In the [DOI example](skills/academic-skill/references/doi-kontroll.md), B has a 
 
 ## Review a submission and its references
 
-These examples are part of the **4.9.0 development version**. Use a checkout of this revision or [build the uploads](#build-and-validate).
+Select the bibliography language separately from the citation style. [Nine locales](skills/academic-skill/references/referansestiler.md) are available, including French, German, Spanish and Portuguese. A Word bibliography can use A4 or Letter regardless of the language.
 
 > Compare the draft and revision in `assets/innlevering` against the same requirements. Did four students really stop using the glossary?
 

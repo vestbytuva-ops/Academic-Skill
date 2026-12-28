@@ -1,43 +1,45 @@
-# Forskningsfigurer
+# Research figures
 
-Start med spørsmålet figuren skal besvare, hvilken sammenligning leseren trenger og hvor figuren skal brukes. En figur kan vise en modell, en arbeidsprosess eller et målt resultat. Merk en prinsippskisse som skisse. Bruk bare dokumenterte verdier i et resultatdiagram.
+Start with the question, the comparison readers need and where they will see the figure. Label a conceptual sketch as such. Use documented values for a results figure.
 
-## Velg framstilling
+## Choose the display
 
-| Hva leseren skal se | Aktuell figur | Kontroll |
+| Reader's question | Possible figure | What to check |
 | --- | --- | --- |
-| Endring i samme enheter | Forbundne punkter per enhet når dette kan vises forsvarlig | Koble de riktige målingene og vis hvordan frafall er håndtert. |
-| Forskjeller mellom estimater | Punkt med vannrett intervall for hver gruppe | Samme enhet og intervalltype i hele panelet. Vis relevant referanseverdi. |
-| Fordeling | Punktdiagram, histogram eller boksplott | Begrunn inndelingen og forklar hva grensene viser. Unngå identifiserbare enkeltpunkter. |
-| Sammenheng | Spredningsdiagram | Undersøk avvik og overlagte punkter. En trendlinje trenger metode og grunnlag. |
-| Antall per kategori | Stolpediagram eller tabell | Stolpelengden krever nullpunkt. Behold kategorier med null og skill dem fra manglende data. |
-| Metode eller begreper | [Redigerbart flytskjema](visuelle-arbeidsmater.md) | Forklar hva pilene betyr og skill hypoteser fra observerte sammenhenger. |
+| How did the same units change? | Connected points for each unit when safe to display | Match observations correctly and explain attrition. |
+| How do estimates differ? | A point and horizontal interval per group | Keep units and interval types consistent within the panel. Show a relevant reference value. |
+| What is the distribution? | Dot plot, histogram or box plot | Explain bins and boundaries. Protect identifiable observations. |
+| Are two measures associated? | Scatter plot | Check outliers and overplotting. State the method and evidence for a fitted line. |
+| How many observations fall in each category? | Bar chart or table | Start bar lengths at zero. Preserve categories with zero counts and distinguish missing observations. |
+| How does a process or model work? | [Editable flowchart](visuelle-arbeidsmater.md) | Explain arrows and distinguish hypotheses from observed associations. |
 
-## Kontroller tallene før tegning
+## Verify values and scales
 
-1. Finn tabell, fil, ark og celleområde eller analysekode for hver serie. Noter versjon og utvalg, måleenhet, tidspunkt, fortegn og eventuelle omregninger. Ved bearbeiding av rådata, bruk [kvantitativ analyse](kvantitativ-analyse.md).
-2. Velg samme målestokk i paneler som skal sammenlignes direkte. Merk logaritmisk skala og forklar hvilken verdi som betyr ingen forskjell. For differanser er den vanligvis 0, for forholdstall 1. Kontroller at endepunkter og usikkerhet er med.
-3. Skill standardavvik, standardfeil, konfidensintervall og variasjonsbredde. Behold asymmetriske grenser. Når typen er ukjent, be om definisjonen eller vis bare bekreftede punkter. En sammenligning av to gruppers intervaller gir ikke alene et intervall for forskjellen.
-4. Unngå at farge alene bærer betydningen. Bruk direkte etiketter, linjetype eller ulike symboler. Skriv en kort alternativ tekst som forklarer sammenligningen og det viktigste mønsteret. Tilby verdiene som tabell ved behov.
+1. Trace each series to its table, file, sheet and cell range or analysis code. Record the version, sample, units, timing, signs and conversions. Use [quantitative analysis](kvantitativ-analyse.md) for raw data.
+2. Use the same scale across directly comparable panels. Mark logarithmic scales. Explain the value for no difference, usually 0 for a difference and 1 for a ratio. Keep all interval endpoints visible.
+3. Distinguish standard deviations, standard errors, confidence intervals and ranges. Keep asymmetric limits. If the type is unknown, ask for the definition or show only confirmed estimates. Two group intervals alone cannot establish the interval for their difference.
+4. Support colour with direct labels, line styles or symbols. Write short alternative text describing the comparison and key pattern. Offer a table of values where useful.
 
-## Lever figur, bildetekst og kontroll
+## Deliver the figure and caption
 
-La bildeteksten forklare hva som er målt, hos hvem, når, antall der det er kjent, hva symboler og intervaller betyr og hvilket grunnlag figuren bygger på. Skill figurens innhold fra tolkningen i brødteksten. Oppgi manglende opplysninger. Unngå årsaksspråk uten tilstrekkelig design.
+Identify the measure, population, time, sample size where known, symbols, intervals and source. Keep interpretation in the surrounding prose. Identify missing information and avoid causal claims beyond the design.
 
-Les tilbake minste og største verdi, et punkt fra hver serie og eventuelle intervallgrenser. Sjekk retning og nevner mot resultatteksten. Åpne eksporten i en annen leser når det er mulig og kontroller utsnitt, etiketter og kontrast i tiltenkt størrelse. Behold en redigerbar original når brukeren trenger det. Bruk [datarapporter](datarapporter.md) for innebygde Office-diagrammer og [fagpresentasjoner](fagpresentasjon.md) for lysbilder.
+Read back the smallest and largest values, a point from each series and interval endpoints. Check direction and denominators against the results text. Where possible, inspect the export in another viewer at final size for clipping, label placement and contrast. Keep an editable original when needed. Use [data reports](datarapporter.md) for native Office charts and [academic presentations](fagpresentasjon.md) for slides.
 
-## Lag en redigerbar intervallfigur
+## Draw an editable interval plot
 
-Bruk [eksempeldataene](../assets/intervallfigur.json) som mal for estimater med kjente grenser. Fyll ut `title`, `category` for radetikettene, `axis` med mål, enhet og retning, `interval` med hva grensene betyr og `source` med kilden. `language` er `nb` eller `en`. Oppgi en eventuell `reference` som tall. Dette blir en stiplet linje. Utelat feltet hvis ingen slik verdi er relevant.
+Copy the [fictional figure plan](../assets/intervallfigur.json). Supply a `title`, a `category` heading for the rows, an `axis` stating the measure, unit and direction, an `interval` heading defining the limits and a complete `source` line. An optional numeric `reference` draws a dashed line. Omit it if no reference applies.
 
-Hver rad trenger en unik `label`, et `estimate` og de faktiske endepunktene `low` og `high` som JSON-tall med punktum som desimaltegn. Endepunktene angir posisjoner på aksen. For et estimat på 1,3 med grenser fra 0,2 til 2,5 bruker du `0.2` og `2.5`. Kontroller at skalaen er lineær og at hvert estimat ligger innenfor sine grenser.
+Set `language` explicitly for the desired output. Use `nb`, `nn`, `en`, `en-GB`, `de`, `fr`, `es` or `pt-BR`. The helper also accepts `nb-NO`, `nn-NO`, `en-US`, `de-DE`, `fr-FR` and `es-ES`. Older plans default to `nb`. The setting controls the decimal separator, interval connector, reference label and SVG language tag. These apply to the visible text and accessible description. Supply the title, headings and source in the desired language.
 
-Kjør [figurverktøyet](../scripts/lag_intervallfigur.py) fra skillmappen med Python 3.10 eller nyere og velg en ny fil i en eksisterende mappe.
+Each row needs a unique `label`, an `estimate` and the actual endpoint positions `low` and `high`. Keep a decimal point in JSON numbers in every language. For example, a French plan containing `{"label": "A", "estimate": 1.3, "low": 0.2, "high": 2.5}` displays `1,3 [0,2 à 2,5]`. Use this helper for linear scales where each estimate lies within its interval. It plots supplied estimates and bounds without calculating intervals or pooled effects.
 
-~~~sh
-python scripts/lag_intervallfigur.py assets/intervallfigur.json ../leseskaar.svg
-~~~
+Run the [plotter](../scripts/lag_intervallfigur.py) from the skill directory with Python 3.10 or later. Choose a new file in an existing folder.
 
-Åpne SVG-filen og kontroller tallkolonnen, aksen og kilden i endelig størrelse. Tekster, linjer og punkter kan redigeres i en SVG-editor. Ved endrede tall bør du endre datakopien og bygge figuren på nytt. Verktøyet beregner ingen intervaller eller samlede effekter. Ved behov for logaritmisk akse eller andre intervalltyper som ikke omslutter punktet, velg et annet tegneverktøy.
+```sh
+python scripts/lag_intervallfigur.py assets/intervallfigur.json ../reading-scores.svg
+```
 
-**Alternativ tekst til øvingsfiguren.** Forskjellen i leseskår mellom gruppe A og B er størst etter åtte uker, med et estimat på 1,8 poeng. Intervallene ved kursstart og oppfølging omfatter null. Tallene er fiktive.
+Inspect the value column, axis and source at final size. Text, lines and dots remain editable in an SVG editor. When numbers change, edit the data copy and rebuild.
+
+**Sample alternative text.** The difference in reading scores between groups A and B is largest after eight weeks, at an estimated 1.8 points. The intervals at baseline and follow-up include zero. These are fictional data.

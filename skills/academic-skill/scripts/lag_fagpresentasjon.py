@@ -8,6 +8,8 @@ from pathlib import Path
 from textwrap import TextWrapper
 from unicodedata import east_asian_width
 
+from figure_labels import labels_for
+
 
 POINT_SIZE = 22
 POINT_LINE_HEIGHT = 29
@@ -89,8 +91,7 @@ def validate(plan):
     text(plan.get("title"), "title")
     if "subtitle" in plan:
         text(plan["subtitle"], "subtitle")
-    if plan.get("language", "nb") not in ("nb", "en"):
-        raise ValueError("language must be nb or en")
+    labels_for(plan.get("language", "nb"))
     sources = mapping(plan.get("sources", {}), "sources")
     for key, value in sources.items():
         text(key, "source ID")
@@ -141,12 +142,11 @@ def build(plan):
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(40 / 3), Inches(7.5)
     deck.core_properties.title = plan["title"]
+    language = plan.get("language", "nb")
+    wording = labels_for(language)
+    deck.core_properties.language = language
     blank = deck.slide_layouts[6]
     ink, muted, accent = RGBColor.from_string("202B38"), RGBColor.from_string("495865"), RGBColor.from_string("17675E")
-    english = plan.get("language") == "en"
-    references = "References" if english else "Kilder"
-    time_label = "Time" if english else "Tid"
-    continued = "continued" if english else "forts."
     sources = plan.get("sources", {})
 
     def box(slide, name, lines, x, y, width, height, size, *, bold=False, color=ink, line_height=None):
@@ -177,7 +177,7 @@ def build(plan):
     def add_citations(slide, keys):
         short_refs = [sources[key]["short"] for key in keys]
         if short_refs:
-            box(slide, "Citations", [" · ".join(short_refs)], 0.75, 6.72, 11.8, 0.55, 13, color=muted)
+            box(slide, "Citations", [wording.attribution(short_refs)], 0.75, 6.72, 11.8, 0.55, 13, color=muted)
 
     cover = deck.slides.add_slide(blank)
     box(cover, "Title", [plan["title"]], 0.75, 2.1, 11.8, 1.75, 42, bold=True)
@@ -216,19 +216,20 @@ def build(plan):
             labels.position = XL_LABEL_POSITION.OUTSIDE_END
             labels.font.size = Pt(16)
             short = sources[figure["source"]]["short"]
-            box(slide, "Exhibit source", [f'{short}, {figure["location"]}'], 0.75, 5.98, 11.8, 0.53, 13, color=muted)
+            citation = wording.attribution([f'{short}, {figure["location"]}'])
+            box(slide, "Exhibit source", [citation], 0.75, 5.98, 11.8, 0.53, 13, color=muted)
         add_points(slide, points, has_chart)
         keys = list(dict.fromkeys(citation_keys(entry)))
         cited.update(dict.fromkeys(keys))
         add_citations(slide, (key for key in keys if key != entry.get("chart", {}).get("source")))
         notes = [entry["notes"]] if "notes" in entry else []
         if "seconds" in entry:
-            notes.append(f'{time_label} {entry["seconds"]} s')
+            notes.append(f'{wording.duration} {entry["seconds"]} s')
         if notes:
             slide.notes_slide.notes_text_frame.text = "\n".join(notes)
         for points in pages:
             continuation = deck.slides.add_slide(blank)
-            title = f"{entry['title']} ({continued})"
+            title = f"{entry['title']} ({wording.continued})"
             box(continuation, "Title", [title], 0.75, 0.45, 11.8, 1.2, 29, bold=True)
             add_points(continuation, points)
             add_citations(continuation, keys)
@@ -236,7 +237,7 @@ def build(plan):
     refs = list(cited)
     for offset in range(0, len(refs), 3):
         slide = deck.slides.add_slide(blank)
-        box(slide, "Title", [references], 0.75, 0.45, 11.8, 1.2, 29, bold=True)
+        box(slide, "Title", [wording.references], 0.75, 0.45, 11.8, 1.2, 29, bold=True)
         box(slide, "Bibliography", [sources[key]["reference"] for key in refs[offset:offset + 3]],
             0.75, 1.85, 11.8, 4.6, 18)
     return deck

@@ -56,6 +56,9 @@ def generated_files():
     name = manifest["name"]
     if name != MAIN.name or set(CATALOG) != {name}:
         raise ValueError("The plugin, catalog and skill directory must all identify academic-skill")
+    if not re.fullmatch(r"(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2}", manifest["version"]):
+        raise ValueError("Expected a numeric major.minor.patch version in plugin.json")
+    yield MAIN / "VERSION", (manifest["version"] + "\n").encode("ascii")
     identity = {k: manifest[k] for k in ("name", "version", "description", "author", "homepage", "repository", "keywords")}
     interface = manifest["extensions"]["com.openai"]["interface"]
     yield ROOT / ".codex-plugin/plugin.json", json_bytes(dict(identity, skills="./skills/", interface=interface))
@@ -87,6 +90,11 @@ def generated_files():
 def distributions(generated):
     paths = {MAIN / rel for rel in (
         "SKILL.md",
+        "scripts/check_updates.py",
+        "scripts/curriculum.py",
+        "assets/curriculum.json",
+        "scripts/devin.py",
+        "assets/devin.json",
         "scripts/litteraturliste_docx.py",
         "assets/referansestil/kilder.json",
         "assets/referansestil/manus.md",
@@ -122,9 +130,11 @@ def distributions(generated):
         "scripts/rens_kildelenker.py",
         "scripts/animate_powerpoint.py",
         "scripts/lag_fagpresentasjon.py",
+        "scripts/figure_labels.py",
         "scripts/lag_intervallfigur.py",
         "scripts/bygg_latex.py",
         "scripts/lag_rapport.py",
+        "scripts/report_labels.py",
         "scripts/rapport_docx.py",
         "scripts/rapport_xlsx.py",
         "scripts/rapport_pdf.py",

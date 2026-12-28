@@ -6,6 +6,8 @@ The [latest GitHub release](https://github.com/vestbytuva-ops/Academic-Skill/rel
 
 ## Build the uploads
 
+Set the numeric `major.minor.patch` version in [plugin.json](../plugin.json). The builder generates the client manifests and [standalone version file](../skills/academic-skill/VERSION). Commit those files together. The [update checker](../skills/academic-skill/references/updates.md) compares the installed number with GitHub’s latest published stable release. A branch push, a draft release or a prerelease will not announce an update. For a stable release, use the matching `vMAJOR.MINOR.PATCH` tag and attach both tested ZIPs. Never label a development build as a published release on the strength of its version file alone.
+
 From the root of the reviewed checkout:
 
 ```sh

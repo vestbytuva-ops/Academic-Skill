@@ -1,48 +1,38 @@
-# Akademisk skriving på engelsk
+# Academic writing in English
 
-Tilpass språket til oppgaven, faget og leseren. Bruk britisk eller amerikansk engelsk slik oppgaven ber om. Når varianten er åpen, velg én og bruk den konsekvent. Behold sitater på originalspråket. Skill en eventuell oversettelse fra selve sitatet.
+Use the variety requested by the course or publisher, including local spelling and punctuation. If unspecified, follow the manuscript consistently. Preserve quotations in their original language and mark translations. An English answer does not identify a school system.
 
-## Sjangerbegreper
+## Interpret the genre
 
-| Begrep | Bruk |
+| Term | What it calls for |
 | --- | --- |
-| *Research question* | Spørsmålet teksten undersøker. |
-| *Thesis statement* | Hovedpåstanden teksten skal begrunne. Knytt den til problemstillingen når begge er relevante. |
-| *Argumentative essay* | Utvikle et standpunkt gjennom påstander, belegg, begrunnelser og relevante motargumenter. |
-| *Literature review* | Sett kilder i samtale etter tema, uenighet eller kunnskapshull. |
-| *Research report* | Tilpass oppdelingen i *Introduction*, *Methods*, *Results* og *Discussion* til fagets veiledning. |
-| *Reflective writing* | Knytt en konkret erfaring til en faglig tolkning og et neste steg. |
+| Research question | The question the work investigates. |
+| Thesis statement | The claim the argument defends. Connect it to the question when both matter. |
+| Argumentative essay | A position supported by reasons, evidence and engagement with relevant objections. |
+| Literature review | Studies compared by theme, disagreement or gap. |
+| Research report | Introduction, methods, results and discussion adapted to disciplinary guidance. |
+| Reflective writing | A specific experience, interpretation and future action. |
 
-Velg begrep etter oppgavebeskrivelsen. En norsk oppgave som ber eleven «drøfte», kan i en engelsk besvarelse kreve at eleven *evaluates competing explanations* eller *weighs evidence for and against a claim*.
+Translate the intent of an assignment verb. Norwegian *drøft* may require a writer to *evaluate competing explanations* or *weigh evidence for and against a claim*. Keep any formal term where it defines the assessment.
 
-## Følg oppgavens sitatstil
+## Follow the required citation style
 
-Bruk den oppgitte stilen, utgaven eller den lokale veiledningen. Eksemplene nedenfor er plassholdere for format. Bruk bare forfatter, år, sidetall og andre opplysninger som er bekreftet.
+Use the stated edition or local guide. The examples illustrate syntax. Verify authors, dates, pages and all other fields before use.
 
-| Stil | Typisk mønster |
+| Style | Typical convention |
 | --- | --- |
-| APA | Forfatter og år i teksten, for eksempel `(Author, Year)`. Ved ordrett sitat, oppgi sidetall eller annen egnet plassmarkør når kilden mangler sider. |
-| MLA | Nøkkel fra *Works Cited* og relevant plassmarkør, for eksempel `(Author 12)`. Når forfatteren er nevnt i setningen, holder sidetallet i parentes for et slikt eksempel. |
-| Chicago | Følg *notes and bibliography* med fot- eller sluttnoter og bibliografi, eller *author-date* med henvisninger som `(Author Year, 12)` og referanseliste. |
-| Harvard | Forfatter og år. Hent tegnsetting, sidetallsformat og referanseliste fra institusjonens variant. |
-| IEEE | Nummer i hakeparenteser, for eksempel `[1]`. Gjenbruk nummeret ved neste henvisning til samme verk. |
-| Vancouver | Nummer etter første omtale, for eksempel `(1)`. Sjekk tegnsetting og nummerform mot tidsskriftet. |
+| APA | Author and date, e.g. `(Author, Year)`. Include a page or suitable locator for a direct quotation. |
+| MLA | A key matching *Works Cited* and a locator, e.g. `(Author 12)`. The page can suffice when the author is named in the sentence. |
+| Chicago | Check whether notes and bibliography or author-date, e.g. `(Author Year, 12)`, applies. |
+| Harvard | Use the institutional version for punctuation, page format and reference list. |
+| IEEE | Reuse the same bracketed number, e.g. `[1]`, for the same work. |
+| Vancouver | Number in first-citation order. Check the journal's rules for numbering and punctuation. |
 
-Se [referansestiler](referansestiler.md) for kontroll og eksempler på engelsk med APA 7, Cite Them Right Harvard, IEEE eller NLM/Vancouver. Velg `--language en` eller `--language en-GB` ved forhåndsvisning.
+See [citation styles](referansestiler.md) for APA 7, Cite Them Right Harvard, IEEE or NLM/Vancouver previews. Choose `--language en` or `--language en-GB` for English. Match citations to entries and identify any missing fields. Check the evidence for the claim separately.
 
-Sjekk samsvar mellom henvisningen og oppføringen i litteraturlista. Ved ufullstendige opplysninger, angi hvilke felt brukeren trenger. Hold kontroll av hva en kilde underbygger adskilt fra formatering.
+## Common issues
 
-## Fallgruver for norskspråklige skribenter
-
-| Se etter | Bruk for eksempel |
-| --- | --- |
-| Falske venner | «Aktuell» kan bety *current* eller *relevant*. *Actual* betyr vanligvis «faktisk». Ved «eventuelt», vurder *if relevant*, *if needed* eller *possibly*. *Eventually* viser til noe som skjer til slutt. |
-| Artikler og utellelige substantiv | *We conducted a study* eller *We conducted research*. Bruk *the evidence* når du viser til et avgrenset grunnlag. |
-| Preposisjoner | *The effect on attendance*, *associated with higher attendance*, *participated in the study* og *discuss the results*. |
-| Ordrette omveier | Skriv fram hva teksten gjør med et konkret verb, for eksempel *This report examines whether …* når setningen presenterer undersøkelsen. Stryk tomme innledninger og behold forbehold som *may*, *suggests* og *in this sample*. |
-
-| Før | Etter |
-| --- | --- |
-| We did a research on fourteen volunteers and discussed about the results. | We conducted a study with fourteen volunteers and discussed the results. |
-
-Når teksten sier *may be associated with*, behold den avgrensningen. Et mer flytende avsnitt trenger fortsatt grunnlag for hver påstand.
+- Use *a study* or *research*. Use *the evidence* when referring to a particular body of evidence.
+- Prefer *effect on attendance*, *associated with higher attendance*, *participated in the study* and *discuss the results*. For example, “We conducted a study with fourteen volunteers and discussed the results.”
+- With Norwegian source text, *aktuell* may mean *current* or *relevant*, while *eventuelt* may mean *if needed* or *possibly*. Check meaning before choosing *actual* or *eventually*.
+- State the action early, for example “This report examines whether …”. Preserve scope and qualifications such as *may*, *suggests*, *in this sample* and *may be associated with*.

@@ -1,6 +1,7 @@
 """Project explicit bibliographic fields into an isolated, local citeproc input."""
 
 import re
+from dataclasses import dataclass
 from datetime import date
 from urllib.parse import unquote, urlsplit
 
@@ -16,6 +17,26 @@ FIELDS = (
     "ISBN", "ISSN", "status", "source",
 )
 NAME_FIELDS = ("given", "family", "suffix", "literal", "non-dropping-particle", "dropping-particle")
+
+
+@dataclass(frozen=True)
+class BibliographyLocale:
+    heading: str
+    alias: str | None = None
+
+
+LOCALES = {
+    "en-US": BibliographyLocale("References", "en"),
+    "en-GB": BibliographyLocale("References"),
+    "nb-NO": BibliographyLocale("Referanser", "nb"),
+    "nn-NO": BibliographyLocale("Referansar", "nn"),
+    "es-ES": BibliographyLocale("Referencias", "es"),
+    "fr-FR": BibliographyLocale("Références", "fr"),
+    "de-DE": BibliographyLocale("Literaturverzeichnis", "de"),
+    "pt-BR": BibliographyLocale("Referências"),
+    "pt-PT": BibliographyLocale("Referências"),
+}
+LANGUAGES = {key: tag for tag, locale in LOCALES.items() for key in (tag, locale.alias) if key}
 
 
 def bare_doi(value):
@@ -129,7 +150,7 @@ def prepare(items, document, report, language):
 
     if report["sequence"]["basis"] == "unresolved" or not report["sequence"]["groups"]:
         raise ValueError("Resolve missing or duplicate keys and confirm citation coverage first")
-    if language not in ("en-US", "en-GB", "nb-NO", "nn-NO"):
+    if language not in LOCALES:
         raise ValueError("Unknown bibliography language")
     cited = set(report["sequence"]["first_use"])
     selected = cited | set(report.get("nocite", []))

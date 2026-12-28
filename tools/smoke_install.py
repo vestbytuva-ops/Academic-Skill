@@ -37,7 +37,7 @@ def smoke(cli, source, agents=tuple(CLIENTS)):
         for path in (skill / folder).rglob("*")
         if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc"
     ]
-    resources.extend(map(Path, ("SKILL.md", "agents/openai.yaml")))
+    resources.extend(map(Path, ("SKILL.md", "VERSION", "agents/openai.yaml")))
     with TemporaryDirectory() as scratch:
         tmp = Path(scratch)
         home = tmp / "user"

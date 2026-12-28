@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
 
+from report_labels import labels_for
+
 
 FORMATS = ("docx", "xlsx", "pdf")
 INVALID_XML = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
@@ -27,8 +29,7 @@ def validate(data):
     for key in ("title", "category", "unit", "source"):
         check_text(data.get(key), key)
     check_text(data.get("summary", ""), "summary", optional=True)
-    if data.get("language", "nb") not in ("nb", "en"):
-        raise ValueError("language must be nb or en")
+    labels_for(data.get("language", "nb"))
     series = data.get("series")
     if not isinstance(series, list) or not 1 <= len(series) <= 4:
         raise ValueError("series must contain one to four column names")

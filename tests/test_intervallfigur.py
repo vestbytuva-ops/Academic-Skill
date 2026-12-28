@@ -56,6 +56,41 @@ class IntervalFigure(unittest.TestCase):
         self.assertIsNone(svg.find(".//*[@id='reference']"))
         self.assertIn("−0.4 [−1.5 to 0.8]", " ".join(svg.find("{*}desc").text.split()))
 
+    def test_localized_labels_match_the_description_and_keep_linear_coordinates(self):
+        for language, connector, name, decimal in (
+            ("nn", "til", "Referanseverdi", ","),
+            ("de", "bis", "Referenzwert", ","),
+            ("fr", "à", "Valeur de référence", ","),
+            ("es", "a", "Valor de referencia", ","),
+            ("pt-BR", "a", "Valor de referência", ","),
+            ("en-GB", "to", "Reference value", "."),
+        ):
+            with self.subTest(language=language):
+                data = dict(self.data, language=language, reference=0.5, rows=[
+                    {"label": "A", "low": -0.5, "estimate": 0.25, "high": 1.25}])
+                svg = ET.fromstring(plot.render(data))
+                self.assertEqual(svg.get("{http://www.w3.org/XML/1998/namespace}lang"), language)
+                self.assertIn(data["source"], list(svg.itertext()))
+                visible = [" ".join(node.text.split()) for node in svg.findall(".//{*}text")]
+                description = " ".join(svg.find("{*}desc").text.split())
+                for expected in (f"0.25 [−0.5 {connector} 1.25]", f"{name} 0.5"):
+                    self.assertIn(expected.replace(".", decimal), visible)
+                    self.assertIn(expected.replace(".", decimal), description)
+                axis = svg.find(".//*[@id='axis']")
+                ticks = {node.text: float(node.get("x")) for node in axis.findall("{*}text")}
+                reference = float(axis.find("*[@id='reference']").get("x1"))
+                self.assertEqual(reference, ticks["0" + decimal + "5"])
+                self.assertAlmostEqual(float(svg.find(".//{*}circle").get("cx")),
+                                       (ticks["0"] + reference) / 2, places=3)
+
+    def test_language_requires_a_known_code_and_defaults_to_bokmal(self):
+        original = plot.render(self.data)
+        self.data.pop("language")
+        self.assertEqual(plot.render(self.data), original)
+        for language in ("unknown", None, ["de"]):
+            with self.subTest(language=language), self.assertRaisesRegex(ValueError, "language"):
+                plot.render(dict(self.data, language=language))
+
     def test_small_equal_and_negative_bounds_produce_an_ordered_scale(self):
         for lo, hi in [("0", "0"), ("7", "7"), ("-6", "-5.9999999"), ("-8", "-5"), ("0.001", "0.0075")]:
             values = [Decimal(lo), Decimal(hi)]

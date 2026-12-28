@@ -1,60 +1,51 @@
-# Sluttkontroll
+# Final review
 
-1. Sammenhold leveransen med oppgaveteksten, kriteriene og brukerens bestilling. Prioriter avvik som kan endre svaret, resultatet eller vurderingen.
-2. Ved revisjon, sammenlign originalen og den reviderte teksten. Kontroller hvem som gjør hva, tid, omfang, negasjoner, usikkerhet, tall med enhet, sitater og tilknyttede kildehenvisninger. Sjekk betydningen også når ordlyden er lik.
-3. Sjekk at tekst, tabeller og presentasjon viser samme funn. Merk hvilke opplysninger som trenger kilde eller materiale du mangler.
-4. Gi sted, betydning og ett neste grep for hvert viktig avvik. Rett det du har grunnlag for når brukeren ba om ferdig revisjon. Begrunn faglige rettelser.
+Compare the actual work with the brief, the user's request and each applicable criterion. Prioritise discrepancies that change the answer, result or assessment. Locate each important issue, explain its consequence and give one next step. Revise only if asked.
 
-## Sjekk innleveringen mot kravene
+## Submission requirements
 
-Når brukeren spør om oppgaven er klar, les oppgaveteksten og vurderingskriteriene sammen med den faktiske leveransen. Bruk [oppgaveforståelse](oppgaveforstaelse.md) for å tolke krav og [norsk skole](norsk-skole.md) ved spørsmål om norsk læreplan i en norskspråklig skoleoppgave.
+Read the [assignment](oppgaveforstaelse.md) and rubric. Use [curriculum guidance](curriculum.md) when formal requirements depend on a school system or board. Keep institutional requirements, assessment guidance and personal suggestions distinct in every language.
 
-1. Oppgi hvilke deler du har kunnet lese. Skill obligatoriske krav, betingede krav og egne forbedringsforslag. Del sammensatte krav i deler som kan kontrolleres hver for seg. Bruk oppgitt vekting når den finnes.
-2. Knytt hvert krav til et konkret sted og en kort vurdering. En overskrift om drøfting viser hvor du skal lete. Se etter om resonnementet faktisk veier argumenter mot hverandre.
-3. Skill mellom «oppfylt», «delvis oppfylt», «mangler» og «kan ikke kontrolleres». Bruk «mangler» bare når du har sett hele den relevante delen. Si fra om to krav strider mot hverandre. Oppgi hvilke kontroller du utførte, for eksempel å gjenta et regnestykke eller kjøre en test.
-4. Prioriter rettelser som endrer konklusjonen eller oppfyller et uttrykkelig krav. Etter retting, kontroller de berørte delene igjen. Ved bestilling om bare å sjekke, behold utkastet urørt.
+1. State which material was available. Separate mandatory and conditional requirements, split compound criteria and use supplied weights. Flag conflicts.
+2. Locate the evidence. A heading tells you where to look. Check that the argument actually weighs alternatives or does what the criterion asks.
+3. Distinguish met, partly met, missing and unverifiable. Reserve “missing” for cases where you inspected the entire relevant part. Report the checks performed, such as repeating a calculation or running a test.
+4. Fix conclusion-changing errors and explicit requirements first. Recheck affected passages. For revisions, compare agency, time, scope, negation, uncertainty, units, quotations and citations with the original. Check for changes of meaning even when words match.
 
-**Eksempel med et utdrag.** Læreren krever en sammenligning av to tekster med ett sitat fra hver og en litteraturliste. Brukeren har bare delt avsnitt 2.
+Suppose the teacher asks for a comparison of two texts, a quotation from each and a bibliography. Only paragraph 2 is available.
 
-| Krav | Belegg i avsnitt 2 | Vurdering og neste grep |
+| Criterion | Evidence in paragraph 2 | Assessment |
 | --- | --- | --- |
-| Sammenlign | Viser hvordan begge fortellere skjuler informasjon | Oppfylt i avsnittet dersom sammenhengen forklares |
-| Siter begge | Sitat fra A og parafrase av B | Delvis oppfylt her. Se etter et relevant sitat i B. |
-| Litteraturliste | Slutten av oppgaven er ikke delt | Kan ikke kontrolleres fra utdraget |
+| Compare | Explains how both narrators conceal information | Met here |
+| Quote both | Quotation from A, paraphrase of B | Partly met here. Look for a relevant quotation from B. |
+| Bibliography | Final pages unavailable | Cannot verify from the extract |
 
-Ved en ferdig fil kan du bruke [lokal innleveringskontroll](innleveringskontroll.md) for ordgrenser, seksjoner, figurhenvisninger, vurderingskriterier og spor i Word og PDF. Kontroller funnene i originalen før du foreslår rettelser.
+For files, use the [local submission check](innleveringskontroll.md) for word limits, sections, figure references, criteria and document traces. Confirm findings against the original before suggesting changes.
 
-## Før innsending av et forskningsmanus
+## Research manuscripts
 
-Bruk bare relevante krav fra tidsskriftet eller konferansen. Sammenhold sammendrag, metode, resultat, [figurer](forskningsfigurer.md), tabeller og konklusjon. Følg ett sentralt tall fra datagrunnlag til siste omtale. Sjekk om ulike nevnere skyldes utvalg, frafall eller en feil. Kontroller også definisjoner, forkortelser, nummerering, krysshenvisninger og [referanseliste](referanseliste.md).
+Apply the relevant journal or conference requirements. Compare the abstract, methods, results, [figures](forskningsfigurer.md), tables, presentation and conclusion. Trace a central figure from the underlying data to its final mention. Check whether different denominators reflect sampling, attrition or an error. Review definitions, abbreviations, numbering, cross-references and the [bibliography](referanseliste.md).
 
-Ved krav om anonym vurdering, undersøk filnavn, forfatterfelt, takksigelser, lenker, kommentarer og dokumentegenskaper så langt tilgangen rekker. Behold originalfilene. Marker manglende opplysninger om finansiering, samtykke, interessekonflikter, forfatterbidrag, datatilgang og KI-bruk når de kreves. Be forfatteren bekrefte faktiske forhold før du formulerer erklæringer.
+For anonymous review, inspect the filename, author fields, acknowledgements, links, comments and properties as far as possible. Keep originals. Flag required declarations about funding, consent, conflicts, contributions, data and AI use. Have the author confirm facts before drafting declarations.
 
-## Tell ordrette uttrykk
+## Literal expression counts
 
-Bruk `scripts/sjekk_uttrykk.py` når du har tilgang til begge autoriserte tekstversjoner i UTF-8, brukeren vil bevare konkrete uttrykk, og det er nyttig å sammenligne antallet. Velg ordrette strenger fra originalen. Ta med sitatets kilde, fortegn, eksponent eller enhet når den hører sammen med uttrykket. Legg strengene i en JSON-liste, for eksempel `["12 av 18", "«litt lettere» (Vedlegg A, s. 2)"]`.
+When both authorised UTF-8 texts are available and the user wants to preserve particular expressions, choose literal strings from the original. Include the citation, sign, exponent or unit if relevant. Put them in a JSON list such as `["12 av 18", "«litt lettere» (Vedlegg A, s. 2)"]`.
 
-I Claude.ai kan opplastede originaler og uttrykkslister ligge i `/mnt/user-data/uploads/`, og en bestilt revisjon du har laget kan ligge i `/mnt/user-data/outputs/`. Bruk de faktiske stiene. Hold private filer utenfor skillmappen. Legg bare revidert tekst i revisjonsfilen, uten endringslogg. Lag eventuell midlertidig uttrykksliste utenfor både skillmappen og utmappen. I lokale agenter, bruk lokale filstier.
-
-Kjør fra skillmappen med stiene til de tre filene.
+Run the [local comparison](../scripts/sjekk_uttrykk.py) from the skill directory with actual paths. Keep private inputs outside the skill and temporary lists outside the output directory. Include only the revised text in the revision file. Hosted paths below are examples.
 
 ```sh
 python3 scripts/sjekk_uttrykk.py \
   /mnt/user-data/uploads/original.txt \
-  /mnt/user-data/outputs/revisjon.txt \
-  /mnt/user-data/uploads/uttrykk.json
+  /mnt/user-data/outputs/revision.txt \
+  /mnt/user-data/uploads/expressions.json
 ```
 
-| Avslutningskode | Utskrift og betydning |
+| Exit code | Interpretation |
 | --- | --- |
-| 0 | `BESTÅTT` betyr likt antall for alle valgte uttrykk. |
-| 1 | `FEIL indeks=0 antall_original=2 antall_revisjon=1` viser et eksempel på avvik. Indeksen teller fra null i JSON-listen. |
-| 2 | `FEIL` betyr ugyldig grunnlag. Ved enkelte feil følger indeks, for eksempel `FEIL indeks=0 antall_original=0` når uttrykket mangler i originalen. |
+| 0 | `BESTÅTT` means the counts match. |
+| 1 | A mismatch such as `FEIL indeks=0 antall_original=2 antall_revisjon=1`. Indices start at zero. |
+| 2 | `FEIL` indicates invalid input. An index may identify a phrase absent from the original. |
 
-Like antall sier bare noe om de valgte uttrykkene. Les sitatet sammen med påstanden og kilden for å oppdage flytting, kontekstbytte eller endret mening. Kontroller plasseringen av en henvisning selv om sitatet har uendret antall forekomster.
+Read each expression in context as well. A citation can move to a different claim with no change in count.
 
-## Sammenlign manuelt ved manglende kodekjøring
-
-Hvis kodekjøring eller Python mangler, si at du sammenligner uttrykkene manuelt. Bruk de tilgjengelige tekstversjonene og tell de samme bokstavelige tegnrekkene, også overlappende treff. Bevar mellomrom, tegn, store og små bokstaver og linjeskift så langt de er synlige. Ved siffer i begynnelsen eller slutten, se om tilstøtende sifre eller et desimalskilletegn mellom sifre gjør treffet til del av et større tall. «9 mg» er et annet uttrykk enn «19 mg» eller «2,9 mg», og «2,9 mg» skiller seg fra «29 mg».
-
-Oppgi hvilke uttrykk som mangler i originalen og hvilke som har endret antall. Oppgi kontrollens avgrensning når en tekst, et tegn eller et linjeskift ikke kan leses sikkert. Vurder meningen i sammenheng også ved manuell kontroll.
+If Python is unavailable, explain the manual comparison. Count overlapping occurrences, preserving case, whitespace, punctuation and line breaks where visible. Check adjacent digits and decimal marks at number boundaries. “9 mg” differs from “19 mg” and “2,9 mg”. Report expressions absent from the original, changed counts and any limits of visibility.

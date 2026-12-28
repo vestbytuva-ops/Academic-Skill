@@ -7,10 +7,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from referansestil import STYLES, sequence
-from stildata import prepare
+from stildata import LANGUAGES, prepare
 
 TIMEOUT = 45
-LANGUAGES = {"nb": "nb-NO", "nn": "nn-NO", "en": "en-US", "en-GB": "en-GB"}
 
 
 def find_pandoc():

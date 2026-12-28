@@ -9,10 +9,9 @@ from docx.opc.constants import RELATIONSHIP_TYPE as RT
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Mm, Pt, RGBColor
-from stildata import web_link
+from stildata import LOCALES, web_link
 from stilvisning import visible
 
-TITLES = {"nb-NO": "Referanser", "nn-NO": "Referansar", "en-US": "References", "en-GB": "References"}
 FORMATS = {"Emph": "italic", "Strong": "bold", "Superscript": "superscript", "Subscript": "subscript",
            "Underline": "underline", "SmallCaps": "small_caps", "Strikeout": "strike"}
 
@@ -52,12 +51,19 @@ def append_text(paragraph, nodes, flags=()):
                 setattr(run.font, flag, True)
 
 
-def setup(doc, locale, style):
+def setup(doc, locale, style, *, paper_size=None):
+    doc.core_properties.language = locale
+    for language in doc.styles.element.xpath("./w:docDefaults/w:rPrDefault/w:rPr/w:lang"):
+        language.set(qn("w:val"), locale)
     section = doc.sections[0]
-    if locale == "en-US":
+    if paper_size is None:
+        paper_size = "letter" if locale == "en-US" else "a4"
+    if paper_size == "letter":
         section.page_width, section.page_height = Inches(8.5), Inches(11)
-    else:
+    elif paper_size == "a4":
         section.page_width, section.page_height = Mm(210), Mm(297)
+    else:
+        raise ValueError("Unknown Word page size")
     section.left_margin = section.right_margin = Inches(1)
     section.top_margin = section.bottom_margin = Inches(1)
     for name in ("Normal", "Title"):
@@ -83,14 +89,14 @@ def setup(doc, locale, style):
     fmt.space_after = Pt(0 if style == "apa7" else 6)
     doc.core_properties.author = ""
     doc.core_properties.last_modified_by = ""
-    doc.add_paragraph(TITLES[locale], "Title")
+    doc.add_paragraph(LOCALES[locale].heading, "Title")
 
 
-def build(output, report):
+def build(output, report, *, paper_size=None):
     """Cross-check each Word paragraph against the plain preview before returning bytes."""
     doc = Document()
     preview = report["preview"]
-    setup(doc, preview["locale"], report["style"]["key"])
+    setup(doc, preview["locale"], report["style"]["key"], paper_size=paper_size)
     entries = output["blocks"][-1]["c"][1]
     for entry, expected in zip(entries, preview["bibliography"], strict=True):
         paragraph = doc.add_paragraph(style="Reference entry")

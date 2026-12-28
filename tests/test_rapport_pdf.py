@@ -15,6 +15,27 @@ class PrintableReportTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((SKILL / "assets/rapport-eksempel.json").read_text(encoding="utf-8"))
 
+    def test_pdf_language_captions_footer_and_numbers_match_each_other(self):
+        cases = [
+            ("nn", "nn-NO", "Kjelde", "Eining", "Side"),
+            ("fr", "fr-FR", "Source ", "Unité ", "Page"),
+            ("de", "de-DE", "Quelle", "Einheit", "Seite"),
+            ("es", "es-ES", "Fuente", "Unidad", "Página"),
+            ("pt-BR", "pt-BR", "Fonte", "Unidade", "Página"),
+            ("en-GB", "en-GB", "Source", "Unit", "Page"),
+        ]
+        for code, tag, source, unit, page in cases:
+            with self.subTest(code=code), tempfile.TemporaryDirectory() as tmp:
+                pdf = Path(tmp) / "report.pdf"
+                write_pdf(pdf, {**self.data, "language": code, "source": "A1", "unit": "kg",
+                                "rows": [["1.0", -3.25, 1]]})
+                reader = PdfReader(pdf)
+                self.assertEqual(reader.trailer["/Root"]["/Lang"], tag)
+                text = reader.pages[0].extract_text().replace("\u00a0", " ")
+                for expected in (source + ": A1", unit + ": kg", page + " 1", "1.0"):
+                    self.assertIn(expected, text)
+                self.assertEqual(text.count("-3.25" if code == "en-GB" else "-3,25"), 2)
+
     def test_long_table_repeats_headings_and_retains_negative_and_zero_values(self):
         data = {**self.data, "series": ["Before", "After"], "category": "Observation", "language": "en",
                 "rows": [[f"Row {i:03}", -1.25, 0] for i in range(100)]}

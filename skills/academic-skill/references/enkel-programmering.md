@@ -1,32 +1,34 @@
-# Enkel programmering
+# Readable code and small refactors
 
-Finn ut hvilken atferd koden skal ha, hva som kan variere og hva oppgaven eller prosjektet allerede bestemmer. I et eksisterende prosjekt, les den vanlige inngangen til funksjonen og se hvordan lignende kode henter inn data, konfigurasjon og tilstand. Ved skolearbeid, bruk språket og verktøyene oppgaven tillater. Tilpass omfanget til om brukeren vil ha et hint, et eksempel eller en fungerende endring.
+Establish what the code should do, what varies and what the assignment or project already fixes. In an existing project, follow the normal call path and see how neighbouring code obtains data, settings and state. Use the programming language and tools the course permits. Match the answer to the request for a hint, an example or a working change.
 
-## Velg hvor verdien hører hjemme
+## Decide where each value belongs
 
-| Når verdien gjelder | Bruk |
+| What the value represents | Where to get it |
 | --- | --- |
-| Noe som kan leses eller beregnes, som skjermbredde, antall elementer eller gjenværende tid | Verdien som allerede finnes i objektet, samlingen, motoren eller datasettet |
-| Et valg som kan variere mellom kall, nivåer eller brukere | En parameter, eksisterende prosjektinnstilling eller verdi i nivådata |
-| En fast regel eller målverdi som brukes flere steder | Én navngitt konstant med riktig enhet eller en eksisterende enum |
-| Et enkelt, lokalt uttrykk med kjent betydning, som `0` i `score = 0` | En direkte verdi i koden |
+| A measurable property such as screen width, item count or time remaining | Read or derive it from the existing object, collection, engine or dataset. |
+| A choice that can vary by call, level or user | Use a parameter, an existing setting or level data. |
+| A fixed rule or target shared across the project | Use a named constant with units or an existing enumeration. |
+| A simple local value whose meaning is clear, such as the zero in `score = 0` | Keep the literal. |
 
-Behold prosjektets nåværende standardverdier når brukeren ber om refaktorering. Legg en innstilling der prosjektet allerede forventer den. Opprett konfigurasjon først når noen faktisk trenger å kunne bytte verdien på tvers av miljøer, nivåer eller kjøringer. Hvis to like tall står for ulike regler, kan de endres uavhengig av hverandre.
+Preserve current defaults when refactoring. Put settings where the project expects them. Add configuration when the value genuinely needs to change between environments, levels or runs. Equal numbers can represent independent rules and may need to change separately.
 
-## Skriv og kontroller endringen
+## Make and check the change
 
-1. Bruk eksisterende funksjoner og bibliotekets vanlige operasjoner for oppgaven. Løs den faktiske variasjonen med en beregning, en løkke eller en enkel tabell der det passer. Behold en kort, tydelig betingelse for reelle valg.
-2. Velg navn som viser hva verdien betyr og hvilken enhet den har. Legg gjentatt logikk på ett sted når forekomstene følger samme regel. Bruk en hjelpefunksjon dersom den gir en gjenbrukbar operasjon et tydelig navn eller gjør det enklere å teste den.
-3. Kjør koden gjennom den vanlige inngangen. Prøv én vanlig situasjon og én relevant endring i data eller innstillinger. Ved refaktorering, sammenlign resultatet før og etter for gyldige inndata, inkludert eldre data når formatet er en del av oppgaven.
-4. Forklar kort hvor brukeren endrer en verdi som skal variere, og hva du kjørte. Når brukeren lærer, vis mellomregningen eller logikken i en form de selv kan endre og prøve.
+1. Use existing functions and standard library operations. Express variation with a calculation, loop or small lookup table where appropriate. Keep straightforward branches for genuine choices.
+2. Name values for their meaning and units. Consolidate repeated code when it follows the same rule. Extract a helper when it gives a reusable operation a clear name or makes it easier to test.
+3. Run the normal entry point with typical input and one relevant change in input or settings. For refactors, compare results before and after with valid inputs, including older formats where compatibility matters.
+4. Explain where to change a variable setting and what you tested. For a learner, show enough intermediate steps to try a variation.
 
-## Eksempel med Pygame
+For an explicit request to use Devin, follow the [optional Devin workflow](devin.md). Prepare a local preview first. Starting a potentially billable session requires the user's authorization for the specific brief, organization and budget.
 
-En spiller skal starte horisontalt i midten av spillområdet. `player.x = 380` fungerer når området er 800 piksler bredt og spilleren er 40 piksler bred. Bruk rektanglene spillet allerede har, så plasseringen også fungerer med andre skjermstørrelser og spillerbredder.
+## Pygame example
+
+A player should start horizontally centred in the play area. Setting `player.x = 380` works for an 800-pixel area and a 40-pixel player. Use the existing rectangles to handle other sizes.
 
 ```python
 play_area = screen.get_rect()
 player.centerx = play_area.centerx
 ```
 
-Kjør samme start eller omstart med to skjermstørrelser. Sjekk at sentrum sammenfaller begge ganger. Hvis scenen har et eget spillområde, bruk scenens rektangel, slik at marger eller en sidekolonne inngår i beregningen.
+Start or restart at two screen sizes and check that the centres coincide both times. If the scene defines a play area inside the window, use that rectangle to account for margins or a sidebar.

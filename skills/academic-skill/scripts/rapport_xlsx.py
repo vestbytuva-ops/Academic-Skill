@@ -6,8 +6,11 @@ from shutil import copyfileobj
 from statistics import mean
 from tempfile import TemporaryDirectory
 from textwrap import wrap
+from xml.dom import minidom
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
+
+from report_labels import labels_for
 
 
 XLSX_CHART = "xl/charts/chart1.xml"
@@ -31,22 +34,31 @@ def preserve_chart_labels(chart, rows):
     return bool(references)
 
 
-def _preserve_workbook_labels(path, rows):
-    path = Path(path)
-    with TemporaryDirectory(dir=path.parent) as directory:
-        replacement = Path(directory) / path.name
-        with ZipFile(path) as workbook:
-            chart = ET.fromstring(workbook.read(XLSX_CHART))
-            if not preserve_chart_labels(chart, rows):
-                return
-            with ZipFile(replacement, "w") as revised:
-                for member in workbook.infolist():
-                    if member.filename == XLSX_CHART:
-                        revised.writestr(copy(member), ET.tostring(chart, encoding="utf-8", xml_declaration=True))
-                    else:
-                        with workbook.open(member) as source, revised.open(copy(member), "w") as output:
-                            copyfileobj(source, output)
-        replacement.replace(path)
+def finish_workbook(source, destination, rows, tag):
+    """Apply the same chart and language fixes to standalone and embedded workbooks."""
+    with ZipFile(source) as workbook, ZipFile(destination, "w") as revised:
+        chart = ET.fromstring(workbook.read(XLSX_CHART))
+        preserve_chart_labels(chart, rows)
+        # XlsxWriter sets the chart and its text runs to en-US for every language.
+        chart.find(CHART_NS + "lang").set("val", tag)
+        for run in chart.iter():
+            if "lang" in run.attrib:
+                run.set("lang", tag)
+        chart_xml = ET.tostring(chart, encoding="utf-8", xml_declaration=True)
+        for member in workbook.infolist():
+            if member.filename == XLSX_CHART:
+                revised.writestr(copy(member), chart_xml)
+            elif member.filename == "docProps/core.xml":
+                # Preserve namespace prefixes referenced by the date fields' xsi:type.
+                with minidom.parseString(workbook.read(member)) as core:
+                    language = core.createElementNS("http://purl.org/dc/elements/1.1/", "dc:language")
+                    language.appendChild(core.createTextNode(tag))
+                    core.documentElement.appendChild(language)
+                    revised.writestr(copy(member), core.toxml(encoding="utf-8"))
+            else:
+                with workbook.open(member) as original, revised.open(copy(member), "w") as output:
+                    copyfileobj(original, output)
+    return chart_xml
 
 
 def merged_text(sheet, row, last_column, text, style):
@@ -60,15 +72,11 @@ def write_xlsx(path, data):
     from xlsxwriter.utility import xl_range_abs, xl_rowcol_to_cell
 
     series, rows = data["series"], data["rows"]
-    if data.get("language") == "en":
-        summary_name, source_label, unit_label = "Summary", "Source", "Unit"
-        stats_headers = ["Series", "Mean", "Minimum", "Maximum"]
-    else:
-        summary_name, source_label, unit_label = "Oversikt", "Kilde", "Enhet"
-        stats_headers = ["Serie", "Gjennomsnitt", "Laveste", "Høyeste"]
+    labels = labels_for(data.get("language", "nb"))
+    sheet_name = labels.data_sheet
     with xlsxwriter.Workbook(path, {"strings_to_formulas": False, "strings_to_urls": False}) as book:
-        summary = book.add_worksheet(summary_name)
-        raw = book.add_worksheet("Data")
+        summary = book.add_worksheet(labels.summary_sheet)
+        raw = book.add_worksheet(sheet_name)
         title = book.add_format({"bold": True, "font_size": 16, "font_color": "#173B49",
                                  "text_wrap": True, "valign": "vcenter"})
         note = book.add_format({"font_color": "#334D57", "text_wrap": True, "valign": "vcenter"})
@@ -87,11 +95,11 @@ def write_xlsx(path, data):
 
         raw.set_column(0, 0, 30)
         raw.set_column(1, len(series), 19)
-        for row, text in enumerate((data["title"], f'{source_label}: {data["source"]}')):
+        for row, text in enumerate((data["title"], labels.caption(labels.source, data["source"]))):
             merged_text(raw, row, len(series), text, title if row == 0 else note)
             lines = max(1, len(wrap(text, width=30 + 17 * len(series))))
             raw.set_row(row, (24 if row == 0 else 17) * lines)
-        raw.write_string(2, 0, unit_label, note)
+        raw.write_string(2, 0, labels.unit, note)
         raw.write_string(2, 1, data["unit"], label)
         raw.set_row(2, 16 * max(1, len(wrap(data["unit"], 17))))
 
@@ -118,33 +126,37 @@ def write_xlsx(path, data):
         summary.set_row(0, 26 * max(1, len(wrap(data["title"], 60))))
         merged_text(summary, 1, 3, data["summary"], note)
         summary.set_row(1, 18 * max(1, len(wrap(data["summary"], 86))))
-        merged_text(summary, 2, 3, f'{unit_label}: {data["unit"]}', note)
-        summary.write_row(header_row, 0, stats_headers, header)
+        merged_text(summary, 2, 3, labels.caption(labels.unit, data["unit"]), note)
+        summary.write_row(header_row, 0, labels.statistics, header)
         summary.set_row(header_row, 24)
 
         chart = book.add_chart({"type": "column"})
         for col, name in enumerate(series, 1):
             stats_row = header_row + col
             source_header = xl_rowcol_to_cell(header_row, col, True, True)
-            summary.write_formula(stats_row, 0, f"=Data!{source_header}", label, name)
+            summary.write_formula(stats_row, 0, f"={sheet_name}!{source_header}", label, name)
             summary.set_row(stats_row, 16 * max(1, len(wrap(name, 30))))
             values = [row[col] for row in rows]
-            source = "Data!" + xl_range_abs(first_data, col, last_data, col)
+            source = sheet_name + "!" + xl_range_abs(first_data, col, last_data, col)
             for stat_col, (function, calculate) in enumerate(
                 (("AVERAGE", mean), ("MIN", min), ("MAX", max)), 1
             ):
                 summary.write_formula(stats_row, stat_col, f"={function}({source})", None, calculate(values))
             chart.add_series({
-                "name": ["Data", header_row, col],
-                "categories": ["Data", first_data, 0, last_data, 0],
-                "values": ["Data", first_data, col, last_data, col],
+                "name": [sheet_name, header_row, col],
+                "categories": [sheet_name, first_data, 0, last_data, 0],
+                "values": [sheet_name, first_data, col, last_data, col],
             })
-        chart.set_x_axis({"name": ["Data", header_row, 0]})
-        chart.set_y_axis({"name": ["Data", 2, 1], "major_gridlines": {"visible": True}})
+        chart.set_x_axis({"name": [sheet_name, header_row, 0]})
+        chart.set_y_axis({"name": [sheet_name, 2, 1], "major_gridlines": {"visible": True}})
         chart.set_legend({"position": "bottom"})
         chart.set_size({"width": 620, "height": 340})
         chart_row = header_row + len(series) + 2
         summary.insert_chart(chart_row, 0, chart)
         summary.print_area(0, 0, chart_row + 17, 3)
 
-    _preserve_workbook_labels(path, rows)
+    path = Path(path)
+    with TemporaryDirectory(dir=path.parent) as directory:
+        replacement = Path(directory) / path.name
+        finish_workbook(path, replacement, rows, labels.tag)
+        replacement.replace(path)

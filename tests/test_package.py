@@ -149,6 +149,7 @@ class AcademicPackages(unittest.TestCase):
         codex = document(ROOT / ".codex-plugin/plugin.json")
         self.assertEqual(codex["interface"], ui)
         self.assertEqual((ROOT / codex["skills"]).resolve(), ROOT / "skills")
+        self.assertEqual((MAIN / "VERSION").read_text(encoding="ascii"), manifest["version"] + "\n")
         for path in (MANIFEST, ".codex-plugin/plugin.json"):
             adapter = document(ROOT / path)
             self.assertEqual((adapter["name"], adapter["version"]), (NAME, manifest["version"]))
@@ -180,6 +181,46 @@ class AcademicPackages(unittest.TestCase):
                     self.assertNotIn(Path(path).suffix.lower(), ARCHIVES, path)
                     self.assertFalse(is_zipfile(io.BytesIO(content)), path)
                     self.assertEqual(content, original.read_bytes(), path)
+
+    def test_new_workflows_from_both_installs_without_network_or_credentials(self):
+        version = document(ROOT / "plugin.json")["version"]
+        newer = f"{int(version.split('.')[0]) + 1}.0.0"
+        env = {k: v for k, v in os.environ.items() if k not in {"DEVIN_ORG_ID", "DEVIN_API_KEY"}}
+        env["ACADEMIC_SKILL_NO_UPDATE_CHECK"] = "1"
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+
+                def run(script, *args):
+                    # Invoke from outside the skill without site packages or a checkout on sys.path.
+                    output = subprocess.check_output(
+                        [sys.executable, "-E", "-B", "-S", str(skill / "scripts" / script), *args],
+                        cwd=root, env=env,
+                    )
+                    return json.loads(output)
+
+                self.assertEqual(run("curriculum.py", "--system", "Canada")["status"], "clarify")
+                norway = run("curriculum.py", "--system", "Noreg")
+                self.assertEqual(urlsplit(norway["url"]).hostname, "www.udir.no")
+                programme = run("curriculum.py", "--system", "Norway", "--programme", "IB")
+                self.assertEqual(urlsplit(programme["url"]).hostname, "www.ibo.org")
+
+                self.assertEqual(run("check_updates.py")["status"], "disabled")
+                release = root / "release.json"
+                release.write_text(json.dumps({"tag_name": "v" + newer, "prerelease": False,
+                                               "draft": False}), encoding="utf-8")
+                result = run("check_updates.py", "--release-file", release)
+                self.assertEqual((result["installed"], result["latest"], result["status"]),
+                                 (version, newer, "outdated"))
+
+                preview = run("devin.py", "preview", skill / "assets/devin.json", "--max-acu", "2")
+                self.assertFalse(preview["sent"])
+                self.assertIsNone(preview["organization"])
+                self.assertEqual(preview["body"]["max_acu_limit"], 2)
+                self.assertNotIn("review_code", preview)
 
     def test_visual_tools_work_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
@@ -484,6 +525,13 @@ class AcademicPackages(unittest.TestCase):
             run_build(checkout)
             self.assertEqual({name: p.read_bytes() for name, p in inventory(dist).items()}, expected)
             run_build(checkout, "--check")
+            version = checkout / "skills" / NAME / "VERSION"
+            version.write_text("0.0.0\n", encoding="ascii")
+            stale = run_build(checkout, "--check", check=False)
+            self.assertNotEqual(stale.returncode, 0)
+            self.assertIn("VERSION", stale.stderr)
+            run_build(checkout)
+            self.assertEqual(version.read_bytes(), (MAIN / "VERSION").read_bytes())
             (dist / SKILL_ZIP).write_bytes(b"stale")
             self.assertNotEqual(run_build(checkout, "--check", check=False).returncode, 0)
             run_build(checkout)
@@ -507,7 +555,7 @@ class AcademicPackages(unittest.TestCase):
         available = {p.relative_to(MAIN).as_posix() for p in (MAIN / "references").rglob("*.md")}
         suite = document(MAIN / "evals/evals.json")
         self.assertEqual(suite["skill_name"], NAME)
-        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 51)))
+        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 61)))
         for case in suite["evals"]:
             self.assertTrue(case["prompt"] and case["expected_output"] and case["expectations"])
             self.assertEqual(bool(case["references"]), case.get("expect_skill", NAME) == NAME)
@@ -516,10 +564,11 @@ class AcademicPackages(unittest.TestCase):
                 resource = (MAIN / path).resolve()
                 self.assertTrue(resource.is_relative_to(MAIN) and resource.is_file(), path)
         trials = document(ROOT / "tests/workflows.json")
-        self.assertEqual(len(trials["explicit"]), 45)
-        self.assertEqual(len(trials["selection"]), 34)
-        self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 3)
-        self.assertEqual({row["language"] for row in trials["explicit"]}, {"nb", "nn", "en"})
+        self.assertEqual(len(trials["explicit"]), 53)
+        self.assertEqual(len(trials["selection"]), 39)
+        self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 4)
+        self.assertEqual({row["language"] for row in trials["explicit"]},
+                         {"nb", "nn", "en", "fr", "de", "pt", "es"})
         for cases in (suite["evals"], trials["explicit"], trials["selection"]):
             prompts = [row["prompt"].strip() for row in cases]
             self.assertNotIn("", prompts)

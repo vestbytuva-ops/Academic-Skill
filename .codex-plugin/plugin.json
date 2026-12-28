@@ -1,7 +1,7 @@
 {
   "name": "academic-skill",
-  "version": "4.8.0",
-  "description": "One skill for academic work, visuals, readable code and game development in Norwegian and English.",
+  "version": "5.0.0",
+  "description": "Multilingual academic guidance for local curricula, research, study, editable documents, code and games.",
   "author": {
     "name": "vestbytuva-ops",
     "url": "https://github.com/vestbytuva-ops"
@@ -16,8 +16,9 @@
     "citation-management",
     "statistics",
     "qualitative-analysis",
-    "Norwegian",
-    "English",
+    "curriculum",
+    "assessment",
+    "multilingual",
     "programming",
     "powerpoint",
     "latex",
@@ -27,7 +28,7 @@
   "interface": {
     "displayName": "Academic Skill",
     "shortDescription": "Study, write, present and code",
-    "longDescription": "Plan a literature search, screen Zotero exports, compare studies and trace claims to the available evidence. Check references, explore paired measurements, code interview excerpts and prepare an editable SVG interval plot. Respond to reviewers and check a submission against its requirements. Build LaTeX PDFs locally or create editable academic PowerPoint slides with charts, speaker notes and optional animation. Work from a brief and a rubric, revise in your own voice or practise for an exam. Use the same skill for Office files, pixel art, draw.io, UML, readable code and game development. Academic Skill responds in Norwegian or English. File creation depends on the tools available in your session.",
+    "longDescription": "Work in your preferred language. Match a school assignment to the relevant curriculum or exam board and see where your draft meets each criterion. Practise for exams, revise in your own voice, compare studies, check claims and references, explore data or respond to reviewers. Build editable Office documents, academic slides, LaTeX PDFs, diagrams, code and games. Prepare an optional coding task for Devin. Online checks and file creation depend on the tools available in your session.",
     "developerName": "vestbytuva-ops",
     "category": "Productivity",
     "capabilities": [],
@@ -37,7 +38,7 @@
     "composerIcon": "./assets/icon.png",
     "logo": "./assets/icon.png",
     "defaultPrompt": [
-      "Turn my assignment and rubric into a plan.",
+      "Match my draft to my course rubric and flag gaps.",
       "Check my claims against the excerpt I provide.",
       "Quiz me on my notes, one question at a time."
     ]
