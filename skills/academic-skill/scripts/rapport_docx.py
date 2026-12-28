@@ -84,7 +84,9 @@ def _add_chart(doc, data, locale):
     package = doc.part.package
     chart = XmlPart(PackURI("/word/charts/chart1.xml"), CONTENT_TYPE.DML_CHART, root, package)
     embedded = Part(PackURI("/word/embeddings/data.xlsx"), XLSX, workbook, package)
-    external_data = OxmlElement("c:externalData")
+    # The workbook serializer may already use ns0 for chart elements. Bind the
+    # relationship prefix explicitly so r:id cannot shadow that chart namespace.
+    external_data = parse_xml(f'<c:externalData {nsdecls("c", "r")}/>')
     external_data.set(qn("r:id"), chart.relate_to(embedded, RELATIONSHIP_TYPE.PACKAGE))
     settings = root.find(qn("c:printSettings"))
     root.insert(root.index(settings) if settings is not None else len(root), external_data)

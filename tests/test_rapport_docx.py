@@ -76,7 +76,11 @@ class WordReportTests(unittest.TestCase):
                 chart = ET.fromstring(package.read("word/charts/chart1.xml"))
                 self.assertEqual(chart.find("c:lang", NS).get("val"), tag)
                 self.assertEqual(chart.findtext(".//c:cat/c:strRef/c:f", namespaces=NS), sheet + "!$A$2:$A$3")
-                with ZipFile(BytesIO(package.read("word/embeddings/data.xlsx"))) as workbook:
+                reference = chart.find("c:externalData", NS)
+                self.assertIsNotNone(reference)
+                embedded_id = reference.attrib[f"{{{OFFICE}}}id"]
+                target = internal_part(package, "word/charts/chart1.xml", embedded_id, "package")
+                with ZipFile(BytesIO(package.read(target))) as workbook:
                     workbook_xml = ET.fromstring(workbook.read("xl/workbook.xml"))
                     self.assertEqual(workbook_xml.find(".//s:sheet", NS).get("name"), sheet)
                     embedded = ET.fromstring(workbook.read("xl/charts/chart1.xml"))
