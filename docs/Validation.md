@@ -14,6 +14,22 @@ python tools/smoke_install.py
 
 The last command also needs Git, Node.js and npm. It installs from the local checkout into disposable project and user directories. Make Pandoc with citeproc available on the command line to include the conversion, Markdown, citation preview and Word export tests. The [validation workflow](../.github/workflows/validate.yml) installs a [pinned, hash-checked build](../.github/requirements-pandoc.txt) on all three operating systems.
 
+## 5.0.0 development checks
+
+### International coursework and integrations, 27 December 2026
+
+The Windows checks used Python 3.14.3, Pandoc 3.9 and python-docx 1.2.0. The [workflow prompts](../tests/workflows.json) contain 53 explicit uses in seven languages and 39 selection cases. The [60 packaged evaluations](../skills/academic-skill/evals/evals.json) describe expected behaviour. The automated package tests validate the references and fixtures. They do not grade model answers to every prompt.
+
+| Check | Result and limits |
+| --- | --- |
+| [Education systems](../tests/test_curriculum.py) | Exercised 34 directory routes offline, including IB in Norway, ambiguous Canadian requests and unlisted programmes. The 26 portal results still require checking the actual course document. |
+| Independent student trial | An English request about a Norwegian Year 10 poetry comparison from spring 2026 led to [NOR01-07](https://www.udir.no/lk20/nor01-07/kompetansemaal-og-vurdering/kv920?lang=eng). The response separated the teacher’s instruction from the broader aim and suggested one follow-up. |
+| [Version notices](../tests/test_updates.py) | A live public GitHub check returned 4.8.0. With its cached result, temporary copies of both uploads identified 4.7.2 as older, 4.8.0 as current and 5.0.0 as ahead. These simulations changed only the version marker in freshly extracted test copies. No pre-existing installation gained a checker automatically. |
+| [Devin](../tests/test_devin.py) | A local preview worked from both archives without a token. Mock responses covered creation, status, changed budgets and destinations, malformed responses and transport failures. No real session was created and billing was not tested. |
+| [Bibliographies](../tests/test_citation_locales.py) | Checked the rendered citations, Word heading, language metadata and page dimensions across nine locales, including explicit paper size overrides. |
+| [Word reports](../tests/test_rapport_docx.py) | Reopened chart and worksheet XML, followed internal relationships and checked category strings and numeric values. This caught a namespace collision that hid the embedded workbook link. No interactive Office editing was required for these tests. |
+| [Installation](../tools/smoke_install.py) | The project and user installation checks found one skill with the version marker and resources for seven CLI targets in disposable directories. Installation does not establish automatic selection in each host. |
+
 ## 4.9.0 development checks
 
 ### Submission and references, 20 December 2026
