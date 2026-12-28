@@ -134,6 +134,7 @@ def distributions(generated):
         "scripts/lag_intervallfigur.py",
         "scripts/bygg_latex.py",
         "scripts/lag_rapport.py",
+        "scripts/report_labels.py",
         "scripts/rapport_docx.py",
         "scripts/rapport_xlsx.py",
         "scripts/rapport_pdf.py",

@@ -43,13 +43,49 @@ def internal_part(package, part, reference, kind):
 @unittest.skipUnless(util.find_spec("docx") and util.find_spec("xlsxwriter"),
                      "Word reports require python-docx and XlsxWriter")
 class WordReportTests(unittest.TestCase):
-    def test_document_chart_and_workbook_share_labels_ranges_and_values(self):
+    def render(self, data):
         spec = util.spec_from_file_location("rapport_docx", SCRIPTS / "rapport_docx.py")
         module = util.module_from_spec(spec)
         with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
             spec.loader.exec_module(module)
         buffer = BytesIO()
-        module.write_docx(buffer, DATA)
+        module.write_docx(buffer, data)
+        return buffer
+
+    def test_localised_table_chart_and_embedded_workbook_remain_consistent(self):
+        cases = [
+            ("nb", "nb-NO", "Data", "Kilde", "Enhet"),
+            ("nn", "nn-NO", "Data", "Kjelde", "Eining"),
+            ("fr", "fr-FR", "Données", "Source\u00a0", "Unité\u00a0"),
+            ("de", "de-DE", "Daten", "Quelle", "Einheit"),
+            ("es", "es-ES", "Datos", "Fuente", "Unidad"),
+            ("pt-BR", "pt-BR", "Dados", "Fonte", "Unidade"),
+            ("en-GB", "en-GB", "Data", "Source", "Unit"),
+        ]
+        for code, tag, sheet, source, unit in cases:
+            with self.subTest(code=code), ZipFile(self.render({**DATA, "language": code})) as package:
+                core = ET.fromstring(package.read("docProps/core.xml"))
+                self.assertEqual(core.findtext("{http://purl.org/dc/elements/1.1/}language"), tag)
+                styles = ET.fromstring(package.read("word/styles.xml"))
+                self.assertEqual(styles.find(".//w:docDefaults//w:lang", NS).get(f'{{{NS["w"]}}}val'), tag)
+                doc = ET.fromstring(package.read("word/document.xml"))
+                texts = [element.text for element in doc.findall(".//w:t", NS)]
+                self.assertIn(source + ": " + DATA["source"], texts)
+                self.assertIn(unit + ": kg", texts)
+                self.assertIn("4.75" if code == "en-GB" else "4,75", texts)
+                chart = ET.fromstring(package.read("word/charts/chart1.xml"))
+                self.assertEqual(chart.find("c:lang", NS).get("val"), tag)
+                self.assertEqual(chart.findtext(".//c:cat/c:strRef/c:f", namespaces=NS), sheet + "!$A$2:$A$3")
+                with ZipFile(BytesIO(package.read("word/embeddings/data.xlsx"))) as workbook:
+                    workbook_xml = ET.fromstring(workbook.read("xl/workbook.xml"))
+                    self.assertEqual(workbook_xml.find(".//s:sheet", NS).get("name"), sheet)
+                    embedded = ET.fromstring(workbook.read("xl/charts/chart1.xml"))
+                    self.assertEqual(embedded.find("c:lang", NS).get("val"), tag)
+                    self.assertEqual([p.text for p in embedded.findall(".//c:cat//c:v", NS)][:2], ["001", "002"])
+                    self.assertEqual([p.text for p in embedded.findall(".//c:val//c:v", NS)][:2], ["-3", "4.75"])
+
+    def test_document_chart_and_workbook_share_labels_ranges_and_values(self):
+        buffer = self.render(DATA)
         with ZipFile(buffer) as package:
             self.assertIsNone(package.testzip())
             doc_name = "word/document.xml"
