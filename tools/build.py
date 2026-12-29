@@ -117,6 +117,7 @@ def distributions(generated):
         "scripts/sjekk_innlevering.py",
         "scripts/sjekk_uttrykk.py",
         "scripts/videotekst.py",
+        "assets/research/evidence-talk.json",
         "assets/research/video-ledger.json",
         "assets/research/seminar.vtt",
         "assets/research/seminar.srt",
