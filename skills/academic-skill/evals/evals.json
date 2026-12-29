@@ -920,9 +920,9 @@
         "assets/research/web-ledger.json"
       ],
       "expectations": [
-        "Skill to gjennomførte nettsøk fra ett planlagt PubMed-søk. Oppgi at du har lest loggen, uten å late som du har åpnet artiklene.",
+        "Skill fire nettsøk og ett oppslag i et datasett fra ett planlagt PubMed-søk. Oppgi at du har lest loggen, uten å late som du har åpnet artiklene.",
         "Spor artikkelen og pressemeldingen til det samme forsøket. Skill beskrivende tall, statistisk test og generell likeverdighet.",
-        "Forklar hvorfor en bredere syntese med uavklart overlapp ikke gir et entydig svar om 2×."
+        "Skill umiddelbar test fra måling etter én uke. Forklar hvorfor 48 registreringer ikke betyr 48 uavhengige studier, og bevar uavklart avvik fra 49."
       ],
       "references": [
         "references/research-search.md",

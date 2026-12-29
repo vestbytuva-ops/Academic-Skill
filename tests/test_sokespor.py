@@ -20,9 +20,15 @@ class SearchTrail(unittest.TestCase):
     def test_two_reports_are_one_experiment_and_one_plan_is_not_a_search(self):
         result = report(self.log)
         trace = result["search_trace"]
-        self.assertEqual(trace["status"], {"run": ["web1", "web2"], "planned": ["db1"], "blocked": []})
+        self.assertEqual(trace["status"], {
+            "run": ["web1", "web2", "web3", "web4", "data1"], "planned": ["db1"], "blocked": [],
+        })
         self.assertEqual(trace["claims"][0]["reported_support_by_origin"], {"Murphy-E1": ["M", "U"]})
         self.assertEqual(trace["claims"][1]["reported_support_by_origin"], {})
+        self.assertEqual(trace["known_overlap"]["Murphy-E1"], ["M", "U", "T", "D"])
+        self.assertEqual(trace["known_overlap"]["Speed-review"], ["T", "D"])
+        self.assertEqual(trace["claims"][1]["different_basis"]["follow_up"], [[1, 3], [2], [4]])
+        self.assertEqual(trace["claims"][1]["missing_basis"], {})
         self.assertTrue(any("share origin" in note for note in result["review"]))
         self.assertNotIn("lecture video", json.dumps(result))
         self.assertNotIn("https://", json.dumps(result))
@@ -88,7 +94,7 @@ class SearchTrail(unittest.TestCase):
         claim = result["search_trace"]["claims"][0]
         self.assertEqual(claim["different_basis"], {"follow_up": [[1], [2]]})
         self.assertEqual(claim["missing_basis"], {"follow_up": [3], "unit": [3]})
-        self.assertNotIn("immediate", json.dumps(result))
+        self.assertNotIn("immediate", json.dumps(result).lower())
         self.assertTrue(any("some origins" in note for note in result["review"]))
         self.assertIn("M", result["search_trace"]["known_overlap"]["Murphy-E1"])
         for bad in ({}, {"followUp": "x"}, {"outcome": None}, ["unit"]):
