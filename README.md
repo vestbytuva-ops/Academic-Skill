@@ -1,65 +1,86 @@
 <p align="center">
-  <img src="assets/icon.png" alt="" width="88" />
+  <img src="assets/icon.png" alt="Academic Skill" width="68" />
 </p>
 
 <h1 align="center">Academic Skill</h1>
 
 <p align="center">
-  Study in your language. Check work against the criteria for your course.<br />
-  Research, write and create editable academic files from one skill.
+  <strong>Trace a claim to its source. Turn the evidence into an editable presentation.</strong><br />
+  One Agent Skill for students, teachers and researchers, in the language of your course or your choice.
 </p>
 
 <p align="center">
   <a href="#install">Install</a> · <a href="#try-it">Try it</a> ·
-  <a href="#choose-the-right-curriculum">Curricula</a> · <a href="#use-devin-for-a-coding-task">Devin</a> ·
-  <a href="https://github.com/vestbytuva-ops/Academic-Skill/releases/latest">Latest release</a> ·
-  <a href="README.nb.md">Norsk bokmål</a>
+  <a href="#choose-the-right-curriculum">Curricula</a> · <a href="docs/Morph.md">Morph test</a> ·
+  <a href="docs/Validation.md">Checks</a> · <a href="README.nb.md">Norsk bokmål</a>
 </p>
 
-**Academic Skill** is an Agent Skill for students and researchers. Use it to trace a claim to its source, practise from your notes, build a PowerPoint with an editable chart, or compile a LaTeX manuscript. The project is in beta. [Website](https://academic-skill.netlify.app) · [Changelog](CHANGELOG.md)
+## What do students remember at double speed?
+
+In one experiment, students answered **53%** of questions correctly a week after watching at double speed, compared with **59%** at normal speed. Could we conclude that the two speeds are equivalent? The analysis does not establish that. [Read Table 2 and §3.2.2](https://castel.psych.ucla.edu/wp-content/uploads/sites/111/2021/11/ACP-Lecture-Speed-Murphy-2021-in-press.pdf#page=4)
+
+<p align="center">
+  <a href="docs/Morph.md"><img src="assets/readme/evidence-chart.png" width="620" alt="PowerPoint chart of delayed mean scores. Playback at 1×, 1.5×, 2× and 2.5× yielded 59%, 54%, 53% and 50% respectively." /></a>
+</p>
+
+[Follow the searches](skills/academic-skill/references/research-search.md) · [Check the evidence](skills/academic-skill/assets/research/web-ledger.json) · [Build the six slides](skills/academic-skill/references/fagpresentasjon.md) · [See the transition](docs/Morph.md)
 
 ## Install
 
-**5.0.0 is in development.** The release links below serve the latest published version. To try the features on this page before release, [build both ZIPs](#build-and-validate) from this revision or install from the local checkout with `npx skills add . --skill academic-skill -a codex --copy -y`.
+**Beta · Development checkout.** The research and presentation examples on this page are changes since [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0). That release has source archives only. To try the changes, use this revision. Its version marker still reads `5.0.0`. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
 
-For **Upload a skill**, choose [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill.zip).
+**Upload a ZIP** from a reviewed checkout. With Python 3.10 or later, run these commands at the repository root. Building the two files uses only the standard library.
 
-From your project folder with Node.js and npm:
+```sh
+python tools/build.py
+python tools/build.py --check
+```
 
-~~~sh
-npx skills add https://github.com/vestbytuva-ops/Academic-Skill --skill academic-skill -a codex --copy -y
-~~~
+| Your import screen | Choose this file |
+| --- | --- |
+| Upload a skill | `dist/academic-skill.zip` |
+| Plugins → Upload a plugin | `dist/academic-skill-claude-plugin.zip` |
 
-Open a new Codex session and select `$academic-skill`. Add `-g` to install for your user account, or run the same command again to update a copied installation.
+GitHub's source ZIP contains the whole repository. Extract it before building. [Package layouts](docs/Release.md#build-the-uploads)
 
-<details>
-<summary>Claude Code, Gemini CLI, OpenCode and other CLI clients</summary>
+**Codex** users with Node.js and npm can install this checkout locally. Review the installer before running it.
 
-Replace `codex` after `-a` with the clients you use, such as `claude-code`, `gemini-cli`, `opencode`, `cursor`, `github-copilot` or `kimi-code-cli`. In a Claude Code standalone install, use `/academic-skill`. [Client commands and manual loading](docs/Compatibility.md#install-in-several-cli-clients)
+```sh
+npx skills@1.9.0 add . --skill academic-skill -a codex --copy -y
+```
 
-</details>
-
-<details>
-<summary>Claude workspace plugin</summary>
-
-In **Plugins → Upload a plugin**, choose [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill-claude-plugin.zip).
-
-</details>
+Open a new Codex session and select `$academic-skill`. Add `-g` for a user installation. Rerun the command to refresh a copy. For the default branch, replace `.` with `https://github.com/vestbytuva-ops/Academic-Skill`.
 
 <details>
-<summary>ChatGPT Work and marketplace installs</summary>
+<summary>Other clients, marketplaces and update notices</summary>
 
-Use the repository's root manifest for GitHub import where your ChatGPT Work workspace supports it. Claude Code and Codex also support the `academic-tools` marketplace. [Marketplace and workspace setup](docs/Compatibility.md)
+Replace `codex` after `-a` with `claude-code`, `gemini-cli`, `opencode`, `cursor`, `github-copilot` or `kimi-code-cli`. A standalone Claude Code install uses `/academic-skill`. For eligible ChatGPT Work workspaces use the root manifest for GitHub import. See [client commands, manual loading and the academic-tools marketplace](docs/Compatibility.md).
+
+With Python and permitted internet access, the [optional release check](skills/academic-skill/references/updates.md) can announce a newer stable version once per conversation. A successful check is cached for 24 hours. It sends no coursework or location and installs nothing. Set `ACADEMIC_SKILL_NO_UPDATE_CHECK=1` to opt out. Copies from before 5.0.0 need a manual update to gain this feature.
 
 </details>
-
-### Update notices
-
-Starting with 5.0.0, clients with Python and permitted internet access can give a short notice when a newer stable release exists. Older copies need one manual update to gain this feature. The check runs when the skill is used, at most once per conversation, and caches a successful lookup for 24 hours. It sends no coursework or location, and it never installs anything. Set `ACADEMIC_SKILL_NO_UPDATE_CHECK=1` to opt out. [How it works and how to check manually](skills/academic-skill/references/updates.md)
 
 ## Try it
 
-Once the skill is available in your client, start with **Academic-Skill**. Include a task and the agent picks the relevant workflows. With the name alone, it asks what you want to work on. If the choice affects the result, it asks one short question. You can also choose the workflow yourself. [How workflow selection works](docs/Compatibility.md#use-one-skill-for-the-whole-task)
+Start with **Academic-Skill** and a task. The [single entry point](skills/academic-skill/SKILL.md) selects the relevant guides. You can specify one workflow or combine several. If you only give the name, the agent asks what you want to work on.
+
+### Investigate a claim
+
+> Does double speed always preserve comprehension? Find the experiment behind the news story, look for conflicting results and show which studies overlap.
+
+The [worked search trail](skills/academic-skill/references/research-search.md) follows an experiment into a review and its public data. Row E24 records the immediate test. The slide above uses the delayed test. Keep the two outcomes separate. The local planner drafts Google, Scholar and PubMed queries offline. Running searches requires access to the actual service. Only record what you ran and read.
+
+### Check a video citation
+
+> Use the supplied seminar subtitles. When did the speaker address grades? Can we tell whether grades improved?
+
+The [fictional English track](skills/academic-skill/assets/research/seminar.srt) repeats the sentence at 00:07.250 and 00:15.000. The [video guide](skills/academic-skill/references/video-research.md) shows how to isolate a passage and compare two editions. Use authorized local WebVTT or SubRip files. A caption match cannot verify the audio, speaker identity or on-screen chart. Keep private transcripts out of public searches.
+
+### Present the result
+
+> Give me a six-slide talk. Let the audience consider 53% before revealing the comparison. Keep the chart editable and include a static copy.
+
+The [example plan](skills/academic-skill/assets/research/evidence-talk.json) produces a native chart, speaker notes, an excerpt and a linked reference. The default is static. [Morph or Fade](docs/Morph.md) can move attention to the comparison. Windows PowerPoint rendered the example. Check playback in your target client.
 
 ### Choose the right curriculum
 
@@ -82,7 +103,8 @@ The [directory](skills/academic-skill/assets/curriculum.json) includes 26 offici
 
 Previewing a brief works offline without a token. To start a potentially billable session, review the repository, revision, task, checks and ACU limit first. The optional API integration uses `DEVIN_ORG_ID` and a secret `DEVIN_API_KEY` in the host environment. It can also check a session’s status. Keep student work and credentials out of the brief. [Example, setup and approval steps](skills/academic-skill/references/devin.md)
 
-### More examples
+<details>
+<summary>More prompts and a LaTeX preview</summary>
 
 > Check “9 of 14 students got better grades” against the bundled report A1. What did the students report? Suggest a sentence the source supports.
 
@@ -101,6 +123,8 @@ Previewing a brief works offline without a token. To start a potentially billabl
 [![An academic slide with an editable chart alongside a compiled LaTeX manuscript](assets/readme/workflows.webp)](assets/readme/workflows.webp)
 
 The preview uses the bundled [PowerPoint plan](skills/academic-skill/assets/fagpresentasjon.json) and [LaTeX manuscript](skills/academic-skill/assets/latex/manuskript.tex). Both use fictional observations.
+
+</details>
 
 ## What you can do
 
@@ -145,7 +169,7 @@ This Norwegian example uses [fictional estimates and interval bounds](skills/aca
 
 ## Build and validate
 
-From a source checkout with Python 3.10 or newer:
+Use Python 3.10+ in a project environment. Install Pandoc with citeproc for the full set of conversion and citation tests.
 
 ~~~sh
 python -m pip install -r requirements-dev.txt
@@ -154,4 +178,4 @@ python -m unittest discover -s tests
 python tools/build.py --check
 ~~~
 
-The two upload ZIPs appear in `dist/`. Run `python tools/smoke_install.py` to test project and user installation for seven CLI clients. [Release packages](docs/Release.md) · [Validation record](docs/Validation.md) · [Source credits](docs/Kilderegister.md)
+The two upload ZIPs appear in `dist/`. After reviewing the pinned npm installer, run `python tools/smoke_install.py` to test project and user installation for seven CLI clients. [Release packages](docs/Release.md) · [Validation record](docs/Validation.md) · [Source credits](docs/Kilderegister.md)

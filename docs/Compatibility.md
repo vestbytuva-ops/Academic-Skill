@@ -92,10 +92,44 @@ The new workflows run through the same `academic-skill` entry. Choose local file
 | Paired measurements and descriptive statistics | Python 3.10+ standard library and UTF-8 CSV | Show the denominator and calculate differences for complete pairs. |
 | Interval plots | Python 3.10+ standard library for SVG. Use an SVG viewer to review the file. | Supply labelled estimates, bounds and a caption. |
 | Interviews, reviewer replies and exam practice | No local script needed | Work from the supplied text and criteria. |
+| Web searches and source trails | Standard Python for drafts and local logs. A browser or appropriate database is required for live searches. | Record exact queries, source access, contrary evidence and open questions. |
+| Timed video evidence | Standard Python for local UTF-8 WebVTT and basic numbered SubRip. | Cite the edition, time range and channel you actually checked. |
 | Academic PowerPoint | Python 3.10+ with `python-pptx`, or the client's slide tools | Deliver slide text, sources and speaker notes |
 | LaTeX manuscript and PDF | Python 3.10+ and Tectonic or Latexmk with pdfLaTeX | Deliver the source files and describe any unverified build step |
 
 Run `python tools/smoke_install.py` to check project and user installations for the seven clients above. Add `--agents` followed by client IDs to test a subset. Installation checks confirm the files the installer writes. Use the client’s own skill list to check discovery.
+
+## Follow the research examples offline
+
+Run from the installed skill directory (or `skills/academic-skill/`). Python 3.10+ is enough for these checks. No platform credentials are involved. The public study ledger records earlier human-readable observations. The seminar tracks are fictional.
+
+```sh
+python -S scripts/sokeplan.py assets/research/plan.json
+python -S scripts/sjekk_forskningslogg.py assets/research/web-ledger.json --json
+python -S scripts/videotekst.py assets/research/seminar.srt --find "We did not measure grades."
+python -S scripts/videotekst.py assets/research/seminar.vtt --compare assets/research/seminar-edited.vtt
+python -S scripts/sjekk_forskningslogg.py assets/research/video-ledger.json --source V1 assets/research/seminar.vtt --json
+```
+
+| Command | Expected result | Exit |
+| --- | --- | ---: |
+| Search planner | Unsent drafts for Google Search, Google Scholar and PubMed | 0 |
+| Web ledger | Four searches, a dataset lookup and a planned query. Shared origins and incompatible evidence need review. | 1 |
+| English caption lookup | Two candidate intervals | 1 |
+| Compare Norwegian tracks | Two usable anchors differ by 1,000 and 3,000 ms respectively | 1 |
+| Video ledger with the local file | Two exact text matches within their time windows | 0 |
+
+Run the commands separately if your shell stops at a review result. An invalid input or read failure exits 2. The [search guide](../skills/academic-skill/references/research-search.md) and [video guide](../skills/academic-skill/references/video-research.md) explain what remains to be checked against the originals. Keep logs private when they contain sensitive details.
+
+To continue into PowerPoint, use the [editable example](../skills/academic-skill/assets/research/evidence-talk.json). Install `python-pptx` in your project environment. Choose new output paths.
+
+```sh
+python scripts/lag_fagpresentasjon.py assets/research/evidence-talk.json talk.pptx --motion morph
+python -S scripts/animate_powerpoint.py inspect talk.pptx
+python scripts/lag_fagpresentasjon.py assets/research/evidence-talk.json handout.pptx
+```
+
+Expect six slides and a native transition into slide 3 in `talk.pptx`. For explicit Fade use `--motion fade`. The default handout is static. The [rendering test and limitations](Morph.md) distinguish file inspection from observed playback.
 
 ## Try the research commands locally
 
@@ -178,5 +212,5 @@ If you want to retire an old shortcut, first confirm that it came from this repo
 ## If the skill or upload is missing
 
 - Check that the host sees `academic-skill/SKILL.md` in its configured skill root. Restart the chat or refresh its skill list after installation.
-- If the upload rejects `Academic-Skill-main.zip` or a numbered copy, use the release ZIP for the upload screen. [Downloads and archive layouts](Release.md#build-the-uploads)
+- If the upload rejects `Academic-Skill-main.zip` or a numbered copy, use the built ZIP for the upload screen. [Building and checking the archive layouts](Release.md#build-the-uploads)
 - For “Zip cannot contain nested zip files”, remove the selected upload and choose the built Claude plugin ZIP. Windows includes ignored `dist/` files when it compresses a folder. A Git source archive contains only committed source files.
