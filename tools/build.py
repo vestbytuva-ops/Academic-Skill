@@ -116,6 +116,8 @@ def distributions(generated):
         "scripts/innleveringsfil.py",
         "scripts/sjekk_innlevering.py",
         "scripts/sjekk_uttrykk.py",
+        "scripts/sokeplan.py",
+        "assets/research/plan.json",
         "scripts/sjekk_forskningslogg.py",
         "scripts/forskningsdata.py",
         "scripts/kildetekst.py",
