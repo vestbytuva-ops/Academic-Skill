@@ -13,7 +13,7 @@ Use [passage checks](kildebelegg.md) for quotations, page numbers and figures, [
 
 ## Find and compare studies
 
-Define the question the literature should answer. For a requested search, select a relevant subject database or data archive. Record search terms, dates and selection criteria for reproducibility. Trace central findings to the original study. Check authors, date, title and DOI against the publication and reconcile citations with references in both directions. State what an excerpt or abstract lets you verify.
+Use [web and scholarly search](research-search.md) when discovery, updating or provenance matters. Define the question the literature should answer. For a requested search, select a relevant subject database or data archive. Record search terms, dates and selection criteria for reproducibility. Trace central findings to the original study. Check authors, date, title and DOI against the publication and reconcile citations with references in both directions. State what an excerpt or abstract lets you verify.
 
 Compare samples, designs, measurements and findings. Consider which differences could explain conflicting results. For a larger synthesis, use a [literature matrix](litteraturmatrise.md) with a row per study and a column for each question that affects the conclusion. Record each result and its location. Distinguish a measured zero, an outcome nobody measured and a result missing from the excerpt. Carry material gaps into the conclusion.
 

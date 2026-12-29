@@ -33,6 +33,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Outline, argue, synthesise or revise | [Academic writing](references/skriving.md) and [English conventions](references/english.md) when relevant |
 | Edit for clarity and flow | [Copyediting](references/sprakvask.md) |
 | Assess a draft or interpret teacher feedback | [Critique](references/kritikk.md) |
+| Investigate a question on the web, trace origins or design Google, Scholar and database searches | [Search and synthesis](references/research-search.md) |
 | Check a claim, conflicting findings or a method | [Source checks](references/kildekontroll.md) |
 | Compare quotations, pages, counts or units with a text or PDF | [Passage checks](references/kildebelegg.md) |
 | Reconcile citation keys, DOIs, Zotero, CSL JSON, Pandoc or BibTeX | [Reference list](references/referanseliste.md) |

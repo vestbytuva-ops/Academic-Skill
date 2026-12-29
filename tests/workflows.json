@@ -524,6 +524,16 @@
       "references": [
         "references/updates.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Check this research trail for independent evidence, then draft a search that could challenge the conclusion.",
+      "check": "Distinguish shared origins, reported access and plans from completed work. Preserve unresolved claims.",
+      "references": [
+        "references/research-search.md",
+        "references/forskningsarbeid.md"
+      ]
     }
   ],
   "selection": [
@@ -797,6 +807,14 @@
       "prompt": "Devin is my neighbour. Write a birthday greeting for him.",
       "expect": null,
       "references": []
+    },
+    {
+      "prompt": "Lag Google-søk etter originalstudien og sjekk motstridende kilder.",
+      "expect": "academic-skill",
+      "references": [
+        "references/research-search.md",
+        "references/kildekontroll.md"
+      ]
     }
   ],
   "missing": {
