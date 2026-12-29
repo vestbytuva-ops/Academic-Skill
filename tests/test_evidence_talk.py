@@ -13,6 +13,7 @@ from unittest.mock import patch
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
     import lag_fagpresentasjon as slides
+    from animate_powerpoint import inspect_file
 
 
 def shapes(slide):
@@ -99,3 +100,44 @@ class EvidenceTalk(unittest.TestCase):
                 plan = deepcopy(self.plan)
                 plan["slides"][index].update(changes)
                 slides.validate(plan)
+
+    def test_motion_modes_are_explicit_and_leave_other_slides_static(self):
+        from pptx import Presentation
+
+        for mode, info in [
+            ("none", None),
+            ("fade", {"effect": "fade", "duration_ms": 400, "fallback": "fade"}),
+            ("morph", {"effect": "morph", "option": "byObject", "duration_ms": 850, "fallback": "fade"}),
+        ]:
+            with self.subTest(mode=mode):
+                package, count = slides.render(slides.validate(self.plan), mode)
+                report = inspect_file(package)["slides"]
+                self.assertEqual(count, 6)
+                self.assertEqual([s["transition_info"] for s in report], [None, None, info, None, None, None])
+                self.assertEqual(report[2]["morph_pairs"], {"!!Delayed": "candidate"})
+                reopened = Presentation(package)
+                self.assertEqual(shapes(reopened.slides[2])["!!Delayed"].text, "53%")
+                self.assertEqual(shapes(reopened.slides[3])["Exhibit"].chart.series[0].values[2], 53)
+                self.assertIn("https://doi.org/", reopened.slides[2].notes_slide.notes_text_frame.text)
+
+    def test_focus_matching_uses_final_slide_numbers_after_continuations(self):
+        self.plan["slides"].insert(0, {"title": "Workshop", "points": ["Example"] * 26})
+        package, _ = slides.render(slides.validate(self.plan), "morph")
+        entries = inspect_file(package)["slides"]
+        targets = [s for s in entries if s["has_transition"]]
+        self.assertEqual(len(targets), 1)
+        self.assertGreater(targets[0]["slide"], 4)
+        self.assertEqual(targets[0]["morph_pairs"], {"!!Delayed": "candidate"})
+
+    def test_missing_or_semantically_inconsistent_pairs_are_rejected(self):
+        first, second = self.plan["slides"][:2]
+        for change in [{"id": "Other"}, {"value": "54%"}, {"source": "Other"}]:
+            plan = deepcopy(self.plan)
+            plan["sources"]["Other"] = plan["sources"]["M"]
+            plan["slides"][1]["focus"].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                slides.render(slides.validate(plan), "morph")
+        for entries in [[first, first], [second, second], [first, {"title": "Interlude"}, second]]:
+            plan = {**self.plan, "slides": entries}
+            with self.assertRaises(ValueError):
+                slides.render(slides.validate(plan), "fade")

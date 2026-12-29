@@ -8,6 +8,7 @@ from textwrap import TextWrapper
 from unicodedata import east_asian_width
 from urllib.parse import urlsplit
 
+from animate_powerpoint import TRANSITIONS, Transition, write_plan
 from figure_labels import labels_for
 from forskningsdata import KEY, read_json
 from rens_kildelenker import clean_url
@@ -388,18 +389,55 @@ def build(plan):
     return deck
 
 
+def focus_motion(deck, plan, effect):
+    """Map only adjacent focus pairs to their final slide numbers, after pagination."""
+    if effect not in TRANSITIONS:
+        raise ValueError("Choose fade or morph")
+    focus_items = (entry["focus"] for entry in plan["slides"] if "focus" in entry)
+    previous = None
+    transitions = {}
+    for number, slide in enumerate(deck.slides, 1):
+        shape = next((shape for shape in slide.shapes if shape.name.startswith("!!")), None)
+        if shape is None:
+            previous = None
+            continue
+        focus = next(focus_items)
+        if previous and shape.name == previous[0].name:
+            prior, old = previous
+            if focus["value"] != old["value"] or focus["source"] != old["source"]:
+                raise ValueError(f"Slide {number}: keep the same value and source for {shape.name}")
+            if shape.width == prior.width:
+                raise ValueError(f"Slide {number}: add comparison points to just one side of {shape.name}")
+            match = (shape.name,) if effect == "morph" else ()
+            transitions[number] = (), Transition(effect, 850 if match else 400, match=match)
+        previous = shape, focus
+    if not transitions:
+        raise ValueError("Motion requires adjacent focus slides with the same ID and a change of layout")
+    return transitions
+
+
+def render(plan, motion="none"):
+    deck = build(plan)
+    result = BytesIO()
+    deck.save(result)
+    if motion != "none":
+        source, result = result, BytesIO()
+        write_plan(source, result, focus_motion(deck, plan, motion))
+    return result, len(deck.slides)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
     parser.add_argument("output", type=Path)
+    parser.add_argument("--motion", choices=("none", *TRANSITIONS), default="none",
+                        help="Add transitions to adjacent focus pairs only (default: none).")
     args = parser.parse_args()
     if args.output.suffix.lower() != ".pptx":
         parser.error("choose a new .pptx output file")
     try:
         plan = validate(read_json(args.plan))
-        result = BytesIO()
-        deck = build(plan)
-        deck.save(result)
+        result, count = render(plan, args.motion)
         with args.output.open("xb") as output:
             output.write(result.getbuffer())
     except ModuleNotFoundError as exc:
@@ -407,7 +445,7 @@ def main():
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     seconds = sum(slide.get("seconds", 0) for slide in plan["slides"])
-    print(f"{len(deck.slides)} slides, {seconds} s of timed notes")
+    print(f"{count} slides, {seconds} s of timed notes")
 
 
 if __name__ == "__main__":

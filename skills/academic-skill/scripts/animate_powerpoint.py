@@ -412,9 +412,8 @@ def inspect_file(path):
         return {"slides": slides}
 
 
-def apply_plan(source, output, plan, replace=False):
-    if source.resolve() == output.resolve():
-        raise ValueError("Choose an output .pptx distinct from the input.")
+def write_plan(source, output, plan, replace=False):
+    """Write a new package to a distinct stream or staging path after validating every slide."""
     with ZipFile(source) as package:
         parts = slide_parts(package)
         patches = {}
@@ -444,20 +443,26 @@ def apply_plan(source, output, plan, replace=False):
                 raise ValueError(f"Slide {number}: {exc}") from exc
             doc = slide.ownerDocument
             patches[part] = doc.toxml(encoding="UTF-8", standalone=doc.standalone)
-        with NamedTemporaryFile(dir=output.parent, delete=False) as temporary:
-            staged = Path(temporary.name)
-        try:
-            with ZipFile(staged, "w") as result:
-                result.comment = package.comment
-                for member in package.infolist():
-                    if member.filename in patches:
-                        result.writestr(copy(member), patches[member.filename])
-                    else:
-                        with package.open(member) as original, result.open(copy(member), "w") as target:
-                            copyfileobj(original, target)
-            os.replace(staged, output)
-        finally:
-            staged.unlink(missing_ok=True)
+        with ZipFile(output, "w") as result:
+            result.comment = package.comment
+            for member in package.infolist():
+                if member.filename in patches:
+                    result.writestr(copy(member), patches[member.filename])
+                else:
+                    with package.open(member) as original, result.open(copy(member), "w") as target:
+                        copyfileobj(original, target)
+
+
+def apply_plan(source, output, plan, replace=False):
+    if source.resolve() == output.resolve():
+        raise ValueError("Choose an output .pptx distinct from the input.")
+    with NamedTemporaryFile(dir=output.parent, delete=False) as temporary:
+        staged = Path(temporary.name)
+    try:
+        write_plan(source, staged, plan, replace)
+        os.replace(staged, output)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 def pptx_path(value):
