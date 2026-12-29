@@ -1,0 +1,16 @@
+WEBVTT
+
+NOTE Fictional teaching example. No corresponding recording.
+
+intro
+00:00:01.000 --> 00:00:03.300
+<v Vert>Hvor mange svarte på undersøkelsen?</v>
+
+00:00:04.000 --> 00:00:07.250 align:start
+<v Forsker>Ni av fjorten svarte på undersøkelsen.</v>
+
+00:00:07.250 --> 00:00:10.500
+<v Forsker>Vi målte ikke karakterer.</v>
+
+00:00:15.000 --> 00:00:17.000
+<v Vert>Vi målte ikke karakterer.</v>
