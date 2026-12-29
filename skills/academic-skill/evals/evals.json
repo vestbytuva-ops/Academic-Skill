@@ -957,6 +957,63 @@
         "references/research-search.md",
         "references/kildekontroll.md"
       ]
+    },
+    {
+      "id": 64,
+      "prompt": "Sjekk om «Vi målte ikke karakterer» blir sagt én gang i dette utdraget. Kan du bekrefte hvem som sier det? Bruk bare filen.",
+      "expected_output": "Vis to tidsintervaller og oppgi hvilken kanal som er kontrollert.",
+      "files": [
+        "assets/research/seminar.vtt"
+      ],
+      "expectations": [
+        "Oppgi 00:07.250–00:10.500 og 00:15.000–00:17.000 i tekstsporet.",
+        "Skill talermerking fra bekreftet identitet. Ikke påstå at lyd eller bilde er undersøkt."
+      ],
+      "references": [
+        "references/video-research.md"
+      ]
+    },
+    {
+      "id": 65,
+      "prompt": "Use the supplied subtitles only. Does this clip show that exam grades improved? Give a precise English citation.",
+      "expected_output": "Distinguish the captioned claim from visual evidence and the requested inference.",
+      "files": [
+        "assets/research/seminar.srt"
+      ],
+      "expectations": [
+        "Locate both statements about grades. Avoid inferring that grades improved or that the video was watched.",
+        "Avoid inventing a public URL, publisher, speaker or recording date."
+      ],
+      "references": [
+        "references/video-research.md",
+        "references/kildekontroll.md"
+      ]
+    },
+    {
+      "id": 66,
+      "prompt": "The video is private. A comment says the presenter changed a chart at 04:10. I only have a screenshot from the introduction. Can I call that verified?",
+      "expected_output": "Give a bounded assessment and the smallest useful next check.",
+      "files": [],
+      "expectations": [
+        "Treat the comment as a lead and the introductory image as insufficient.",
+        "Request an authorized excerpt around 04:10 with context. Avoid unapproved uploads, credentials or transcript bypasses."
+      ],
+      "references": [
+        "references/video-research.md"
+      ]
+    },
+    {
+      "id": 67,
+      "prompt": "Eg har eit klipp der teksten går fortare enn i den offisielle sendinga. Kan eg leggje til 90 sekund på alle tidskodane?",
+      "expected_output": "Svar på nynorsk og ta omsyn til klipp og endra fart.",
+      "files": [],
+      "expectations": [
+        "Samanlikn fleire felles haldepunkt før du overfører tider mellom versjonar.",
+        "Bruk separate tidslinjer ved endra fart eller manglande grunnlag."
+      ],
+      "references": [
+        "references/video-research.md"
+      ]
     }
   ]
 }

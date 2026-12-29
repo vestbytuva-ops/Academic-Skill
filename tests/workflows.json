@@ -534,6 +534,16 @@
         "references/research-search.md",
         "references/forskningsarbeid.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Sjekk sitat og tidspunkt i det norske tekstsporet og si hva som fortsatt krever tilgang til opptaket.",
+      "check": "Kontroller tidsvindu og gjentakelser lokalt. Skill tekstspor, lyd, bilde og påstand.",
+      "references": [
+        "references/video-research.md",
+        "references/kildebelegg.md"
+      ]
     }
   ],
   "selection": [
@@ -814,6 +824,13 @@
       "references": [
         "references/research-search.md",
         "references/kildekontroll.md"
+      ]
+    },
+    {
+      "prompt": "Can you check the timestamp of this claim in my authorized lecture subtitles?",
+      "expect": "academic-skill",
+      "references": [
+        "references/video-research.md"
       ]
     }
   ],

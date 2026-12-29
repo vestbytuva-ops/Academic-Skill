@@ -31,7 +31,7 @@ Use [lateral reading](https://cor.inquirygroup.org/curriculum/collections/teachi
 
 ## Decide what the evidence supports
 
-Record the **claim → source → version → locator → finding → limitation** for each material conclusion. Use an exact section, figure, physical and printed page, data row or [timed excerpt](forskningsarbeid.md). Distinguish an author's words, your translation, a paraphrase and your own calculation. For a graph, inspect axes, units, denominator, error bars and exclusions against the table or data. For text extraction errors, inspect the original page.
+Record the **claim → source → version → locator → finding → limitation** for each material conclusion. Use an exact section, figure, physical and printed page, data row or [timed excerpt](video-research.md). Distinguish an author's words, your translation, a paraphrase and your own calculation. For a graph, inspect axes, units, denominator, error bars and exclusions against the table or data. For text extraction errors, inspect the original page.
 
 Read methods before combining results. Check selection, allocation, confounding, attrition, missing measures, uncertainty, protocol changes and whether the relevant comparison was planned. For qualitative work, examine recruitment, perspective and contradictory cases. Use the [evidence matrix](litteraturmatrise.md) to separate incompatible comparisons. When sources disagree, explain the most consequential difference, narrow the claim and identify what remains unresolved. Report a lack of evidence within the search limits. Avoid claiming that nothing exists or that a non-significant test proves equivalence.
 

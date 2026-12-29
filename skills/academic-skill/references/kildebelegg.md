@@ -17,6 +17,8 @@ I [rapport A1](../assets/ordliste-A1.txt) oppga 9 av 14 studenter at de hadde br
 | 9 av 14 fikk bedre karakterer. | Uavklart. Tallet gjelder bruk. Utdraget sier ingenting om karakterer. |
 | Omtrent 64 % oppga bruk siste uke. | Forenlig med 9 / 14 × 100 ≈ 64,3 %. Merk andelen som en egen beregning. |
 
+For tidskodede sitater fra video, bruk [kontroll av videokilder](video-research.md). En tekstfil alene kan ikke bekrefte hva som var synlig eller hørbart.
+
 ## Lokal kontroll for flere påstander
 
 Ved én kort påstand holder det ofte å lese kilden direkte. For flere kan du bruke [forskningsloggen](forskningsarbeid.md) og [skriptet](../scripts/sjekk_forskningslogg.py). Lag en kopi av [eksempelloggen](../assets/ordlistebelegg.json) i arbeidsområdet.

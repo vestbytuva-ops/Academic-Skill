@@ -20,6 +20,8 @@ Kjør [loggkontrollen](../scripts/sjekk_forskningslogg.py) med Python 3.10 eller
 python scripts/sjekk_forskningslogg.py assets/forskningslogg.json
 ```
 
+For en video, noter versjon, faktisk tilgang og tidsintervall. Bruk [videokilder og tekstspor](video-research.md) for å kontrollere et lokalt tekstspor uten å laste det opp.
+
 Ved kontroll av ordlyd og tall kan du legge til `quote` på hvert belegg og oppgi lokale kildefiler med `--source`. Se [sitat- og tallkontrollen](kildebelegg.md) for fremgangsmåte og begrensninger.
 
 ## Skriv, gjennomgå og revider
