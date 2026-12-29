@@ -544,6 +544,26 @@
         "references/video-research.md",
         "references/kildebelegg.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Lag to ulike visuelle retninger for dette seminaret. Velg én og behold diagramdata og referanser redigerbare.",
+      "check": "Vurder lesbarhet, kildeplassering, hovedpoeng og en statisk visning.",
+      "references": [
+        "references/powerpoint-design.md",
+        "references/fagpresentasjon.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Export the 53% reveal with native Morph and a motion-free copy. Tell me which checks you can perform.",
+      "check": "Check the matching object, transition, fallback, chart and citations. Distinguish inspection and playback.",
+      "references": [
+        "references/fagpresentasjon.md",
+        "references/powerpoint-design.md"
+      ]
     }
   ],
   "selection": [
@@ -831,6 +851,21 @@
       "expect": "academic-skill",
       "references": [
         "references/video-research.md"
+      ]
+    },
+    {
+      "prompt": "Gjør dette funnet tydelig i en redigerbar presentasjon med en rolig Morph-overgang.",
+      "expect": "academic-skill",
+      "references": [
+        "references/powerpoint-design.md",
+        "references/fagpresentasjon.md"
+      ]
+    },
+    {
+      "prompt": "Can you inspect whether these adjacent slides have a real Morph transition and a Fade fallback?",
+      "expect": "academic-skill",
+      "references": [
+        "references/powerpoint-design.md"
       ]
     }
   ],

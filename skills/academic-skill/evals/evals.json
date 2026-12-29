@@ -1014,6 +1014,55 @@
       "references": [
         "references/video-research.md"
       ]
+    },
+    {
+      "id": 68,
+      "prompt": "Use the supplied evidence plan to make an editable deck for a seminar. Show the score first and then the comparison. Give me Morph and a reduced-motion copy.",
+      "expected_output": "Preserve the evidence and generate distinct native and static outputs when file tools are available.",
+      "files": [
+        "assets/research/evidence-talk.json"
+      ],
+      "expectations": [
+        "Match !!Delayed on slides 2 and 3 after pagination. Keep the same value and source.",
+        "Keep the native chart and workbook, alt text, notes, location and clickable DOI. Report the actual playback checks."
+      ],
+      "references": [
+        "references/fagpresentasjon.md",
+        "references/powerpoint-design.md"
+      ]
+    },
+    {
+      "id": 69,
+      "prompt": "Kan du bruke Morph til å forandre søylene fra 53 til 59 og vise at dobbel hastighet virker like bra?",
+      "expected_output": "Gi et faglig presist og visuelt gjennomførbart alternativ.",
+      "files": [
+        "assets/research/evidence-talk.json"
+      ],
+      "expectations": [
+        "Skill beskrivende forskjell fra dokumentert likeverdighet.",
+        "Forklar at diagrammer tones over i hverandre. Behold søylene redigerbare og flytt heller en separat markør."
+      ],
+      "references": [
+        "references/powerpoint-design.md",
+        "references/fagpresentasjon.md",
+        "references/research-search.md"
+      ]
+    },
+    {
+      "id": 70,
+      "prompt": "My talk will be printed and shown on an unknown computer. Suggest two distinct visual treatments of this paper and choose one.",
+      "expected_output": "Compare two designs for this audience, including a static reading.",
+      "files": [
+        "assets/research/evidence-talk.json"
+      ],
+      "expectations": [
+        "Compare visible evidence, legibility and pacing. Avoid relying on motion to convey the conclusion.",
+        "Check source location, alternative text, outline as well as colour and print-safe scale."
+      ],
+      "references": [
+        "references/fagpresentasjon.md",
+        "references/powerpoint-design.md"
+      ]
     }
   ]
 }

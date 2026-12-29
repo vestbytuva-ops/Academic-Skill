@@ -17,6 +17,16 @@ Bruk denne arbeidsflyten for PowerPoint-filer, visuell revisjon av en presentasj
 
 Vurder lysbildene både som miniatyrer og i visningsstørrelse. Se etter tydelig rytme mellom rolige og innholdstunge lysbilder. Hold samme marger der publikum skal sammenligne, og prøv et kortere tekstutdrag hvis lesbarheten krever mindre skrift.
 
+### Velg et fortellergrep før du velger tema
+
+Skisser to mulige forløp med samme kildemateriale. Prøv gjerne en av disse kombinasjonene.
+
+- **Spørsmål og avsløring.** Vis én verdi med enhet, gruppe og tidspunkt. La publikum foreslå et sammenligningsgrunnlag. Flytt verdien til siden, legg til sammenligningen og forklar usikkerheten. Bruk [den redigerbare eksempelplanen](../assets/research/evidence-talk.json) når ett tall skal følge resonnementet.
+- **Påstand og moteksempel.** La tittelen si hva materialet viser. Bruk et diagram i full bredde. Vis deretter den viktigste innvendingen med samme akser og enheter. Gjør datagrunnlag og usikkerhet synlig før du trekker en smalere konklusjon.
+- **Nærlesing.** Sett et kort, kontrollert sitat eller et tillatt utsnitt i sentrum. Skill kildens ord fra egen tekst med plassering og skriftstørrelse. Oppgi side eller [tidsintervall og versjon](video-research.md). La publikum se konteksten før du tolker. Tilby en tekstbeskrivelse når bildet bærer informasjon.
+
+Vurder forslagene etter lesbarhet, hvor tydelig de viser belegget, og hva publikum kan gjenfortelle etterpå. Velg det enkleste som oppfyller formålet. Behold meningen også i utskrift. Marker et viktig datapunkt både med kontur og farge. Unngå at et diagram eller et sitat framstår sikrere enn kilden gir grunnlag for. Se [planfelter og kommandoer](fagpresentasjon.md) for tema, sitat, alternativ tekst, kildelenker og valg av bevegelse.
+
 ## Velg bevegelse etter innholdet
 
 | Mål | Grep |
@@ -48,6 +58,8 @@ python scripts/animate_powerpoint.py apply grunnlag.pptx plan.json animert.pptx
 | --- | --- |
 | `slide` | Lysbildenummer fra 1 i presentasjonsrekkefølgen |
 | `transition.effect` | `fade` eller `morph`. Morph krever et foregående lysbilde. |
+| `transition.option` | Valgfritt for Morph. `byObject` er standard. Velg `byWord` eller `byChar` hvis ord eller tegn skal flytte seg. |
+| `transition.match` | Valgfri liste over unike `!!Navn` for Morph som skal finnes på begge lysbilder. |
 | `transition.duration_ms` | Valgfri varighet i millisekunder. Standard er 650. |
 | `animations[].target` | Nøyaktig objektnavn eller numerisk form-ID fra `inspect`. Bruk ID hvis flere objekter har samme navn. |
 | `animations[].effect` | `fade-in` (standard), `fade-out`, `wipe-from-left`, `wipe-from-right`, `wipe-from-top` eller `wipe-from-bottom` |
@@ -58,3 +70,29 @@ python scripts/animate_powerpoint.py apply grunnlag.pptx plan.json animert.pptx
 Eksempelplanen bruker tre lysbilder. Navngi spørsmålet `Spørsmål` på det første. Bruk `!!Utvalg` på begge de to første lysbildene for å flytte hovedfiguren. På lysbilde to vises `Måleserie` og `Måleenhet` i samme gruppe, før `Funn` tones inn. På lysbilde tre tones `Foreløpig utsagn` ut før `Avgrenset konklusjon` vises.
 
 Hvis verktøyene bare kan lage en statisk fil eller et manus, lever det brukeren kan bruke videre. Skriv en kort animasjonsplan med objekt, effekt, start og varighet når animasjon var bestilt.
+
+### Sjekk hva som faktisk passer sammen
+
+Dupliser lysbildet og endre bare det som forklarer forskjellen. Hvis du vil kontrollere navneparet i filen, bruk en plan som denne for [eksempelfilen](../assets/research/evidence-talk.json) eksportert uten bevegelse.
+
+```json
+{
+  "slides": [
+    {
+      "slide": 3,
+      "transition": {
+        "effect": "morph",
+        "option": "byObject",
+        "match": ["!!Delayed"],
+        "duration_ms": 850
+      }
+    }
+  ]
+}
+```
+
+Med `match` avbryter verktøyet hvis et oppgitt navn mangler, forekommer flere ganger, viser til ulike typer eller trenger manuell vurdering. Kontrollen gjelder de navngitte objektene. PowerPoint kan også koble andre objekter automatisk. Uten `match` virker eldre planer som før. Bruk [objekter, ord eller tegn](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-pptx/22e711ee-35a7-42cb-b87c-1c277ec11070) etter hva publikum skal følge. Ved faglige sitater må ordlyden alltid kunne leses samlet.
+
+`inspect` viser `transition_info` og `morph_pairs`. `candidate` betyr at navnet og typen ser ut til å passe. Se etter `missing`, `duplicate`, `type_mismatch`, `inspect_manually` og `chart_cross_fades`. Et redigerbart diagram kan tones over i et annet. Vil du følge et bestemt funn, lar du diagrammet stå og flytter en separat, navngitt markør.
+
+Kontroller tre ting hver for seg. Finn riktig overgang og reserve i filen. Åpne og lagre en kopi i målprogrammet, og sjekk tekst, diagramdata, lenker og notater. Spill så av overgangen og følg objektet mellom start og slutt. Fortell hvilke trinn du har kontrollert. Hvis mottakerens program er ukjent, kan du levere en egen statisk kopi. En innebygd Fade-reserve garanterer ikke at alle programmer bruker den.
