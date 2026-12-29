@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import sjekk_litteraturutvalg
+import sokespor
 import tallbelegg
 from forskningsdata import entries, read_json, record, text, unique_id
 from kildetekst import Document, direct_quotes, load_sources, wording_cues
@@ -139,7 +140,11 @@ def report(data, selection=None, *, bindings=()):
     scope = "recorded_quotes" if quote_count else "structure"
     coverage = {key: {"pages": len(doc.pages), "unreadable_pages": doc.gaps}
                 for key, doc in documents.items()}
-    return {"scope": "source_files" if documents else scope, "sources": len(sources), "coverage": coverage,
+    extra = {}
+    if "searches" in log:
+        extra["search_trace"], findings = sokespor.audit(log)
+        review.extend(findings)
+    return {**extra, "scope": "source_files" if documents else scope, "sources": len(sources), "coverage": coverage,
             "claims": len(claims), "quotes_recorded": quote_count, "matches": matches,
             "quantities": comparisons, "direct_quotes": quotations, "review": review}
 
@@ -169,6 +174,9 @@ def main():
         scopes = {"structure": "ledger structure", "recorded_quotes": "recorded quotes only",
                   "source_files": "passages in the supplied files"}
         print(f"Scope: {scopes[result['scope']]}. Meaning still requires a reader.")
+        if "search_trace" in result:
+            status = result["search_trace"]["status"]
+            print("Searches: " + ", ".join(f"{len(ids)} {state}" for state, ids in status.items()))
         for source, coverage in result["coverage"].items():
             if coverage["unreadable_pages"]:
                 print(f"{source}: blank or unreliable text on page(s) {coverage['unreadable_pages']}"
