@@ -351,6 +351,27 @@ class AcademicPackages(unittest.TestCase):
                     self.assertEqual(result.returncode, code, (script, result.stderr, result.stdout))
                     return result.stdout
 
+                examples = assets / "research"
+                plan = json.loads(run("sokeplan.py", examples / "plan.json"))
+                self.assertEqual({q["status"] for q in plan["searches"]}, {"planned"})
+                self.assertEqual({q["platform"] for q in plan["searches"]},
+                                 {"Google Search", "Google Scholar", "PubMed"})
+                web = json.loads(run("sjekk_forskningslogg.py", examples / "web-ledger.json", "--json", code=1))
+                self.assertEqual(web["search_trace"]["known_overlap"]["Murphy-E1"], ["M", "U", "T", "D"])
+                self.assertEqual(web["search_trace"]["status"]["planned"], ["db1"])
+                self.assertIn("follow_up", web["search_trace"]["claims"][1]["different_basis"])
+                repeated = json.loads(run("videotekst.py", examples / "seminar.srt",
+                                          "--find", "We did not measure grades.", code=1))
+                self.assertEqual(repeated["match"]["occurrences"], 2)
+                timeline = json.loads(run("videotekst.py", examples / "seminar.vtt",
+                                          "--compare", examples / "seminar-edited.vtt", code=1))
+                self.assertEqual(timeline["comparison"]["status"], "varying")
+                timed = json.loads(run("sjekk_forskningslogg.py", examples / "video-ledger.json",
+                                       "--source", "V1", examples / "seminar.vtt", "--json"))
+                self.assertEqual(timed["coverage"]["V1"]["checked"], "caption_text_only")
+                self.assertEqual([row["status"] for row in timed["matches"]], ["exact", "exact"])
+                self.assertEqual(timed["matches"][1]["ranges"][0]["start"], "00:00:07.250")
+
                 selection = assets / "litteraturutvalg.json"
                 result = json.loads(run("sjekk_litteraturutvalg.py", selection))
                 self.assertEqual(result["reports_by_study"], {"kurs1": ["A1", "B3"]})
@@ -398,6 +419,43 @@ class AcademicPackages(unittest.TestCase):
                 self.assertEqual(stats["pairs"]["after_minus_before"]["mean"], 0.5)
                 run("lag_intervallfigur.py", assets / "intervallfigur.json", "figure.svg")
                 self.assertEqual(len(ElementTree.parse(root / "figure.svg").findall(".//{*}circle")), 4)
+
+    def test_evidence_talk_runs_from_both_archives_and_preserves_existing_files(self):
+        from pptx import Presentation
+
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                scripts = skill / "scripts"
+                source = skill / "assets/research/evidence-talk.json"
+                builder = [sys.executable, "-E", "-B", "-X", "utf8", str(scripts / "lag_fagpresentasjon.py"),
+                           str(source)]
+                inspect = [sys.executable, "-E", "-B", "-S", str(scripts / "animate_powerpoint.py"), "inspect"]
+                for mode in ("none", "fade", "morph"):
+                    dest = root / (mode + ".pptx")
+                    flags = [] if mode == "none" else ["--motion", mode]
+                    result = subprocess.run([*builder, dest, *flags], cwd=root, check=True, capture_output=True)
+                    self.assertIn(b"6 slides, 117 s", result.stdout)
+                    report = json.loads(subprocess.check_output([*inspect, dest], cwd=root))["slides"]
+                    effects = [s["transition_info"] for s in report if s["has_transition"]]
+                    self.assertEqual([e["effect"] for e in effects], [] if mode == "none" else [mode])
+                    if mode == "morph":
+                        self.assertEqual(report[2]["transition_info"]["fallback"], "fade")
+                        self.assertEqual(report[2]["morph_pairs"], {"!!Delayed": "candidate"})
+                    deck = Presentation(dest)
+                    self.assertEqual(deck.slides[3].shapes[1].chart.series[0].values, (59, 54, 53, 50))
+                    self.assertIn("10.1002/acp.3899", deck.slides[2].notes_slide.notes_text_frame.text)
+                    with ZipFile(dest) as z:
+                        self.assertIsNone(z.testzip())
+                        self.assertTrue(any(p.startswith("ppt/embeddings/") and p.endswith(".xlsx")
+                                            for p in z.namelist()))
+                before = dest.read_bytes()
+                rejected = subprocess.run([*builder, dest], cwd=root, capture_output=True)
+                self.assertNotEqual(rejected.returncode, 0)
+                self.assertEqual(dest.read_bytes(), before)
 
     def test_submission_example_reports_the_draft_and_rechecks_the_revision(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
