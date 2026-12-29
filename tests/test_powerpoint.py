@@ -114,6 +114,60 @@ class PowerPointMotion(unittest.TestCase):
         self.assertIsNotNone(closing.find(".//p:animEffect[@transition='out']", NS))
         self.assertIsNotNone(closing.find(".//p:set/p:to/p:strVal[@val='hidden']", NS))
 
+    def test_inspect_native_options_and_required_pairs(self):
+        for option in ("byObject", "byWord", "byChar"):
+            with self.subTest(option=option):
+                target = self.directory / f"{option}.pptx"
+                self.write_plan([{"slide": 2, "transition": {
+                    "effect": "morph", "option": option, "match": ["!!Utvalg"]}}])
+                self.cli("apply", self.source, self.plan, target)
+                inspected = json.loads(self.cli("inspect", target).stdout)["slides"]
+                self.assertEqual(inspected[1]["transition_info"],
+                                 {"effect": "morph", "option": option, "duration_ms": 650, "fallback": "fade"})
+                self.assertEqual(inspected[1]["morph_pairs"], {"!!Utvalg": "candidate"})
+                self.assertEqual(inspected[2]["morph_pairs"], {"!!Utvalg": "missing"})
+                with ZipFile(target) as package:
+                    root = ET.fromstring(package.read(slide_part(2)))
+                    self.assertEqual(root.find(".//p159:morph", NS).get("option"), option)
+                    self.assertIsNotNone(root.find(".//mc:Fallback/p:transition/p:fade", NS))
+
+    def test_invalid_options_and_missing_required_pair_preserve_destination(self):
+        self.output.write_bytes(b"existing")
+        for transition in ({"effect": "morph", "match": ["!!Absent"]},
+                           {"effect": "morph", "match": []},
+                           {"effect": "morph", "match": ["Utvalg"]},
+                           {"effect": "morph", "match": ["!!Utvalg", "!!Utvalg"]},
+                           {"effect": "morph", "option": "byLetter"},
+                           {"effect": "fade", "option": "byWord"}):
+            with self.subTest(transition=transition):
+                self.write_plan([{"slide": 2, "transition": transition}])
+                result = self.cli("apply", self.source, self.plan, self.output, check=False)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertNotIn("Traceback", result.stderr)
+                self.assertEqual(self.output.read_bytes(), b"existing")
+
+    def test_reject_duplicate_cross_type_and_chart_pairs(self):
+        self.write_plan([{"slide": 2, "transition": {"effect": "morph", "match": ["!!Utvalg"]}}])
+        graphic = ('<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="2" name="!!Utvalg"/>'
+                   '</p:nvGraphicFramePr><p:graphicData uri="urn:test/chart"/></p:graphicFrame>')
+        for issue in ("duplicate", "type_mismatch", "chart_cross_fades"):
+            other = self.directory / f"{issue}.pptx"
+            with ZipFile(self.source) as original, ZipFile(other, "w") as output:
+                for part in original.namelist():
+                    data = original.read(part)
+                    if part in (slide_part(8), slide_part(2)):
+                        if issue == "duplicate" and part == slide_part(2):
+                            data = slide_xml(["!!Utvalg", "!!Utvalg"]).encode()
+                        elif issue == "type_mismatch" and part == slide_part(8):
+                            data = slide_xml(["!!Utvalg"]).replace("p:sp>", "p:pic>").encode()
+                        elif issue == "chart_cross_fades":
+                            data = slide_xml([]).replace("</p:spTree>", graphic + "</p:spTree>").encode()
+                    output.writestr(part, data)
+            result = self.cli("apply", other, self.plan, self.output, check=False)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(issue, result.stderr)
+            self.assertFalse(self.output.exists())
+
     def test_each_new_click_gets_a_separate_timing_group(self):
         self.write_plan([{"slide": 1, "animations": [
             {"target": "Spørsmål", "start": "on-click", "delay_ms": 100},
