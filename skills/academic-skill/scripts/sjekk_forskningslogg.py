@@ -8,7 +8,8 @@ import sjekk_litteraturutvalg
 import sokespor
 import tallbelegg
 from forskningsdata import entries, read_json, record, text, unique_id
-from kildetekst import Document, direct_quotes, load_sources, wording_cues
+from kildetekst import Document, direct_quotes, read_pages, source_paths, wording_cues
+from videotekst import Captions, window
 
 ACCESS = ("full-text", "excerpt", "abstract", "metadata", "missing")
 ASSESSMENTS = ("supports", "limits", "contradicts", "pending")
@@ -19,12 +20,15 @@ def comparison_title(item, key):
     return " ".join(text(item, "title", key).split()).casefold()
 
 
-def locate(documents, source, quote, page):
+def locate(documents, source, quote, page, interval=None):
     if not quote:
         return {"status": "no_quote"}
     if source not in documents:
         return {"status": "no_file"}
-    return documents[source].locate(quote, page)
+    document = documents[source]
+    if isinstance(document, Captions):
+        return document.locate(quote, interval)
+    return document.locate(quote, page)
 
 
 def compare_claim(key, statement, passages, review, comparisons, quotations):
@@ -52,6 +56,7 @@ def report(data, selection=None, *, bindings=()):
     text(log, "question", "Ledger")
     sources = {}
     titles = {}
+    metadata = {}
     for raw in entries(log, "sources", "Ledger"):
         source = record(raw, "Source")
         key = unique_id(source, sources, "Source")
@@ -61,9 +66,29 @@ def report(data, selection=None, *, bindings=()):
         if access not in ACCESS:
             raise ValueError(f"{key}: access must be one of {', '.join(ACCESS)}")
         sources[key] = access
+        metadata[key] = source
 
-    documents = {key: Document(pages) for key, pages in load_sources(bindings, sources).items()}
-    review = []
+    documents, coverage, review = {}, {}, []
+    for key, path in source_paths(bindings, sources).items():
+        if path.suffix.lower() in (".vtt", ".srt"):
+            track = metadata[key].get("track", "unknown")
+            if track not in ("manual", "automatic", "translation", "unknown"):
+                raise ValueError(f"{key}: invalid caption track type")
+            if track != "manual":
+                review.append(f"{key}: {track} captions, verify wording against the original")
+            if "track_language" not in metadata[key]:
+                review.append(f"{key}: record the caption language")
+            else:
+                text(metadata[key], "track_language", key)
+            captions = Captions(path)
+            documents[key] = captions
+            coverage[key] = {**captions.coverage, "track": track}
+            if captions.overlaps:
+                review.append(f"{key}: overlapping cues, check timing and speakers")
+        else:
+            document = Document(read_pages(path))
+            documents[key] = document
+            coverage[key] = {"pages": len(document.pages), "unreadable_pages": document.gaps}
     matches = []
     allowed = set(sources)
     if selection is not None:
@@ -106,12 +131,25 @@ def report(data, selection=None, *, bindings=()):
             page = evidence.get("page")
             if "page" in evidence and (type(page) is not int or page < 1 or not quote):
                 raise ValueError(f"{key}: page requires a positive integer and a quote")
+            interval = None
+            is_caption = isinstance(documents.get(source), Captions)
+            if "start" in evidence or "end" in evidence:
+                interval = window(evidence.get("start"), evidence.get("end"))
+                if page is not None or (source in documents and not is_caption):
+                    raise ValueError(f"{key}: time intervals apply to caption files only")
+                if not documents:
+                    review.append(f"{key}: {source} interval not checked against a caption file")
+            if is_caption:
+                if page is not None:
+                    raise ValueError(f"{key}: use a time interval instead of a caption page")
+                if interval is None:
+                    review.append(f"{key}: {source} evidence {index} needs a time interval")
             if quote:
                 quote_count += 1
             elif assessment == "supports":
                 missing_quotes.append(f"{key}: {source} evidence {index} has no recorded quote")
             if documents:
-                result = locate(documents, source, quote, page)
+                result = locate(documents, source, quote, page, interval)
                 matches.append({"claim": key, "source": source, "evidence": index, **result})
                 if result["status"] != "exact":
                     review.append(f"{key}: {source} evidence {index} ({result['status']})")
@@ -138,8 +176,6 @@ def report(data, selection=None, *, bindings=()):
         for key in sorted((allowed & sources.keys()) - used):
             review.append(f"{key}: included report has no evidence entry")
     scope = "recorded_quotes" if quote_count else "structure"
-    coverage = {key: {"pages": len(doc.pages), "unreadable_pages": doc.gaps}
-                for key, doc in documents.items()}
     extra = {}
     if "searches" in log:
         extra["search_trace"], findings = sokespor.audit(log)
@@ -160,7 +196,7 @@ def main():
     parser.add_argument("ledger", type=Path)
     parser.add_argument("--selection", type=Path, help="Check the ledger against a full literature selection log")
     parser.add_argument("--source", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
-                        help="Check quotes against a local .txt, .md or .pdf file per source. Repeat for all IDs.")
+                        help="Check quotes against a local .txt, .md, .pdf, .vtt or .srt file per source. Repeat for all IDs.")
     parser.add_argument("--json", action="store_true", help="Emit a structured report with the scope of the audit")
     args = parser.parse_args()
     try:
@@ -178,11 +214,15 @@ def main():
             status = result["search_trace"]["status"]
             print("Searches: " + ", ".join(f"{len(ids)} {state}" for state, ids in status.items()))
         for source, coverage in result["coverage"].items():
-            if coverage["unreadable_pages"]:
+            if "cues" in coverage:
+                print(f"{source}: {coverage['cues']} cues, caption text only. Audio and images unchecked.")
+            elif coverage["unreadable_pages"]:
                 print(f"{source}: blank or unreliable text on page(s) {coverage['unreadable_pages']}"
                       f" of {coverage['pages']}")
         for match in result["matches"]:
             where = f" on page(s) {match['pages']}" if match.get("pages") else ""
+            for interval in match.get("ranges", []):
+                where += f" {interval['start']}–{interval['end']}"
             if "other_pages" in match:
                 where += f" found elsewhere on page(s) {match['other_pages']}"
             if "line" in match:
