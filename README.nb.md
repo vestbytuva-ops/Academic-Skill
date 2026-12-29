@@ -1,64 +1,86 @@
 <p align="center">
-  <img src="assets/icon.png" alt="" width="88" />
+  <img src="assets/icon.png" alt="Academic Skill" width="68" />
 </p>
 
 <h1 align="center">Academic Skill</h1>
 
 <p align="center">
-  Jobb på språket ditt med kriteriene som gjelder for faget ditt.<br />
-  Forskning, skolearbeid og redigerbare faglige filer fra én skill.
+  <strong>Følg en påstand tilbake til kilden og vis funnene i en redigerbar presentasjon.</strong><br />
+  Én ferdighet for elever, studenter, lærere og forskere. Velg faget, læreplanen og språket du vil bruke.
 </p>
 
 <p align="center">
   <a href="#installer">Installer</a> · <a href="#prøv-den">Prøv den</a> ·
-  <a href="https://github.com/vestbytuva-ops/Academic-Skill/releases/latest">Siste utgivelse</a> ·
-  <a href="README.md">English</a>
+  <a href="#finn-riktig-læreplan">Læreplaner</a> · <a href="docs/Morph.md">Morph-test</a> ·
+  <a href="docs/Validation.md">Testresultater</a> · <a href="README.md">English</a>
 </p>
 
-**Academic Skill** er en Agent Skill for elever, studenter og forskere. Bruk den til å spore en påstand tilbake til kilden, øve fra egne notater, bygge en PowerPoint med redigerbart diagram eller kompilere et LaTeX-manus. Prosjektet er i beta. [Nettside](https://academic-skill.netlify.app) · [Endringslogg](CHANGELOG.md)
+## Hva husker studenter etter å ha sett en forelesning i dobbel hastighet?
+
+En uke senere svarte gruppen som så forelesningene i dobbel hastighet, riktig på **53 %** av spørsmålene. Ved normal hastighet var gjennomsnittet **59 %**. Kan vi da si at de to hastighetene gir like godt resultat? Det har ikke undersøkelsen påvist. [Les tabell 2 og avsnitt 3.2.2](https://castel.psych.ucla.edu/wp-content/uploads/sites/111/2021/11/ACP-Lecture-Speed-Murphy-2021-in-press.pdf#page=4)
+
+<p align="center">
+  <a href="docs/Morph.md"><img src="assets/readme/evidence-chart.png" width="620" alt="PowerPoint-diagram med gjennomsnittlig andel rette svar etter én uke. Ved 1, 1,5, 2 og 2,5 ganger normal hastighet var andelene henholdsvis 59, 54, 53 og 50 prosent." /></a>
+</p>
+
+[Følg søket](skills/academic-skill/references/research-search.md) · [Les kildeloggen](skills/academic-skill/assets/research/web-ledger.json) · [Lag de seks lysbildene](skills/academic-skill/references/fagpresentasjon.md) · [Se overgangen](docs/Morph.md)
 
 ## Installer
 
-**5.0.0 er under utvikling.** Nedlastingslenkene nedenfor gir siste publiserte versjon. For å prøve det nye før utgivelse kan du [bygge pakkene](#bygg-og-test) fra denne revisjonen eller kjøre `npx skills add . --skill academic-skill -a codex --copy -y` i prosjektmappen.
+**Beta · Utviklingsutgave.** Eksemplene på søk og presentasjoner er nye siden [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0). Den utgivelsen har bare kildekodearkiver. Bruk denne revisjonen for å prøve endringene. Versjonsfilen viser fortsatt `5.0.0`. [Endringslogg](CHANGELOG.md) · [Nettside](https://academic-skill.netlify.app)
 
-Velg [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill.zip) når klienten ber deg laste opp en ferdighet.
+**For opplasting** kan du bygge begge pakkene med standardbiblioteket i Python 3.10 eller nyere. Kjør fra roten av en gjennomgått prosjektkopi.
 
-Kjør fra prosjektmappen med Node.js og npm:
+```sh
+python tools/build.py
+python tools/build.py --check
+```
 
-~~~sh
-npx skills add https://github.com/vestbytuva-ops/Academic-Skill --skill academic-skill -a codex --copy -y
-~~~
+| I denne opplastingsdialogen | Velg denne filen |
+| --- | --- |
+| Upload a skill | `dist/academic-skill.zip` |
+| Plugins → Upload a plugin | `dist/academic-skill-claude-plugin.zip` |
 
-Åpne en ny Codex-økt og velg `$academic-skill`. Legg til `-g` for å installere for brukerkontoen din, eller kjør samme kommando på nytt for å oppdatere en kopiert installasjon.
+Kildekodearkivet fra GitHub inneholder hele prosjektet. Pakk det ut før du bygger. [Slik er opplastingspakkene satt sammen](docs/Release.md#build-the-uploads)
 
-<details>
-<summary>Claude Code, Gemini CLI, OpenCode og andre CLI-er</summary>
+**I Codex** kan du installere fra denne mappen med Node.js og npm. Se gjennom installasjonsverktøyet før du kjører det.
 
-Bytt ut `codex` etter `-a` med klientene du bruker, for eksempel `claude-code`, `gemini-cli`, `opencode`, `cursor`, `github-copilot` eller `kimi-code-cli`. Ved separat installasjon i Claude Code velger du `/academic-skill`. [Klientkommandoer og manuell innlasting](docs/Compatibility.md#install-in-several-cli-clients)
+```sh
+npx skills@1.9.0 add . --skill academic-skill -a codex --copy -y
+```
 
-</details>
-
-<details>
-<summary>Claude-plugin for arbeidsområdet</summary>
-
-I **Plugins → Upload a plugin** velger du [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill-claude-plugin.zip).
-
-</details>
+Åpne en ny Codex-økt og velg `$academic-skill`. Legg til `-g` for å installere for brukerkontoen din. Kjør kommandoen igjen for å oppdatere kopien. For å bruke standardgrenen bytter du ut `.` med `https://github.com/vestbytuva-ops/Academic-Skill`.
 
 <details>
-<summary>ChatGPT Work og markedsplasser</summary>
+<summary>Andre klienter, markedsplasser og versjonsvarsel</summary>
 
-Bruk repoets rotmanifest for GitHub-import i et ChatGPT Work-arbeidsområde som støtter det. Claude Code og Codex kan også installere fra markedsplassen `academic-tools`. [Markedsplasser og oppsett i Work](docs/Compatibility.md)
+Bytt ut `codex` etter `-a` med `claude-code`, `gemini-cli`, `opencode`, `cursor`, `github-copilot` eller `kimi-code-cli`. Ved separat installasjon i Claude Code velger du `/academic-skill`. I ChatGPT Work kan du bruke rotmanifestet for GitHub-import når arbeidsområdet støtter det. Se [klientkommandoer, manuell innlasting og markedsplassen academic-tools](docs/Compatibility.md).
+
+Med Python og tillatt nettilgang kan [versjonskontrollen](skills/academic-skill/references/updates.md) varsle om nyere stabile utgivelser én gang per samtale. Et vellykket oppslag lagres i 24 timer. Kontrollen sender ikke oppgavetekst eller stedsopplysninger og installerer ingenting. Sett `ACADEMIC_SKILL_NO_UPDATE_CHECK=1` for å slå den av. Kopier fra før 5.0.0 trenger én manuell oppdatering for å få funksjonen.
 
 </details>
-
-### Versjonsvarsel
-
-Fra 5.0.0 kan klienter med Python og tillatt nettilgang varsle om en nyere stabil utgivelse når du bruker skillen. Eldre kopier må oppdateres manuelt én gang for å få funksjonen. Varselet vises høyst én gang per samtale. Et vellykket oppslag lagres i 24 timer. Ingen oppgavetekst eller stedsopplysninger sendes med, og ingen oppdatering installeres automatisk. Sett `ACADEMIC_SKILL_NO_UPDATE_CHECK=1` for å slå av kontrollen. [Slik fungerer versjonskontrollen](skills/academic-skill/references/updates.md)
 
 ## Prøv den
 
-Når skillen er tilgjengelig i klienten din, kan du starte med **Academic-Skill**. Legger du til en oppgave, velger agenten de relevante arbeidsmåtene. Skriver du bare navnet, spør den hva du vil jobbe med. Når valget har noe å si for resultatet, stiller den ett kort spørsmål. Du kan også velge arbeidsmåte selv. [Slik velges arbeidsmåten](docs/Compatibility.md#use-one-skill-for-the-whole-task)
+Skriv **Academic-Skill** og beskriv oppgaven. Den samme [inngangen](skills/academic-skill/SKILL.md) finner veiledningene som passer. Du kan velge én arbeidsmåte eller kombinere flere. Skriver du bare navnet, spør agenten hva du vil jobbe med.
+
+### Undersøk en påstand
+
+> Gir dobbel hastighet alltid like god forståelse? Finn forsøket bak nyhetssaken, let etter motstridende funn og vis hvilke studier som overlapper.
+
+[Søkeeksemplet](skills/academic-skill/references/research-search.md) følger et forsøk inn i en metaanalyse og videre til åpne data. Rad E24 gjelder prøven rett etter forelesningen. Lysbildet over viser resultatet én uke senere. Skillet er avgjørende. Du kan lage søkestrenger for Google, Scholar og PubMed uten nett. Selve søket krever tilgang til tjenesten. Før bare opp søk du har gjort og kilder du har lest.
+
+### Sjekk en tidskode
+
+> Bruk tekstsporet fra seminaret. Når omtaler forskeren karakterer? Kan vi si at karakterene ble bedre?
+
+I [det fiktive norske tekstsporet](skills/academic-skill/assets/research/seminar.vtt) kommer presiseringen ved 00:07.250 og igjen ved 00:15.000. [Videoveiledningen](skills/academic-skill/references/video-research.md) viser hvordan du kan avgrense et sitat og sammenligne to utgaver. Bruk WebVTT- eller SubRip-filer du har rett til å undersøke. Et treff i teksten kan ikke alene bekrefte stemme, identitet eller det som vises på skjermen. Hold private tekstspor utenfor offentlige søk.
+
+### Presenter funnet
+
+> Lag seks lysbilder. La publikum vurdere 53 % før de ser sammenligningen. Behold diagrammet redigerbart og gi meg også en statisk kopi.
+
+[Eksempelplanen](skills/academic-skill/assets/research/evidence-talk.json) gir et redigerbart diagram, talernotater, et kort sitat og en klikkbar referanse. Standardvalget er uten bevegelse. [Morph eller Fade](docs/Morph.md) kan rette oppmerksomheten mot sammenligningen. Eksemplet er gjengitt i PowerPoint for Windows. Sjekk avspillingen i programmet du skal bruke.
 
 ### Finn riktig læreplan
 
@@ -74,7 +96,8 @@ Skillen bruker fag, trinn, utdanningsprogram og skoleår fra oppgaven. Oppgitt b
 
 Du kan forhåndsvise oppdraget uten nett eller API-nøkkel. En økt kan koste penger. Kontroller oppgavetekst, kodelager, revisjon, tester og ACU-grense før du godkjenner innsending. Integrasjonen bruker `DEVIN_ORG_ID` og en hemmelig `DEVIN_API_KEY` i kjøremiljøet. Du kan også sjekke status på en økt. Hold elevtekster og nøkler utenfor oppdraget. [Eksempel og oppsett](skills/academic-skill/references/devin.md)
 
-### Flere eksempler
+<details>
+<summary>Flere eksempler og en forhåndsvisning av LaTeX</summary>
 
 > Sammenlign «9 av 14 fikk bedre karakterer» med rapport A1 i eksemplet. Vis hva tallet gjelder, og foreslå en setning som har dekning i kilden.
 
@@ -93,6 +116,8 @@ Du kan forhåndsvise oppdraget uten nett eller API-nøkkel. En økt kan koste pe
 [![Faglig lysbilde med redigerbart diagram ved siden av et kompilert LaTeX-manus](assets/readme/workflows.webp)](assets/readme/workflows.webp)
 
 Forhåndsvisningen viser den medfølgende [PowerPoint-planen](skills/academic-skill/assets/fagpresentasjon.json) og [LaTeX-malen](skills/academic-skill/assets/latex/manuskript.tex). Begge bruker fiktive observasjoner.
+
+</details>
 
 ## Hva kan du bruke den til?
 
@@ -137,7 +162,7 @@ Figuren bruker [fiktive estimater og intervallgrenser](skills/academic-skill/ass
 
 ## Bygg og test
 
-Fra en lokal kopi med Python 3.10 eller nyere:
+Bruk et eget prosjektmiljø med Python 3.10 eller nyere. Installer Pandoc med citeproc for å få med alle testene av konvertering og referanser.
 
 ~~~sh
 python -m pip install -r requirements-dev.txt
@@ -146,4 +171,4 @@ python -m unittest discover -s tests
 python tools/build.py --check
 ~~~
 
-Opplastingspakkene ligger i `dist/`. Kjør `python tools/smoke_install.py` for å teste prosjekt- og brukerinstallasjon i sju CLI-klienter. [Pakkeveiledning](docs/Release.md) · [Testresultater](docs/Validation.md) · [Kilderegister](docs/Kilderegister.md)
+Opplastingspakkene ligger i `dist/`. Se gjennom den versjonslåste npm-installasjonen før du kjører `python tools/smoke_install.py` for å teste prosjekt- og brukerinstallasjon i sju CLI-klienter. [Pakkeveiledning](docs/Release.md) · [Testresultater](docs/Validation.md) · [Kilderegister](docs/Kilderegister.md)

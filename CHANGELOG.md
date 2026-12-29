@@ -2,7 +2,22 @@
 
 [Latest published release](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) · [Build the development version](docs/Release.md) · [Validation record](docs/Validation.md)
 
-## 5.0.0 · Unreleased
+## Unreleased
+
+### Trace research from question to source
+
+- Draft [Google, Scholar and PubMed searches](skills/academic-skill/references/research-search.md) offline. Distinguish a proposed query, a blocked attempt and a completed search. Track citation paths, duplicate DOI or URL records, shared evidence and differences in outcome, timing or units in the existing ledger.
+- Follow a [worked investigation](skills/academic-skill/assets/research/web-ledger.json) from a press report to a controlled experiment, two syntheses and an open dataset. Identify which time point was included and flag a conflict between the paper's count and its table.
+- Check [authorized local WebVTT and SubRip captions](skills/academic-skill/references/video-research.md) against precise time ranges alongside existing text and PDF evidence. Find repeated wording and compare editions without exposing the transcript in the report. Audio, images and factual claims still require independent checks.
+
+### Build an editable talk
+
+- Add [focus values, short excerpts and a discussion prompt](skills/academic-skill/references/fagpresentasjon.md), an editorial theme, linked references, chart descriptions, explicit scales and an outlined category. Existing plans retain their default appearance and language.
+- Clear the template editor, sample dates and blank preview from newly generated presentations. Record the actual slide and notes counts.
+- Export static, Fade or native Objects Morph versions from one plan. [Inspect editable pairs](skills/academic-skill/references/powerpoint-design.md), require explicit `!!` matches when requested and choose Objects, Words or Characters in custom plans. [Windows PowerPoint checks](docs/Morph.md) compare saved copies and actual rendered frames.
+- Update both READMEs and the [installation guide](docs/Compatibility.md#follow-the-research-examples-offline). Verify new workflows inside each ZIP. The package version remains unchanged pending release.
+
+## 5.0.0 · 28 December 2026
 
 ### International coursework
 

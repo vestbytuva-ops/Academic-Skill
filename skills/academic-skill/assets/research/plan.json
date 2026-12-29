@@ -1,0 +1,10 @@
+{
+  "question": "How does lecture playback speed affect delayed comprehension?",
+  "concepts": [
+    {"terms": ["video lecture", "recorded lecture"]},
+    {"terms": ["playback speed", "time compression"]}
+  ],
+  "google": {"site": "ucla.edu", "filetype": "pdf", "after": "2020-01-01"},
+  "challenge": ["poorer recall", "replication", "correction"],
+  "pubmed": true
+}

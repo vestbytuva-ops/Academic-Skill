@@ -1,0 +1,43 @@
+{
+  "question": "Hva står i det fiktive tekstsporet om svar og karakterer?",
+  "sources": [
+    {
+      "id": "V1",
+      "title": "Seminar om svarprosent (fiktivt)",
+      "locator": "seminar.vtt",
+      "access": "excerpt",
+      "track": "manual",
+      "track_language": "nb"
+    }
+  ],
+  "claims": [
+    {
+      "id": "svar",
+      "text": "Ni av fjorten svarte på undersøkelsen.",
+      "evidence": [
+        {
+          "source": "V1",
+          "assessment": "supports",
+          "location": "Forskerens første replikk i tekstsporet",
+          "start": "00:00:04.000",
+          "end": "00:00:07.250",
+          "quote": "Ni av fjorten svarte på undersøkelsen."
+        }
+      ]
+    },
+    {
+      "id": "utfall",
+      "text": "Vi målte ikke karakterer.",
+      "evidence": [
+        {
+          "source": "V1",
+          "assessment": "supports",
+          "location": "Forskerens presisering i tekstsporet",
+          "start": "00:00:07.250",
+          "end": "00:00:10.500",
+          "quote": "Vi målte ikke karakterer."
+        }
+      ]
+    }
+  ]
+}

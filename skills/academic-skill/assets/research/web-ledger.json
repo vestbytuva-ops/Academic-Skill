@@ -1,0 +1,226 @@
+{
+  "question": "Does playing a lecture at double speed always preserve comprehension?",
+  "searches": [
+    {
+      "id": "web1",
+      "platform": "Web search",
+      "query": "\"video\" playback speed lecture learning comprehension 2x delayed study experimental Murphy replication open access university",
+      "purpose": "discover",
+      "status": "run",
+      "date": "2026-12-29",
+      "filters": "No platform filters",
+      "scope": "Targeted check of one experiment and its university coverage. Other results not systematically screened.",
+      "found": [
+        "M",
+        "U"
+      ]
+    },
+    {
+      "id": "web2",
+      "platform": "Web search",
+      "query": "\"Facilitating or hindering learning\" original article meta-analysis speed full text",
+      "purpose": "challenge",
+      "status": "run",
+      "date": "2026-12-29",
+      "filters": "No platform filters",
+      "scope": "One contrasting synthesis traced to its publisher through the DOI. Overlap with the experiment remains unresolved.",
+      "found": [
+        "H"
+      ]
+    },
+    {
+      "id": "web3",
+      "platform": "Web search",
+      "query": "increasing playback speed video lectures meta-analysis Murphy 2.0 evidence meta-analysis 'playback speed' learning lectures delay",
+      "purpose": "challenge",
+      "status": "run",
+      "date": "2026-12-29",
+      "filters": "No platform filters",
+      "scope": "Targeted follow-up for a pooled 2× contrast. Inspected the author-hosted PDF, especially pages 8, 14, 15 and 24.",
+      "found": [
+        "T"
+      ]
+    },
+    {
+      "id": "web4",
+      "platform": "Web search",
+      "query": "\"Increasing Video Lecture Playback Speed Can Impair Test Performance\" correction 2025 2026 corrigendum 2x original Springer",
+      "purpose": "status",
+      "seed": "T",
+      "status": "run",
+      "date": "2026-12-29",
+      "filters": "No platform filters",
+      "scope": "Checked for a correction to the counts. The search resurfaced the paper. No correction established in the reviewed material. Crossref record also checked. Publisher page unavailable through the web tool.",
+      "found": [
+        "T"
+      ]
+    },
+    {
+      "id": "data1",
+      "platform": "Open Science Framework",
+      "query": "zj62u / Meta-Analysis Data / Playback Speed Meta Analysis Data_OSF.csv, version 1",
+      "purpose": "dataset",
+      "seed": "T",
+      "status": "run",
+      "date": "2026-12-29",
+      "filters": "File linked from the data availability statement on page 24",
+      "scope": "Checked the file hash, counted rows by Speed_Categorical, compared the E23–E25 entries with the experiment. No estimation code executed.",
+      "found": [
+        "D"
+      ]
+    },
+    {
+      "id": "db1",
+      "platform": "PubMed",
+      "query": "\"lecture video\"[tiab] AND \"playback speed\"[tiab]",
+      "purpose": "update",
+      "status": "planned"
+    }
+  ],
+  "sources": [
+    {
+      "id": "M",
+      "title": "Learning in double time: The effect of lecture video speed on immediate and delayed comprehension",
+      "locator": "https://castel.psych.ucla.edu/wp-content/uploads/sites/111/2021/11/ACP-Lecture-Speed-Murphy-2021-in-press.pdf#page=4",
+      "doi": "10.1002/acp.3899",
+      "access": "excerpt",
+      "role": "primary",
+      "origins": [
+        "Murphy-E1"
+      ]
+    },
+    {
+      "id": "U",
+      "title": "How much do students learn when they double the speed of their class videos?",
+      "locator": "https://newsroom.ucla.edu/releases/learning-while-speed-watching-class-videos",
+      "access": "excerpt",
+      "role": "secondary",
+      "origins": [
+        "Murphy-E1"
+      ]
+    },
+    {
+      "id": "H",
+      "title": "Facilitating or hindering learning - a meta-analysis of acceleration on video learning",
+      "locator": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2025.1427609/full",
+      "doi": "10.3389/fpsyg.2025.1427609",
+      "access": "excerpt",
+      "role": "synthesis",
+      "origins": []
+    },
+    {
+      "id": "T",
+      "title": "Increasing Video Lecture Playback Speed Can Impair Test Performance – a Meta-Analysis",
+      "locator": "https://bradyrtroberts.ca/uploads/Tharumalingam%20et%20al.%2C%202025.pdf#page=15",
+      "doi": "10.1007/s10648-025-10003-9",
+      "access": "excerpt",
+      "role": "synthesis",
+      "origins": [
+        "Murphy-E1",
+        "Speed-review"
+      ],
+      "partial_origins": true
+    },
+    {
+      "id": "D",
+      "title": "Playback Speed Meta Analysis Data_OSF.csv, version 1",
+      "locator": "https://osf.io/tmqjg/",
+      "access": "full-text",
+      "role": "primary",
+      "origins": [
+        "Murphy-E1",
+        "Speed-review"
+      ],
+      "partial_origins": true
+    }
+  ],
+  "claims": [
+    {
+      "id": "C1",
+      "text": "In this experiment the mean delayed score was lower at double speed than at normal speed.",
+      "evidence": [
+        {
+          "source": "M",
+          "location": "Experiment 1, Table 2, delayed performance, PDF page 4. Proportions .53 and .59.",
+          "assessment": "supports"
+        },
+        {
+          "source": "U",
+          "location": "First experiment, one-week results. Rounded counts of 21 and 24 out of 40.",
+          "assessment": "supports"
+        },
+        {
+          "source": "M",
+          "location": "Section 3.2.2. The reported significant pairwise comparison was 1× versus 2.5×, not 1× versus 2×.",
+          "assessment": "limits"
+        }
+      ]
+    },
+    {
+      "id": "C2",
+      "text": "Double speed always preserves comprehension.",
+      "evidence": [
+        {
+          "source": "H",
+          "location": "Tables 2 and 3. Heterogeneous maintenance outcomes at accelerated speeds, not a single 2× contrast.",
+          "assessment": "limits",
+          "basis": {
+            "contrast": "Mixed acceleration vs normal",
+            "outcome": "Maintenance",
+            "follow_up": "Mixed or unspecified",
+            "unit": "Standardized difference"
+          }
+        },
+        {
+          "source": "M",
+          "location": "Experiment 1, sections 3.1.3 and 3.2.2 and Table 2. Participants were instructed not to pause or take notes. The delayed means do not establish equivalence.",
+          "assessment": "limits",
+          "basis": {
+            "contrast": "2× vs normal",
+            "outcome": "Comprehension",
+            "follow_up": "One week",
+            "unit": "Proportion correct"
+          }
+        },
+        {
+          "source": "T",
+          "location": "Table 2, page 15, categorical model for 2×. Hedges’ g = −0.36, 95% confidence interval −0.49 to −0.23. Prediction interval −0.89 to 0.17. A pooled mean cannot determine every individual result.",
+          "assessment": "contradicts",
+          "basis": {
+            "contrast": "2× vs normal",
+            "outcome": "Content test performance",
+            "follow_up": "Mixed or unspecified",
+            "unit": "Standardized difference"
+          }
+        },
+        {
+          "source": "D",
+          "location": "Version 1, row E24. The comparison from Murphy Experiment 1 is the immediate test (.62 vs .65). It cannot corroborate the delayed contrast independently.",
+          "assessment": "limits",
+          "basis": {
+            "contrast": "2× vs normal",
+            "outcome": "Comprehension",
+            "follow_up": "Immediate",
+            "unit": "Proportion correct"
+          }
+        }
+      ]
+    },
+    {
+      "id": "C3",
+      "text": "The number of 2× effect entries is consistent across the report and the public data.",
+      "evidence": [
+        {
+          "source": "T",
+          "location": "Categorical analysis, page 14 reports k = 48. Table 2 on page 15 shows k = 49. Check the extraction and model definitions before quoting a count.",
+          "assessment": "contradicts"
+        },
+        {
+          "source": "D",
+          "location": "Version 1 contains 110 rows. Counting rows labelled 2x in Speed_Categorical gives 48 effect entries. Rows are not independent studies. The reason for the discrepancy is unresolved.",
+          "assessment": "limits"
+        }
+      ]
+    }
+  ]
+}

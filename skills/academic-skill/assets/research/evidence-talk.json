@@ -1,0 +1,89 @@
+{
+  "title": "What do students remember\nat double speed?",
+  "subtitle": "Two recorded lectures and a comprehension test one week later",
+  "language": "en",
+  "theme": "editorial",
+  "sources": {
+    "M": {
+      "short": "Murphy et al. (2022)",
+      "reference": "Murphy, D. H., Hoover, K. M., Agadzhanyan, K., Kuehn, J. C., & Castel, A. D. (2022). Learning in double time: The effect of lecture video speed on immediate and delayed comprehension. Applied Cognitive Psychology, 36(1), 69–82.",
+      "url": "https://doi.org/10.1002/acp.3899"
+    }
+  },
+  "slides": [
+    {
+      "title": "How much did the double-speed group recall?",
+      "focus": {
+        "id": "Delayed",
+        "value": "53%",
+        "label": "Mean score on the delayed test",
+        "source": "M",
+        "location": "Experiment 1, Table 2"
+      },
+      "notes": "Ask what comparison would help interpret this score. It is the mean proportion of questions answered correctly.",
+      "seconds": 20
+    },
+    {
+      "title": "The normal-speed group averaged 59%",
+      "focus": {
+        "id": "Delayed",
+        "value": "53%",
+        "label": "At double speed",
+        "source": "M",
+        "location": "Experiment 1, Table 2 and section 3.2.2"
+      },
+      "points": [
+        "The difference was six percentage points on the delayed test.",
+        "The study did not establish that the two speeds were equivalent."
+      ],
+      "notes": "Explain the difference between the descriptive gap and the pairwise analysis across test times. The latter singled out normal versus 2.5× speed.",
+      "seconds": 38
+    },
+    {
+      "title": "Delayed scores across all four speeds",
+      "chart": {
+        "category": "Lecture playback speed",
+        "unit": "Mean correct answers (%)",
+        "values": [
+          [
+            "1×",
+            59
+          ],
+          [
+            "1.5×",
+            54
+          ],
+          [
+            "2×",
+            53
+          ],
+          [
+            "2.5×",
+            50
+          ]
+        ],
+        "scale": [
+          0,
+          100
+        ],
+        "alt": "Mean delayed scores by lecture speed. 1×, 59%. 1.5×, 54%. 2×, 53%. 2.5×, 50%. The outlined bar is the double-speed group.",
+        "source": "M",
+        "location": "Experiment 1, Table 2, delayed performance",
+        "emphasis": "2×"
+      },
+      "notes": "Read each as the percentage of questions answered correctly. The four groups watched the same two lectures.",
+      "seconds": 35
+    },
+    {
+      "title": "The researchers asked students to keep watching",
+      "quote": {
+        "text": "“… not to pause the video or take any notes.”",
+        "source": "M",
+        "location": "Experiment 1, section 3.1.3, Procedure",
+        "prompt": "What if students pause to take notes?"
+      },
+      "notes": "These were instructions. We cannot infer compliance or the effect of pausing from this design. Ask how to compare viewing strategies at the same overall study time.",
+      "seconds": 24
+    }
+  ]
+}

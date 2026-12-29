@@ -2,13 +2,13 @@
 
 The repository ships one installable directory at [skills/academic-skill](../skills/academic-skill). The [root manifest](../plugin.json) supplies the identity used by the Codex and Claude marketplaces. The skill includes references, evaluation prompts, the optional Norwegian text checker and the visual scripts and examples.
 
-The [latest GitHub release](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) provides the two upload ZIPs. Use the manifest and the changelog from that release's tag when checking its contents.
+Use the [release page](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) to check which files are actually attached. As checked on 29 December 2026, [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0) has only source archives. To use the new research and slide workflows, build both uploads from the revision containing the changes. Its version marker is still 5.0.0.
 
 ## Build the uploads
 
-Set the numeric `major.minor.patch` version in [plugin.json](../plugin.json). The builder generates the client manifests and [standalone version file](../skills/academic-skill/VERSION). Commit those files together. The [update checker](../skills/academic-skill/references/updates.md) compares the installed number with GitHub’s latest published stable release. A branch push, a draft release or a prerelease will not announce an update. For a stable release, use the matching `vMAJOR.MINOR.PATCH` tag and attach both tested ZIPs. Never label a development build as a published release on the strength of its version file alone.
+For an approved new release, set the numeric `major.minor.patch` version in [plugin.json](../plugin.json). The builder generates the client manifests and [standalone version file](../skills/academic-skill/VERSION). Commit those files together. The [update checker](../skills/academic-skill/references/updates.md) compares the installed number with GitHub’s latest published stable release. A branch push, a draft release or a prerelease will not announce an update. For a stable release, use the matching `vMAJOR.MINOR.PATCH` tag and attach both tested ZIPs. Never label a development build as a published release on the strength of its version file alone.
 
-From the root of the reviewed checkout:
+Build and test from the root of the reviewed checkout. Regular development builds keep the existing version.
 
 ```sh
 python tools/build.py
@@ -22,10 +22,10 @@ For a build containing the [four citation styles](../skills/academic-skill/asset
 
 | Filename | Upload screen | First relevant paths in the ZIP |
 | --- | --- | --- |
-| [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill.zip) | Claude **Upload a skill** or a compatible single-skill importer | `academic-skill/SKILL.md`, then the skill's `agents/`, `references/`, `scripts/` and `evals/` files |
-| [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest/download/academic-skill-claude-plugin.zip) | Claude **Upload a plugin** | `.claude-plugin/plugin.json` at the archive root and the skill under `skills/academic-skill/` |
+| `dist/academic-skill.zip` | Claude **Upload a skill** or a compatible single-skill importer | `academic-skill/SKILL.md`, then the skill's `agents/`, `references/`, `scripts/` and `evals/` files |
+| `dist/academic-skill-claude-plugin.zip` | Claude **Upload a plugin** | `.claude-plugin/plugin.json` at the archive root and the skill under `skills/academic-skill/` |
 
-GitHub's **Code → Download ZIP** downloads the entire repository in a file such as `Academic-Skill-main.zip`. If an upload rejects this file, retry with the release ZIP from the row for your upload screen.
+GitHub's **Code → Download ZIP** downloads the entire repository in a file such as `Academic-Skill-main.zip`. If an upload rejects this file, extract the source and build the ZIP listed for your upload screen.
 
 Both release ZIPs contain the academic, visual and game development workflows. For Codex, install the skill or the source marketplace. For ChatGPT Work, use GitHub import in an eligible workspace. Public directory approval and workspace enablement are handled by the host. [Platform instructions](Compatibility.md) · [Claude's upload requirements](https://platform.claude.com/docs/en/manage-claude/plugins-api#upload-requirements)
 

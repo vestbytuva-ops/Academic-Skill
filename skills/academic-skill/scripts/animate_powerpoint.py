@@ -36,6 +36,7 @@ EFFECTS = {
 }
 STARTS = {"on-click": "clickEffect", "with-previous": "withEffect", "after-previous": "afterEffect"}
 TRANSITIONS = ("fade", "morph")
+MORPH_OPTIONS = ("byObject", "byWord", "byChar")
 MAX_MS = 2_147_483_647
 
 
@@ -52,6 +53,8 @@ class Animation:
 class Transition:
     effect: str
     duration_ms: int
+    option: str = "byObject"
+    match: tuple[str, ...] = ()
 
 
 def fields(value, allowed, where):
@@ -108,10 +111,18 @@ def read_plan(path):
         if "transition" in spec:
             raw = spec["transition"]
             location = f"Slide {slide} transition"
-            fields(raw, {"effect", "duration_ms"}, location)
+            fields(raw, {"effect", "duration_ms", "option", "match"}, location)
+            effect = choice(raw.get("effect"), TRANSITIONS, f"{location}.effect")
+            if effect != "morph" and raw.keys() & {"option", "match"}:
+                raise ValueError(f"{location}: option and match are only available for Morph.")
+            match = raw.get("match", [])
+            if (not isinstance(match, list) or ("match" in raw and not match)
+                    or any(not isinstance(name, str) or not name.startswith("!!") or not name[2:].strip()
+                           for name in match) or len(match) != len(set(match))):
+                raise ValueError(f"{location}.match needs unique !!Name strings.")
             transition = Transition(
-                choice(raw.get("effect"), TRANSITIONS, f"{location}.effect"),
-                milliseconds(raw.get("duration_ms", 650), 1, f"{location}.duration_ms"),
+                effect, milliseconds(raw.get("duration_ms", 650), 1, f"{location}.duration_ms"),
+                choice(raw.get("option", "byObject"), MORPH_OPTIONS, f"{location}.option"), tuple(match),
             )
             if slide == 1 and transition.effect == "morph":
                 raise ValueError("Morph needs a preceding slide. Apply it to slide 2 or later.")
@@ -177,6 +188,72 @@ def slide_shapes(slide):
             shape_id, name = int(props.getAttribute("id")), props.getAttribute("name")
             shapes[shape_id, name] = {"id": shape_id, "name": name}
     return list(shapes.values())
+
+
+def forced_shapes(slide):
+    """Only report explicit !! pair candidates. PowerPoint can also match other objects."""
+    result = {}
+    for props in slide.getElementsByTagNameNS(P, "cNvPr"):
+        name = props.getAttribute("name")
+        if not name.startswith("!!"):
+            continue
+        shape = props.parentNode.parentNode
+        kind = shape.localName
+        if kind == "graphicFrame":
+            graphics = shape.getElementsByTagNameNS("*", "graphicData")
+            kind = graphics[0].getAttribute("uri").rsplit("/", 1)[-1] if graphics else "graphicFrame"
+        if props.getAttribute("hidden") in {"true", "1"}:
+            kind = "hidden"
+        elif shape.parentNode.localName != "spTree":
+            kind = "nested"
+        result.setdefault(name, []).append(kind)
+    return result
+
+
+def morph_pairs(before, after, requested=()):
+    pairs = {}
+    for name in sorted(set(before) | set(after) | set(requested)):
+        left, right = before.get(name, []), after.get(name, [])
+        if not left or not right:
+            status = "missing"
+        elif len(left) > 1 or len(right) > 1:
+            status = "duplicate"
+        elif left != right:
+            status = "type_mismatch"
+        elif left[0] in {"chart", "chartEx"}:
+            status = "chart_cross_fades"
+        elif left[0] in {"hidden", "nested", "graphicFrame"} or not name[2:].strip():
+            status = "inspect_manually"
+        else:
+            status = "candidate"
+        pairs[name] = status
+    return pairs
+
+
+def transition_info(slot):
+    """Read native and fallback effects without assuming prefixes or claiming playback."""
+    if slot.namespaceURI == P:
+        native = slot
+        fallback = None
+    else:
+        choices = children(slot, MC, "Choice")
+        alternatives = children(slot, MC, "Fallback")
+        transitions = [t for branch in choices for t in children(branch, P, "transition")]
+        native = transitions[0] if transitions else None
+        fallback = alternatives[0] if alternatives else None
+    result = {"effect": "other"}
+    if native is not None:
+        morph = children(native, P159, "morph")
+        if morph:
+            result.update(effect="morph", option=morph[0].getAttribute("option"))
+        elif children(native, P, "fade"):
+            result["effect"] = "fade"
+        duration = native.getAttributeNS(P14, "dur")
+        if duration.isascii() and duration.isdigit():
+            result["duration_ms"] = int(duration)
+    if fallback is not None:
+        result["fallback"] = "fade" if fallback.getElementsByTagNameNS(P, "fade") else "other"
+    return result
 
 
 def slide_slots(slide):
@@ -293,7 +370,7 @@ def add_transition(slide, transition):
     native.setAttributeNS(P14, "p14:dur", str(duration))
     if morph:
         entry.setAttributeNS(XMLNS_NAMESPACE, "xmlns:p159", P159)
-        add(native, "p159:morph", namespace=P159, option="byObject")
+        add(native, "p159:morph", namespace=P159, option=transition.option)
     else:
         add(native, "fade")
     fallback = add(wrapper, "mc:Fallback", namespace=MC)
@@ -320,19 +397,23 @@ def update_slot(slide, name, build, replace, following):
 def inspect_file(path):
     with ZipFile(path) as package:
         slides = []
+        previous = {}
         for number, part in enumerate(slide_parts(package), 1):
             root = read_xml(package, part, P, "sld")
             slots = slide_slots(root)
+            current = forced_shapes(root)
+            info = transition_info(slots["transition"]) if "transition" in slots else None
             slides.append({
                 "slide": number, "has_animation": "timing" in slots,
                 "has_transition": "transition" in slots, "shapes": slide_shapes(root),
+                "transition_info": info, "morph_pairs": morph_pairs(previous, current) if number > 1 else {},
             })
+            previous = current
         return {"slides": slides}
 
 
-def apply_plan(source, output, plan, replace=False):
-    if source.resolve() == output.resolve():
-        raise ValueError("Choose an output .pptx distinct from the input.")
+def write_plan(source, output, plan, replace=False):
+    """Write a new package to a distinct stream or staging path after validating every slide."""
     with ZipFile(source) as package:
         parts = slide_parts(package)
         patches = {}
@@ -343,6 +424,15 @@ def apply_plan(source, output, plan, replace=False):
             slide = read_xml(package, part, P, "sld")
             try:
                 if transition is not None:
+                    if transition.effect == "morph":
+                        if number < 2:
+                            raise ValueError("Morph needs a preceding slide.")
+                        if transition.match:
+                            previous = read_xml(package, parts[number - 2], P, "sld")
+                            pairs = morph_pairs(forced_shapes(previous), forced_shapes(slide), transition.match)
+                            for name in transition.match:
+                                if pairs[name] != "candidate":
+                                    raise ValueError(f"Cannot pair {name!r}: {pairs[name]}.")
                     update_slot(slide, "transition", lambda: add_transition(slide, transition),
                                 replace, ("timing", "extLst"))
                 if animations:
@@ -353,20 +443,26 @@ def apply_plan(source, output, plan, replace=False):
                 raise ValueError(f"Slide {number}: {exc}") from exc
             doc = slide.ownerDocument
             patches[part] = doc.toxml(encoding="UTF-8", standalone=doc.standalone)
-        with NamedTemporaryFile(dir=output.parent, delete=False) as temporary:
-            staged = Path(temporary.name)
-        try:
-            with ZipFile(staged, "w") as result:
-                result.comment = package.comment
-                for member in package.infolist():
-                    if member.filename in patches:
-                        result.writestr(copy(member), patches[member.filename])
-                    else:
-                        with package.open(member) as original, result.open(copy(member), "w") as target:
-                            copyfileobj(original, target)
-            os.replace(staged, output)
-        finally:
-            staged.unlink(missing_ok=True)
+        with ZipFile(output, "w") as result:
+            result.comment = package.comment
+            for member in package.infolist():
+                if member.filename in patches:
+                    result.writestr(copy(member), patches[member.filename])
+                else:
+                    with package.open(member) as original, result.open(copy(member), "w") as target:
+                        copyfileobj(original, target)
+
+
+def apply_plan(source, output, plan, replace=False):
+    if source.resolve() == output.resolve():
+        raise ValueError("Choose an output .pptx distinct from the input.")
+    with NamedTemporaryFile(dir=output.parent, delete=False) as temporary:
+        staged = Path(temporary.name)
+    try:
+        write_plan(source, staged, plan, replace)
+        os.replace(staged, output)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 def pptx_path(value):

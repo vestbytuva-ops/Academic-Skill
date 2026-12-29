@@ -34,3 +34,35 @@ python scripts/lag_fagpresentasjon.py assets/fagpresentasjon.json talk.pptx
 ```
 
 When points overflow, the helper adds continuation slides and keeps the chart and notes on the first slide in that section. Check the final count and readability before planning transitions, animation or timing. Use another presentation tool for a required template, table, chart type or output language outside this helper's scope.
+
+## A finding, a comparison and a limit
+
+Start from the [worked talk](../assets/research/evidence-talk.json). In [Murphy et al., Table 2](https://castel.psych.ucla.edu/wp-content/uploads/sites/111/2021/11/ACP-Lecture-Speed-Murphy-2021-in-press.pdf#page=4), the delayed mean was 53% at double speed. Ask what is missing before showing the normal-speed mean of 59%. Keep the six-point descriptive gap distinct from the statistical comparison. Then show the other groups on the same scale and use the study instructions to ask how taking notes might change the result. For a new topic, replace every number, title, location, quote, note, description and reference together. Trace each to the [research ledger](research-search.md).
+
+For an original design, sketch two different readings of the same evidence. A question followed by a reveal gives learners time to predict. A result followed by a full comparison helps an expert audience judge the data immediately. Pick the one that serves the audience and available time. A [claim backed by visible evidence](https://writing.engr.psu.edu/assertion_evidence_EA.html) often works well for results. Let a [timed quotation](video-research.md) lead when the wording itself is under examination.
+
+### Optional fields in the slide plan
+
+| Field | How to use it |
+| --- | --- |
+| `theme` | Keep the default `classic` or choose `editorial` for a dark opening, light results and contrasting quotation slides. |
+| `sources.ID.url` | Use a stable public HTTP(S) link. The helper removes known ChatGPT referral fields, adds a bibliography hyperlink and includes the cleaned URL in the notes. Check access, redirects and private parameters yourself. Keep the full bibliographic text in `reference`. |
+| `focus` | Set `id`, `value` (one line, at most seven characters), `label`, `source` and `location`. Use the same ID, source and value on adjacent slides. Leave `points` out on one slide and add a short comparison on the other. |
+| `quote` | Supply a short authorized `text` with quotation marks, `source`, precise `location` and an optional discussion `prompt`. Keep the original language and put translations in the notes with a label. Verify the exact words first. |
+| `chart.scale` | Set `[minimum, maximum]` to cover zero and every value. For comparisons keep the same limits and units across slides. |
+| `chart.emphasis` and `chart.alt` | Name one unique category for a contrasting fill and outline. Write a concise description giving the comparison, units and trend. Check it against the data after edits. |
+
+Use at most one of `focus`, `quote` and `chart` per slide. In a new folder or with unique output names, run these commands from the skill directory.
+
+```sh
+python scripts/lag_fagpresentasjon.py assets/research/evidence-talk.json still.pptx
+python scripts/lag_fagpresentasjon.py assets/research/evidence-talk.json talk.pptx --motion morph
+python scripts/lag_fagpresentasjon.py assets/research/evidence-talk.json gentle.pptx --motion fade
+python -S scripts/animate_powerpoint.py inspect talk.pptx
+```
+
+Motion is optional. Only adjacent matching focus pairs receive it. The example has six slides and 117 seconds of timed notes, with the transition into slide 3. The builder checks pair identity after pagination. Morph uses Objects at 850 ms with a Fade compatibility branch. Explicit Fade uses 400 ms. For other timing, first export the static deck and use a [custom plan](powerpoint-design.md). Choose static for reduced motion.
+
+New presentations omit the template editor and blank preview. They use the creation time in UTC and count slides and notes after pagination. Saving a copy in Office may add your account name. Check document properties, notes and embedded data before sharing. Applying a transition to an existing file preserves its metadata.
+
+Before delivery, review the actual output at thumbnail size and projected size. Read each title and number without the transition. Inspect line breaks, overlap, missing glyphs, citation legibility and any cropped data labels. Check [accessibility](https://support.microsoft.com/en-us/accessibility/powerpoint/make-your-powerpoint-presentations-accessible-to-people-with-disabilities), including slide titles, reading order, meaningful links, contrast and text alternatives. Open the embedded data, test links, verify notes and try presentation mode in the intended player. Report what was checked and any missing tests. An XML match alone cannot establish playback.

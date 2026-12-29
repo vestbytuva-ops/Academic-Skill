@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Multilingual study, curriculum and rubric checks, academic writing, research, citations, exams, LaTeX, Office, PDF, diagrams, pixel art, UML, coding, optional Devin tasks and game development.
+  Multilingual study, curricula, rubrics, academic writing, web and video research, citations, exams, LaTeX, Office, PowerPoint Morph, PDF, diagrams, pixel art, UML, coding, Devin and game development.
 ---
 
 # Academic Skill
@@ -33,6 +33,8 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Outline, argue, synthesise or revise | [Academic writing](references/skriving.md) and [English conventions](references/english.md) when relevant |
 | Edit for clarity and flow | [Copyediting](references/sprakvask.md) |
 | Assess a draft or interpret teacher feedback | [Critique](references/kritikk.md) |
+| Investigate a question on the web, trace origins or design Google, Scholar and database searches | [Search and synthesis](references/research-search.md) |
+| Investigate a recording, verify timestamps or check authorized subtitles | [Video evidence](references/video-research.md) |
 | Check a claim, conflicting findings or a method | [Source checks](references/kildekontroll.md) |
 | Compare quotations, pages, counts or units with a text or PDF | [Passage checks](references/kildebelegg.md) |
 | Reconcile citation keys, DOIs, Zotero, CSL JSON, Pandoc or BibTeX | [Reference list](references/referanseliste.md) |
@@ -49,7 +51,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Plan slides, a talk or speaker notes | [Presentations](references/presentasjoner.md) |
 | Plan a conference talk, seminar or defence | [Academic talks](references/fagpresentasjon.md) |
 | Select a chart, plot intervals or write a caption | [Figures](references/forskningsfigurer.md) |
-| Design slides, animate them or deliver an editable deck | [PowerPoint](references/powerpoint-design.md) and [presentations](references/presentasjoner.md) |
+| Design an editable deck, show evidence or inspect Morph | [PowerPoint](references/powerpoint-design.md), [academic slides](references/fagpresentasjon.md) and [presentations](references/presentasjoner.md) |
 | Create an icon, sprite sheet or GIF loop | [Visual tools](references/visuelle-arbeidsmater.md) and [pixel art](references/pikselkunst.md) |
 | Create an editable draw.io file, flowchart or method map | [Visual tools](references/visuelle-arbeidsmater.md) |
 | Explain, check or draw class, sequence, state or activity diagrams | [UML](references/uml-notasjon.md) and [visual tools](references/visuelle-arbeidsmater.md) for file output |

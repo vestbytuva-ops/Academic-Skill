@@ -52,7 +52,7 @@ def read_pages(path):
     return tuple(content.split("\f"))
 
 
-def load_sources(bindings, known):
+def source_paths(bindings, known):
     """Validate every source ID before opening any user-selected file."""
     paths = {}
     for key, filename in bindings:
@@ -61,7 +61,11 @@ def load_sources(bindings, known):
         if key in paths:
             raise ValueError(f"{key}: supply one file per source ID")
         paths[key] = Path(filename)
-    return {key: read_pages(path) for key, path in paths.items()}
+    return paths
+
+
+def load_sources(bindings, known):
+    return {key: read_pages(path) for key, path in source_paths(bindings, known).items()}
 
 
 LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl"})

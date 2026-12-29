@@ -35,7 +35,7 @@ def json_bytes(document):
 
 def read_bytes(path):
     data = path.read_bytes()
-    if path.suffix in {".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css", ".tex", ".bib", ".csv", ".csl"}:
+    if path.suffix in {".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css", ".tex", ".bib", ".csv", ".csl", ".srt", ".vtt"}:
         return data.replace(b"\r\n", b"\n")
     return data
 
@@ -116,6 +116,16 @@ def distributions(generated):
         "scripts/innleveringsfil.py",
         "scripts/sjekk_innlevering.py",
         "scripts/sjekk_uttrykk.py",
+        "scripts/videotekst.py",
+        "assets/research/evidence-talk.json",
+        "assets/research/video-ledger.json",
+        "assets/research/seminar.vtt",
+        "assets/research/seminar-edited.vtt",
+        "assets/research/seminar.srt",
+        "scripts/sokeplan.py",
+        "scripts/sokespor.py",
+        "assets/research/web-ledger.json",
+        "assets/research/plan.json",
         "scripts/sjekk_forskningslogg.py",
         "scripts/forskningsdata.py",
         "scripts/kildetekst.py",
