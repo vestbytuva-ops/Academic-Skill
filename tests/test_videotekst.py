@@ -6,10 +6,11 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "academic-skill"
-sys.path.insert(0, str(SKILL / "scripts"))
-import videotekst as video
+with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
+    import videotekst as video
 
 
 class CaptionSearch(unittest.TestCase):

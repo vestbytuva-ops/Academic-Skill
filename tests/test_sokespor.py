@@ -5,10 +5,11 @@ from pathlib import Path
 import subprocess
 import sys
 import unittest
+from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "academic-skill"
-sys.path.insert(0, str(SKILL / "scripts"))
-from sjekk_forskningslogg import report
+with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
+    from sjekk_forskningslogg import report
 
 
 class SearchTrail(unittest.TestCase):
@@ -77,6 +78,40 @@ class SearchTrail(unittest.TestCase):
         self.log["sources"][1]["locator"] = "https://user:pass@example.org/"
         with self.assertRaises(ValueError):
             report(self.log)
+
+    def test_partial_overlap_and_different_outcomes_are_not_independent_repeats(self):
+        self.log["sources"][1]["partial_origins"] = True
+        first, second, _ = self.log["claims"][0]["evidence"]
+        first["basis"] = {"follow_up": "one week", "unit": "percent"}
+        second["basis"] = {"follow_up": "immediate", "unit": "percent"}
+        result = report(self.log)
+        claim = result["search_trace"]["claims"][0]
+        self.assertEqual(claim["different_basis"], {"follow_up": [[1], [2]]})
+        self.assertEqual(claim["missing_basis"], {"follow_up": [3], "unit": [3]})
+        self.assertNotIn("immediate", json.dumps(result))
+        self.assertTrue(any("some origins" in note for note in result["review"]))
+        self.assertIn("M", result["search_trace"]["known_overlap"]["Murphy-E1"])
+        for bad in ({}, {"followUp": "x"}, {"outcome": None}, ["unit"]):
+            with self.subTest(basis=bad), self.assertRaises(ValueError):
+                first["basis"] = bad
+                report(self.log)
+
+    def test_doi_and_url_identity_across_editions(self):
+        self.log["sources"][1]["locator"] = "https://doi.org/10.1002/ACP.3899#ref"
+        self.assertIn("M, U: same DOI", " ".join(report(self.log)["review"]))
+        self.log["sources"][1]["locator"] = self.log["sources"][0]["locator"].replace("castel", "CASTEL")
+        self.assertIn("same URL", " ".join(report(self.log)["review"]))
+        for value in ("https://example.org:bad", "https://example.org/one two", "https://x.org\\a"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.log["sources"][1]["locator"] = value
+                report(self.log)
+
+    def test_search_cannot_use_a_seed_discovered_later(self):
+        self.log["searches"][1].update(date="2026-12-28", seed="M")
+        with self.assertRaisesRegex(ValueError, "predates"):
+            report(self.log)
+        self.log["sources"][0]["supplied"] = True
+        report(self.log)
 
     def test_cli_returns_review_without_echoing_queries(self):
         proc = subprocess.run([sys.executable, "-S", str(SKILL / "scripts/sjekk_forskningslogg.py"),
