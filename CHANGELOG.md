@@ -13,6 +13,7 @@
 ### Build an editable talk
 
 - Add [focus values, short excerpts and a discussion prompt](skills/academic-skill/references/fagpresentasjon.md), an editorial theme, linked references, chart descriptions, explicit scales and an outlined category. Existing plans retain their default appearance and language.
+- Clear the template editor, sample dates and blank preview from newly generated presentations. Record the actual slide and notes counts.
 - Export static, Fade or native Objects Morph versions from one plan. [Inspect editable pairs](skills/academic-skill/references/powerpoint-design.md), require explicit `!!` matches when requested and choose Objects, Words or Characters in custom plans. [Windows PowerPoint checks](docs/Morph.md) compare saved copies and actual rendered frames.
 - Update both READMEs and the [installation guide](docs/Compatibility.md#follow-the-research-examples-offline). Verify new workflows inside each ZIP. The package version remains unchanged pending release.
 

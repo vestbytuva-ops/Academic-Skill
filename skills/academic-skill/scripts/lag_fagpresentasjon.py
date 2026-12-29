@@ -2,6 +2,7 @@
 
 import argparse
 from collections import deque
+from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
 from textwrap import TextWrapper
@@ -187,6 +188,34 @@ def validate(plan):
             if not isinstance(key, str) or key not in sources:
                 raise ValueError(f"{context}: unknown source {key!r}")
     return plan
+
+
+def set_new_deck_properties(deck):
+    """Replace sample metadata only on new decks created from the bundled blank template."""
+    from pptx.opc.constants import RELATIONSHIP_TYPE as RT
+
+    properties = deck.core_properties
+    properties.author = ""
+    properties.last_modified_by = ""
+    properties.created = properties.modified = datetime.now(timezone.utc)
+
+    package = deck.part.package
+    # The default preview is an empty white 4:3 rectangle, unrelated to the new slides.
+    for rel in tuple(package.iter_rels()):
+        if rel.reltype == RT.THUMBNAIL and rel.target_ref == "docProps/thumbnail.jpeg":
+            package.drop_rel(rel.rId)
+
+    try:
+        app = package.part_related_by(RT.EXTENDED_PROPERTIES)
+    except KeyError:
+        return
+    # The optional template record describes an empty 4:3 deck and an unrelated Office client.
+    notes = sum(slide.has_notes_slide for slide in deck.slides)
+    app.blob = (
+        '<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties">'
+        '<Application>python-pptx</Application><PresentationFormat>Widescreen</PresentationFormat>'
+        f'<Slides>{len(deck.slides)}</Slides><Notes>{notes}</Notes></Properties>'
+    ).encode("utf-8")
 
 
 def build(plan):
@@ -386,6 +415,7 @@ def build(plan):
                 link = paragraph.add_run()
                 link.text = url if len(url) <= 60 else sources[key]["short"] + " · " + urlsplit(url).hostname
                 link.hyperlink.address = url
+    set_new_deck_properties(deck)
     return deck
 
 

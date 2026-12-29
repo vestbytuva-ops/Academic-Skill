@@ -1,6 +1,7 @@
 """Verify that source-led layouts survive a round-trip through python-pptx."""
 
 from copy import deepcopy
+from datetime import datetime, timezone
 from importlib import util
 from io import BytesIO
 import json
@@ -8,6 +9,8 @@ from pathlib import Path
 import sys
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree as ET
+from zipfile import ZipFile
 
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
@@ -100,6 +103,28 @@ class EvidenceTalk(unittest.TestCase):
                 plan = deepcopy(self.plan)
                 plan["slides"][index].update(changes)
                 slides.validate(plan)
+
+    def test_new_decks_discard_template_identity_and_report_actual_counts(self):
+        from pptx import Presentation
+
+        self.plan["slides"].insert(0, {"title": "Workshop", "points": ["Example"] * 26})
+        before = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+        buffer, count = slides.render(slides.validate(self.plan), "morph")
+        deck = Presentation(buffer)
+        props = deck.core_properties
+        self.assertEqual((props.author, props.last_modified_by), ("", ""))
+        self.assertGreaterEqual(props.created, before)
+        self.assertEqual(props.modified, props.created)
+        self.assertEqual(props.language, "en")
+        self.assertGreater(count, 7)
+        with ZipFile(buffer) as package:
+            self.assertNotIn("docProps/thumbnail.jpeg", package.namelist())
+            self.assertNotIn(b"/thumbnail", package.read("_rels/.rels"))
+            app = ET.fromstring(package.read("docProps/app.xml"))
+            self.assertEqual(app.findtext("{*}Application"), "python-pptx")
+            self.assertEqual(app.findtext("{*}PresentationFormat"), "Widescreen")
+            self.assertEqual(int(app.findtext("{*}Slides")), len(deck.slides))
+            self.assertEqual(int(app.findtext("{*}Notes")), sum(s.has_notes_slide for s in deck.slides))
 
     def test_motion_modes_are_explicit_and_leave_other_slides_static(self):
         from pptx import Presentation
