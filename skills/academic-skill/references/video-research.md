@@ -34,3 +34,19 @@ The first search returns two candidate intervals (exit 1). The second isolates t
 - Omit `--find` for coverage only. Cue numbers follow file order starting at 1. The final cue end does not establish the video duration. The report omits caption text and shows at most ten ranges per list. Exact matches refer to parsed caption text after recognized markup and entity handling. Case, punctuation and word boundaries matter.
 - A window must contain the complete matching cues. `wrong_time` means the passage occurs elsewhere. `partial_window` means a boundary cuts through a candidate. `ambiguous`, `normalized`, `cross_cue`, `multiple_voices` and `discontinuous` require context checks. Never splice separate speakers into one quote. A missing match may reflect spelling, punctuation, translation or incomplete coverage.
 - Cue times describe display intervals. The helper ignores styling, positioning and word highlights. It does not validate every subtitle dialect, recover a stream time map, verify speakers, inspect images or listen to audio. Recheck overlapping, rolling or edited captions in the original player. Exit 2 indicates an input or read failure. A clean text match cannot certify the associated factual claim.
+
+## Compare editions before transferring a citation
+
+Use two authorized local tracks in the same language. Run from the skill directory.
+
+```sh
+python -S scripts/videotekst.py assets/research/seminar.vtt --compare assets/research/seminar-edited.vtt
+```
+
+The [fictional re-edit](../assets/research/seminar-edited.vtt) starts one second later, then adds a longer pause. The helper finds two distinct cues with offsets of +1,000 and +3,000 ms. It excludes the repeated sentence about grades. Use the time range in the actual edition you cite.
+
+- A candidate must be a full cue containing at least 12 letters or digits, occur once in each track after [layout normalization](kildebelegg.md), and have no detected multiple voice tags. The helper compares start **and** end times. Deltas mean second track minus first. The report gives at most ten examples and global minimum and maximum deltas.
+- `insufficient`, `reordered`, `varying` and `overlap_review` need manual review (exit 1). `consistent_sample` (exit 0) needs at least two ordered matches, identical offsets at every matched boundary and no detected overlaps. It says nothing about unobserved cuts, different speakers, translated speech or edited pictures. Never use this report alone to retime a quotation.
+- If no distinctive cues align, inspect shared visual or audible landmarks where access permits. Keep separate timelines when versions cannot be synchronized. The helper reads no network links, media or playback clocks.
+
+**Real example checked on 29 December 2026.** W3C WAI's [Video Captions](https://www.w3.org/WAI/perspective-videos/captions/) offers an [English caption track](https://www.w3.org/WAI/wai-videos/perspectives/en/perspectives_captions.en.vtt) and [English captions for the audio-described version](https://www.w3.org/WAI/wai-videos/perspectives/en/perspectives_captions_ad.en.vtt). Seven distinct cues aligned by text. At cue 7 the intervals were 00:22.440–00:25.240 and 00:35.520–00:37.520. By cue 9 the start difference had grown from 13.080 to 17.680 seconds. A single offset would introduce an error. The page's descriptive transcript identifies a library in its visual column. The English caption tracks alone could not establish the setting. This check used the official text sources only.

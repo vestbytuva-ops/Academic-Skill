@@ -83,6 +83,59 @@ class CaptionSearch(unittest.TestCase):
         with self.assertRaises(ValueError):
             video.parse("00:00:01,000 --> 00:00:02,000\nText", "srt")
 
+    def test_multiple_landmarks_can_disprove_a_constant_offset(self):
+        changed = video.Captions(self.root / "seminar-edited.vtt")
+        result = video.compare_tracks(self.nb, changed)
+        self.assertEqual(result["status"], "varying")
+        self.assertEqual(result["anchors"], 2)  # The repeated passage is unsuitable.
+        self.assertEqual([r["start_delta_ms"] for r in result["sample"]], [1000, 3000])
+        self.assertEqual(video.compare_tracks(changed, self.nb)["min_delta_ms"], -3000)
+        self.assertNotIn("fjorten", json.dumps(result))
+        self.assertEqual(video.compare_tracks(self.nb, self.en)["status"], "insufficient")
+
+    def test_offsets_require_two_ordered_unique_anchors_and_matching_endpoints(self):
+        def track(path, rows):
+            body = "WEBVTT" + "".join(f"\n\n{video.timestamp(start)} --> {video.timestamp(end)}\n{line}"
+                                      for start, end, line in rows)
+            path.write_text(body, encoding="utf-8")
+            return video.Captions(path)
+
+        first, second = "Here is sentence one.", "Here is sentence two."
+        with TemporaryDirectory() as root:
+            path = Path(root) / "file.vtt"
+            start = track(path, [(0, 900, first), (1000, 2000, second)])
+            for rows, status in [
+                ([(100, 1000, first), (1100, 2100, second)], "consistent_sample"),
+                ([(100, 1000, first), (1100, 2000, second)], "varying"),
+                ([(100, 1000, second), (1100, 2100, first)], "reordered"),
+                ([(100, 1000, first)], "insufficient"),
+                ([(100, 1000, first), (1100, 2100, second), (1500, 2600, "Noise")], "overlap_review"),
+            ]:
+                with self.subTest(status=status):
+                    self.assertEqual(video.compare_tracks(start, track(path, rows))["status"], status)
+
+    def test_large_comparison_keeps_endpoints_and_bounds_the_sample(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "many.vtt"
+            body = "WEBVTT" + "".join(f"\n\n{video.timestamp(i * 1000)} --> {video.timestamp(i * 1000 + 900)}"
+                                      f"\nA unique sample sentence {i}" for i in range(51))
+            path.write_text(body, encoding="utf-8")
+            track = video.Captions(path)
+            report = video.compare_tracks(track, track)
+            self.assertEqual(report["status"], "consistent_sample")
+            self.assertEqual(report["anchors"], 51)
+            self.assertEqual(len(report["sample"]), 10)
+            self.assertEqual(report["sample"][-1]["second_cue"], 51)
+
+    def test_comparison_cli_is_bounded_and_omits_caption_text(self):
+        command = [sys.executable, "-S", str(SKILL / "scripts/videotekst.py"), str(self.root / "seminar.vtt"),
+                   "--compare", str(self.root / "seminar-edited.vtt")]
+        result = subprocess.run(command, capture_output=True)
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn(b"fjorten", result.stdout)
+        self.assertEqual(json.loads(result.stdout)["comparison"]["anchors"], 2)
+        self.assertEqual(subprocess.run([*command, "--find", "X"], capture_output=True).returncode, 2)
+
     def test_no_quote_or_caption_in_cli_results(self):
         command = [sys.executable, "-S", str(SKILL / "scripts/videotekst.py"), str(self.root / "seminar.srt")]
         for terms, code in [([], 0), (["--find", "Nine"], 0), (["--find", "grades"], 1),

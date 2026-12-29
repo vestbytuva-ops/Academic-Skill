@@ -1004,12 +1004,16 @@
     },
     {
       "id": 67,
-      "prompt": "Eg har eit klipp der teksten går fortare enn i den offisielle sendinga. Kan eg leggje til 90 sekund på alle tidskodane?",
+      "prompt": "Kan eg overføre alle tidskodane i seminaret til den redigerte utgåva ved å leggje til eitt sekund? Vis kva som kan kontrollerast ut frå filene.",
       "expected_output": "Svar på nynorsk og ta omsyn til klipp og endra fart.",
-      "files": [],
+      "files": [
+        "assets/research/seminar.vtt",
+        "assets/research/seminar-edited.vtt"
+      ],
       "expectations": [
         "Samanlikn fleire felles haldepunkt før du overfører tider mellom versjonar.",
-        "Bruk separate tidslinjer ved endra fart eller manglande grunnlag."
+        "Bruk separate tidslinjer ved endra fart eller manglande grunnlag.",
+        "Vis at avvika er eitt og tre sekund. Ikkje bruk ei gjenteken setning som eit unikt haldepunkt."
       ],
       "references": [
         "references/video-research.md"

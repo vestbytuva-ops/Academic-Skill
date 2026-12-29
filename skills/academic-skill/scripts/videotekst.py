@@ -2,6 +2,7 @@
 
 import argparse
 from bisect import bisect_right
+from collections import defaultdict
 from dataclasses import dataclass
 from html import unescape
 import json
@@ -152,10 +153,53 @@ class Captions:
         return result
 
 
+def landmarks(track):
+    # Unique full cues only. Exclude common short fragments and multi-voice cues.
+    indices = defaultdict(list)
+    for index, cue in enumerate(track.cues):
+        key = normalized(cue.body)
+        if sum(char.isalnum() for char in key) >= 12:
+            indices[key].append(index)
+    return {key: found[0] for key, found in indices.items()
+            if len(found) == 1 and not track.cues[found[0]].multiple_voices}
+
+
+def compare_tracks(first, second):
+    """Compare candidate timing anchors, without deriving or applying a time map."""
+    left, right = landmarks(first), landmarks(second)
+    pairs = []
+    offsets = []
+    for key, i in left.items():
+        if key not in right:
+            continue
+        j = right[key]
+        a, b = first.cues[i], second.cues[j]
+        start_delta, end_delta = b.start - a.start, b.end - a.end
+        pairs.append({"first_cue": i + 1, "second_cue": j + 1,
+                      "first_start": timestamp(a.start), "second_start": timestamp(b.start),
+                      "start_delta_ms": start_delta, "end_delta_ms": end_delta})
+        offsets.extend([start_delta, end_delta])
+    if len(pairs) < 2:
+        status = "insufficient"
+    elif any(p["second_cue"] > q["second_cue"] for p, q in zip(pairs, pairs[1:])):
+        status = "reordered"
+    elif min(offsets) != max(offsets):
+        status = "varying"
+    elif first.overlaps or second.overlaps:
+        status = "overlap_review"
+    else:
+        status = "consistent_sample"
+    indices = range(len(pairs)) if len(pairs) <= 10 else [i * (len(pairs) - 1) // 9 for i in range(10)]
+    return {"status": status, "anchors": len(pairs), "sample": [pairs[i] for i in indices],
+            "min_delta_ms": min(offsets, default=None), "max_delta_ms": max(offsets, default=None)}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("captions", type=Path)
-    parser.add_argument("--find", help="Locate this case-sensitive text without printing caption contents")
+    method = parser.add_mutually_exclusive_group()
+    method.add_argument("--find", help="Locate this case-sensitive text without printing caption contents")
+    method.add_argument("--compare", type=Path, help="Compare distinct shared cues with another local edition")
     parser.add_argument("--window", nargs=2, metavar=("START", "END"), help="Require entire cues in this interval")
     args = parser.parse_args()
     if args.window and args.find is None:
@@ -163,11 +207,17 @@ def main():
     try:
         track = Captions(args.captions)
         result = {"coverage": track.coverage}
+        if args.compare:
+            other = Captions(args.compare)
+            result["other_coverage"] = other.coverage
+            result["comparison"] = compare_tracks(track, other)
         if args.find is not None:
             result["match"] = track.locate(args.find, window(*args.window) if args.window else None)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2))
+    if "comparison" in result and result["comparison"]["status"] != "consistent_sample":
+        raise SystemExit(1)
     if "match" in result and result["match"]["status"] != "exact":
         raise SystemExit(1)
 

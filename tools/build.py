@@ -120,6 +120,7 @@ def distributions(generated):
         "assets/research/evidence-talk.json",
         "assets/research/video-ledger.json",
         "assets/research/seminar.vtt",
+        "assets/research/seminar-edited.vtt",
         "assets/research/seminar.srt",
         "scripts/sokeplan.py",
         "scripts/sokespor.py",
