@@ -298,7 +298,7 @@ class Investigation(unittest.TestCase):
         delta = result["changes"]
         self.assertEqual(delta["new_runs"], ["s3"])
         self.assertEqual(delta["new_blocks"], ["s4"])
-        self.assertEqual(delta["added"], {"sources": ["D"], "searches": ["s4"], "claims": []})
+        self.assertEqual(delta["added"], {"sources": ["D"], "searches": ["s4"], "claims": [], "comparisons": []})
         self.assertEqual(delta["recheck_claims"], ["C"])
         self.assertEqual(result["claims"][0]["state"], "conflict")
         self.assertEqual(saved["searches"][-1]["status"], "planned")
@@ -323,6 +323,33 @@ class Investigation(unittest.TestCase):
         self.data["question"] = "Another project"
         with self.assertRaisesRegex(ValueError, "question"):
             investigate(self.data, previous=saved)
+
+    def test_resume_follows_a_new_route_to_an_existing_claim_and_its_comparison(self):
+        self.comparison()
+        self.data["searches"].pop()
+        saved = deepcopy(self.data)
+        self.assertEqual(investigate(saved)["comparisons"][0]["status"], "one_sided")
+        self.data["searches"].append(search("s4", ["D"], number=4, targets=("R",)))
+        result = investigate(self.data, previous=saved)
+        delta = result["changes"]
+        self.assertEqual(delta["newly_traced"], ["D"])
+        self.assertEqual(delta["revised_sources"], [])
+        self.assertEqual(delta["recheck_claims"], ["R"])
+        self.assertEqual(delta["recheck_comparisons"], ["scores"])
+        self.assertEqual(result["comparisons"][0]["status"], "labels_match")
+
+    def test_resume_keeps_previous_comparisons_and_accepts_new_questions_as_new_pairs(self):
+        before = deepcopy(self.data)
+        self.comparison()
+        self.assertEqual(investigate(self.data, previous=before)["changes"]["added"]["comparisons"], ["scores"])
+        for change in ({"dimensions": ["population"]}, {"left": "R", "right": "C"}, None):
+            after = deepcopy(self.data)
+            if change:
+                after["comparisons"][0].update(change)
+            else:
+                del after["comparisons"]
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, "comparison"):
+                investigate(after, previous=self.data)
 
     def test_resume_rejects_lost_and_reassigned_plans(self):
         saved = deepcopy(self.data)

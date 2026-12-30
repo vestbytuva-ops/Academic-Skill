@@ -290,16 +290,17 @@ def changes(previous, current):
     investigate(previous)
     if text(previous, "question", "Previous") != text(current, "question", "Ledger"):
         raise ValueError("Use the same research question when resuming")
-    old = {key: indexed(previous, key) for key in ("sources", "claims", "searches")}
+    old = {key: indexed(previous, key) for key in ("sources", "claims", "searches", "comparisons")}
     new = {key: indexed(current, key) for key in old}
     for group, rows in old.items():
         if rows.keys() - new[group].keys():
             raise ValueError(f"Keep previous {group} when resuming")
 
-    for name, fields in (("sources", ("title", "locator", "doi")), ("claims", ("text",))):
+    for name, fields in (("sources", ("title", "locator", "doi")), ("claims", ("text",)),
+                         ("comparisons", ("left", "right", "dimensions"))):
         for key, row in old[name].items():
             if any(row.get(field) != new[name][key].get(field) for field in fields):
-                raise ValueError(f"{key}: use a new ID for a different source or claim")
+                raise ValueError(f"{key}: use a new ID for a different source, claim or comparison")
 
     def attempts(rows):
         return [(key, row) for key, row in rows.items() if row["status"].strip() != "planned"]
@@ -314,17 +315,28 @@ def changes(previous, current):
             if any(row.get(f) != new["searches"][key].get(f) for f in fields):
                 raise ValueError(f"{key}: use a new ID for a different planned search")
 
+    def traced(snapshot):
+        supplied = {key for key, row in snapshot["sources"].items() if row.get("supplied")}
+        return supplied | {key for row in snapshot["searches"].values() for key in row.get("found", [])}
+
+    # An existing, previously untraceable source can acquire its first route
+    # without any edit to the source record or the claims that use it.
+    newly_traced = (traced(new) - traced(old)) & old["sources"].keys()
     changed_sources = {key for key, row in old["sources"].items() if row != new["sources"][key]}
+    revisit = changed_sources | newly_traced
     affected = []
     for key, row in old["claims"].items():
         revised = new["claims"][key]
-        if row != revised or any(e["source"].strip() in changed_sources for e in revised.get("evidence", [])):
+        if row != revised or any(e["source"].strip() in revisit for e in revised.get("evidence", [])):
             affected.append(key)
+    dependent = [key for key, row in old["comparisons"].items()
+                 if row["left"].strip() in affected or row["right"].strip() in affected]
     return {
         "added": {name: [key for key in rows if key not in old[name]] for name, rows in new.items()},
         "new_runs": [key for key, row in now[len(past):] if row["status"].strip() == "run"],
         "new_blocks": [key for key, row in now[len(past):] if row["status"].strip() == "blocked"],
-        "revised_sources": sorted(changed_sources), "recheck_claims": affected,
+        "revised_sources": sorted(changed_sources), "newly_traced": sorted(newly_traced),
+        "recheck_claims": affected, "recheck_comparisons": dependent,
     }
 
 
