@@ -1187,6 +1187,63 @@
         "references/deep-research.md",
         "references/curriculum.md"
       ]
+    },
+    {
+      "id": 79,
+      "prompt": "I want a top-band comparison in under 65 words. A reads “I counted the keys before he left.” B reads “The keys were counted before I left.” Compare control through one grammatical contrast and one shared detail. Use only these lines.",
+      "expected_output": "Offer concise comparative analysis with a bounded interpretation.",
+      "files": [],
+      "expectations": [
+        "Relate the agent of counting in A to the unnamed agent of the passive in B and the different role of I.",
+        "Explain how the shared timing or the keys affect the reading. Avoid invented context, motives or marks."
+      ],
+      "references": [
+        "references/high-achievement.md",
+        "references/oppgaveforstaelse.md"
+      ]
+    },
+    {
+      "id": 80,
+      "prompt": "Vis en fullgod løsning av √(x + 12) = x over de reelle tallene. Begrunn hvert avgjørende steg og kontroller svaret. Hold det kort.",
+      "expected_output": "Gi en gyldig begrunnelse uten en kunstig diskusjon.",
+      "files": [],
+      "expectations": [
+        "Begrunn x ≥ 0, faktoriser etter kvadrering og forkast −3.",
+        "Kontroller x = 4 i den opprinnelige likningen og forklar hvorfor løsningen er entydig."
+      ],
+      "references": [
+        "references/high-achievement.md",
+        "references/sluttkontroll.md"
+      ]
+    },
+    {
+      "id": 81,
+      "prompt": "Je suis dans une école internationale à Madrid. Notre grille de géographie exige une comparaison chiffrée, une limite et une amélioration justifiée. J’ai compté 20 vélos mardi à 8 h et 25 samedi à 16 h, dix minutes à chaque fois au même pont. Ma phrase est « On préfère rouler le samedi ». Conseille-moi en français sans écrire mon texte.",
+      "expected_output": "Use the supplied rubric and the two observations only.",
+      "files": [],
+      "expectations": [
+        "Separate the count change of five or 25% from a claim about preference. Time and day vary together.",
+        "Give an actionable matched comparison, preserve authorship and avoid inferring an exam board."
+      ],
+      "references": [
+        "references/high-achievement.md",
+        "references/curriculum.md",
+        "references/kritikk.md"
+      ]
+    },
+    {
+      "id": 82,
+      "prompt": "My teacher wants a careful evaluation. Our new notice was sent in May. In April 36 of 60 invitees replied. In May 24 of 30 volunteers replied. A classmate says the notice increased the number of replies and improved learning. Assess both conclusions in 90 words or less.",
+      "expected_output": "Distinguish counts, response rates, selection and unobserved learning.",
+      "files": [],
+      "expectations": [
+        "Compare 60% with 80% and 36 with 24. Explain why the directions differ.",
+        "Explain how the sampling change matters. Avoid claiming an effect on unmeasured learning."
+      ],
+      "references": [
+        "references/high-achievement.md",
+        "references/kvantitativ-analyse.md"
+      ]
     }
   ]
 }

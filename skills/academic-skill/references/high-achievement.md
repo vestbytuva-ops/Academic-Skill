@@ -55,3 +55,35 @@ Compare the [first assessment](../assets/reasoning/pilot-before.json) with the [
 ```sh
 python -S scripts/sjekk_innlevering.py assets/reasoning/pilot-after.md --requirements assets/reasoning/pilot-after.json --previous assets/reasoning/pilot-before.md assets/reasoning/pilot-before.json --complete
 ```
+
+## Three more ways the revision can earn its space
+
+### Comparative literature
+
+Use only two fictional lines. A says “I locked the gate before she asked.” B says “The gate was locked before I asked.” The reader wants a comparison of power supported by language.
+
+**Long but weak.** “The two quotes both draw on the highly significant and very powerful symbol of the gate. Gates can be open or closed and can have many meanings in our society. Both writers cleverly use this deep symbol to create an interesting effect on the reader and to convey a theme of power.”
+
+**More precise.** “A’s ‘I locked’ gives the speaker control. B’s passive ‘was locked’ hides who acted, leaving ‘I’ as the person who must ask. In both lines ‘before’ makes the request too late.”
+
+This earns the comparison through a shared detail and a grammatical contrast. The passive leaves the actor unnamed. It cannot establish a motive by itself. Another reading could emphasize the speakers' different access to information. Ask which words favour power over ignorance in the wider passage if it is available.
+
+### Mathematics
+
+Solve √(x + 6) = x over the reals. The teacher wants a justified solution and a check.
+
+**Incomplete.** “Squaring gives x² − x − 6 = 0, so x = 3 or −2.”
+
+**Revised.** “The square root is nonnegative, so x ≥ 0. On this domain squaring both sides preserves the equation. We obtain (x − 3)(x + 2) = 0. The candidate −2 violates the domain. At x = 3, √9 = 3. Thus 3 is the only real solution.”
+
+The domain turns a potentially one-way implication into an equivalence. The factorization covers both candidates. Substitution checks the retained one. A graph can suggest a crossing but would still need a uniqueness argument.
+
+### An international class with its own rubric
+
+A student at an international school in Spain wants feedback in French on a geography field study. The teacher asks for a quantified comparison, a limitation and a justified improvement. Two groups counted bicycles at a bridge for 10 minutes each. They recorded 12 on Monday at 08:00 and 18 on Wednesday at 17:00.
+
+**Student draft.** « Il y a plus de vélos le soir. »
+
+**Illustrative alternative.** « En dix minutes, nous avons compté 18 vélos le mercredi à 17 h contre 12 le lundi à 8 h, soit 50 % de plus. Le jour change aussi. Pour isoler l’effet de l’heure, comptons au même pont le matin et le soir, les mêmes jours, pendant plusieurs semaines. »
+
+The relative increase uses 12 as its denominator. The revision bounds the inference to the two counts, identifies the confounded day and pairs future observations. Weather and other differences could remain. The supplied criteria are enough. Neither the location nor the response language establishes an exam board or grade scale.

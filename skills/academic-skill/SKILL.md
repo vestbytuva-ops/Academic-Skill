@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Study, curricula, rubric feedback, reasoning, writing, deep research, web/video, citations, exams, LaTeX, Office, PowerPoint Morph, PDF, diagrams, pixel art, UML, code, Devin and game development.
+  Multilingual study, curricula, rubrics, reasoning, writing, deep research, web, video, citations, exams, LaTeX, Office, PowerPoint Morph, PDF, diagrams, pixel art, UML, code, Devin and games.
 ---
 
 # Academic Skill
