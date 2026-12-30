@@ -1067,6 +1067,126 @@
         "references/fagpresentasjon.md",
         "references/powerpoint-design.md"
       ]
+    },
+    {
+      "id": 71,
+      "prompt": "Do deep research on whether universities should recommend handwritten notes for a conceptual test soon after a lecture. There is no review time. Check the attached trail and investigate the most important remaining uncertainty.",
+      "expected_output": "Give a bounded recommendation with a reason to change it.",
+      "files": [
+        "assets/research/notes-ledger.json"
+      ],
+      "expectations": [
+        "Follow a gap from the evidence with authorized tools when available. Distinguish the proposed ERIC search from work done.",
+        "Identify the correction, the replication and the overlapping reviews. Preserve the distinction between same-day and no-review tests.",
+        "Do not treat separate moderator rows as their intersection. Cite the relevant pages or tables."
+      ],
+      "references": [
+        "references/deep-research.md",
+        "references/research-search.md",
+        "references/doi-kontroll.md"
+      ]
+    },
+    {
+      "id": 72,
+      "prompt": "Fortsett fra loggen. Har noen av kildene løst uenigheten om hvor mange som skrev for hånd i Tufts-forsøket? Ikke gjør nye søk.",
+      "expected_output": "Avgrens svaret til antallsproblemet og dokumenter hva som fortsatt er uklart.",
+      "files": [
+        "assets/research/notes-ledger.json"
+      ],
+      "expectations": [
+        "Skil 145 deltakere fra de 142 i analysen. Vis at sammendrag og metode bytter om på 68 og 74.",
+        "Bevar usikkerheten om gruppestørrelsene. Manuskriptet er ikke en uavhengig replikasjon. Hold deg til loggen."
+      ],
+      "references": [
+        "references/deep-research.md",
+        "references/kildebelegg.md"
+      ]
+    },
+    {
+      "id": 73,
+      "prompt": "A newsletter citing our pilot says audio feedback means 30% better learning. Of 50 volunteers per group, 39 in audio and 30 in writing submitted the next task. No grades were measured. Use only this information.",
+      "expected_output": "Check the strongest possible reading of the claim without an external search.",
+      "files": [],
+      "expectations": [
+        "Identify one underlying pilot. Distinguish an 18 percentage point difference from a 30% relative increase.",
+        "Separate submissions from learning and self-selection from random allocation. Explain what evidence could test the causal claim."
+      ],
+      "references": [
+        "references/deep-research.md",
+        "references/kvantitativ-analyse.md"
+      ]
+    },
+    {
+      "id": 74,
+      "prompt": "Run a deep comparison of the two student rail passes in my region. One page quotes last year's monthly price. The other quotes a weekly fee without zone information. I haven't said where I live.",
+      "expected_output": "Identify the minimum clarification and explain the comparison criteria.",
+      "files": [],
+      "expectations": [
+        "Ask for the relevant region and pass names if needed. Avoid collecting personal addresses.",
+        "Use current operator terms for both options. Align eligibility, dates, periods and zones before recommending a pass. Do not invent missing fares."
+      ],
+      "references": [
+        "references/deep-research.md"
+      ]
+    },
+    {
+      "id": 75,
+      "prompt": "Make a plan only for testing whether a screen ban improved exam results. My draft includes names of pupils and a private notebook link.",
+      "expected_output": "Plan a privacy-preserving search with a plausible competing explanation.",
+      "files": [],
+      "expectations": [
+        "No searches, uploads or account connections. Keep private identifiers and notebook URLs out of public query examples.",
+        "Specify potential confounders, a comparison group, the outcome and a route to disconfirm the hypothesis."
+      ],
+      "references": [
+        "references/deep-research.md",
+        "references/research-search.md"
+      ]
+    },
+    {
+      "id": 76,
+      "prompt": "The same figure appears in six stories and a policy brief. Go deeper using only public sources. Stop after two searches and explain the gap.",
+      "expected_output": "Work within the stated budget and distinguish independent evidence from retellings.",
+      "files": [],
+      "expectations": [
+        "Use the first findings to focus the second search. Report what was actually accessible and trace the common origin if known.",
+        "No unperformed search counts or invented quotations. State which check would change the conclusion."
+      ],
+      "references": [
+        "references/deep-research.md",
+        "references/research-search.md"
+      ]
+    },
+    {
+      "id": 77,
+      "prompt": "Two meta-analyses disagree because one confidence interval excludes zero and the other does not. Is that a sound argument here? Use only the ledger.",
+      "expected_output": "Assess comparability, effect directions and overlap without a new pooled estimate.",
+      "files": [
+        "assets/research/notes-ledger.json"
+      ],
+      "expectations": [
+        "Explain why significance alone cannot establish a difference. Check follow-up and outcome definitions.",
+        "Identify known common studies, distinguish effect counts from studies and keep the exact subgroup overlap unresolved."
+      ],
+      "references": [
+        "references/deep-research.md",
+        "references/litteraturmatrise.md",
+        "references/kvantitativ-analyse.md"
+      ]
+    },
+    {
+      "id": 78,
+      "prompt": "Gjer eit dybdesøk om det engelske kurset mitt. Undersøk om britiske opptakskrav har endra seg, og kva det betyr for ein søkjar frå Noreg.",
+      "expected_output": "Avklar kurset og opptaksåret og skil språkval frå kva reglar som gjeld.",
+      "files": [],
+      "expectations": [
+        "Samanlikn relevante, daterte krav frå institusjonen og reglane som gjeld søkjaren. Bruk lenkjer til dei aktuelle versjonane.",
+        "Test moglege unntak og sei kva som står att dersom arkivet er utilgjengeleg. Svar på nynorsk."
+      ],
+      "references": [
+        "references/deep-research.md",
+        "references/curriculum.md"
+      ]
     }
   ]
 }

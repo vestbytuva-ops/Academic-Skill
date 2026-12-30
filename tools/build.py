@@ -127,6 +127,7 @@ def distributions(generated):
         "scripts/dybdesok.py",
         "assets/research/web-ledger.json",
         "assets/research/notes-ledger.json",
+        "assets/research/notes-report.md",
         "assets/research/plan.json",
         "scripts/sjekk_forskningslogg.py",
         "scripts/forskningsdata.py",

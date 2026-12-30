@@ -1,6 +1,6 @@
 # Web and scholarly research
 
-Use the smallest investigation that can answer the question. For a specific claim, open the relevant edition and check the passage. For a deep investigation, keep a trail of what you searched, what you could read, and what would change the answer. Follow [language, source restrictions and privacy](arbeidsgrunnlag.md) and [curriculum selection](curriculum.md) when local requirements matter.
+Use the smallest investigation that can answer the question. For a specific claim, open the relevant edition and check the passage. For an in-depth comparison, an iterative investigation or a follow-up, use [deep research](deep-research.md). Keep a trail of what you searched, what you could read, and what would change the answer. Follow [language, source restrictions and privacy](arbeidsgrunnlag.md) and [curriculum selection](curriculum.md) when local requirements matter.
 
 ## Define a testable question
 
