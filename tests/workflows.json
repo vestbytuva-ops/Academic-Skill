@@ -596,6 +596,16 @@
         "references/kildebelegg.md",
         "references/kvantitativ-analyse.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Hvordan kan jeg løfte drøftingen mot en sekser med lærerens kriterier? Bruk bare avsnittet mitt, og la meg prøve å rette det selv.",
+      "check": "Find the consequential gap, give a small criterion-specific prompt, do not predict a grade and wait.",
+      "references": [
+        "references/high-achievement.md",
+        "references/kritikk.md"
+      ]
     }
   ],
   "selection": [
@@ -929,6 +939,21 @@
       "references": [
         "references/deep-research.md",
         "references/video-research.md"
+      ]
+    },
+    {
+      "prompt": "Compare the two interpretations against the top descriptor. Does my evidence actually distinguish them?",
+      "expect": "academic-skill",
+      "references": [
+        "references/high-achievement.md"
+      ]
+    },
+    {
+      "prompt": "Peux-tu vérifier la justification de ma preuve selon la grille et me donner seulement un premier indice ?",
+      "expect": "academic-skill",
+      "references": [
+        "references/high-achievement.md",
+        "references/laering-og-eksamen.md"
       ]
     }
   ],
