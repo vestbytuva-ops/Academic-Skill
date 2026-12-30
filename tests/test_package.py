@@ -360,6 +360,26 @@ class AcademicPackages(unittest.TestCase):
                 self.assertEqual(web["search_trace"]["known_overlap"]["Murphy-E1"], ["M", "U", "T", "D"])
                 self.assertEqual(web["search_trace"]["status"]["planned"], ["db1"])
                 self.assertIn("follow_up", web["search_trace"]["claims"][1]["different_basis"])
+                ledger = examples / "notes-ledger.json"
+                original = ledger.read_bytes()
+                overview = run("dybdesok.py", ledger)
+                self.assertEqual(len(json.loads(overview)["rounds"]), 8)
+                self.assertEqual(json.loads(overview)["claims"][-1]["directions"][0]["status"], "opposite")
+                self.assertNotIn("Urry", overview)
+                self.assertNotIn("https://", overview)
+                # Simulate a blocked follow-up in a copy, leaving the example intact.
+                current = document(ledger)
+                current["searches"][-1].update(status="blocked", date="2026-12-30", reason="No access")
+                revised = root / "resumed.json"
+                revised.write_text(json.dumps(current), encoding="utf-8")
+                for lang, term in (("nb", "rettelse"), ("en", "replication")):
+                    deep = json.loads(run("dybdesok.py", revised, "--previous", ledger, "--queries", lang))
+                    self.assertEqual(deep["changes"]["new_blocks"], ["Index3"])
+                    self.assertEqual(deep["changes"]["new_runs"], [])
+                    self.assertEqual(deep["searches"]["planned"], [])
+                    self.assertTrue(any(r["query"].endswith(term) for r in deep["drafts"]))
+                    self.assertEqual({r["status"] for r in deep["drafts"]}, {"planned"})
+                self.assertEqual(ledger.read_bytes(), original)
                 repeated = json.loads(run("videotekst.py", examples / "seminar.srt",
                                           "--find", "We did not measure grades.", code=1))
                 self.assertEqual(repeated["match"]["occurrences"], 2)
@@ -613,7 +633,7 @@ class AcademicPackages(unittest.TestCase):
         available = {p.relative_to(MAIN).as_posix() for p in (MAIN / "references").rglob("*.md")}
         suite = document(MAIN / "evals/evals.json")
         self.assertEqual(suite["skill_name"], NAME)
-        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 71)))
+        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 79)))
         for case in suite["evals"]:
             self.assertTrue(case["prompt"] and case["expected_output"] and case["expectations"])
             self.assertEqual(bool(case["references"]), case.get("expect_skill", NAME) == NAME)
@@ -622,8 +642,8 @@ class AcademicPackages(unittest.TestCase):
                 resource = (MAIN / path).resolve()
                 self.assertTrue(resource.is_relative_to(MAIN) and resource.is_file(), path)
         trials = document(ROOT / "tests/workflows.json")
-        self.assertEqual(len(trials["explicit"]), 57)
-        self.assertEqual(len(trials["selection"]), 43)
+        self.assertEqual(len(trials["explicit"]), 60)
+        self.assertEqual(len(trials["selection"]), 47)
         self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 4)
         self.assertEqual({row["language"] for row in trials["explicit"]},
                          {"nb", "nn", "en", "fr", "de", "pt", "es"})

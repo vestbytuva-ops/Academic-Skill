@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="#install">Install</a> · <a href="#try-it">Try it</a> ·
-  <a href="#choose-the-right-curriculum">Curricula</a> · <a href="docs/Morph.md">Morph test</a> ·
+  <a href="#deep-research">Deep research</a> · <a href="#choose-the-right-curriculum">Curricula</a> · <a href="docs/Morph.md">Morph test</a> ·
   <a href="docs/Validation.md">Checks</a> · <a href="README.nb.md">Norsk bokmål</a>
 </p>
 
@@ -63,6 +63,16 @@ With Python and permitted internet access, the [optional release check](skills/a
 ## Try it
 
 Start with **Academic-Skill** and a task. The [single entry point](skills/academic-skill/SKILL.md) selects the relevant guides. You can specify one workflow or combine several. If you only give the name, the agent asks what you want to work on.
+
+### Deep research
+
+> Should I take notes by hand if I have a conceptual quiz right after the lecture and no time to review? Check the original experiment, the replications and the strongest case against your advice.
+
+The [worked answer](skills/academic-skill/assets/research/notes-report.md) follows eight rounds of research. One study favoured handwriting. A replication found **70% for handwriting and 74% for typing** on conceptual questions. The uncertainty was too large to recommend switching on that basis. Two reviews drew on at least six of the same experiments. One effect pointed in opposite directions in the original study and a review.
+
+Ask **“Continue with the two reviews. Which experiments match all three conditions?”** The agent can pick up the [search trail](skills/academic-skill/assets/research/notes-ledger.json), check for contrary evidence and show what changed. Live research uses the authorized tools in your client. The local checks work offline.
+
+[How deep research works](skills/academic-skill/references/deep-research.md) · [Run the example](docs/Compatibility.md#inspect-a-deep-research-trail)
 
 ### Investigate a claim
 

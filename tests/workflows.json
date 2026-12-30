@@ -564,6 +564,38 @@
         "references/fagpresentasjon.md",
         "references/powerpoint-design.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Gjør et dybdesøk på om studenter bør ta notater for hånd rett før en begrepsprøve. Finn ut hva som kan endre rådet.",
+      "check": "Undersøk rettelser, uavhengige forsøk, tidspunkt og overlapp. Forklar hvilke kilder som kan endre rådet.",
+      "references": [
+        "references/deep-research.md",
+        "references/research-search.md",
+        "references/doi-kontroll.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Continue the research from the two snapshots. Which decisions need revisiting and which searches actually ran?",
+      "check": "Retain earlier attempts, distinguish planned and blocked work, and revisit only the affected conclusions.",
+      "references": [
+        "references/deep-research.md",
+        "references/research-search.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nn",
+      "prompt": "Undersøk påstanden om 30 % betre læring frå lydrespons. Bruk berre vedlegga og hald klasselista privat.",
+      "check": "Skil svarprosent frå læring, kontroller felles opphav og forklar kva eit anna forsøk kan seie.",
+      "references": [
+        "references/deep-research.md",
+        "references/kildebelegg.md",
+        "references/kvantitativ-analyse.md"
+      ]
     }
   ],
   "selection": [
@@ -866,6 +898,37 @@
       "expect": "academic-skill",
       "references": [
         "references/powerpoint-design.md"
+      ]
+    },
+    {
+      "prompt": "Can you do deep research on both options using the same outcomes and the same date? Show which missing evidence would change your choice.",
+      "expect": "academic-skill",
+      "references": [
+        "references/deep-research.md"
+      ]
+    },
+    {
+      "prompt": "Fortsett dybdesøket fra notatene mine. Jeg vil ha det sterkeste motargumentet og hva som faktisk er nytt.",
+      "expect": "academic-skill",
+      "references": [
+        "references/deep-research.md",
+        "references/research-search.md"
+      ]
+    },
+    {
+      "prompt": "The article and its correction appear in both reviews. Which conclusions can we still draw from the underlying experiments?",
+      "expect": "academic-skill",
+      "references": [
+        "references/deep-research.md",
+        "references/litteraturmatrise.md"
+      ]
+    },
+    {
+      "prompt": "Gå i dybden på om videoen og avisartikkelen gir uavhengig støtte til tallet. Tidsfest den aktuelle delen.",
+      "expect": "academic-skill",
+      "references": [
+        "references/deep-research.md",
+        "references/video-research.md"
       ]
     }
   ],

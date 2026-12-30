@@ -99,6 +99,29 @@ The new workflows run through the same `academic-skill` entry. Choose local file
 
 Run `python tools/smoke_install.py` to check project and user installations for the seven clients above. Add `--agents` followed by client IDs to test a subset. Installation checks confirm the files the installer writes. Use the client’s own skill list to check discovery.
 
+## Inspect a deep research trail
+
+Start [Academic Skill](../skills/academic-skill/SKILL.md) in the usual way and ask for deep research in your preferred language. The agent investigates with the available sources and tools. To restrict the work, say which files, databases or dates to use. The [guide](../skills/academic-skill/references/deep-research.md) also interprets `--continue`, `--compare` and `--domain` in a prompt. These are conversational shortcuts. There is no separate slash-command installation, third-party login or automatic notebook import.
+
+To inspect the [worked answer](../skills/academic-skill/assets/research/notes-report.md), run the following from the skill directory with Python 3.10 or newer.
+
+```sh
+python -S scripts/dybdesok.py assets/research/notes-ledger.json
+python -S scripts/dybdesok.py assets/research/notes-ledger.json --queries nb
+```
+
+| Result | What to check |
+| --- | --- |
+| `searches` and `rounds` | Eight rounds include 25 completed searches or lookups and one blocked attempt. Both ERIC queries ran. A Google Scholar citation check is still open. |
+| `claims` | `Counts` records a conflict between two passages in one article. `Replication` records counterevidence. One result under `Pooled` has abstract access only. |
+| `comparisons` | `Quiz` uses different units. `Reviews` shows six common study IDs and different timings. Inspect the underlying reports before interpreting those IDs. |
+| `directions` under claim `Direction` | The original group means and the forest plot point in opposite directions for Morehead Experiment 2. The script flags the sign and leaves both numbers unchanged. |
+| `next` and optional `drafts` | Check the disagreement first. Only explicit `public_terms` contribute subject matter to draft queries. `nb` and `en` control added terms. Review each draft before using it. |
+
+Keep one private copy before editing a ledger. Compare it with a later copy using `python -S scripts/dybdesok.py current.json --previous earlier.json`. Keep all past attempts in order. `changes` identifies new runs, access blocks and claims and comparisons to revisit. Use `--selection` for a screening log and repeat `--source ID FILE` for each local file you want checked. Use `python` without `-S` if the chosen file reader needs an installed package.
+
+These commands make no requests and do not update the input files. Exit 0 means diagnostics were produced, even if the evidence conflicts. Invalid input exits 2. A default successful report includes identifiers and evidence positions. Use neutral IDs and protect files, error logs and optional draft queries as working material.
+
 ## Follow the research examples offline
 
 Run from the installed skill directory (or `skills/academic-skill/`). Python 3.10+ is enough for these checks. No platform credentials are involved. The public study ledger records earlier human-readable observations. The seminar tracks are fictional.

@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Multilingual study, curricula, rubrics, academic writing, web and video research, citations, exams, LaTeX, Office, PowerPoint Morph, PDF, diagrams, pixel art, UML, coding, Devin and game development.
+  Multilingual study, curricula, rubrics, academic writing, deep research, web/video, citations, exams, LaTeX, Office, PowerPoint Morph, PDF, diagrams, pixel art, UML, code, Devin and game development.
 ---
 
 # Academic Skill
@@ -33,6 +33,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Outline, argue, synthesise or revise | [Academic writing](references/skriving.md) and [English conventions](references/english.md) when relevant |
 | Edit for clarity and flow | [Copyediting](references/sprakvask.md) |
 | Assess a draft or interpret teacher feedback | [Critique](references/kritikk.md) |
+| Do deep research or dybdesøk, compare competing explanations or resume a multi-source investigation | [Deep research](references/deep-research.md). Run permitted searches, inspect the originals, follow gaps and test the strongest alternative before reporting. |
 | Investigate a question on the web, trace origins or design Google, Scholar and database searches | [Search and synthesis](references/research-search.md) |
 | Investigate a recording, verify timestamps or check authorized subtitles | [Video evidence](references/video-research.md) |
 | Check a claim, conflicting findings or a method | [Source checks](references/kildekontroll.md) |

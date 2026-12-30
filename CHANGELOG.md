@@ -4,6 +4,13 @@
 
 ## Unreleased
 
+### Continue a deep investigation
+
+- Use [deep research](skills/academic-skill/references/deep-research.md) to follow a finding into the next search, test a competing explanation and explain how the answer changes. Compare alternatives under the same criteria and continue from an earlier report or search log. The workflow stays inside Academic Skill.
+- Inspect a [worked answer](skills/academic-skill/assets/research/notes-report.md) and its [eight-round search trail](skills/academic-skill/assets/research/notes-ledger.json). Follow a corrected analysis, two ERIC searches, overlapping reviews and an unresolved direction discrepancy between an experiment and a forest plot.
+- Run [offline checks](docs/Compatibility.md#inspect-a-deep-research-trail) on existing ledgers. Find unassessed challenge results, missing comparison data and mismatched effect directions. Compare two snapshots and draft optional follow-up queries in English or Norwegian from selected public terms. The helper neither submits queries nor connects to a notebook.
+- See the [method and attribution notes](docs/Kilderegister.md#24-dybdesøk-i-flere-runder-30-desember-2026) for the independent implementation and its limits.
+
 ### Trace research from question to source
 
 - Draft [Google, Scholar and PubMed searches](skills/academic-skill/references/research-search.md) offline. Distinguish a proposed query, a blocked attempt and a completed search. Track citation paths, duplicate DOI or URL records, shared evidence and differences in outcome, timing or units in the existing ledger.
