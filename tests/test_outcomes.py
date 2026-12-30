@@ -38,3 +38,53 @@ class OutcomeCases(unittest.TestCase):
             self.assertEqual(outcomes.read(packet), expected)
             self.assertEqual(subprocess.run(command, cwd=scratch, capture_output=True).returncode, 2)
             self.assertEqual(outcomes.read(packet), expected)
+
+class ReviewDecisions(unittest.TestCase):
+    def setUp(self):
+        self.catalog = outcomes.cases()
+        self.answers = dict.fromkeys(self.catalog, "Synthetic answer")
+        self.review = outcomes.review_form(self.catalog, self.answers)
+        for record in self.review["items"].values():
+            record["decisions"] = dict.fromkeys(record["decisions"], True)
+            record["reason"] = "Example only. Observations go here."
+
+    def score(self):
+        return outcomes.score(self.catalog, self.answers, self.review)
+
+    def test_one_unmet_requirement_fails_the_case_without_losing_other_information(self):
+        self.review["items"]["research"]["decisions"]["identity"] = False
+        result = self.score()
+        self.assertEqual(result["cases_passed"], 11)
+        self.assertEqual(result["criteria_total"] - result["criteria_met"], 1)
+        self.assertEqual(result["results"]["research"]["failed"], ["identity"])
+
+    def test_limits_apply_even_when_reviewer_awards_every_point(self):
+        self.answers["literature"] = "word " * 65
+        self.answers["evaluation"] = "word " * 90
+        self.review["answers_sha256"] = outcomes.digest(self.answers)
+        result = self.score()
+        self.assertFalse(result["results"]["literature"]["passed"])
+        self.assertTrue(result["results"]["evaluation"]["passed"])
+
+    def test_reviews_cannot_silently_move_to_new_output_criteria_or_prompts(self):
+        for field in ("prompt_sha256", "criteria_sha256", "answers_sha256"):
+            before = self.review[field]
+            self.review[field] = "mismatch"
+            with self.assertRaisesRegex(ValueError, field):
+                self.score()
+            self.review[field] = before
+
+    def test_incomplete_unknown_and_duplicate_ratings_are_errors(self):
+        item = self.review["items"]["ambiguous"]
+        for marks in ({}, {"clarify": 1}, {"clarify": None}, {"clarify": True, "bonus": True}):
+            item["decisions"] = marks
+            with self.assertRaises(ValueError):
+                self.score()
+        item.update(decisions={"clarify": False}, reason=" ")
+        with self.assertRaises(ValueError):
+            self.score()
+        with self.assertRaises(ValueError):
+            outcomes.unique_fields([("x", True), ("x", False)])
+        self.answers.pop("blank")
+        with self.assertRaises(ValueError):
+            outcomes.review_form(self.catalog, self.answers)

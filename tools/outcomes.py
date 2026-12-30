@@ -67,16 +67,85 @@ def packet(catalog):
     return {"prompt_sha256": digest(questions), "cases": questions}
 
 
+def require_keys(data, expected, label):
+    if not isinstance(data, dict) or set(data) != set(expected):
+        raise ValueError(f"{label}: expected exactly {sorted(expected)}")
+
+
+def review_form(catalog, answers):
+    """Freeze both the material shown to a reviewer and the criteria used."""
+    require_keys(answers, catalog, "answers")
+    items = {}
+    for key, case in catalog.items():
+        answer = answers[key]
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError(f"{key}: supply the actual answer or a documented failure")
+        items[key] = {"decisions": dict.fromkeys(case["criteria"]), "reason": ""}
+    return {
+        "prompt_sha256": packet(catalog)["prompt_sha256"],
+        "criteria_sha256": digest(catalog),
+        "answers_sha256": digest(answers),
+        "items": items,
+    }
+
+
+def score(catalog, answers, review):
+    """Score recorded decisions with independent hard limits. Never infer truth from keywords."""
+    expected = review_form(catalog, answers)
+    require_keys(review, expected, "review")
+    for field in ("prompt_sha256", "criteria_sha256", "answers_sha256"):
+        if review[field] != expected[field]:
+            raise ValueError(f"Review does not match {field}")
+    require_keys(review["items"], catalog, "review items")
+    result = {}
+    for key, case in catalog.items():
+        record = review["items"][key]
+        require_keys(record, ["decisions", "reason"], key)
+        marks = record["decisions"]
+        require_keys(marks, case["criteria"], key)
+        if not all(type(value) is bool for value in marks.values()):
+            raise ValueError(f"{key}: review each criterion as true or false")
+        if not isinstance(record["reason"], str) or not record["reason"].strip():
+            raise ValueError(f"{key}: explain the decisions against observable details")
+        failed = [name for name, passed in marks.items() if not passed]
+        controls = case.get("controls", {})
+        checks = {}
+        if "max_words" in controls:
+            words = len(answers[key].split())
+            checks["word_limit"] = words <= controls["max_words"]
+        result[key] = {
+            "met": sum(marks.values()), "total": len(marks), "failed": failed, "checks": checks,
+            "passed": not failed and all(checks.values()),
+        }
+    return {
+        "cases_passed": sum(row["passed"] for row in result.values()),
+        "cases_total": len(result),
+        "criteria_met": sum(row["met"] for row in result.values()),
+        "criteria_total": sum(row["total"] for row in result.values()),
+        "results": result,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
-    parser.add_argument("output", type=Path, help="New local JSON file containing only prompts and their IDs")
+    parser.add_argument("output", type=Path, help="New local JSON packet, review form or score")
+    parser.add_argument("--answers", type=Path, help="Prepare a blank review for an ID-to-answer JSON file")
+    parser.add_argument("--review", type=Path, help="Score a completed review alongside --answers")
     args = parser.parse_args()
+    if args.review and not args.answers:
+        parser.error("--review requires --answers")
     try:
-        data = packet(cases())
+        catalog = cases()
+        if args.review:
+            data = score(catalog, read(args.answers), read(args.review))
+        elif args.answers:
+            data = review_form(catalog, read(args.answers))
+        else:
+            data = packet(catalog)
         save(args.output, data)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.error(str(exc))
-    print(f"Prepared {len(data['cases'])} prompts locally. No model calls.")
+    print(f"Processed {len(catalog)} prompts locally. No model calls.")
 
 
 if __name__ == "__main__":
