@@ -1,5 +1,9 @@
 # Academic Skill validation
 
+## Outcome study, 31 December 2026
+
+[Read the two sets of actual answers, scoring limits and client matrix](Outcomes.md). The synthetic Windows trial exercised 12 tasks per condition, including worked file deliveries. It does not cover every packaged prompt.
+
 ## Reproduce the package checks
 
 From a checkout with Python 3.10 or newer, run the following commands in the repository root.
