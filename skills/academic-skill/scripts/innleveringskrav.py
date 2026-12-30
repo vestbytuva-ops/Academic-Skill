@@ -154,6 +154,8 @@ def check_moves(item, key, row, positions, document, review):
     expected = entries(item["basis"], "requires", key)
     if any(role not in MOVES for role in expected) or len(set(expected)) != len(expected):
         raise ValueError(f"{key}: choose distinct roles from {', '.join(MOVES)}")
+    if row["recorded"] == "not_applicable":
+        return True
     anchors = []
     covered = set()
     for source in entries(item, "steps", key):

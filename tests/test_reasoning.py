@@ -10,7 +10,7 @@ SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
 with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
     from innleveringsfil import Manuscript, markdown
     from innleveringsrapport import render
-    from sjekk_innlevering import audit
+    from sjekk_innlevering import audit, revision
 
 
 def document(value):
@@ -89,3 +89,32 @@ class CriterionReview(unittest.TestCase):
         self.item["steps"] = []
         with self.assertRaises(ValueError):
             audit(self.draft, self.plan)
+
+    def test_revision_separates_changed_evidence_and_changed_expectations(self):
+        original = audit(self.draft, self.plan)
+        plan = deepcopy(self.plan)
+        plan["criteria"][0]["quote"] = "bell repeats"
+        revised = audit(self.draft, plan)
+        delta = revision(original, self.plan, revised, plan)
+        self.assertEqual(delta["changed"][0]["change"], "review_again")
+        plan["criteria"][0]["basis"]["observable"] = "New private target"
+        plan["criteria"].append({"id": "B", "requirement": "Explain intent."})
+        revised = audit(self.draft, plan)
+        delta = revision(original, self.plan, revised, plan)
+        self.assertEqual(delta["changed"], [{"id": "A", "change": "different_requirement"}])
+        self.assertEqual(delta["added"], ["B"])
+        self.assertEqual(revision(revised, plan, original, self.plan)["removed"], ["B"])
+        self.assertNotIn("private", json.dumps(delta).lower())
+
+    def test_revision_rechecks_a_stale_quote_even_if_the_assessor_reuses_the_plan(self):
+        original = audit(self.draft, self.plan)
+        revised = audit(document("A different opening.\nA clock."), self.plan)
+        delta = revision(original, self.plan, revised, self.plan)
+        self.assertEqual(delta["changed"][0]["to"], "unknown")
+        self.assertFalse(revision(original, self.plan, original, self.plan)["changed"])
+
+    def test_inapplicable_tasks_have_no_missing_steps(self):
+        self.item.update(status="not_applicable", reason="No interview")
+        del self.item["quote"], self.item["location"]
+        self.item["basis"]["requires"] = ["evidence"]
+        self.assertFalse(audit(self.draft, self.plan)["review"])

@@ -31,6 +31,8 @@ MESSAGES = {
     "words_unknown": ("Ordgrensen er uavklart.", "The word limit remains unverified."),
     "words_above": ("Ord over grensen", "Words above the limit"),
     "words_below": ("Ord under minstekravet", "Words below the minimum"),
+    "criterion_removed": ("Et tidligere krav mangler.", "An earlier criterion is absent."),
+    "criterion_changed": ("Kravet er endret. Vurder på nytt.", "The requirement changed. Assess afresh."),
     "criterion_gap": ("Finn belegg for det manglende leddet.", "Locate the missing part of the argument."),
     "criterion_move": ("Kontroller utdrag og sted i resonnementet.", "Recheck the reasoning excerpt and location."),
     "criterion_anchor": ("Fest vurderingen til et utdrag.", "Anchor this judgment in a draft excerpt."),
@@ -50,6 +52,13 @@ def render(report, language):
     rows = [f"{coverage[index]} · {count} {('ord', 'words')[index]}"]
     if report["gaps"]:
         rows.append(("Ufullstendig tekst", "Incomplete extraction")[index] + " · " + ", ".join(report["gaps"]))
+    if "revision" in report:
+        delta = report["revision"]
+        for key in delta["added"]:
+            rows.append(key + (" · Nytt krav", " · New criterion")[index])
+        for change in delta["changed"]:
+            if change["change"] == "review_again":
+                rows.append(change["id"] + (" · Etterprøv den nye vurderingen.", " · Recheck the revised judgment.")[index])
     for finding in report["review"]:
         check = finding.get("check", "")
         if language == "nb" and finding["code"] in ("caption_unseen", "mention_unseen", "duplicate_caption"):
