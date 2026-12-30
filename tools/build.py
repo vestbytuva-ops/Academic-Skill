@@ -124,6 +124,7 @@ def distributions(generated):
         "assets/research/seminar.srt",
         "scripts/sokeplan.py",
         "scripts/sokespor.py",
+        "scripts/dybdesok.py",
         "assets/research/web-ledger.json",
         "assets/research/plan.json",
         "scripts/sjekk_forskningslogg.py",

@@ -1,0 +1,181 @@
+"""Find evidence gaps and plan another pass over an existing research ledger, offline."""
+
+import argparse
+from collections import defaultdict
+import json
+from pathlib import Path
+
+from forskningsdata import entries, read_json, record, text
+from sjekk_forskningslogg import READABLE, report
+from sokespor import identifiers
+
+
+def indexed(log, key):
+    """Use IDs validated by the ordinary ledger checker."""
+    return {row["id"].strip(): row for row in log.get(key, [])}
+
+
+def trail(searches, sources, claims):
+    """Separate search effort from material found and from the origins it reports."""
+    seen = {key for key, source in sources.items() if source.get("supplied")}
+    origins = {item for key in seen for item in sources[key].get("origins", [])}
+    rounds, targeted = {}, defaultdict(list)
+    last_round = 0
+    last_date = ""
+    for key, search in searches.items():
+        targets = identifiers(search, "targets", key)
+        if set(targets) - claims.keys():
+            raise ValueError(f"{key}: unknown target claim")
+        for target in targets:
+            targeted[target].append(key)
+        number = search.get("round", 1)
+        if type(number) is not int or number < 1:
+            raise ValueError(f"{key}: expected a positive round number")
+        if search["status"].strip() == "planned":
+            continue
+        date = search["date"].strip()
+        if number < last_round or date < last_date:
+            raise ValueError(f"{key}: put attempts in chronological round order")
+        last_round, last_date = number, date
+        step = rounds.setdefault(number, {
+            "round": number, "run": [], "blocked": [], "new_sources": [], "new_origins": [],
+            "unmapped": [], "repeated_sources": [], "empty": [],
+        })
+        if search["status"].strip() == "blocked":
+            step["blocked"].append(key)
+            continue
+        step["run"].append(key)
+        if not search["found"]:
+            step["empty"].append(key)
+        for source in search["found"]:
+            if source in seen:
+                if source not in step["repeated_sources"]:
+                    step["repeated_sources"].append(source)
+                continue
+            seen.add(source)
+            step["new_sources"].append(source)
+            row = sources[source]
+            if not row.get("origins") or row.get("partial_origins"):
+                step["unmapped"].append(source)
+            for origin in row.get("origins", []):
+                if origin not in origins:
+                    step["new_origins"].append(origin)
+                    origins.add(origin)
+    return list(rounds.values()), targeted, seen
+
+
+def assess(claim, sources, seen, attempts, matches, included):
+    """Classify reported evidence, without treating a negative result as proof of absence."""
+    positions = {label: [] for label in ("supports", "contradicts", "limits")}
+    by_origin = defaultdict(list)
+    unresolved = []
+    has_context = False
+    reasons = defaultdict(list)
+    direct = []
+    for i, item in enumerate(claim.get("evidence", []), 1):
+        key = item["source"].strip()
+        src = sources[key]
+        label = item["assessment"].strip()
+        problems = []
+        if key not in seen:
+            problems.append("missing_route")
+        if key not in included:
+            problems.append("outside_selection")
+        if src["access"].strip() not in READABLE:
+            problems.append("check_access")
+        if src["role"].strip() == "lead" or label == "pending":
+            problems.append("follow_lead")
+        if matches.get(i, "exact") != "exact":
+            problems.append("check_passage")
+        if ("start" in item or "end" in item) and i not in matches:
+            problems.append("check_passage")
+        if problems:
+            for problem in problems:
+                reasons[problem].append(i)
+            unresolved.append(i)
+            continue
+        positions[label].append(i)
+        has_context = True
+        if src["role"].strip() in ("primary", "synthesis") and label != "limits":
+            direct.append(i)
+        if not src.get("origins") or src.get("partial_origins"):
+            reasons["check_origins"].append(i)
+        for origin in src.get("origins", []):
+            if key not in by_origin[origin]:
+                by_origin[origin].append(key)
+
+    challenges = [key for key, row in attempts.items()
+                  if row["purpose"].strip() == "challenge" and row["status"].strip() == "run"]
+    if positions["supports"] and positions["contradicts"]:
+        state = "conflict"
+    elif positions["contradicts"]:
+        state = "counterevidence"
+    elif positions["supports"]:
+        state = "reported_support"
+    elif positions["limits"]:
+        state = "limits_only"
+    else:
+        state = "unresolved"
+
+    actions = []
+    if state == "conflict":
+        actions.append("reconcile")
+    actions.extend(reasons)
+    if not direct:
+        actions.append("trace_primary" if has_context or unresolved else "discover")
+    if not challenges:
+        actions.append("challenge")
+    if state == "counterevidence":
+        actions.append("revise_claim")
+    return {
+        "claim": claim["id"].strip(), "state": state, "evidence": positions, "unresolved": unresolved,
+        "direct": direct, "checks": dict(reasons), "challenges_run": challenges,
+        "blocked": [k for k, row in attempts.items() if row["status"].strip() == "blocked"],
+        "planned": [k for k, row in attempts.items() if row["status"].strip() == "planned"],
+        "shared_origins": {origin: keys for origin, keys in by_origin.items() if len(keys) > 1},
+        "actions": actions,
+    }
+
+
+def investigate(data, *, bindings=(), selection=None):
+    """Read only explicitly bound files and expose references by ID and evidence position."""
+    checked = report(data, selection, bindings=bindings)
+    if "search_trace" not in checked:
+        raise ValueError("Use a search ledger with searches and source roles. Mark supplied material explicitly.")
+    sources, claims, searches = (indexed(data, name) for name in ("sources", "claims", "searches"))
+    rounds, targeted, seen = trail(searches, sources, claims)
+    included = set(sources)
+    if selection is not None:
+        from sjekk_litteraturutvalg import audit
+        included = {key for ids in audit(selection)["reports_by_study"].values() for key in ids}
+    matches = defaultdict(dict)
+    for match in checked["matches"]:
+        matches[match["claim"]][match["evidence"]] = match["status"]
+    findings = []
+    for key, claim in claims.items():
+        attempts = {s: searches[s] for s in targeted[key]}
+        findings.append(assess(claim, sources, seen, attempts, matches[key], included))
+
+    return {
+        "scope": checked["scope"], "ledger_review_count": len(checked["review"]),
+        "searches": checked["search_trace"]["status"], "rounds": rounds, "claims": findings,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("ledger", type=Path)
+    parser.add_argument("--selection", type=Path, help="Use the literature selection log")
+    parser.add_argument("--source", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
+                        help="Check passages against local files as in sjekk_forskningslogg.py")
+    args = parser.parse_args()
+    try:
+        selection = read_json(args.selection) if args.selection else None
+        result = investigate(read_json(args.ledger), bindings=args.source, selection=selection)
+    except (OSError, ValueError) as exc:
+        parser.error(str(exc))
+    print(json.dumps(result, indent=2, allow_nan=False))
+
+
+if __name__ == "__main__":
+    main()

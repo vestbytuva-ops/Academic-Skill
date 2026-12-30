@@ -1,0 +1,132 @@
+"""End-to-end decisions about research follow-ups, with no network access."""
+
+from copy import deepcopy
+import json
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+SKILL = Path(__file__).resolve().parents[1] / "skills/academic-skill"
+with patch.object(sys, "path", [str(SKILL / "scripts"), *sys.path]):
+    from dybdesok import investigate
+
+
+def search(key, found, *, number=1, purpose="discover", targets=("C",)):
+    return {"id": key, "platform": "Web", "query": "private query " + key, "targets": list(targets),
+            "purpose": purpose, "round": number, "status": "run", "date": "2026-12-20",
+            "filters": "none", "scope": "targeted", "found": found}
+
+
+def evidence(source, assessment="supports"):
+    return {"source": source, "location": "private passage", "assessment": assessment}
+
+
+def source(key, role="primary", origin="study"):
+    return {"id": key, "title": "Private title " + key, "locator": "https://example.org/" + key,
+            "access": "excerpt", "role": role, "origins": [origin]}
+
+
+def ledger():
+    return {"question": "Private question", "sources": [source("A"), source("B", "secondary")],
+            "claims": [{"id": "C", "text": "Private conclusion", "evidence": [evidence("A"), evidence("B")]}],
+            "searches": [search("s1", ["A"]), search("s2", ["B", "A"], number=2, purpose="challenge")]}
+
+
+class Investigation(unittest.TestCase):
+    def setUp(self):
+        self.data = ledger()
+
+    def test_new_report_is_not_a_new_study_and_an_empty_search_is_not_a_block(self):
+        self.data["searches"].extend([
+            search("s3", [], number=2),
+            {"id": "s4", "round": 3, "purpose": "challenge", "status": "blocked", "reason": "no access",
+             "query": "private", "platform": "index", "targets": ["C"], "date": "2026-12-20"},
+        ])
+        result = investigate(self.data)
+        first, second, third = result["rounds"]
+        self.assertEqual(first["new_origins"], ["study"])
+        self.assertEqual(second["new_origins"], [])
+        self.assertEqual(second["new_sources"], ["B"])
+        self.assertEqual(second["repeated_sources"], ["A"])
+        self.assertEqual(second["empty"], ["s3"])
+        self.assertEqual(third["blocked"], ["s4"])
+        self.assertEqual(third["run"], [])
+        record = result["claims"][0]
+        self.assertEqual(record["shared_origins"], {"study": ["A", "B"]})
+        self.assertEqual(record["challenges_run"], ["s2"])
+        self.assertEqual(record["direct"], [1])
+        self.assertEqual(record["actions"], [])
+        self.assertNotIn("private", json.dumps(result).lower())
+        self.assertNotIn("example.org", json.dumps(result))
+
+    def test_plans_and_challenges_for_other_claims_do_not_discharge_a_gap(self):
+        self.data["claims"].append({"id": "D", "text": "Other claim"})
+        self.data["searches"].append({"id": "s3", "purpose": "challenge", "status": "planned",
+                                      "query": "Other", "platform": "Index", "targets": ["D"]})
+        result = investigate(self.data)
+        item = result["claims"][1]
+        self.assertEqual(item["state"], "unresolved")
+        self.assertEqual(item["actions"], ["discover", "challenge"])
+        self.assertEqual(item["planned"], ["s3"])
+        self.assertEqual(len(result["rounds"]), 2)
+
+    def test_cannot_claim_direct_evidence_from_metadata_untraced_sources_or_leads(self):
+        self.data["sources"][0]["access"] = "abstract"
+        self.data["sources"][1]["role"] = "lead"
+        self.data["sources"].append(source("X"))
+        self.data["claims"][0]["evidence"].append(evidence("X", "contradicts"))
+        item = investigate(self.data)["claims"][0]
+        self.assertEqual(item["unresolved"], [1, 2, 3])
+        self.assertEqual(item["checks"], {"check_access": [1], "follow_lead": [2], "missing_route": [3]})
+        self.assertEqual(item["state"], "unresolved")
+        self.assertFalse(item["direct"])
+
+    def test_both_sides_of_an_internal_conflict_stay_visible(self):
+        self.data["claims"][0]["evidence"].append(evidence("A", "contradicts"))
+        item = investigate(self.data)["claims"][0]
+        self.assertEqual(item["state"], "conflict")
+        self.assertEqual(item["evidence"]["contradicts"], [3])
+        self.assertEqual(item["actions"][0], "reconcile")
+
+    def test_unknown_or_incomplete_origins_require_review(self):
+        self.data["sources"][0]["origins"] = []
+        self.data["sources"][1]["partial_origins"] = True
+        result = investigate(self.data)
+        self.assertEqual([r["unmapped"] for r in result["rounds"]], [["A"], ["B"]])
+        self.assertEqual(result["claims"][0]["checks"]["check_origins"], [1, 2])
+
+    def test_invalid_round_dates_targets_and_discovery_references_are_rejected(self):
+        for change in [{"date": "2026-12-19"}, {"round": 0}, {"round": True}, {"targets": ["ghost"]},
+                       {"targets": ["C", "C"]}, {"found": ["Z"]}, {"round": "2"}]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                row = deepcopy(self.data)
+                row["searches"][1].update(change)
+                investigate(row)
+        self.data["searches"][0]["round"] = 3
+        with self.assertRaises(ValueError):
+            investigate(self.data)
+
+    def test_passage_checks_downgrade_mismatches_and_preserve_privacy(self):
+        self.data["claims"][0]["evidence"][0]["quote"] = "private wording"
+        with TemporaryDirectory() as folder:
+            file = Path(folder) / "source.txt"
+            file.write_text("Completely different.", encoding="utf-8")
+            result = investigate(self.data, bindings=[("A", file)])
+            self.assertEqual(result["claims"][0]["checks"]["check_passage"], [1, 2])
+            self.assertEqual(result["scope"], "source_files")
+            self.assertNotIn("private", json.dumps(result).lower())
+            file.write_text("private wording", encoding="utf-8")
+            item = investigate(self.data, bindings=[("A", file)])["claims"][0]
+            self.assertEqual(item["direct"], [1])
+
+    def test_web_ledger_works_unchanged_with_python_without_site_packages(self):
+        call = subprocess.run([sys.executable, "-S", "scripts/dybdesok.py", "assets/research/web-ledger.json"],
+                              cwd=SKILL, capture_output=True, text=True, check=True)
+        result = json.loads(call.stdout)
+        self.assertEqual(result["searches"]["planned"], ["db1"])
+        self.assertEqual(len(result["rounds"]), 1)
+        self.assertEqual(result["claims"][1]["state"], "counterevidence")
+        self.assertNotIn("lecture", call.stdout.lower())
