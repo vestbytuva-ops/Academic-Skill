@@ -159,3 +159,17 @@ class RecordedOutcomes(unittest.TestCase):
             texts = outcomes.read(root / label / "answers.json")
             self.assertNotRegex(json.dumps(texts), r"(?i)users\\|/home/|@|https?://")
         self.assertFalse(any(row["case_delta"] for row in result["changes"].values()))
+
+    def test_public_report_matches_both_ratings_and_the_frozen_skill_revision(self):
+        from tools import compare_outcomes
+        root = outcomes.SUITE.parent / "codex-windows"
+        result = compare_outcomes.compare(root, replay=True)
+        doc = (outcomes.ROOT / "docs/Outcomes.md").read_text(encoding="utf-8")
+        self.assertIn("/tree/" + outcomes.read(root / "conditions.json")["skill_commit"], doc)
+        for data in result["scores"].values():
+            self.assertIn(f"{data['criteria_met']} of {data['criteria_total']} reviewed criteria", doc)
+            self.assertIn(f"{data['cases_passed']} of {data['cases_total']} case checks", doc)
+        examples = [line[2:] for line in doc.splitlines() if line.startswith("> ")]
+        self.assertEqual(len(examples), 2)
+        self.assertLess(len(examples[0].split()), len(examples[1].split()))
+        self.assertLessEqual(len(examples[1].split()), outcomes.cases()["evaluation"]["controls"]["max_words"])

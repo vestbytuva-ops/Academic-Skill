@@ -1,5 +1,6 @@
 """Compare matching single-pass trial folders, or replay recorded artifact checks offline."""
 import argparse
+from datetime import date
 from pathlib import Path
 import re
 
@@ -20,6 +21,11 @@ def compare(root, *, replay=False):
     if (type(conditions["attempts_per_case"]) is not int or conditions["attempts_per_case"] != 1 or
             type(conditions["external_paid_calls"]) is not int or conditions["external_paid_calls"] != 0):
         raise ValueError("This protocol allows one attempt per task and zero external paid calls")
+    for field in ("date", "reviewer", "limitations"):
+        if not isinstance(conditions[field], str) or not conditions[field].strip():
+            raise ValueError(f"Missing {field}")
+    if date.fromisoformat(conditions["date"]).isoformat() != conditions["date"]:
+        raise ValueError("Expected YYYY-MM-DD")
     for name, length in (("skill_commit", 40), ("skill_zip_sha256", 64)):
         if not re.fullmatch(f"[0-9a-f]{{{length}}}", conditions[name]):
             raise ValueError(f"Expected {name}")

@@ -1,6 +1,6 @@
 # How well did the answers meet the task?
 
-On 31 December 2026, two separate Codex sessions answered [the same twelve prompts](../tests/outcomes/cases.json) on Windows. Each met **32 of 32 reviewed criteria and 12 of 12 case checks**. This small set showed no score advantage. It did expose a real reporting limitation and a measurement error.
+On 31 December 2026, two separate Codex sessions answered [the same twelve prompts](../tests/outcomes/cases.json) on Windows. Each met **31 of 31 reviewed criteria and 12 of 12 case checks**. This small set showed no score advantage. It did expose a real reporting limitation and a measurement error.
 
 - The [guided answers](../tests/outcomes/codex-windows/guided/answers.json) and [control answers](../tests/outcomes/codex-windows/control/answers.json) both distinguished a missing time from zero. The guided session found that the packaged report script rejected missing values, so it used the permitted Office libraries directly. The experiment records the original behavior.
 - Both workbooks contained 8, blank, 13 and 0 in order, a native linked chart and a cached mean of 7 for three observations. Both Word files contained the same table, summary and an embedded copy of their respective workbook. We inspected OOXML. We did not run a desktop editing test in this experiment.
