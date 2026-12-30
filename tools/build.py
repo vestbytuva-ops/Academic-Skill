@@ -168,6 +168,10 @@ def distributions(generated):
         "assets/latex/kilder.bib",
         "assets/powerpoint-animasjonsplan.json",
         "assets/utskrift.css",
+        "assets/reasoning/pilot-before.md",
+        "assets/reasoning/pilot-after.md",
+        "assets/reasoning/pilot-before.json",
+        "assets/reasoning/pilot-after.json",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")

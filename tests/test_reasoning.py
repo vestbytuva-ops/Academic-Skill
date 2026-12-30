@@ -3,6 +3,7 @@ from copy import deepcopy
 import json
 from pathlib import Path
 import sys
+import subprocess
 import unittest
 from unittest.mock import patch
 
@@ -118,3 +119,18 @@ class CriterionReview(unittest.TestCase):
         del self.item["quote"], self.item["location"]
         self.item["basis"]["requires"] = ["evidence"]
         self.assertFalse(audit(self.draft, self.plan)["review"])
+
+    def test_pilot_revision_changes_the_conclusion_and_keeps_valid_evidence_links(self):
+        folder = SKILL / "assets/reasoning"
+        cmd = [sys.executable, "-S", str(SKILL / "scripts/sjekk_innlevering.py"),
+               str(folder / "pilot-after.md"), "--requirements", str(folder / "pilot-after.json"),
+               "--previous", str(folder / "pilot-before.md"), str(folder / "pilot-before.json"), "--complete"]
+        result = json.loads(subprocess.check_output(cmd))
+        self.assertEqual(result["review"], [])
+        changes = {r["id"]: (r["from"], r["to"]) for r in result["revision"]["changed"]}
+        self.assertEqual(changes, {"Measure": ("partial", "met"), "Decision": ("missing", "met")})
+        self.assertTrue(all(not v["unlocated"] for v in result["criteria"].values()))
+        self.assertNotIn("volunteers", json.dumps(result))
+        response = (folder / "pilot-after.md").read_text(encoding="utf-8")
+        self.assertIn(f"{round(100 * (20/30 - 30/60))} percentage points", response)
+        self.assertLess(20, 30)

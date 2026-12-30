@@ -1,0 +1,46 @@
+{
+  "criteria": [
+    {
+      "id": "Measure",
+      "requirement": "Distinguish the outcome, count and rate.",
+      "basis": {
+        "origin": "teacher",
+        "locator": "Pilot brief, criterion 1",
+        "observable": "Name the outcome and compare both counts and rates.",
+        "requires": [
+          "claim",
+          "evidence",
+          "reasoning"
+        ]
+      },
+      "status": "partial",
+      "location": "L1",
+      "quote": "More students replied",
+      "reason": "Names replies but confuses counts and rates.",
+      "action": "Compute both rates from the invitation lists.",
+      "steps": [
+        {
+          "role": "claim",
+          "location": "L1",
+          "quote": "More students replied"
+        }
+      ]
+    },
+    {
+      "id": "Decision",
+      "requirement": "Evaluate the learning claim and propose a test.",
+      "basis": {
+        "origin": "teacher",
+        "locator": "Pilot brief, criterion 2",
+        "observable": "Weigh a competing explanation and propose a design measuring learning.",
+        "requires": [
+          "alternative",
+          "verification"
+        ]
+      },
+      "status": "missing",
+      "reason": "No assessment of learning or alternative explanation.",
+      "action": "Name an alternative and propose a direct test."
+    }
+  ]
+}

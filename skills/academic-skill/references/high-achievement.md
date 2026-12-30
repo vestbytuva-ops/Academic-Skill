@@ -43,3 +43,15 @@ Use the existing [submission checker](innleveringskontroll.md) with a local requ
 Where a criterion depends on several passages, use `basis.requires` to select only the relevant roles from `claim`, `evidence`, `reasoning`, `alternative`, `limitation`, `condition`, `verification` and `judgment`. Each item in the criterion's `steps` gives a `role`, a `location` and an exact `quote` from the draft. The report identifies missing or stale links by role. Repeating a quotation cannot fill a different role automatically. A reader can use the same passage for two roles when it genuinely performs both.
 
 For two versions, run `python -S scripts/sjekk_innlevering.py current.md --requirements current.json --previous earlier.md earlier.json`. Both drafts are compared with their own checklists. Keep criterion IDs stable. A changed requirement is flagged separately. `review_again` means a judgment, anchor or action changed, even when the status stayed the same. Re-read the affected passage before claiming improvement. Use `--complete` only if both versions cover the entire relevant submission.
+
+## Worked example in social science
+
+A fictional school emailed a new study guide in July. In June, 30 of 60 invited students replied to a survey. In July, 20 of 30 invited volunteers replied. The task asks whether learning improved. The teacher wants a distinction between outcome, count and rate, then a competing explanation and a test.
+
+The [first draft](../assets/reasoning/pilot-before.md) claims more replies and better learning. In the [revision](../assets/reasoning/pilot-after.md) the number of replies actually falls. The rate rises because the invitation count halved while the response count fell by only a third. Participation cannot establish learning. Selection into July's group also weakens a causal comparison. The proposed quiz changes what is measured and random allocation addresses self-selection between groups.
+
+Compare the [first assessment](../assets/reasoning/pilot-before.json) with the [second](../assets/reasoning/pilot-after.json). Their judgments are examples of a reader's interpretation. To check all cited passages locally, run this from the skill directory.
+
+```sh
+python -S scripts/sjekk_innlevering.py assets/reasoning/pilot-after.md --requirements assets/reasoning/pilot-after.json --previous assets/reasoning/pilot-before.md assets/reasoning/pilot-before.json --complete
+```
