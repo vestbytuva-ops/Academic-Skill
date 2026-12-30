@@ -29,6 +29,40 @@ GitHub's **Code → Download ZIP** downloads the entire repository in a file suc
 
 Both release ZIPs contain the academic, visual and game development workflows. For Codex, install the skill or the source marketplace. For ChatGPT Work, use GitHub import in an eligible workspace. Public directory approval and workspace enablement are handled by the host. [Platform instructions](Compatibility.md) · [Claude's upload requirements](https://platform.claude.com/docs/en/manage-claude/plugins-api#upload-requirements)
 
+## Verify a tagged build
+
+The [manual workflow](../.github/workflows/verified-assets.yml) separates release preparation from publication. Ordinary pushes and pull requests run validation only. The workflow has no operation to create a tag, create a release, publish a draft, update a published asset or delete a conflicting upload. It is intended for a future approved release. Its network calls have been simulated, with no live draft upload in this change.
+
+1. Obtain approval for the exact version and commit. Complete the attribution and license review. Ensure the reviewed revision contains the matching numeric root manifest, generated files, skill `VERSION` and this workflow. Review the dependency changes before allowing execution.
+2. On a clean checkout of the existing tag, run the identity check **before** rebuilding. Set `TAG` and `COMMIT` below to the approved stable tag and full commit ID, then use a new staging directory outside the checkout.
+3. Compare the two uploads in the target clients. Keep the checksum file with those exact bytes. Source-code archives from GitHub have a different layout.
+
+```sh
+python -B -S tools/release_check.py "$TAG" --commit "$COMMIT"
+python tools/build.py
+python -m unittest discover -s tests
+python tools/build.py --check
+python -B -S tools/release_check.py "$TAG" --commit "$COMMIT" --stage ../verified
+```
+
+The [release checker](../tools/release_check.py) peels annotated tags, checks tracked and untracked changes, compares generated client files in memory, checks both ZIPs against the build, extracts each to a temporary directory and compares installed bytes. `SHA256SUMS` is sorted by archive name and lists only the two ZIPs. Keep `dist/` limited to the two ZIPs.
+
+## Attach files to an approved draft
+
+A maintainer must already have an existing stable tag at the selected `main` commit and a matching, unpublished, non-prerelease draft with a known numeric release ID. In Actions select **Verify uploads for an approved draft**, choose `main` and supply the tag, numeric draft ID and literal `ATTACH <tag> <id>` with the placeholders replaced. The workflow is deliberately unavailable for older unrelated tips and refuses a moving tag. If `main` has advanced, review the exact tag separately and use the local checks above. Never relabel a newer development build.
+
+The read-only job checks the revision and runs the test suite. It passes three files and an independent checksum digest to a separate job. Only that job has repository write permission. Its [delivery client](../tools/github_delivery.py) checks the remote tag and draft state before each addition, skips byte-identical assets and checks all three files again by authenticated download. Do not edit the tag or publish the draft during this process. GitHub has no atomic three-file attachment operation.
+
+**Recovery.** After a timeout, inspect the release and its assets before trying again. A rerun can add missing files. A differing file, duplicate name or incomplete upload stops the process. Keep the evidence, check the exact approved commit and contact the maintainer to resolve any conflict. No automatic replacement is attempted. A published release uses a read-only check. Publication requires a separate decision.
+
+After publication, place the two actual downloads and `SHA256SUMS` in an otherwise empty directory and run `python -B -S tools/release_check.py "$TAG" --commit "$COMMIT" --verify-downloads ../downloaded` on the matching built checkout. To check both the public URLs and bytes directly, set `RELEASE_ID` to the numeric ID and `DIGEST` to the SHA-256 of the **locally verified** checksum file. This command sends no GitHub credentials.
+
+```sh
+python -B -S tools/github_delivery.py ../verified --mode published --repository vestbytuva-ops/Academic-Skill --tag "$TAG" --commit "$COMMIT" --release-id "$RELEASE_ID" --sums-digest "$DIGEST"
+```
+
+GitHub references, checked 31 December 2026, cover [manual dispatch](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#workflow_dispatch), [pinning actions](https://docs.github.com/en/actions/reference/security/secure-use), [artifact verification](https://docs.github.com/en/actions/tutorials/store-and-share-data), [draft visibility](https://docs.github.com/en/rest/releases/releases) and [asset uploads and downloads](https://docs.github.com/en/rest/releases/assets).
+
 ## Share the files separately from the source
 
 After `--check` succeeds, move the two ZIPs from `dist/` to a sibling directory such as `../Academic-Skill-ferdig/`. This leaves the checkout free of built archives. Running the builder again recreates both ZIPs locally. A GitHub Release can attach the two reviewed files as assets.

@@ -98,6 +98,7 @@ jobs:
         with:
           name: approved-uploads
           path: ${{ runner.temp }}/verified/
+          digest-mismatch: error
       - name: Check existing assets, add missing files and verify fresh downloads
         env:
           GITHUB_TOKEN: ${{ github.token }}

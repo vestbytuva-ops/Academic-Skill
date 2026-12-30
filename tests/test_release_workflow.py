@@ -50,6 +50,7 @@ class ReleaseWorkflow(unittest.TestCase):
         steps = job["steps"]
         self.assertEqual([s["uses"].split("@")[0] for s in steps[:-1]],
                          ["actions/checkout", "actions/download-artifact"])
+        self.assertEqual(steps[-2]["with"]["digest-mismatch"], "error")
         last = steps[-1]
         self.assertEqual(last["env"]["DIGEST"], "${{ needs.validate.outputs.digest }}")
         self.assertIn("--mode attach", last["run"])
