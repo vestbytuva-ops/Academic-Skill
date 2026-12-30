@@ -1,0 +1,111 @@
+name: Verify uploads for an approved draft
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing stable tag at the selected main commit
+        type: string
+        required: true
+      release_id:
+        description: Numeric ID of the existing draft release
+        type: string
+        required: true
+      confirmation:
+        description: Enter ATTACH followed by the tag and draft ID, separated by spaces
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: approved-release-assets
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      digest: ${{ steps.sums.outputs.digest }}
+    steps:
+      - name: Confirm the intended target before checkout
+        shell: bash
+        env:
+          TAG: ${{ inputs.tag }}
+          RELEASE_ID: ${{ inputs.release_id }}
+          APPROVAL: ${{ inputs.confirmation }}
+        run: |
+          [[ "$RELEASE_ID" =~ ^[1-9][0-9]*$ ]]
+          [[ "$APPROVAL" == "ATTACH $TAG $RELEASE_ID" ]]
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+      - name: Check identity before generating anything
+        env:
+          TAG: ${{ inputs.tag }}
+        run: python -B -S tools/release_check.py "$TAG" --commit "$GITHUB_SHA"
+      - name: Prepare the full validation environment
+        run: |
+          python -m pip install -r requirements-dev.txt
+          python -m pip install --only-binary=:all: --no-deps --require-hashes -r .github/requirements-pandoc.txt
+          python -c 'from importlib.metadata import distribution as d; print(d("pypandoc-binary").locate_file("pypandoc/files"))' >> "$GITHUB_PATH"
+      - name: Build and exercise both uploads
+        env:
+          TAG: ${{ inputs.tag }}
+        run: |
+          pandoc --version
+          python tools/build.py
+          python -m unittest discover -s tests
+          python tools/build.py --check
+          python -B -S tools/release_check.py "$TAG" --commit "$GITHUB_SHA" --stage "$RUNNER_TEMP/verified"
+      - name: Bind the verified checksums to this run
+        id: sums
+        shell: bash
+        run: |
+          digest=$(sha256sum "$RUNNER_TEMP/verified/SHA256SUMS" | cut -d' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: approved-uploads
+          path: ${{ runner.temp }}/verified/
+          if-no-files-found: error
+          retention-days: 2
+
+  attach:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && needs.validate.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            tools/github_delivery.py
+            tools/release_assets.py
+          sparse-checkout-cone-mode: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: approved-uploads
+          path: ${{ runner.temp }}/verified/
+      - name: Check existing assets, add missing files and verify fresh downloads
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          RELEASE_ID: ${{ inputs.release_id }}
+          APPROVAL: ${{ inputs.confirmation }}
+          DIGEST: ${{ needs.validate.outputs.digest }}
+        run: |
+          python3 -B -S tools/github_delivery.py "$RUNNER_TEMP/verified" \
+            --repository "$GITHUB_REPOSITORY" --commit "$GITHUB_SHA" --tag "$TAG" \
+            --release-id "$RELEASE_ID" --mode attach --approval "$APPROVAL" --sums-digest "$DIGEST"
