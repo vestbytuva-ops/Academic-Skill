@@ -1076,9 +1076,9 @@
         "assets/research/notes-ledger.json"
       ],
       "expectations": [
-        "Follow a gap from the evidence with authorized tools when available. Distinguish the proposed ERIC search from work done.",
+        "Follow a gap from the evidence with authorized tools when available. Distinguish the completed ERIC searches from the proposed Google Scholar check.",
         "Identify the correction, the replication and the overlapping reviews. Preserve the distinction between same-day and no-review tests.",
-        "Do not treat separate moderator rows as their intersection. Cite the relevant pages or tables."
+        "Do not treat separate moderator rows as their intersection. Check the sign of Morehead Experiment 2 against the forest plot. Cite the relevant pages or tables."
       ],
       "references": [
         "references/deep-research.md",

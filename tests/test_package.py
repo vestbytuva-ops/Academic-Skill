@@ -363,7 +363,8 @@ class AcademicPackages(unittest.TestCase):
                 ledger = examples / "notes-ledger.json"
                 original = ledger.read_bytes()
                 overview = run("dybdesok.py", ledger)
-                self.assertEqual(len(json.loads(overview)["rounds"]), 6)
+                self.assertEqual(len(json.loads(overview)["rounds"]), 8)
+                self.assertEqual(json.loads(overview)["claims"][-1]["directions"][0]["status"], "opposite")
                 self.assertNotIn("Urry", overview)
                 self.assertNotIn("https://", overview)
                 # Simulate a blocked follow-up in a copy, leaving the example intact.
@@ -373,7 +374,7 @@ class AcademicPackages(unittest.TestCase):
                 revised.write_text(json.dumps(current), encoding="utf-8")
                 for lang, term in (("nb", "rettelse"), ("en", "replication")):
                     deep = json.loads(run("dybdesok.py", revised, "--previous", ledger, "--queries", lang))
-                    self.assertEqual(deep["changes"]["new_blocks"], ["Index1"])
+                    self.assertEqual(deep["changes"]["new_blocks"], ["Index3"])
                     self.assertEqual(deep["changes"]["new_runs"], [])
                     self.assertEqual(deep["searches"]["planned"], [])
                     self.assertTrue(any(r["query"].endswith(term) for r in deep["drafts"]))

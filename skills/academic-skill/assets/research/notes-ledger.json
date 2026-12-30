@@ -359,7 +359,136 @@
       "platform": "ERIC",
       "purpose": "challenge",
       "query": "handwritten typed lecture notes immediate conceptual application replication",
-      "status": "planned"
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "ERIC API, start 0, rows 20, no other filters",
+      "scope": "Inspected titles in the first 20 results only and selected abstracts. Retained the broader review and the Crumb report. The hit count is for the broad query, not eligible studies.",
+      "hits": 199523,
+      "screened": 20,
+      "found": [
+        "F",
+        "Cr"
+      ]
+    },
+    {
+      "id": "Q15",
+      "round": 7,
+      "targets": [
+        "Matched"
+      ],
+      "platform": "Web search",
+      "purpose": "trace",
+      "query": "\"The Value of Handwritten Notes\" Crumb Hildebrandt Sutton conceptual quiz RIT pdf procedure immediate notes",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Checked the publisher's abstract against ERIC. Neither gives all test and review conditions. Flanigan Table 2 classifies the conceptual finding as delayed with review.",
+      "found": [
+        "Cr",
+        "F"
+      ],
+      "seed": "Cr"
+    },
+    {
+      "id": "Index2",
+      "round": 7,
+      "targets": [
+        "Matched"
+      ],
+      "platform": "ERIC",
+      "purpose": "challenge",
+      "query": "(longhand OR handwritten OR handwriting) AND (laptop OR typing OR typed) AND (conceptual OR replication) AND (notes OR notetaking)",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "ERIC API, start 0, rows 30, no other filters",
+      "scope": "Required a term from each concept group. Recovered Morehead and Crumb. Excluded EJ1282397 on population at abstract screening. The known Tufts paper did not surface.",
+      "found": [
+        "B",
+        "Cr"
+      ],
+      "hits": 3,
+      "screened": 3
+    },
+    {
+      "id": "Q16",
+      "round": 8,
+      "targets": [
+        "Direction"
+      ],
+      "platform": "Web search",
+      "purpose": "status",
+      "query": "\"Don’t Ditch the Laptop Just Yet\" \"corrigendum\" correction 0956797620965541 Morehead Figure 2 sign",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Looked for a correction to the plotted sign. Rechecked the longhand-minus-laptop definition and the conceptual row in Figure 2. No explanation verified.",
+      "found": [
+        "UM"
+      ],
+      "seed": "UM"
+    },
+    {
+      "id": "Q17",
+      "round": 8,
+      "targets": [
+        "Direction"
+      ],
+      "platform": "Web search",
+      "purpose": "status",
+      "query": "\"10.1007/s10648-019-09468-2\" correction \"laptop\" conceptual experiment 2 Morehead corrigendum",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Checked Morehead Experiment 2, procedure and immediate means in the author PDF. No applicable correction identified in the materials examined.",
+      "found": [
+        "B"
+      ],
+      "seed": "B"
+    },
+    {
+      "id": "Q18",
+      "round": 8,
+      "targets": [
+        "Direction"
+      ],
+      "platform": "Web search",
+      "purpose": "challenge",
+      "query": "\"Urry\" \"Morehead\" \"conceptual\" \"Experiment 2\" meta-analysis error direction sign longhand 0.35 correction",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Looked for an independent explanation of this specific discrepancy. Retained no new evidence for the reported sign.",
+      "found": []
+    },
+    {
+      "id": "Q19",
+      "round": 8,
+      "targets": [
+        "Direction"
+      ],
+      "platform": "OSF public file API",
+      "purpose": "trace",
+      "query": "6mf6h / manuscript R Markdown source v12 and effect size script v3",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "Two public text files only. No individual observations, code execution or saved third-party files.",
+      "scope": "Read hash-checked text. Lines 1369–1370 use a positive t value and line 1454 carries the conceptual effect into the analysis input. This does not establish the cause of the mismatch.",
+      "found": [
+        "OS"
+      ],
+      "seed": "UM"
+    },
+    {
+      "id": "Index3",
+      "round": 9,
+      "targets": [
+        "Direction"
+      ],
+      "platform": "Google Scholar",
+      "purpose": "forward",
+      "query": "Citing Urry et al. 2021, within citing articles: Morehead conceptual direction correction",
+      "status": "planned",
+      "seed": "UM"
     }
   ],
   "sources": [
@@ -418,7 +547,9 @@
         "Tufts",
         "Princeton2",
         "Morehead1",
-        "Morehead2"
+        "Morehead2",
+        "Kirkland",
+        "Crumb2022"
       ],
       "partial_origins": true,
       "public_terms": [
@@ -478,6 +609,37 @@
       "origins": [
         "Morehead1",
         "Morehead2"
+      ]
+    },
+    {
+      "id": "Cr",
+      "title": "Crumb, Hildebrandt and Sutton (2022), The Value of Handwritten Notes",
+      "locator": "https://eric.ed.gov/?id=EJ1322048",
+      "doi": "10.1177/0098628320979895",
+      "role": "primary",
+      "access": "abstract",
+      "origins": [
+        "Crumb2022"
+      ],
+      "public_terms": [
+        "Crumb Hildebrandt Sutton",
+        "handwritten notes",
+        "conceptual quiz"
+      ]
+    },
+    {
+      "id": "OS",
+      "title": "Urry et al., public manuscript analysis source, version 12",
+      "locator": "https://osf.io/6mf6h/files/osfstorage/5c5f469176653c0018278a2a",
+      "role": "primary",
+      "access": "excerpt",
+      "origins": [
+        "Morehead2"
+      ],
+      "partial_origins": true,
+      "public_terms": [
+        "Urry Morehead experiment 2",
+        "conceptual application effect sign"
       ]
     }
   ],
@@ -643,6 +805,70 @@
           "source": "B",
           "assessment": "limits",
           "location": "Immediate conceptual tests, Experiments 1 and 2. The author PDF gives .20 vs .17 on page 9 and .23 vs .30 on page 16, handwriting first. Neither planned difference was significant. Both studies already contribute to UM."
+        },
+        {
+          "source": "Cr",
+          "assessment": "limits",
+          "location": "Publisher abstract, Results, also ERIC EJ1322048. Reports a handwriting advantage. The abstract alone does not specify the quiz delay or access to notes."
+        },
+        {
+          "source": "F",
+          "assessment": "limits",
+          "location": "Tables 1–3, pp. 4, 6 and 9. Crumb is in the delay with review column for conceptual scores. Morehead Experiment 2 is in the immediate review-allowed column. Compare the latter with the session-specific procedure in the original paper."
+        }
+      ]
+    },
+    {
+      "id": "Direction",
+      "text": "In Morehead Experiment 2 the handwriting group had the higher immediate conceptual score.",
+      "public_terms": [
+        "Morehead Urry Experiment 2",
+        "immediate conceptual application sign"
+      ],
+      "evidence": [
+        {
+          "source": "B",
+          "assessment": "contradicts",
+          "location": "Author PDF p. 16, immediate conceptual questions. Handwriting .23, laptop .30. Figure 3 is on p. 15.",
+          "basis": {
+            "population": "Morehead experiment 2 immediate sample",
+            "contrast": "Handwriting vs laptop",
+            "outcome": "Conceptual questions",
+            "follow_up": "Immediate test",
+            "unit": "Proportion correct"
+          }
+        },
+        {
+          "source": "UM",
+          "assessment": "supports",
+          "location": "PDF p. 8 defines longhand minus laptop. Figure 2, p. 9, conceptual panel, Morehead Experiment 2 shows g = +0.35, 95% CI −0.15 to 0.85.",
+          "basis": {
+            "population": "Morehead experiment 2 immediate sample",
+            "contrast": "Handwriting vs laptop",
+            "outcome": "Conceptual questions",
+            "follow_up": "Immediate test",
+            "unit": "Hedges g"
+          }
+        },
+        {
+          "source": "OS",
+          "assessment": "limits",
+          "location": "00_Urry_et_al_manuscript.Rmd v12, lines 1369–1370 and 1454. The recorded input uses t = +1.37. Static inspection cannot establish why or authorize changing the result."
+        }
+      ],
+      "directions": [
+        {
+          "id": "Concept2",
+          "origin": "Morehead2",
+          "means_at": 1,
+          "estimate_at": 2,
+          "means": {
+            "Handwriting": 0.23,
+            "Laptop": 0.3
+          },
+          "metric": "standardized_mean_difference",
+          "estimate": 0.35,
+          "positive_for": "Handwriting"
         }
       ]
     }
