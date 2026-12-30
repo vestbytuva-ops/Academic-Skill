@@ -122,6 +122,53 @@ class Investigation(unittest.TestCase):
             item = investigate(self.data, bindings=[("A", file)])["claims"][0]
             self.assertEqual(item["direct"], [1])
 
+    def test_screening_requires_matching_titles_as_well_as_included_ids(self):
+        selected = json.loads((SKILL / "assets/litteraturutvalg.json").read_text(encoding="utf-8"))
+        row = selected["records"][0]
+        self.data["sources"][0]["id"] = row["id"]
+        self.data["claims"][0]["evidence"][0]["source"] = row["id"]
+        self.data["searches"][0]["found"] = [row["id"]]
+        self.data["searches"][1]["found"] = ["B"]
+        result = investigate(self.data, selection=selected)
+        self.assertEqual(result["claims"][0]["checks"], {"check_identity": [1], "outside_selection": [2]})
+        self.assertFalse(result["claims"][0]["direct"])
+        self.data["sources"][0]["title"] = row["title"].upper().replace(" ", "  ")
+        self.assertEqual(investigate(self.data, selection=selected)["claims"][0]["direct"], [1])
+
+    def test_caption_passages_need_a_bound_manual_track_and_a_time_window(self):
+        folder = SKILL / "assets/research"
+        video = json.loads((folder / "video-ledger.json").read_text(encoding="utf-8"))
+        video["sources"][0].update(role="primary", supplied=True, origins=["seminar"])
+        video["searches"] = []
+        files = [("V1", folder / "seminar.vtt")]
+        self.assertEqual(investigate(video, bindings=files)["claims"][0]["direct"], [1])
+        self.assertEqual(investigate(video)["claims"][0]["checks"], {"check_passage": [1]})
+        for field, value in [("track", "automatic"), ("track", "translation"), ("track_language", None),
+                             ("track", None), ("interval", None)]:
+            edited = deepcopy(video)
+            if field == "interval":
+                for key in ("start", "end"):
+                    del edited["claims"][0]["evidence"][0][key]
+            elif value is None:
+                del edited["sources"][0][field]
+            else:
+                edited["sources"][0][field] = value
+            with self.subTest(field=field, value=value):
+                claim = investigate(edited, bindings=files)["claims"][0]
+                self.assertFalse(claim["direct"])
+                self.assertEqual(claim["checks"]["check_passage"], [1])
+
+    def test_overlapping_captions_require_review_even_for_an_exact_quote(self):
+        self.data["sources"][0].update(track="manual", track_language="en")
+        self.data["claims"][0]["evidence"][0].update(quote="Test", start="00:00:00.000", end="00:00:02.000")
+        with TemporaryDirectory() as folder:
+            file = Path(folder) / "a.vtt"
+            file.write_text("WEBVTT\n\n00:00.000 --> 00:02.000\nTest\n\n00:01.000 --> 00:03.000\nOther\n",
+                            encoding="utf-8")
+            claim = investigate(self.data, bindings=[("A", file)])["claims"][0]
+            self.assertEqual(claim["checks"]["check_passage"], [1, 2])
+            self.assertEqual(claim["direct"], [])
+
     def comparison(self):
         self.data["sources"].append(source("D", origin="other"))
         right = {"id": "R", "text": "Other claim", "evidence": [evidence("D")]}

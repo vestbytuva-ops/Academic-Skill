@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 
 from forskningsdata import entries, read_json, record, text, unique_id
-from sjekk_forskningslogg import READABLE, report
+from sjekk_forskningslogg import READABLE, comparison_title, report
 from sokeplan import words
 from sokespor import DIMENSIONS, identifiers
 
@@ -14,7 +14,7 @@ from sokespor import DIMENSIONS, identifiers
 # Search prompts are hints for an agent with authorized tools. Some tasks need
 # re-reading or a private check, so they deliberately have no search template.
 PRIORITIES = (
-    "reconcile", "check_passage", "outside_selection", "missing_route", "check_access",
+    "reconcile", "check_passage", "check_identity", "outside_selection", "missing_route", "check_access",
     "follow_lead", "trace_primary", "discover", "align_basis", "check_origins", "challenge", "revise_claim",
 )
 PROBES = {
@@ -145,7 +145,31 @@ def trail(searches, sources, claims):
     return list(rounds.values()), targeted, seen
 
 
-def assess(claim, sources, seen, attempts, matches, included):
+def screening_checks(selection, sources):
+    """Reuse the validated screening log, checking both ID and normalized title."""
+    if selection is None:
+        return {}
+    included = {row["id"].strip(): row for row in selection["records"] if row["status"].strip() == "included"}
+    issues = {}
+    for key, source in sources.items():
+        if key not in included:
+            issues[key] = "outside_selection"
+        elif comparison_title(included[key], key) != comparison_title(source, key):
+            issues[key] = "check_identity"
+    return issues
+
+
+def passage_needs_review(item, source, match, coverage):
+    """A matching text fragment alone cannot establish the timing and speaker."""
+    if match is not None and match != "exact":
+        return True
+    if "track" in source or "start" in item or "cues" in coverage:
+        return (match != "exact" or "start" not in item or coverage.get("track") != "manual"
+                or not source.get("track_language") or bool(coverage.get("overlapping_cues")))
+    return False
+
+
+def assess(claim, sources, seen, attempts, matches, screening, coverage):
     """Classify reported evidence, without treating a negative result as proof of absence."""
     positions = {label: [] for label in ("supports", "contradicts", "limits")}
     by_origin = defaultdict(list)
@@ -160,15 +184,13 @@ def assess(claim, sources, seen, attempts, matches, included):
         problems = []
         if key not in seen:
             problems.append("missing_route")
-        if key not in included:
-            problems.append("outside_selection")
+        if key in screening:
+            problems.append(screening[key])
         if src["access"].strip() not in READABLE:
             problems.append("check_access")
         if src["role"].strip() == "lead" or label == "pending":
             problems.append("follow_lead")
-        if matches.get(i, "exact") != "exact":
-            problems.append("check_passage")
-        if ("start" in item or "end" in item) and i not in matches:
+        if passage_needs_review(item, src, matches.get(i), coverage.get(key, {})):
             problems.append("check_passage")
         if problems:
             for problem in problems:
@@ -313,17 +335,14 @@ def investigate(data, *, bindings=(), selection=None, previous=None, queries=Non
         raise ValueError("Use a search ledger with searches and source roles. Mark supplied material explicitly.")
     sources, claims, searches = (indexed(data, name) for name in ("sources", "claims", "searches"))
     rounds, targeted, seen = trail(searches, sources, claims)
-    included = set(sources)
-    if selection is not None:
-        from sjekk_litteraturutvalg import audit
-        included = {key for ids in audit(selection)["reports_by_study"].values() for key in ids}
+    screening = screening_checks(selection, sources)
     matches = defaultdict(dict)
     for match in checked["matches"]:
         matches[match["claim"]][match["evidence"]] = match["status"]
     findings = []
     for key, claim in claims.items():
         attempts = {s: searches[s] for s in targeted[key]}
-        findings.append(assess(claim, sources, seen, attempts, matches[key], included))
+        findings.append(assess(claim, sources, seen, attempts, matches[key], screening, checked["coverage"]))
 
     by_claim = {row["claim"]: row for row in findings}
     comparisons = compare(data, claims, by_claim, sources)
