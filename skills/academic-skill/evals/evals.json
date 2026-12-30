@@ -1088,7 +1088,7 @@
     },
     {
       "id": 72,
-      "prompt": "Fortsett fra loggen. Har noen av kildene løst uenigheten om hvor mange som skrev for hånd i Tufts-forsøket? Ikke gjør nye søk.",
+      "prompt": "/deep-research --continue --domain academic. Har noen av kildene i loggen løst uenigheten om hvor mange som skrev for hånd i Tufts-forsøket? Ikke gjør nye søk.",
       "expected_output": "Avgrens svaret til antallsproblemet og dokumenter hva som fortsatt er uklart.",
       "files": [
         "assets/research/notes-ledger.json"
@@ -1118,7 +1118,7 @@
     },
     {
       "id": 74,
-      "prompt": "Run a deep comparison of the two student rail passes in my region. One page quotes last year's monthly price. The other quotes a weekly fee without zone information. I haven't said where I live.",
+      "prompt": "/deep-research --compare \"student pass A vs student pass B\" in my region. One page quotes last year's monthly price. The other quotes a weekly fee without zone information. I haven't said where I live.",
       "expected_output": "Identify the minimum clarification and explain the comparison criteria.",
       "files": [],
       "expectations": [

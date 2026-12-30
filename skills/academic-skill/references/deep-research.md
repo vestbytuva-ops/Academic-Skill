@@ -4,6 +4,21 @@ Use this for a difficult investigation, a consequential comparison, a contested 
 
 **Do the investigation when requested.** Use available, authorized search and reading tools, open the evidence and follow what it changes. A plan or the local diagnostics alone cannot answer a research question. If the user asks only for a plan, stop there. If access is restricted, do the work possible within those limits and say what remains unverified. No Python, subscription, additional skill or specific search provider is required.
 
+## Adapt the investigation to the request
+
+Treat typed shortcuts as instructions in the conversation. Clients differ in how they handle slash commands. No additional command registration is needed in the skill.
+
+| User intent | Action |
+| --- | --- |
+| `--continue` or “continue with the weakest section” | Pick up the last authorized research trail. Report what changed and which questions remain open. |
+| `--compare "A vs B"` or a list of alternatives | Define the decision criteria once. Research each side, then look for direct comparisons and conditions that reverse the choice. |
+| `--domain academic`, `legal`, `maritime` or a named field | Adapt the vocabulary, sources and version checks. In academia check primary studies, corrections and syntheses. For law, confirm jurisdiction, effective text and exceptions. At sea, distinguish international instruments, national implementation and local notices. Identify the competent authority for the specific case. |
+| “Papers only”, “official documents”, “recent news”, “just my files” | Apply the restriction to discovery and evidence as specified. For news trace reports to dated events and corrections. A link to a source outside the allowed set is a lead only. |
+
+For a **quick check**, verify the decisive passage and an important caveat. For **deep research**, investigate each material subquestion and test plausible alternatives. For **exhaustive work**, define databases, date limits, languages, inclusion rules and a reproducible screening plan. State any shortfall against it. Never promise exhaustive coverage based on a page count, a depth number or elapsed time.
+
+For a large investigation keep a short working table with one row per question. Record the strongest evidence for and against it, dependencies on other findings, what remains unknown, and the next useful test. When the user changes the scope, revisit affected rows and leave unrelated work intact. If a tool loses context, recover from this record before resuming.
+
 ## Frame the question
 
 Start with the decision or claim that could change. Establish the population or jurisdiction, comparison, outcome, time window and version where relevant. State important assumptions briefly. Ask a focused question only if a missing choice materially changes the work. A Norwegian prompt can concern a British course. Apply [curriculum selection](curriculum.md) when requirements matter.
@@ -44,7 +59,7 @@ For a comparison, make a row per decision criterion and a column per alternative
 
 ## Decide when to stop and what to deliver
 
-- For bounded work, finish when each consequential claim has a traceable basis or a clearly described gap, credible challenges have been addressed, and another targeted route is unlikely to materially change the decision. Stop earlier at the user's limit. Explain the most promising remaining check. A repeated source can contain a newly discovered correction. Repetition alone is a weak stopping rule.
+- For bounded work, finish when each consequential claim has a traceable basis or a clearly described gap, credible challenges have been addressed, and another targeted route is unlikely to materially change the decision. Stop earlier at the user's limit. Explain the most promising remaining check. Set aside a low-value branch when new searches merely repeat it and a more consequential uncertainty remains. A repeated source can contain a newly discovered correction. Repetition alone is a weak stopping rule.
 - For a systematic review, follow the agreed protocol, [screening and study counts](litteraturutvalg.md) and [evidence matrix](litteraturmatrise.md). A few rounds of web searches cannot establish completeness. Never pool incompatible studies or count significant papers as votes.
 - Lead with a bounded answer and its most important qualification. Organize findings around the questions. Cite the precise clean source link, section, figure, page, data row or timestamp next to each claim. Identify original analysis, calculations and translations. Explain disagreements and why stronger evidence carries more weight. Distinguish confidence in the source from confidence in generalizing its result.
 - Before delivery, trace every major number and quotation back to the correct source and unit. Test the strongest contrary reading of your conclusion. Remove unsupported specifics. State the actual search scope, access gaps, dates and material uncertainties. Never invent counts or confidence percentages. When asked, carry the verified findings and limitations into a [paper](skriving.md), [editable slides](fagpresentasjon.md) or [quiz](laering-og-eksamen.md).
