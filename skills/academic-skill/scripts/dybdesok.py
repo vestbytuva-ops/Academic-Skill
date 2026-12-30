@@ -42,27 +42,40 @@ def agenda(findings, comparisons):
     return [{"action": name, "targets": tasks[name]} for name in PRIORITIES if tasks[name]]
 
 
-def drafts(claims, searches, tasks, rounds, language):
+def public_terms(item, key):
+    terms = words(item, "public_terms", key)
+    if any("://" in term or "@" in term or "=" in term for term in terms):
+        raise ValueError(f"{key}: keep links and account details out of public_terms")
+    return " ".join(terms)
+
+
+def search_topics(task, claims, sources, findings):
+    """Resolve a source-level gap to the affected reference, never to a neighbouring study."""
+    action = task["action"]
+    for target in task["targets"]:
+        claim = claims[target]
+        if action in ("check_access", "check_origins"):
+            for index in findings[target]["checks"][action]:
+                key = claim["evidence"][index - 1]["source"].strip()
+                yield target, public_terms(sources[key], key)
+        else:
+            yield target, public_terms(claim, target)
+
+
+def drafts(claims, sources, searches, findings, tasks, rounds, language):
     """Use explicitly provided public vocabulary only. Never reuse a private claim as a query."""
     if language not in ("en", "nb"):
         raise ValueError("Choose en or nb for follow-up queries")
-    vocabulary = {}
-    for key, claim in claims.items():
-        terms = words(claim, "public_terms", key)
-        if any("://" in term or "@" in term or "=" in term for term in terms):
-            raise ValueError(f"{key}: keep links and account details out of public_terms")
-        vocabulary[key] = " ".join(terms)
-
     known = {" ".join(row["query"].split()).casefold() for row in searches.values()}
     planned = {}
     serial = 0
     number = rounds[-1]["round"] + 1 if rounds else 1
     for task in tasks:
         for purpose, en, nb in PROBES.get(task["action"], ()):
-            for target in task["targets"]:
-                if not vocabulary[target]:
+            for target, topic in search_topics(task, claims, sources, findings):
+                if not topic:
                     continue
-                query = f"{vocabulary[target]} {en if language == 'en' else nb}".strip()
+                query = f"{topic} {en if language == 'en' else nb}".strip()
                 normalized = query.casefold()
                 if normalized in known:
                     continue
@@ -312,7 +325,8 @@ def investigate(data, *, bindings=(), selection=None, previous=None, queries=Non
         attempts = {s: searches[s] for s in targeted[key]}
         findings.append(assess(claim, sources, seen, attempts, matches[key], included))
 
-    comparisons = compare(data, claims, {row["claim"]: row for row in findings}, sources)
+    by_claim = {row["claim"]: row for row in findings}
+    comparisons = compare(data, claims, by_claim, sources)
     tasks = agenda(findings, comparisons)
     result = {
         "scope": checked["scope"], "ledger_review_count": len(checked["review"]),
@@ -322,7 +336,7 @@ def investigate(data, *, bindings=(), selection=None, previous=None, queries=Non
     if previous is not None:
         result["changes"] = changes(previous, data)
     if queries is not None:
-        result["drafts"] = drafts(claims, searches, tasks, rounds, queries)
+        result["drafts"] = drafts(claims, sources, searches, by_claim, tasks, rounds, queries)
     return result
 
 

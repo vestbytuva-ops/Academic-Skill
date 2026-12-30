@@ -216,7 +216,17 @@ class Investigation(unittest.TestCase):
         self.assertEqual([row["targets"] for row in plans], [["C", "D"]] * 3)
         self.assertNotIn("Sensitive", json.dumps(plans))
 
+    def test_full_text_draft_targets_the_specific_unread_source(self):
+        self.data["claims"][0]["public_terms"] = ["study A"]
+        self.data["sources"][1]["access"] = "abstract"
+        self.assertEqual(investigate(self.data, queries="en")["drafts"], [])
+        self.data["sources"][1]["public_terms"] = ["study B"]
+        draft, = investigate(self.data, queries="en")["drafts"]
+        self.assertIn("study B", draft["query"])
+        self.assertNotIn("study A", draft["query"])
+
     def test_reject_links_account_details_and_malformed_search_terms(self):
+        self.data["searches"][1]["purpose"] = "trace"
         for invalid in ["https://example.org", "id=9", "a@b.net", "\n", 42]:
             self.data["claims"][0]["public_terms"] = [invalid]
             with self.subTest(invalid=invalid), self.assertRaises(ValueError):
