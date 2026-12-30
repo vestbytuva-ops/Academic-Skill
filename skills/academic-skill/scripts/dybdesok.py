@@ -14,7 +14,8 @@ from sokespor import DIMENSIONS, identifiers
 # Search prompts are hints for an agent with authorized tools. Some tasks need
 # re-reading or a private check, so they deliberately have no search template.
 PRIORITIES = (
-    "reconcile", "check_passage", "check_identity", "outside_selection", "missing_route", "check_access",
+    "reconcile", "review_challenge", "check_passage", "check_identity", "outside_selection", "missing_route",
+    "check_access",
     "follow_lead", "trace_primary", "discover", "align_basis", "check_origins", "challenge", "revise_claim",
 )
 PROBES = {
@@ -169,6 +170,30 @@ def passage_needs_review(item, source, match, coverage):
     return False
 
 
+def challenge_record(claim, attempts):
+    """Connect contrary searches to actual evidence decisions for just this claim."""
+    runs = {key: row["found"] for key, row in attempts.items()
+            if row["purpose"].strip() == "challenge" and row["status"].strip() == "run"}
+    candidates = {source for found in runs.values() for source in found}
+    recorded = {item["source"].strip() for item in claim.get("evidence", [])}
+    excluded = set()
+    key = claim["id"].strip()
+    for raw in entries(claim, "set_aside", key):
+        item = record(raw, key)
+        source = text(item, "source", key)
+        text(item, "reason", key)
+        if source not in candidates or source in recorded or source in excluded:
+            raise ValueError(f"{key}: set aside only distinct challenge hits outside this claim's evidence")
+        excluded.add(source)
+    return {
+        "challenges_run": list(runs),
+        "empty_challenges": [name for name, hits in runs.items() if not hits],
+        "in_evidence": sorted(candidates & recorded),
+        "set_aside": sorted(excluded),
+        "unassessed": sorted(candidates - recorded - excluded),
+    }
+
+
 def assess(claim, sources, seen, attempts, matches, screening, coverage):
     """Classify reported evidence, without treating a negative result as proof of absence."""
     positions = {label: [] for label in ("supports", "contradicts", "limits")}
@@ -207,8 +232,7 @@ def assess(claim, sources, seen, attempts, matches, screening, coverage):
             if key not in by_origin[origin]:
                 by_origin[origin].append(key)
 
-    challenges = [key for key, row in attempts.items()
-                  if row["purpose"].strip() == "challenge" and row["status"].strip() == "run"]
+    challenges = challenge_record(claim, attempts)
     if positions["supports"] and positions["contradicts"]:
         state = "conflict"
     elif positions["contradicts"]:
@@ -226,13 +250,15 @@ def assess(claim, sources, seen, attempts, matches, screening, coverage):
     actions.extend(reasons)
     if not direct:
         actions.append("trace_primary" if has_context or unresolved else "discover")
-    if not challenges:
+    if challenges["unassessed"]:
+        actions.append("review_challenge")
+    elif not challenges["in_evidence"]:
         actions.append("challenge")
     if state == "counterevidence":
         actions.append("revise_claim")
     return {
         "claim": claim["id"].strip(), "state": state, "evidence": positions, "unresolved": unresolved,
-        "direct": direct, "checks": dict(reasons), "challenges_run": challenges,
+        "direct": direct, "checks": dict(reasons), **challenges,
         "blocked": [k for k, row in attempts.items() if row["status"].strip() == "blocked"],
         "planned": [k for k, row in attempts.items() if row["status"].strip() == "planned"],
         "shared_origins": {origin: keys for origin, keys in by_origin.items() if len(keys) > 1},
@@ -285,9 +311,9 @@ def compare(data, claims, findings, sources):
     return list(comparisons.values())
 
 
-def changes(previous, current):
+def changes(previous, current, current_findings):
     """Compare local snapshots without losing past attempts or exposing research text."""
-    investigate(previous)
+    old_findings = {row["claim"]: row for row in investigate(previous)["claims"]}
     if text(previous, "question", "Previous") != text(current, "question", "Ledger"):
         raise ValueError("Use the same research question when resuming")
     old = {key: indexed(previous, key) for key in ("sources", "claims", "searches", "comparisons")}
@@ -327,7 +353,8 @@ def changes(previous, current):
     affected = []
     for key, row in old["claims"].items():
         revised = new["claims"][key]
-        if row != revised or any(e["source"].strip() in revisit for e in revised.get("evidence", [])):
+        new_gap = old_findings[key]["unassessed"] != current_findings[key]["unassessed"]
+        if row != revised or new_gap or any(e["source"].strip() in revisit for e in revised.get("evidence", [])):
             affected.append(key)
     dependent = [key for key, row in old["comparisons"].items()
                  if row["left"].strip() in affected or row["right"].strip() in affected]
@@ -365,7 +392,7 @@ def investigate(data, *, bindings=(), selection=None, previous=None, queries=Non
         "comparisons": comparisons, "next": tasks,
     }
     if previous is not None:
-        result["changes"] = changes(previous, data)
+        result["changes"] = changes(previous, data, by_claim)
     if queries is not None:
         result["drafts"] = drafts(claims, sources, searches, by_claim, tasks, rounds, queries)
     return result

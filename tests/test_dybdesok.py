@@ -73,6 +73,44 @@ class Investigation(unittest.TestCase):
         self.assertEqual(item["planned"], ["s3"])
         self.assertEqual(len(result["rounds"]), 2)
 
+    def test_checking_an_alternative_requires_reading_its_results_for_each_claim(self):
+        self.comparison()
+        previous = deepcopy(self.data)
+        self.data["searches"].append(search("s4", ["D", "A"], purpose="challenge", number=4,
+                                            targets=("C", "R")))
+        result = investigate(self.data, previous=previous)
+        self.assertEqual([row["unassessed"] for row in result["claims"]], [["D"], ["A"]])
+        self.assertEqual(result["next"][0], {"action": "review_challenge", "targets": ["C", "R"]})
+        self.assertEqual(result["changes"]["recheck_comparisons"], ["scores"])
+        self.data["claims"][0]["set_aside"] = [{"source": "D", "reason": "Private, different population"}]
+        self.data["claims"][1]["evidence"].append(evidence("A", "contradicts"))
+        revised = investigate(self.data)
+        self.assertFalse(any(row["unassessed"] for row in revised["claims"]))
+        self.assertEqual(revised["claims"][0]["set_aside"], ["D"])
+        self.assertEqual(revised["claims"][1]["state"], "conflict")
+        self.assertNotIn("Private", json.dumps(revised))
+
+    def test_empty_or_irrelevant_challenge_results_leave_the_question_open(self):
+        self.data["searches"][1]["found"] = []
+        self.data["claims"][0]["evidence"] = [evidence("A")]
+        self.data["claims"][0]["public_terms"] = ["student feedback"]
+        first = investigate(self.data, queries="en")
+        self.assertEqual(first["claims"][0]["empty_challenges"], ["s2"])
+        self.assertEqual(first["claims"][0]["actions"], ["challenge"])
+        self.assertEqual({row["purpose"] for row in first["drafts"]}, {"challenge"})
+        self.data["searches"][1]["found"] = ["B"]
+        self.data["claims"][0]["set_aside"] = [{"source": "B", "reason": "Different question"}]
+        self.assertEqual(investigate(self.data)["claims"][0]["actions"], ["challenge"])
+
+    def test_cannot_silently_discard_cited_unknown_or_duplicate_hits(self):
+        self.data["claims"][0]["evidence"] = [evidence("A")]
+        skip = {"source": "B", "reason": "Different sample"}
+        for choices in ([skip, skip], [dict(skip, source="A")], [dict(skip, source="missing")],
+                        [dict(skip, reason=" ")]):
+            self.data["claims"][0]["set_aside"] = choices
+            with self.subTest(choices=choices), self.assertRaises(ValueError):
+                investigate(self.data)
+
     def test_cannot_claim_direct_evidence_from_metadata_untraced_sources_or_leads(self):
         self.data["sources"][0]["access"] = "abstract"
         self.data["sources"][1]["role"] = "lead"
@@ -371,6 +409,7 @@ class Investigation(unittest.TestCase):
         self.assertEqual(result["rounds"][-1]["new_sources"], ["B"])
         self.assertEqual(result["rounds"][-1]["new_origins"], [])
         by_id = {row["claim"]: row for row in result["claims"]}
+        self.assertFalse(any(c["unassessed"] for c in result["claims"]))
         self.assertEqual(by_id["Counts"]["state"], "conflict")
         self.assertEqual(by_id["Replication"]["state"], "counterevidence")
         self.assertEqual(by_id["Pooled"]["checks"]["check_access"], [2])

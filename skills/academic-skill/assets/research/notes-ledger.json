@@ -514,6 +514,12 @@
             "unit": "Mean z score"
           }
         }
+      ],
+      "set_aside": [
+        {
+          "source": "U",
+          "reason": "Q2 also retrieved the independent replication. Its effect belongs under Replication, separate from the corrected Study 1 result."
+        }
       ]
     },
     {
@@ -547,6 +553,16 @@
             "follow_up": "Short delay without review",
             "unit": "Direction only"
           }
+        }
+      ],
+      "set_aside": [
+        {
+          "source": "M",
+          "reason": "The first experiment provides the comparison standard. It does not report the Tufts result."
+        },
+        {
+          "source": "C",
+          "reason": "The notice corrects the original analysis only. Use it under Original."
         }
       ]
     },
