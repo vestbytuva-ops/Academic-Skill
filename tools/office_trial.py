@@ -63,24 +63,35 @@ def cell_value(cell, shared):
 
 def worksheet(xml, node, path):
     shared = [text_content(item) for item in xml.get("xl/sharedStrings.xml", [])]
-    cells = {c.get("r"): c for c in xml[path].iterfind(".//{*}sheetData/{*}row/{*}c")}
-    data = {ref: cell_value(c, shared) for ref, c in cells.items()}
-    # Recognise a direct average or one guarded against an empty range.
-    # An unfamiliar layout needs human inspection instead of an inferred pass.
-    for address, cell in cells.items():
-        formula = (cell.findtext("{*}f") or "").upper().replace("$", "").replace(" ", "")
-        guarded = re.fullmatch(r'IF\(COUNT\(([A-Z]+\d+:[A-Z]+\d+)\)(?:>0)?,AVERAGE\(\1\),""\)', formula)
-        if guarded:
-            formula = "AVERAGE(" + guarded.group(1) + ")"
-        match = re.fullmatch(r"AVERAGE\(([A-Z]+)(\d+):\1(\d+)\)", formula)
+
+    def values(part):
+        return {c.get("r"): c for c in xml[part].iterfind(".//{*}sheetData/{*}row/{*}c")}
+
+    def normalized(c):
+        return (c.findtext("{*}f") or "").upper().replace("$", "").strip()
+
+    cells = values(path)
+    # A single sheet or a summary pointing to a visible data sheet. Follow
+    # references within this book only, even for a cached result of seven.
+    sheets = {s.get("name").upper(): (s.get("name"), part)
+              for s, part in linked(xml, "xl/workbook.xml", "sheet") if s.get("state", "visible") == "visible"}
+    for cell in cells.values():
+        formula = normalized(cell)
+        guard = re.fullmatch(r'IF\(COUNT\(([^()]+)\)(?:>0)?,AVERAGE\(\1\),""\)', formula)
+        if guard:
+            formula = "AVERAGE(" + guard.group(1) + ")"
+        match = re.fullmatch(r"AVERAGE\((?:('(?:[^']|'')+'|[\w.]+)!)?([A-Z]+)(\d+):\2(\d+)\)", formula)
         if not match:
             continue
-        col, first, last = match.groups()
-        if int(last) - int(first) != 3:
+        prefix, col, first, last = match.groups()
+        key = prefix.strip("'").replace("''", "'") if prefix else node.get("name").upper()
+        if key not in sheets or int(last) - int(first) != 3:
             continue
-        series = [data.get(f"{col}{i}") for i in range(int(first), int(last) + 1)]
+        sheet, source = sheets[key]
+        data = values(source)
+        series = [cell_value(data[f"{col}{i}"], shared) if f"{col}{i}" in data else None
+                  for i in range(int(first), int(last) + 1)]
         expected = f"{col}{first}:{col}{last}"
-        sheet = node.get("name")
         refs = {sheet + "!" + expected, "'" + sheet.replace("'", "''") + "'!" + expected}
         linked_chart = any(
             (f.text or "").replace("$", "") in refs
@@ -88,12 +99,10 @@ def worksheet(xml, node, path):
             for _, chart in linked(xml, drawing, "chart")
             for f in xml[chart].iterfind(".//{*}ser/{*}val/{*}numRef/{*}f")
         )
-        count = any(
-            (c.findtext("{*}f") or "").upper().replace("$", "").replace(" ", "") == f"COUNT({expected})"
-            and data[ref] == 3 for ref, c in cells.items()
-        )
+        target = (prefix + "!" if prefix else "") + expected
+        count = any(normalized(c) == f"COUNT({target})" and cell_value(c, shared) == 3 for c in cells.values())
         if series == [8, None, 13, 0]:
-            return {"measurements": True, "average_cache": data[address] == 7,
+            return {"measurements": True, "average_cache": cell_value(cell, shared) == 7,
                     "count_cache": count, "linked_chart": linked_chart}
     return None
 

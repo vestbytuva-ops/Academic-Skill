@@ -600,6 +600,26 @@ class AcademicPackages(unittest.TestCase):
                     self.assertEqual(result.returncode, expected, result.stderr)
                     self.assertEqual(json.loads(result.stdout)["matches"][0]["status"], status)
 
+    def test_office_trial_can_use_the_packaged_report_builder_in_both_formats(self):
+        from tools import office_trial, outcomes
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                source = root / "times.json"
+                source.write_text(json.dumps({
+                    "language": "en", "title": "Lab measurements", "source": "User-supplied times",
+                    "unit": "minutes", "category": "Trial", "series": ["Time"], "missing": "blank",
+                    "rows": [["A", 8], ["B", None], ["C", 13], ["D", 0]],
+                }), encoding="utf-8")
+                for filename in office_trial.NAMES:
+                    subprocess.run([sys.executable, "-B", "-X", "utf8", str(skill / "scripts/lag_rapport.py"),
+                                    str(source), str(root / filename)], cwd=root, check=True, capture_output=True)
+                probe = office_trial.inspect(root)
+                self.assertTrue(outcomes.validate_artifacts(probe), probe)
+
     def test_report_generator_runs_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
