@@ -122,6 +122,57 @@ class Investigation(unittest.TestCase):
             item = investigate(self.data, bindings=[("A", file)])["claims"][0]
             self.assertEqual(item["direct"], [1])
 
+    def comparison(self):
+        self.data["sources"].append(source("D", origin="other"))
+        right = {"id": "R", "text": "Other claim", "evidence": [evidence("D")]}
+        self.data["claims"].append(right)
+        for claim in self.data["claims"]:
+            claim["evidence"][0]["basis"] = {"unit": "private unit", "outcome": "test"}
+        self.data["searches"].append(search("s3", ["D"], number=3, targets=("R",)))
+        self.data["comparisons"] = [{"id": "scores", "left": "C", "right": "R",
+                                    "dimensions": ["unit", "outcome"]}]
+        return right["evidence"][0]
+
+    def test_comparison_detects_gaps_and_different_dimensions_without_exposing_labels(self):
+        e = self.comparison()
+        self.assertEqual(investigate(self.data)["comparisons"][0]["status"], "labels_match")
+        e["basis"] = {"unit": "private percentage"}
+        result = investigate(self.data)["comparisons"][0]
+        self.assertEqual(result["status"], "review_basis")
+        self.assertEqual(result["different_basis"], ["unit"])
+        self.assertEqual(result["missing_basis"], {"R": ["outcome"]})
+        self.assertNotIn("private", json.dumps(result))
+
+    def test_abstract_or_context_only_cannot_complete_a_comparison(self):
+        e = self.comparison()
+        self.data["sources"][-1]["access"] = "abstract"
+        self.assertEqual(investigate(self.data)["comparisons"][0]["missing_side"], ["R"])
+        self.data["sources"][-1]["access"] = "excerpt"
+        e["assessment"] = "limits"
+        self.assertEqual(investigate(self.data)["comparisons"][0]["status"], "one_sided")
+
+    def test_shared_material_and_conflicts_remain_visible_when_labels_match(self):
+        e = self.comparison()
+        e["source"] = "A"
+        self.data["claims"][-1]["evidence"].append({**e, "assessment": "contradicts"})
+        item = investigate(self.data)["comparisons"][0]
+        self.assertEqual(item["shared_sources"], ["A"])
+        self.assertEqual(item["shared_origins"], ["study"])
+        self.assertEqual(item["conflicts"], ["R"])
+        self.assertNotIn("winner", item)
+
+    def test_comparison_requires_real_alternatives_and_known_dimensions(self):
+        self.comparison()
+        for change in [{"left": "R"}, {"right": "missing"}, {"dimensions": ["unsupported"]},
+                       {"dimensions": []}, {"dimensions": ["unit", "unit"]}]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                copy = deepcopy(self.data)
+                copy["comparisons"][0].update(change)
+                investigate(copy)
+        self.data["comparisons"] *= 2
+        with self.assertRaises(ValueError):
+            investigate(self.data)
+
     def test_resume_distinguishes_a_completed_plan_from_an_added_attempt(self):
         self.data["searches"].append({"id": "s3", "purpose": "challenge", "status": "planned",
                                      "query": "private query s3", "platform": "Web", "targets": ["C"]})

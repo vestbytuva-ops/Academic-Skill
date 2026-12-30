@@ -5,9 +5,9 @@ from collections import defaultdict
 import json
 from pathlib import Path
 
-from forskningsdata import entries, read_json, record, text
+from forskningsdata import entries, read_json, record, text, unique_id
 from sjekk_forskningslogg import READABLE, report
-from sokespor import identifiers
+from sokespor import DIMENSIONS, identifiers
 
 
 def indexed(log, key):
@@ -137,6 +137,51 @@ def assess(claim, sources, seen, attempts, matches, included):
     }
 
 
+def compare(data, claims, findings, sources):
+    """Compare both sides on the requested dimensions without awarding a winner."""
+    comparisons = {}
+    for raw in entries(data, "comparisons", "Ledger"):
+        row = record(raw, "Comparison")
+        key = unique_id(row, comparisons, "Comparison")
+        sides = [text(row, side, key) for side in ("left", "right")]
+        if len(set(sides)) != 2 or set(sides) - claims.keys():
+            raise ValueError(f"{key}: choose two distinct existing claims")
+        dimensions = identifiers(row, "dimensions", key)
+        if not dimensions or set(dimensions) - set(DIMENSIONS):
+            raise ValueError(f"{key}: supply comparison dimensions from {', '.join(DIMENSIONS)}")
+
+        absent, different, missing = [], [], {}
+        evidence, origins, cited = {}, {}, {}
+        for side in sides:
+            positions = findings[side]["direct"]
+            if not positions:
+                absent.append(side)
+            evidence[side] = [claims[side]["evidence"][pos - 1] for pos in positions]
+            cited[side] = {item["source"].strip() for item in evidence[side]}
+            origins[side] = {unit for src in cited[side] for unit in sources[src].get("origins", [])}
+        for dim in dimensions:
+            labels = set()
+            for side in sides:
+                for item in evidence[side]:
+                    basis = item.get("basis", {})
+                    if dim in basis:
+                        labels.add(basis[dim].strip())
+                    elif dim not in missing.setdefault(side, []):
+                        missing[side].append(dim)
+            if len(labels) > 1:
+                different.append(dim)
+        left, right = sides
+        comparisons[key] = {
+            "id": key, "left": left, "right": right, "missing_side": absent,
+            "missing_basis": missing, "different_basis": different,
+            "shared_sources": sorted(cited[left] & cited[right]),
+            "shared_origins": sorted(origins[left] & origins[right]),
+            "conflicts": [side for side in sides if findings[side]["state"] == "conflict"],
+            "status": "one_sided" if absent else "review_basis" if missing or different else "labels_match",
+        }
+    return list(comparisons.values())
+
+
 def changes(previous, current):
     """Compare local snapshots without losing past attempts or exposing research text."""
     investigate(previous)
@@ -199,10 +244,12 @@ def investigate(data, *, bindings=(), selection=None, previous=None):
         attempts = {s: searches[s] for s in targeted[key]}
         findings.append(assess(claim, sources, seen, attempts, matches[key], included))
 
+    comparisons = compare(data, claims, {row["claim"]: row for row in findings}, sources)
     delta = {"changes": changes(previous, data)} if previous is not None else {}
     return {
         **delta, "scope": checked["scope"], "ledger_review_count": len(checked["review"]),
         "searches": checked["search_trace"]["status"], "rounds": rounds, "claims": findings,
+        "comparisons": comparisons,
     }
 
 
