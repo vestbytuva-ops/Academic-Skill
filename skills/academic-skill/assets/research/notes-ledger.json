@@ -1,0 +1,672 @@
+{
+  "question": "Should university students switch from laptops to handwritten notes for a conceptual quiz shortly after a lecture without time to review?",
+  "searches": [
+    {
+      "id": "Q1",
+      "round": 1,
+      "targets": [
+        "Original",
+        "Replication"
+      ],
+      "platform": "Web search",
+      "purpose": "discover",
+      "query": "Does taking lecture notes by hand improve conceptual learning relative to laptop notes? original study longhand keyboard immediate test",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Targeted original study, direct replication and society coverage. Other results not systematically screened.",
+      "found": [
+        "M",
+        "U",
+        "A"
+      ]
+    },
+    {
+      "id": "Q2",
+      "round": 1,
+      "targets": [
+        "Original",
+        "Replication"
+      ],
+      "platform": "Web search",
+      "purpose": "challenge",
+      "query": "\"The Pen Is Mightier Than the Keyboard\" replication meta-analysis test conceptual learning direct replication longhand",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Looked for replication and corrections. Identified an updated copy and a correction notice for Study 1.",
+      "found": [
+        "M",
+        "C",
+        "U"
+      ]
+    },
+    {
+      "id": "Q3",
+      "round": 1,
+      "targets": [
+        "Pooled"
+      ],
+      "platform": "Web search",
+      "purpose": "discover",
+      "query": "\"note-taking\" handwritten typed college students achievement review 2024 2025 replication conceptual lecture verbatim test",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Selected a recent college-only synthesis and an earlier broader review for comparison.",
+      "found": [
+        "F",
+        "V"
+      ]
+    },
+    {
+      "id": "Q4",
+      "round": 2,
+      "targets": [
+        "Original"
+      ],
+      "platform": "Web search",
+      "purpose": "status",
+      "query": "\"10.1177/0956797618781773\" corrected conceptual application report study 1 results page 1161 corrigendum 2018",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Read the journal correction, especially the analysis of Study 1 on page 1565.",
+      "found": [
+        "C"
+      ],
+      "seed": "M"
+    },
+    {
+      "id": "Q5",
+      "round": 2,
+      "targets": [
+        "Replication",
+        "Counts"
+      ],
+      "platform": "Web search",
+      "purpose": "trace",
+      "query": "\"Don’t Ditch the Laptop\" Urry 2021 direct replication \"conceptual\" quiz table effect direct study 2021 PDF",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Compared the abstract, participants, corrected original analysis and replication outcomes in the authors' article.",
+      "found": [
+        "U"
+      ],
+      "seed": "U"
+    },
+    {
+      "id": "Q6",
+      "round": 2,
+      "targets": [
+        "Pooled"
+      ],
+      "platform": "Web search",
+      "purpose": "trace",
+      "query": "\"Typed Versus Handwritten Lecture Notes\" Flanigan meta analysis \"Urry\" effect size immediate versus review notes Table 2",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Checked inclusion, shared samples and the separation of moderators in Tables 3 through 5.",
+      "found": [
+        "F"
+      ],
+      "seed": "F"
+    },
+    {
+      "id": "Q7",
+      "round": 2,
+      "targets": [
+        "Replication",
+        "Counts"
+      ],
+      "platform": "Web search",
+      "purpose": "status",
+      "query": "\"10.1177/0956797620965541\" correction erratum PubMed \"Don’t Ditch\"",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Checked for a correction. This search led back to the article. No resolution found in the inspected material.",
+      "found": [
+        "U"
+      ],
+      "seed": "U"
+    },
+    {
+      "id": "Q8",
+      "round": 3,
+      "targets": [
+        "Counts"
+      ],
+      "platform": "Web search",
+      "purpose": "challenge",
+      "query": "\"Don’t Ditch the Laptop Just Yet\" \"68\" \"74\" correction longhand conditions counts Tufts Urry abstract erratum",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Compared the published abstract with the participant counts in the Methods section.",
+      "found": [
+        "U"
+      ],
+      "seed": "U"
+    },
+    {
+      "id": "Q9",
+      "round": 3,
+      "targets": [
+        "Counts"
+      ],
+      "platform": "Web search",
+      "purpose": "trace",
+      "query": "\"Urry\" \"142\" \"laptop\" number of participants condition longhand 2017 Tufts supplementary correction osf 68 74",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Looked for aggregate counts and alternative explanations. Restricted the check to public reports.",
+      "found": [
+        "U"
+      ],
+      "seed": "U"
+    },
+    {
+      "id": "Q10",
+      "round": 3,
+      "targets": [
+        "Pooled"
+      ],
+      "platform": "Web search",
+      "purpose": "challenge",
+      "query": "\"Typed Versus Handwritten Lecture Notes\" \"Flanigan\" reanalysis correction confidence dependence effect sizes criticism replication",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Looked for objections to the synthesis. Checked the abstract of a review with different inclusion criteria.",
+      "found": [
+        "F",
+        "V"
+      ],
+      "seed": "F"
+    },
+    {
+      "id": "Q11",
+      "round": 3,
+      "targets": [
+        "Counts"
+      ],
+      "platform": "Web reader",
+      "purpose": "trace",
+      "query": "OSF tr868",
+      "status": "blocked",
+      "date": "2026-12-30",
+      "reason": "The web reader could not open the project page.",
+      "seed": "U"
+    },
+    {
+      "id": "Q12",
+      "round": 4,
+      "targets": [
+        "Counts"
+      ],
+      "platform": "OSF public file API",
+      "purpose": "trace",
+      "query": "tr868 / Analysis Output / manuscript v12 and appendix v7",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "Analysis Output, manuscript and appendix only",
+      "scope": "Public OSF metadata and two hash-checked text sources, read as text only. No participant records or analysis scripts were examined.",
+      "found": [
+        "O"
+      ],
+      "seed": "U"
+    },
+    {
+      "id": "Q13",
+      "round": 4,
+      "targets": [
+        "Original",
+        "Replication",
+        "Pooled",
+        "Counts"
+      ],
+      "platform": "Crossref REST",
+      "purpose": "status",
+      "query": "10.1177/0956797614524581, 10.1177/0956797618781773, 10.1177/0956797620965541, 10.1007/s10648-024-09914-w, 10.1016/j.cedpsych.2021.102025",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "Exact works records for five DOIs",
+      "scope": "Individual DOI lookups. Crossref links the original and correction in both directions. No update link seen for U, F or V. This does not rule out corrections.",
+      "found": [
+        "M",
+        "C",
+        "U",
+        "F",
+        "V"
+      ]
+    },
+    {
+      "id": "Next1",
+      "round": 5,
+      "targets": [
+        "Counts"
+      ],
+      "platform": "Web search",
+      "purpose": "status",
+      "query": "Urry Tufts note taking 68 74 laptop longhand correction",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Rechecked the published version and correction leads. No authoritative allocation resolved the discrepancy.",
+      "found": [
+        "U"
+      ]
+    },
+    {
+      "id": "Next2",
+      "round": 5,
+      "targets": [
+        "Counts"
+      ],
+      "platform": "Web search",
+      "purpose": "trace",
+      "query": "Urry Tufts note taking 68 74 laptop longhand supplementary results",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Looked for an aggregate participant breakdown. Rediscovered the same publication.",
+      "found": [
+        "U"
+      ]
+    },
+    {
+      "id": "Next7",
+      "round": 5,
+      "targets": [
+        "Pooled"
+      ],
+      "platform": "Web search",
+      "purpose": "trace",
+      "query": "Flanigan handwritten lecture notes conceptual achievement included studies dataset",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Rechecked Table 3 against Figure 2 in Urry. Coded five shared study samples across the reports. The precise overlap of item-level estimates remains unknown.",
+      "found": [
+        "F"
+      ]
+    },
+    {
+      "id": "Next3",
+      "round": 5,
+      "targets": [
+        "Pooled"
+      ],
+      "platform": "Web search",
+      "purpose": "trace",
+      "query": "Voyer effect of notetaking method academic performance 2022 open access manuscript",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "The publisher abstract was accessible. Full-text methods were not verified.",
+      "found": [
+        "V"
+      ]
+    },
+    {
+      "id": "Next5",
+      "round": 5,
+      "targets": [
+        "Replication"
+      ],
+      "platform": "Web search",
+      "purpose": "trace",
+      "query": "Urry Tufts handwriting laptop conceptual application methods outcome definition",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Rechecked what the quiz measured and separated the direct experiment from the meta-analysis in the same paper.",
+      "found": [
+        "U",
+        "UM"
+      ]
+    },
+    {
+      "id": "Q14",
+      "round": 6,
+      "targets": [
+        "Original",
+        "Replication",
+        "Matched"
+      ],
+      "platform": "Web search",
+      "purpose": "backward",
+      "query": "\"Morehead\" \"Mueller\" 2019 taking notes by hand versus laptop immediate test conceptual replication students study pdf",
+      "status": "run",
+      "date": "2026-12-30",
+      "filters": "No platform filters",
+      "scope": "Followed Morehead et al. from Urry’s list of studies to the authors’ article. Read both immediate contrasts and the procedure.",
+      "found": [
+        "B"
+      ],
+      "seed": "UM"
+    },
+    {
+      "id": "Index1",
+      "round": 7,
+      "targets": [
+        "Matched"
+      ],
+      "platform": "ERIC",
+      "purpose": "challenge",
+      "query": "handwritten typed lecture notes immediate conceptual application replication",
+      "status": "planned"
+    }
+  ],
+  "sources": [
+    {
+      "id": "M",
+      "title": "Mueller and Oppenheimer (2014), The Pen Is Mightier Than the Keyboard, Study 1",
+      "locator": "https://courses.cit.cornell.edu/econ6100/ThePenIsMightierThanTheKeyboard.pdf#page=7",
+      "doi": "10.1177/0956797614524581",
+      "role": "primary",
+      "access": "excerpt",
+      "origins": [
+        "Princeton1"
+      ]
+    },
+    {
+      "id": "C",
+      "title": "Psychological Science (2018), Corrigendum to The Pen Is Mightier Than the Keyboard",
+      "locator": "https://journals.sagepub.com/doi/pdf/10.1177/0956797618781773#page=1",
+      "doi": "10.1177/0956797618781773",
+      "role": "primary",
+      "access": "excerpt",
+      "origins": [
+        "Princeton1"
+      ]
+    },
+    {
+      "id": "U",
+      "title": "Urry et al. (2021), Don’t Ditch the Laptop Just Yet, Tufts replication",
+      "locator": "https://static1.squarespace.com/static/587ea259197aea1c1d66ec5b/t/601f2ac8268c6a7b9735c877/1612655305004/urryetal_psci_2021.pdf#page=7",
+      "doi": "10.1177/0956797620965541",
+      "role": "primary",
+      "access": "excerpt",
+      "origins": [
+        "Tufts"
+      ]
+    },
+    {
+      "id": "A",
+      "title": "Association for Psychological Science, coverage of the Urry replication",
+      "locator": "https://www.psychologicalscience.org/observer/writing-notes",
+      "role": "secondary",
+      "access": "excerpt",
+      "origins": [
+        "Tufts"
+      ]
+    },
+    {
+      "id": "F",
+      "title": "Flanigan et al. (2024), Typed Versus Handwritten Lecture Notes and College Student Achievement",
+      "locator": "https://utstat.toronto.edu/reid/sta2212s/lecturenotesmeta.pdf#page=13",
+      "doi": "10.1007/s10648-024-09914-w",
+      "role": "synthesis",
+      "access": "excerpt",
+      "origins": [
+        "Princeton1",
+        "Tufts",
+        "Princeton2",
+        "Morehead1",
+        "Morehead2"
+      ],
+      "partial_origins": true,
+      "public_terms": [
+        "Flanigan",
+        "handwritten lecture notes",
+        "conceptual achievement"
+      ]
+    },
+    {
+      "id": "V",
+      "title": "Voyer et al. (2022), The effect of notetaking method on academic performance",
+      "locator": "https://www.sciencedirect.com/science/article/pii/S0361476X21000849",
+      "doi": "10.1016/j.cedpsych.2021.102025",
+      "role": "synthesis",
+      "access": "abstract",
+      "origins": [],
+      "public_terms": [
+        "Voyer",
+        "effect of notetaking method academic performance",
+        "2022"
+      ]
+    },
+    {
+      "id": "O",
+      "title": "Urry et al., OSF analysis output, manuscript version 12",
+      "locator": "https://osf.io/3ye6c/",
+      "role": "primary",
+      "access": "excerpt",
+      "origins": [
+        "Tufts"
+      ]
+    },
+    {
+      "id": "UM",
+      "title": "Urry et al. (2021), same-day conceptual subgroup in the mini meta-analysis",
+      "locator": "https://static1.squarespace.com/static/587ea259197aea1c1d66ec5b/t/601f2ac8268c6a7b9735c877/1612655305004/urryetal_psci_2021.pdf#page=9",
+      "doi": "10.1177/0956797620965541",
+      "role": "synthesis",
+      "access": "excerpt",
+      "origins": [
+        "Princeton1",
+        "Princeton2",
+        "Tufts",
+        "Morehead1",
+        "Morehead2",
+        "Kirkland",
+        "Mitchell2017"
+      ]
+    },
+    {
+      "id": "B",
+      "title": "Morehead et al. (2019), How Much Mightier Is the Pen than the Keyboard for Note-Taking?",
+      "locator": "https://doi.org/10.1007/s10648-019-09468-2",
+      "doi": "10.1007/s10648-019-09468-2",
+      "role": "primary",
+      "access": "excerpt",
+      "origins": [
+        "Morehead1",
+        "Morehead2"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "Original",
+      "text": "The original Study 1 reported a higher mean conceptual-application score for handwriting.",
+      "public_terms": [
+        "Mueller Oppenheimer",
+        "Study 1 conceptual application"
+      ],
+      "evidence": [
+        {
+          "source": "M",
+          "assessment": "supports",
+          "location": "Study 1, procedure and results, pp. 1160–1161, PDF pp. 6–7. Use the corrected analysis.",
+          "basis": {
+            "population": "Undergraduates",
+            "contrast": "Handwriting vs laptop",
+            "outcome": "Conceptual application",
+            "follow_up": "Short delay without review",
+            "unit": "Mean z score"
+          }
+        },
+        {
+          "source": "C",
+          "assessment": "supports",
+          "location": "Corrigendum p. 1565. Mean z scores were 0.162 for longhand and −0.178 for laptop. The reported mixed analysis gave p = .046.",
+          "basis": {
+            "population": "Undergraduates",
+            "contrast": "Handwriting vs laptop",
+            "outcome": "Conceptual application",
+            "follow_up": "Short delay without review",
+            "unit": "Mean z score"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Replication",
+      "text": "In the Tufts replication the handwriting group also had a higher mean on the conceptual questions.",
+      "public_terms": [
+        "Urry Tufts",
+        "handwriting laptop conceptual application"
+      ],
+      "evidence": [
+        {
+          "source": "U",
+          "assessment": "contradicts",
+          "location": "PDF p. 7, Table 1 and results. The mean proportions were .70 for handwriting and .74 for laptop. The standardized estimate was g = −0.13 with 95% CI −0.45 to 0.20.",
+          "basis": {
+            "population": "Undergraduates",
+            "contrast": "Handwriting vs laptop",
+            "outcome": "Conceptual application",
+            "follow_up": "Short delay without review",
+            "unit": "Proportion correct"
+          }
+        },
+        {
+          "source": "A",
+          "assessment": "limits",
+          "location": "Discussion of conceptual recall. This society article covers the same experiment as U.",
+          "basis": {
+            "population": "Undergraduates",
+            "contrast": "Handwriting vs laptop",
+            "outcome": "Conceptual application",
+            "follow_up": "Short delay without review",
+            "unit": "Direction only"
+          }
+        }
+      ]
+    },
+    {
+      "id": "Pooled",
+      "text": "The review by Flanigan et al. reports a small pooled advantage for handwriting on conceptual items.",
+      "public_terms": [
+        "Flanigan",
+        "handwritten lecture notes",
+        "conceptual achievement"
+      ],
+      "evidence": [
+        {
+          "source": "F",
+          "assessment": "supports",
+          "location": "Pages 8–10 and 13, Tables 3–4. The concept subgroup has 12 effects with g = 0.199 and 95% CI 0.068 to 0.330. Timing and review are separate subgroup rows.",
+          "basis": {
+            "population": "College students",
+            "contrast": "Handwriting vs typing",
+            "outcome": "Conceptual application",
+            "follow_up": "Mixed timings and review conditions",
+            "unit": "Hedges g"
+          }
+        },
+        {
+          "source": "V",
+          "assessment": "limits",
+          "location": "Abstract only. A broader review covers 77 effects from 39 samples. Its overall estimate concerns a different population of studies."
+        }
+      ]
+    },
+    {
+      "id": "Counts",
+      "text": "The Tufts quiz analysis included 74 laptop participants.",
+      "public_terms": [
+        "Urry Tufts note taking",
+        "68 74 laptop longhand"
+      ],
+      "evidence": [
+        {
+          "source": "U",
+          "assessment": "supports",
+          "location": "Abstract, PDF p. 2. The numbers for laptop and longhand are 74 and 68 respectively."
+        },
+        {
+          "source": "U",
+          "assessment": "contradicts",
+          "location": "Participants, PDF p. 3. The labels are reversed here. Of 145 participants, three were excluded, leaving 142."
+        },
+        {
+          "source": "O",
+          "assessment": "limits",
+          "location": "Version 12, lines 155, 193 and 195 repeat the discrepancy. The public appendix (https://osf.io/mcx9v/, version 7, line 18) supports the overall count of 142."
+        }
+      ]
+    },
+    {
+      "id": "Matched",
+      "text": "The immediate-quiz synthesis leaves uncertainty about the size and direction of any conceptual benefit.",
+      "public_terms": [
+        "same-day conceptual application note taking",
+        "longhand laptop"
+      ],
+      "evidence": [
+        {
+          "source": "UM",
+          "assessment": "supports",
+          "location": "PDF pp. 8–10, Figure 2 and results. Seven studies contributed conceptual outcomes. The estimate was g = 0.14 with 95% CI −0.07 to 0.35. The equivalence test used bounds of ±0.38 for the pooled result.",
+          "basis": {
+            "population": "Undergraduates",
+            "contrast": "Handwriting vs laptop",
+            "outcome": "Conceptual application",
+            "follow_up": "Same day",
+            "unit": "Hedges g"
+          }
+        },
+        {
+          "source": "B",
+          "assessment": "limits",
+          "location": "Immediate conceptual tests, Experiments 1 and 2. The author PDF gives .20 vs .17 on page 9 and .23 vs .30 on page 16, handwriting first. Neither planned difference was significant. Both studies already contribute to UM."
+        }
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "id": "Quiz",
+      "left": "Original",
+      "right": "Replication",
+      "dimensions": [
+        "population",
+        "contrast",
+        "outcome",
+        "follow_up",
+        "unit"
+      ]
+    },
+    {
+      "id": "Scope",
+      "left": "Replication",
+      "right": "Pooled",
+      "dimensions": [
+        "population",
+        "contrast",
+        "outcome",
+        "follow_up",
+        "unit"
+      ]
+    },
+    {
+      "id": "Reviews",
+      "left": "Matched",
+      "right": "Pooled",
+      "dimensions": [
+        "population",
+        "contrast",
+        "outcome",
+        "follow_up",
+        "unit"
+      ]
+    }
+  ]
+}

@@ -287,6 +287,26 @@ class Investigation(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "new ID"):
             investigate(self.data, previous=saved)
 
+    def test_worked_case_distinguishes_sources_from_studies_and_searches_from_plans(self):
+        log = json.loads((SKILL / "assets/research/notes-ledger.json").read_text(encoding="utf-8"))
+        result = investigate(log)
+        self.assertEqual(len(result["rounds"]), 6)
+        self.assertEqual(len(result["searches"]["run"]), 18)
+        self.assertEqual(result["searches"]["blocked"], ["Q11"])
+        self.assertEqual(result["searches"]["planned"], ["Index1"])
+        self.assertEqual(result["rounds"][-1]["new_sources"], ["B"])
+        self.assertEqual(result["rounds"][-1]["new_origins"], [])
+        by_id = {row["claim"]: row for row in result["claims"]}
+        self.assertEqual(by_id["Counts"]["state"], "conflict")
+        self.assertEqual(by_id["Replication"]["state"], "counterevidence")
+        self.assertEqual(by_id["Pooled"]["checks"]["check_access"], [2])
+        self.assertEqual(result["comparisons"][0]["different_basis"], ["unit"])
+        reviews = result["comparisons"][-1]
+        self.assertEqual(reviews["shared_origins"], ["Morehead1", "Morehead2", "Princeton1", "Princeton2", "Tufts"])
+        self.assertIn("follow_up", reviews["different_basis"])
+        self.assertNotIn("Urry", json.dumps(result))
+        self.assertNotIn("https://", json.dumps(result))
+
     def test_web_ledger_works_unchanged_with_python_without_site_packages(self):
         call = subprocess.run([sys.executable, "-S", "scripts/dybdesok.py", "assets/research/web-ledger.json"],
                               cwd=SKILL, capture_output=True, text=True, check=True)
