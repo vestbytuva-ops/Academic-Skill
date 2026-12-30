@@ -93,3 +93,13 @@ class ReportCommandTests(unittest.TestCase):
             with self.subTest(token=token), self.assertRaises(ValueError):
                 json.loads(token, parse_float=lag_rapport.read_decimal)
         self.assertEqual(json.loads("-1.25", parse_float=lag_rapport.read_decimal), -1.25)
+
+    def test_missing_measurements_need_a_deliberate_policy(self):
+        data = {**self.data, "rows": [["A", 0, None]]}
+        for invalid in ("", "interpolate", "reject", None):
+            with self.assertRaises(ValueError):
+                lag_rapport.validate({**data, "missing": invalid})
+        self.assertEqual(lag_rapport.validate({**data, "missing": "blank"})["rows"], [["A", 0, None]])
+        for invalid in (False, "0", "", "N/A"):
+            with self.assertRaises(ValueError):
+                lag_rapport.validate({**data, "missing": "blank", "rows": [["A", 0, invalid]]})

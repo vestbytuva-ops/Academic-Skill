@@ -1,5 +1,6 @@
 """Generated report text and document language. Keep supplied labels unchanged."""
 
+from statistics import mean
 from typing import NamedTuple
 
 
@@ -17,6 +18,8 @@ class Labels(NamedTuple):
         return label + separator + text
 
     def number(self, value):
+        if value is None:
+            return ""
         text = format(value, ".15g")
         return text if self.tag.startswith("en-") else text.replace(".", ",")
 
@@ -45,3 +48,27 @@ def labels_for(language):
     if not isinstance(language, str) or language not in LABELS:
         raise ValueError("language must be one of " + ", ".join(LABELS))
     return LABELS[language]
+
+BLANK_NOTES = {
+    "nb": "Tomme felt mangler målinger. Null teller med.",
+    "nn": "Tomme felt manglar målingar. Null tel med.",
+    "en": "Blank cells have no measurement. Zero counts.",
+    "de": "Leere Felder enthalten keinen Messwert. Null zählt mit.",
+    "fr": "Les cellules vides ne contiennent aucune mesure. Le zéro est compté.",
+    "es": "Las celdas vacías no tienen medición. El cero se incluye.",
+    "pt": "Células vazias indicam medidas ausentes. O zero é incluído.",
+}
+
+
+def blank_note(labels):
+    return BLANK_NOTES[labels.tag.split("-")[0]]
+
+
+def observed_statistics(data, labels):
+    if data.get("missing") != "blank":
+        return
+    yield blank_note(labels)
+    for col, name in enumerate(data["series"], 1):
+        values = [row[col] for row in data["rows"] if row[col] is not None]
+        number = labels.number(mean(values)) + " " + data["unit"] if values else "—"
+        yield labels.caption(name, f"{labels.statistics[1]} = {number} (n = {len(values)})")

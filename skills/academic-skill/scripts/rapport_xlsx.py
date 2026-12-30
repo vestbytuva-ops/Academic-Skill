@@ -10,7 +10,7 @@ from xml.dom import minidom
 from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
-from report_labels import labels_for
+from report_labels import blank_note, labels_for
 
 
 XLSX_CHART = "xl/charts/chart1.xml"
@@ -39,6 +39,14 @@ def finish_workbook(source, destination, rows, tag):
     with ZipFile(source) as workbook, ZipFile(destination, "w") as revised:
         chart = ET.fromstring(workbook.read(XLSX_CHART))
         preserve_chart_labels(chart, rows)
+        # Formatted blank cells can acquire a zero in a generated chart cache.
+        # Keep the original index space and ptCount, skipping only missing points.
+        for col, serie in enumerate(chart.iter(CHART_NS + "ser"), 1):
+            cache = serie.find(f"{CHART_NS}val/{CHART_NS}numRef/{CHART_NS}numCache")
+            if cache is not None:
+                for point in cache.findall(CHART_NS + "pt"):
+                    if rows[int(point.get("idx"))][col] is None:
+                        cache.remove(point)
         # XlsxWriter sets the chart and its text runs to en-US for every language.
         chart.find(CHART_NS + "lang").set("val", tag)
         for run in chart.iter():
@@ -74,6 +82,8 @@ def write_xlsx(path, data):
     series, rows = data["series"], data["rows"]
     labels = labels_for(data.get("language", "nb"))
     sheet_name = labels.data_sheet
+    allow_blanks = data.get("missing") == "blank"
+    end = 4 if allow_blanks else 3
     with xlsxwriter.Workbook(path, {"strings_to_formulas": False, "strings_to_urls": False}) as book:
         summary = book.add_worksheet(labels.summary_sheet)
         raw = book.add_worksheet(sheet_name)
@@ -114,14 +124,20 @@ def write_xlsx(path, data):
             raw.write_string(row_index, 0, category, label)
             raw.set_row(row_index, 16 * max(1, len(wrap(category, 27))))
             for col, value in enumerate(values, 1):
-                raw.write_number(row_index, col, value, input_number)
+                if value is None:
+                    raw.write_blank(row_index, col, None, input_number)
+                else:
+                    raw.write_number(row_index, col, value, input_number)
         raw.autofilter(header_row, 0, last_data, len(series))
         raw.freeze_panes(first_data, 1)
         raw.repeat_rows(header_row)
         raw.print_area(0, 0, last_data, len(series))
 
         summary.set_column(0, 0, 33)
-        summary.set_column(1, 3, 19)
+        summary.set_column(1, end, 19)
+        if allow_blanks:
+            merged_text(summary, 3, end, blank_note(labels), note)
+            summary.write_string(header_row, 4, "n", header)
         merged_text(summary, 0, 3, data["title"], title)
         summary.set_row(0, 26 * max(1, len(wrap(data["title"], 60))))
         merged_text(summary, 1, 3, data["summary"], note)
@@ -136,12 +152,17 @@ def write_xlsx(path, data):
             source_header = xl_rowcol_to_cell(header_row, col, True, True)
             summary.write_formula(stats_row, 0, f"={sheet_name}!{source_header}", label, name)
             summary.set_row(stats_row, 16 * max(1, len(wrap(name, 30))))
-            values = [row[col] for row in rows]
+            values = [row[col] for row in rows if row[col] is not None]
             source = sheet_name + "!" + xl_range_abs(first_data, col, last_data, col)
             for stat_col, (function, calculate) in enumerate(
                 (("AVERAGE", mean), ("MIN", min), ("MAX", max)), 1
             ):
-                summary.write_formula(stats_row, stat_col, f"={function}({source})", None, calculate(values))
+                expr = f"{function}({source})"
+                if allow_blanks:
+                    expr = f'IF(COUNT({source}),{expr},"")'
+                summary.write_formula(stats_row, stat_col, "=" + expr, None, calculate(values) if values else "")
+            if allow_blanks:
+                summary.write_formula(stats_row, 4, f"=COUNT({source})", None, len(values))
             chart.add_series({
                 "name": [sheet_name, header_row, col],
                 "categories": [sheet_name, first_data, 0, last_data, 0],
@@ -153,7 +174,7 @@ def write_xlsx(path, data):
         chart.set_size({"width": 620, "height": 340})
         chart_row = header_row + len(series) + 2
         summary.insert_chart(chart_row, 0, chart)
-        summary.print_area(0, 0, chart_row + 17, 3)
+        summary.print_area(0, 0, chart_row + 17, end)
 
     path = Path(path)
     with TemporaryDirectory(dir=path.parent) as directory:

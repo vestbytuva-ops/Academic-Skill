@@ -13,7 +13,7 @@ from docx.shared import Inches, Mm, Pt, RGBColor
 from xlsxwriter import Workbook
 
 from rapport_xlsx import finish_workbook
-from report_labels import labels_for
+from report_labels import labels_for, observed_statistics
 
 
 FONT = "Cambria"
@@ -38,7 +38,10 @@ def _chart_and_workbook(data, locale):
         for index, (label, *values) in enumerate(rows, 1):
             sheet.write_string(index, 0, label, body)
             for column, number in enumerate(values, 1):
-                sheet.write_number(index, column, number, body)
+                if number is None:
+                    sheet.write_blank(index, column, None, body)
+                else:
+                    sheet.write_number(index, column, number, body)
         sheet.write_string(len(rows) + 2, 0, data["unit"], body)
         sheet.write_string(len(rows) + 3, 0, data["source"], body)
 
@@ -164,6 +167,8 @@ def write_docx(path, data):
     doc.add_paragraph(data["title"], "Title")
     if data["summary"]:
         doc.add_paragraph(data["summary"])
+    for text in observed_statistics(data, locale):
+        doc.add_paragraph(text)
     _add_chart(doc, data, locale)
     doc.add_paragraph(locale.caption(locale.source, data["source"]), "Caption")
     unit = doc.add_paragraph(locale.caption(locale.unit, data["unit"]), "Caption")
