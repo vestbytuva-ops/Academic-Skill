@@ -31,6 +31,8 @@ MESSAGES = {
     "words_unknown": ("Ordgrensen er uavklart.", "The word limit remains unverified."),
     "words_above": ("Ord over grensen", "Words above the limit"),
     "words_below": ("Ord under minstekravet", "Words below the minimum"),
+    "criterion_anchor": ("Fest vurderingen til et utdrag.", "Anchor this judgment in a draft excerpt."),
+    "criterion_reason": ("Forklar hvorfor utdraget oppfyller kravet.", "Explain how the excerpt addresses the criterion."),
     "criterion_partial": ("Delvis oppfylt ifølge vurderingen.", "Recorded as partially met."),
     "criterion_unknown": ("Avklar vurderingsgrunnlaget.", "Check what evidence is available."),
     "criterion_missing": ("Kravet er ført som manglende.", "Recorded as missing."),

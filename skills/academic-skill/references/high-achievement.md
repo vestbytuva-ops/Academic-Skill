@@ -35,3 +35,7 @@ Compare the draft with the observable requirements. Prioritize mistakes that wou
 Return what the learner asked for. A finished answer should usually read naturally without a marking table. In [feedback](kritikk.md), locate the student's actual wording, name the criterion, explain the gap and suggest one actionable revision. Clearly mark your own example. Retain the learner's voice, observe the course's AI rules, and distinguish permitted help from misrepresenting authorship.
 
 In [practice](laering-og-eksamen.md), invite an independent attempt, give the smallest useful hint, then wait. Increase support only as needed. Check transfer with a changed example after the learner has responded. Match the language, notation and reading level requested, independently of the school system.
+
+## Optional local review
+
+Use the existing [submission checker](innleveringskontroll.md) with a local requirements file when you need an audit trail. A criterion can include a `basis` object with `origin` (`teacher`, `official` or `advice`), a source `locator` for teacher or official requirements, and an `observable` description of the evidence to look for. With this option, a judgment of `met` or `partial` requires an exact draft `quote`, its `location` and the reader's `reason`. The checker can detect missing information or a moved passage. A reader still needs to assess the argument and confirm who set the requirement. No mark is calculated.

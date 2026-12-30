@@ -146,13 +146,35 @@ def word_count(manuscript, rule, result):
 ASSESSMENTS = ("met", "partial", "missing", "unknown", "not_applicable")
 
 
+def criterion_basis(item, key, row, review):
+    """Keep a reader's interpretation distinct from the person who set a requirement."""
+    basis = item["basis"]
+    fields(basis, ("origin", "locator", "observable"), key)
+    origin = text(basis, "origin", key)
+    if origin not in ("teacher", "official", "advice"):
+        raise ValueError(f"{key}: choose teacher, official or advice")
+    if origin != "advice" or "locator" in basis:
+        text(basis, "locator", key)
+    text(basis, "observable", key)
+    row["origin"] = origin
+    if row["recorded"] not in ("met", "partial"):
+        return True
+    gaps = []
+    if "quote" not in item:
+        gaps.append("criterion_anchor")
+    if "reason" not in item:
+        gaps.append("criterion_reason")
+    review.extend({"code": code, "check": key} for code in gaps)
+    return not gaps
+
+
 def check_criteria(manuscript, plan, result):
     """Validate a reader's assessment. A cited paragraph alone cannot award a grade."""
     criteria = {}
     positions = {block.location: i for i, block in enumerate(manuscript.blocks, 1)}
     document = None
     for item in entries(plan, "criteria", "Requirements"):
-        fields(item, ("id", "requirement", "status", "location", "quote", "reason", "action"), "Criterion")
+        fields(item, ("id", "requirement", "status", "location", "quote", "reason", "action", "basis"), "Criterion")
         key = unique_id(item, criteria, "Criterion")
         text(item, "requirement", key)
         assessment = item.get("status", "unknown")
@@ -188,6 +210,8 @@ def check_criteria(manuscript, plan, result):
             text(item, "reason", key)
             if assessment == "missing" and result["scope"] != "complete":
                 state = "unknown"
+        if "basis" in item and not criterion_basis(item, key, row, result["review"]):
+            state = "unknown"
         row["status"] = state
         criteria[key] = row
         if state not in ("met", "not_applicable"):
