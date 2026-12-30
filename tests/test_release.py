@@ -46,3 +46,39 @@ class ReleaseIdentity(unittest.TestCase):
                 release.verify_identity(TAG)
             write.assert_not_called()
             self.assertEqual(original(path), content)
+
+class ReleaseFiles(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.files = release.expected_assets()
+
+    def test_independent_builds_match_and_extract_to_the_same_skill(self):
+        self.assertEqual(self.files, release.expected_assets())
+        release.verify_extracted(self.files, VERSION)
+        with self.assertRaisesRegex(ValueError, "VERSION"):
+            release.verify_extracted(self.files, "999.999.999")
+
+    def test_verify_downloaded_bytes_and_never_replace_existing_files(self):
+        with TemporaryDirectory() as temporary, patch.object(build, "build", return_value=[]) as check:
+            folder = Path(temporary) / "new"
+            sums = release.check_uploads(TAG, stage=folder)
+            check.assert_called_once_with(check=True)
+            self.assertEqual([s.split("  ")[1] for s in sums.splitlines()], list(release.ARCHIVES))
+            self.assertEqual(release.check_uploads(TAG, downloads=folder), sums)
+            with self.assertRaises(FileExistsError):
+                release.check_uploads(TAG, stage=folder)
+            for name, data in self.files.items():
+                (folder / name).write_bytes(b"!" + data[1:])
+                with self.assertRaisesRegex(ValueError, "Unexpected bytes"):
+                    release.verify_folder(folder, self.files)
+                (folder / name).write_bytes(data)
+            (folder / "source.zip").write_bytes(b"extra")
+            with self.assertRaisesRegex(ValueError, "exactly"):
+                release.verify_folder(folder, self.files)
+
+    def test_stale_build_stops_before_staging(self):
+        with TemporaryDirectory() as temporary, patch.object(build, "build", return_value=["Stale archive"]):
+            folder = Path(temporary) / "new"
+            with self.assertRaisesRegex(ValueError, "Stale archive"):
+                release.check_uploads(TAG, stage=folder)
+            self.assertFalse(folder.exists())

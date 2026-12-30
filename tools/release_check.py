@@ -1,9 +1,13 @@
 """Read-only checks for a proposed release from an existing, exact version tag."""
 import argparse
+import hashlib
+from io import BytesIO
 import json
 from pathlib import Path
 import re
 import subprocess
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 if __package__:
     from . import build
@@ -47,13 +51,88 @@ def verify_identity(tag, *, expected_commit=None):
     return commit
 
 
+ARCHIVES = ("academic-skill-claude-plugin.zip", "academic-skill.zip")
+SUMS = "SHA256SUMS"
+
+
+def checksums(files):
+    return "".join(f"{hashlib.sha256(files[name]).hexdigest()}  {name}\n" for name in ARCHIVES).encode("ascii")
+
+
+def expected_assets():
+    generated = dict(build.generated_files())
+    files = {path.name: data for path, data in build.distributions(generated)}
+    if sorted(files) != list(ARCHIVES):
+        raise ValueError("Expected exactly the two upload archives")
+    return {**files, SUMS: checksums(files)}
+
+
+def verify_folder(folder, expected):
+    if folder.is_symlink() or not folder.is_dir() or {p.name for p in folder.iterdir()} != set(expected):
+        raise ValueError("Expected exactly two archives and their SHA256SUMS")
+    for name, content in expected.items():
+        path = folder / name
+        if (path.is_symlink() or not path.is_file() or path.stat().st_size != len(content)
+                or path.read_bytes() != content):
+            raise ValueError(f"Unexpected bytes in {name}")
+
+
+def verify_extracted(files, version):
+    # Input bytes must come from the local builder or match them exactly.
+    with TemporaryDirectory() as directory:
+        roots = []
+        for index, name in enumerate(ARCHIVES):
+            folder = Path(directory) / str(index)
+            folder.mkdir()
+            with ZipFile(BytesIO(files[name])) as package:
+                names = package.namelist()
+                if (len(set(names)) != len(names) or package.testzip() or
+                        any(not (folder / f).resolve().is_relative_to(folder) or "\\" in f for f in names)):
+                    raise ValueError(f"Invalid archive entries in {name}")
+                package.extractall(folder)
+            root = folder / ("skills/academic-skill" if index == 0 else "academic-skill")
+            if not (root / "SKILL.md").is_file() or (root / "VERSION").read_bytes() != (version + "\n").encode():
+                raise ValueError(f"Invalid upload root or VERSION in {name}")
+            if index == 0:
+                plugin = json.loads((folder / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+                if plugin["version"] != version or plugin["name"] != root.name:
+                    raise ValueError("Invalid embedded plugin identity")
+            roots.append({p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()})
+        if roots[0] != roots[1]:
+            raise ValueError("The two installations would contain different skill files")
+
+
+def check_uploads(tag, *, stage=None, downloads=None):
+    errors = build.build(check=True)
+    if errors:
+        raise ValueError("\n".join(errors))
+    files = expected_assets()
+    verify_extracted(files, validate_tag(tag))
+    if stage is not None:
+        if stage.resolve().is_relative_to(build.ROOT.resolve()):
+            raise ValueError("Stage in a new directory outside this checkout")
+        stage.mkdir()
+        for name, content in files.items():
+            with (stage / name).open("xb") as stream:
+                stream.write(content)
+        verify_folder(stage, files)
+    if downloads is not None:
+        verify_folder(downloads, files)
+    return files[SUMS].decode("ascii")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("tag")
     parser.add_argument("--commit", help="Expected full commit SHA")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--stage", type=Path, help="Verify and write three assets in a new external folder")
+    action.add_argument("--verify-downloads", type=Path, help="Compare the exact three downloaded files")
     args = parser.parse_args()
     try:
         commit = verify_identity(args.tag, expected_commit=args.commit)
+        if args.stage or args.verify_downloads:
+            print(check_uploads(args.tag, stage=args.stage, downloads=args.verify_downloads), end="")
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.error(str(exc))
     print(args.tag, commit)
