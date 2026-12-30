@@ -477,6 +477,34 @@ class AcademicPackages(unittest.TestCase):
                 self.assertNotEqual(rejected.returncode, 0)
                 self.assertEqual(dest.read_bytes(), before)
 
+    def test_compare_a_rubric_revision_from_both_installs(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/reasoning"
+                before = {p: p.read_bytes() for p in sample.iterdir()}
+                cmd = [sys.executable, "-B", "-S", "-X", "utf8", str(skill / "scripts/sjekk_innlevering.py"),
+                       str(sample / "pilot-after.md"), "--requirements", str(sample / "pilot-after.json"),
+                       "--previous", str(sample / "pilot-before.md"), str(sample / "pilot-before.json"), "--complete"]
+                revision = json.loads(subprocess.check_output(cmd, cwd=root))
+                self.assertEqual([r["to"] for r in revision["revision"]["changed"]], ["met", "met"])
+                self.assertEqual(revision["review"], [])
+                self.assertNotIn("volunteers", json.dumps(revision))
+                stale = root / "missing-argument.md"
+                text = (sample / "pilot-after.md").read_text(encoding="utf-8")
+                stale.write_text(text.replace("The smaller invitation list changed the denominator.", ""),
+                                 encoding="utf-8")
+                cmd[6] = str(stale)
+                run = subprocess.run(cmd, cwd=root, capture_output=True, encoding="utf-8")
+                self.assertEqual(run.returncode, 1, run.stderr)
+                finding = json.loads(run.stdout)["criteria"]["Measure"]
+                self.assertEqual((finding["recorded"], finding["status"]), ("met", "unknown"))
+                self.assertIn("reasoning", finding["unlocated"])
+                self.assertEqual(before, {p: p.read_bytes() for p in sample.iterdir()})
+
     def test_submission_example_reports_the_draft_and_rechecks_the_revision(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
