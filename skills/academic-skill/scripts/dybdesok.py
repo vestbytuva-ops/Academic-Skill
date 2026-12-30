@@ -7,7 +7,75 @@ from pathlib import Path
 
 from forskningsdata import entries, read_json, record, text, unique_id
 from sjekk_forskningslogg import READABLE, report
+from sokeplan import words
 from sokespor import DIMENSIONS, identifiers
+
+
+# Search prompts are hints for an agent with authorized tools. Some tasks need
+# re-reading or a private check, so they deliberately have no search template.
+PRIORITIES = (
+    "reconcile", "check_passage", "outside_selection", "missing_route", "check_access",
+    "follow_lead", "trace_primary", "discover", "align_basis", "check_origins", "challenge", "revise_claim",
+)
+PROBES = {
+    "reconcile": (("status", "correction", "rettelse"), ("trace", "supplementary results", "tilleggsresultater")),
+    "check_access": (("trace", "open access manuscript", "åpent arkiv fulltekst"),),
+    "trace_primary": (("trace", "original study data", "originalstudie data"),),
+    "discover": (("discover", "", ""),),
+    "align_basis": (("trace", "methods outcome definition", "metode utfallsmål"),),
+    "check_origins": (("trace", "included studies dataset", "inkluderte studier datasett"),),
+    "challenge": (("challenge", "replication", "replikasjon"), ("challenge", "no effect", "ingen effekt")),
+}
+
+
+def agenda(findings, comparisons):
+    """Prioritize discrepancies and gaps before drafting more queries."""
+    tasks = defaultdict(list)
+    for item in findings:
+        for action in item["actions"]:
+            tasks[action].append(item["claim"])
+    for comparison in comparisons:
+        if comparison["status"] == "review_basis":
+            for key in (comparison["left"], comparison["right"]):
+                if key not in tasks["align_basis"]:
+                    tasks["align_basis"].append(key)
+    return [{"action": name, "targets": tasks[name]} for name in PRIORITIES if tasks[name]]
+
+
+def drafts(claims, searches, tasks, rounds, language):
+    """Use explicitly provided public vocabulary only. Never reuse a private claim as a query."""
+    if language not in ("en", "nb"):
+        raise ValueError("Choose en or nb for follow-up queries")
+    vocabulary = {}
+    for key, claim in claims.items():
+        terms = words(claim, "public_terms", key)
+        if any("://" in term or "@" in term or "=" in term for term in terms):
+            raise ValueError(f"{key}: keep links and account details out of public_terms")
+        vocabulary[key] = " ".join(terms)
+
+    known = {" ".join(row["query"].split()).casefold() for row in searches.values()}
+    planned = {}
+    serial = 0
+    number = rounds[-1]["round"] + 1 if rounds else 1
+    for task in tasks:
+        for purpose, en, nb in PROBES.get(task["action"], ()):
+            for target in task["targets"]:
+                if not vocabulary[target]:
+                    continue
+                query = f"{vocabulary[target]} {en if language == 'en' else nb}".strip()
+                normalized = query.casefold()
+                if normalized in known:
+                    continue
+                if normalized not in planned:
+                    serial += 1
+                    while f"Next{serial}" in searches:
+                        serial += 1
+                    planned[normalized] = {"id": f"Next{serial}", "platform": "Web search",
+                                           "purpose": purpose, "query": query, "status": "planned",
+                                           "round": number, "targets": []}
+                if target not in planned[normalized]["targets"]:
+                    planned[normalized]["targets"].append(target)
+    return list(planned.values())
 
 
 def indexed(log, key):
@@ -225,7 +293,7 @@ def changes(previous, current):
     }
 
 
-def investigate(data, *, bindings=(), selection=None, previous=None):
+def investigate(data, *, bindings=(), selection=None, previous=None, queries=None):
     """Read only explicitly bound files and expose references by ID and evidence position."""
     checked = report(data, selection, bindings=bindings)
     if "search_trace" not in checked:
@@ -245,17 +313,23 @@ def investigate(data, *, bindings=(), selection=None, previous=None):
         findings.append(assess(claim, sources, seen, attempts, matches[key], included))
 
     comparisons = compare(data, claims, {row["claim"]: row for row in findings}, sources)
-    delta = {"changes": changes(previous, data)} if previous is not None else {}
-    return {
-        **delta, "scope": checked["scope"], "ledger_review_count": len(checked["review"]),
+    tasks = agenda(findings, comparisons)
+    result = {
+        "scope": checked["scope"], "ledger_review_count": len(checked["review"]),
         "searches": checked["search_trace"]["status"], "rounds": rounds, "claims": findings,
-        "comparisons": comparisons,
+        "comparisons": comparisons, "next": tasks,
     }
+    if previous is not None:
+        result["changes"] = changes(previous, data)
+    if queries is not None:
+        result["drafts"] = drafts(claims, searches, tasks, rounds, queries)
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ledger", type=Path)
+    parser.add_argument("--queries", choices=("nb", "en"), help="Draft offline searches from public_terms only")
     parser.add_argument("--previous", type=Path, help="Compare a prior local snapshot of this ledger")
     parser.add_argument("--selection", type=Path, help="Use the literature selection log")
     parser.add_argument("--source", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
@@ -264,7 +338,8 @@ def main():
     try:
         selection = read_json(args.selection) if args.selection else None
         previous = read_json(args.previous) if args.previous else None
-        result = investigate(read_json(args.ledger), bindings=args.source, selection=selection, previous=previous)
+        result = investigate(read_json(args.ledger), bindings=args.source, selection=selection,
+                             previous=previous, queries=args.queries)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, allow_nan=False))

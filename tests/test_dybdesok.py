@@ -173,6 +173,60 @@ class Investigation(unittest.TestCase):
         with self.assertRaises(ValueError):
             investigate(self.data)
 
+    def test_follow_up_uses_public_terms_only_and_preserves_explicit_opt_in(self):
+        self.data["claims"][0]["public_terms"] = ["oversatt eksempel", "åpen skole"]
+        self.data["searches"][1]["purpose"] = "trace"
+        self.data["searches"][0]["id"] = "Next1"
+        self.data["searches"][0]["query"] = "OVERSATT  eksempel åpen skole replikasjon"
+        result = investigate(self.data)
+        self.assertNotIn("drafts", result)
+        self.assertNotIn("skole", json.dumps(result))
+        self.assertEqual(result["next"], [{"action": "challenge", "targets": ["C"]}])
+        snapshot = deepcopy(self.data)
+        proposed = investigate(self.data, queries="nb")["drafts"]
+        self.assertEqual(self.data, snapshot)
+        self.assertEqual(len(proposed), 1)
+        self.assertEqual(proposed[0]["id"], "Next2")
+        self.assertEqual(proposed[0]["query"], "oversatt eksempel åpen skole ingen effekt")
+        self.assertEqual(proposed[0]["round"], 3)
+        self.assertEqual(proposed[0]["status"], "planned")
+        self.data["searches"].extend(proposed)
+        rerun = investigate(self.data, queries="nb")
+        self.assertEqual(rerun["drafts"], [])
+        self.assertEqual(rerun["claims"][0]["challenges_run"], [])
+
+    def test_changed_evidence_changes_the_recommended_search(self):
+        claim = self.data["claims"][0]
+        claim["public_terms"] = ["lecture notes"]
+        self.assertEqual(investigate(self.data, queries="en")["drafts"], [])
+        claim["evidence"].append(evidence("A", "contradicts"))
+        item = investigate(self.data, queries="en")
+        self.assertEqual(item["next"][0]["action"], "reconcile")
+        self.assertEqual(item["drafts"][0]["purpose"], "status")
+        self.assertTrue(all(row["targets"] == ["C"] for row in item["drafts"]))
+        self.assertNotIn("private", json.dumps(item).lower())
+
+    def test_drafts_do_not_fall_back_to_private_text_and_merge_identical_targets(self):
+        self.data["claims"] = [{"id": k, "text": "Sensitive " + k} for k in ("C", "D")]
+        self.data["searches"] = []
+        self.assertEqual(investigate(self.data, queries="en")["drafts"], [])
+        for claim in self.data["claims"]:
+            claim["public_terms"] = ["lecture notes"]
+        plans = investigate(self.data, queries="en")["drafts"]
+        self.assertEqual([row["targets"] for row in plans], [["C", "D"]] * 3)
+        self.assertNotIn("Sensitive", json.dumps(plans))
+
+    def test_reject_links_account_details_and_malformed_search_terms(self):
+        for invalid in ["https://example.org", "id=9", "a@b.net", "\n", 42]:
+            self.data["claims"][0]["public_terms"] = [invalid]
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                investigate(self.data, queries="en")
+
+    def test_comparability_checks_target_each_side(self):
+        self.comparison()["basis"]["unit"] = "proportion"
+        result = investigate(self.data)
+        self.assertIn({"action": "align_basis", "targets": ["C", "R"]}, result["next"])
+
     def test_resume_distinguishes_a_completed_plan_from_an_added_attempt(self):
         self.data["searches"].append({"id": "s3", "purpose": "challenge", "status": "planned",
                                      "query": "private query s3", "platform": "Web", "targets": ["C"]})
