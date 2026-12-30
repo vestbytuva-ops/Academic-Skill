@@ -137,7 +137,50 @@ def assess(claim, sources, seen, attempts, matches, included):
     }
 
 
-def investigate(data, *, bindings=(), selection=None):
+def changes(previous, current):
+    """Compare local snapshots without losing past attempts or exposing research text."""
+    investigate(previous)
+    if text(previous, "question", "Previous") != text(current, "question", "Ledger"):
+        raise ValueError("Use the same research question when resuming")
+    old = {key: indexed(previous, key) for key in ("sources", "claims", "searches")}
+    new = {key: indexed(current, key) for key in old}
+    for group, rows in old.items():
+        if rows.keys() - new[group].keys():
+            raise ValueError(f"Keep previous {group} when resuming")
+
+    for name, fields in (("sources", ("title", "locator", "doi")), ("claims", ("text",))):
+        for key, row in old[name].items():
+            if any(row.get(field) != new[name][key].get(field) for field in fields):
+                raise ValueError(f"{key}: use a new ID for a different source or claim")
+
+    def attempts(rows):
+        return [(key, row) for key, row in rows.items() if row["status"].strip() != "planned"]
+
+    past = attempts(old["searches"])
+    now = attempts(new["searches"])
+    if past != now[:len(past)]:
+        raise ValueError("Append new attempts and preserve earlier runs and blocks in order")
+    for key, row in old["searches"].items():
+        if row["status"].strip() == "planned":
+            fields = ("platform", "query", "purpose", "seed", "targets")
+            if any(row.get(f) != new["searches"][key].get(f) for f in fields):
+                raise ValueError(f"{key}: use a new ID for a different planned search")
+
+    changed_sources = {key for key, row in old["sources"].items() if row != new["sources"][key]}
+    affected = []
+    for key, row in old["claims"].items():
+        revised = new["claims"][key]
+        if row != revised or any(e["source"].strip() in changed_sources for e in revised.get("evidence", [])):
+            affected.append(key)
+    return {
+        "added": {name: [key for key in rows if key not in old[name]] for name, rows in new.items()},
+        "new_runs": [key for key, row in now[len(past):] if row["status"].strip() == "run"],
+        "new_blocks": [key for key, row in now[len(past):] if row["status"].strip() == "blocked"],
+        "revised_sources": sorted(changed_sources), "recheck_claims": affected,
+    }
+
+
+def investigate(data, *, bindings=(), selection=None, previous=None):
     """Read only explicitly bound files and expose references by ID and evidence position."""
     checked = report(data, selection, bindings=bindings)
     if "search_trace" not in checked:
@@ -156,8 +199,9 @@ def investigate(data, *, bindings=(), selection=None):
         attempts = {s: searches[s] for s in targeted[key]}
         findings.append(assess(claim, sources, seen, attempts, matches[key], included))
 
+    delta = {"changes": changes(previous, data)} if previous is not None else {}
     return {
-        "scope": checked["scope"], "ledger_review_count": len(checked["review"]),
+        **delta, "scope": checked["scope"], "ledger_review_count": len(checked["review"]),
         "searches": checked["search_trace"]["status"], "rounds": rounds, "claims": findings,
     }
 
@@ -165,13 +209,15 @@ def investigate(data, *, bindings=(), selection=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("ledger", type=Path)
+    parser.add_argument("--previous", type=Path, help="Compare a prior local snapshot of this ledger")
     parser.add_argument("--selection", type=Path, help="Use the literature selection log")
     parser.add_argument("--source", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
                         help="Check passages against local files as in sjekk_forskningslogg.py")
     args = parser.parse_args()
     try:
         selection = read_json(args.selection) if args.selection else None
-        result = investigate(read_json(args.ledger), bindings=args.source, selection=selection)
+        previous = read_json(args.previous) if args.previous else None
+        result = investigate(read_json(args.ledger), bindings=args.source, selection=selection, previous=previous)
     except (OSError, ValueError) as exc:
         parser.error(str(exc))
     print(json.dumps(result, indent=2, allow_nan=False))

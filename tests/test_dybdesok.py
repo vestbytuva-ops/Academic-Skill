@@ -122,6 +122,56 @@ class Investigation(unittest.TestCase):
             item = investigate(self.data, bindings=[("A", file)])["claims"][0]
             self.assertEqual(item["direct"], [1])
 
+    def test_resume_distinguishes_a_completed_plan_from_an_added_attempt(self):
+        self.data["searches"].append({"id": "s3", "purpose": "challenge", "status": "planned",
+                                     "query": "private query s3", "platform": "Web", "targets": ["C"]})
+        saved = deepcopy(self.data)
+        self.data["sources"].append(source("D", origin="second"))
+        self.data["claims"][0]["evidence"].append(evidence("D", "contradicts"))
+        self.data["searches"][-1] = search("s3", ["D"], purpose="challenge", number=3)
+        self.data["searches"].append({"id": "s4", "round": 3, "purpose": "challenge", "status": "blocked",
+                                      "reason": "no access", "query": "private", "platform": "Index",
+                                      "targets": ["C"], "date": "2026-12-20"})
+        result = investigate(self.data, previous=saved)
+        delta = result["changes"]
+        self.assertEqual(delta["new_runs"], ["s3"])
+        self.assertEqual(delta["new_blocks"], ["s4"])
+        self.assertEqual(delta["added"], {"sources": ["D"], "searches": ["s4"], "claims": []})
+        self.assertEqual(delta["recheck_claims"], ["C"])
+        self.assertEqual(result["claims"][0]["state"], "conflict")
+        self.assertEqual(saved["searches"][-1]["status"], "planned")
+        self.assertNotIn("private", json.dumps(delta).lower())
+
+    def test_resume_marks_dependents_when_access_changes(self):
+        saved = deepcopy(self.data)
+        saved["sources"][0]["access"] = "metadata"
+        delta = investigate(self.data, previous=saved)["changes"]
+        self.assertEqual(delta["revised_sources"], ["A"])
+        self.assertEqual(delta["recheck_claims"], ["C"])
+        self.assertFalse(delta["new_runs"])
+
+    def test_resume_rejects_rewritten_history_and_repurposed_ids(self):
+        saved = deepcopy(self.data)
+        for group, change in [("claims", {"text": "New claim"}), ("sources", {"locator": "elsewhere"}),
+                              ("searches", {"scope": "Changed historical scope"})]:
+            copied = deepcopy(self.data)
+            copied[group][0].update(change)
+            with self.subTest(group=group), self.assertRaises(ValueError):
+                investigate(copied, previous=saved)
+        self.data["question"] = "Another project"
+        with self.assertRaisesRegex(ValueError, "question"):
+            investigate(self.data, previous=saved)
+
+    def test_resume_rejects_lost_and_reassigned_plans(self):
+        saved = deepcopy(self.data)
+        saved["searches"].append({"id": "s3", "purpose": "discover", "status": "planned",
+                                  "query": "saved plan", "platform": "Web", "targets": ["C"]})
+        with self.assertRaisesRegex(ValueError, "previous searches"):
+            investigate(self.data, previous=saved)
+        self.data["searches"].append(search("s3", [], number=3))
+        with self.assertRaisesRegex(ValueError, "new ID"):
+            investigate(self.data, previous=saved)
+
     def test_web_ledger_works_unchanged_with_python_without_site_packages(self):
         call = subprocess.run([sys.executable, "-S", "scripts/dybdesok.py", "assets/research/web-ledger.json"],
                               cwd=SKILL, capture_output=True, text=True, check=True)
