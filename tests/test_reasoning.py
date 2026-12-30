@@ -58,3 +58,34 @@ class CriterionReview(unittest.TestCase):
         del self.item["basis"]["locator"]
         with self.assertRaises(ValueError):
             audit(self.draft, self.plan)
+
+    def test_unlocated_reasoning_is_not_fixed_by_more_evidence(self):
+        self.item["basis"]["requires"] = ["evidence", "reasoning"]
+        self.item["steps"] = [{"role": "evidence", "location": "L2", "quote": "bell repeats"}] * 2
+        out = audit(self.draft, self.plan)
+        self.assertEqual(out["criteria"]["A"]["unlocated"], ["reasoning"])
+        self.assertEqual(out["criteria"]["A"]["status"], "unknown")
+        self.item["steps"].append({"role": "reasoning", "location": "L3", "quote": "A warning returns."})
+        revised = audit(self.draft, self.plan)
+        self.assertEqual(revised["criteria"]["A"]["status"], "met")
+        self.assertNotIn("warning", json.dumps(revised))
+        self.item["steps"][-1]["location"] = "L1"
+        moved = audit(self.draft, self.plan)
+        self.assertEqual(moved["criteria"]["A"]["status"], "unknown")
+        self.assertIn("criterion_move", [r["code"] for r in moved["review"]])
+        self.assertNotIn("Private", render(moved, "en"))
+
+    def test_proofs_need_only_the_roles_actually_requested(self):
+        self.item["basis"]["requires"] = ["verification"]
+        self.item["steps"] = [{"role": "verification", "quote": "A warning returns.", "location": "L3"}]
+        self.assertFalse(audit(self.draft, self.plan)["review"])
+        for invalid in (["reasoning", "reasoning"], ["score"], "evidence"):
+            self.item["basis"]["requires"] = invalid
+            with self.assertRaises(ValueError):
+                audit(self.draft, self.plan)
+
+    def test_steps_cannot_be_silently_ignored_by_an_older_style_checklist(self):
+        del self.item["basis"]
+        self.item["steps"] = []
+        with self.assertRaises(ValueError):
+            audit(self.draft, self.plan)
