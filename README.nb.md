@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="#installer">Installer</a> · <a href="#prøv-den">Prøv den</a> ·
-  <a href="#finn-riktig-læreplan">Læreplaner</a> · <a href="docs/Morph.md">Morph-test</a> ·
+  <a href="#dybdesøk">Dybdesøk</a> · <a href="#finn-riktig-læreplan">Læreplaner</a> · <a href="docs/Morph.md">Morph-test</a> ·
   <a href="docs/Validation.md">Testresultater</a> · <a href="README.md">English</a>
 </p>
 
@@ -63,6 +63,16 @@ Med Python og tillatt nettilgang kan [versjonskontrollen](skills/academic-skill/
 ## Prøv den
 
 Skriv **Academic-Skill** og beskriv oppgaven. Den samme [inngangen](skills/academic-skill/SKILL.md) finner veiledningene som passer. Du kan velge én arbeidsmåte eller kombinere flere. Skriver du bare navnet, spør agenten hva du vil jobbe med.
+
+### Dybdesøk
+
+> Bør jeg ta notater for hånd hvis jeg har en begrepsprøve rett etter forelesningen og ikke får tid til å repetere? Undersøk originalforsøket, replikasjonene og det sterkeste argumentet mot rådet ditt.
+
+[Eksempelsvaret](skills/academic-skill/assets/research/notes-report.md) bygger på åtte runder med undersøkelser. Ett forsøk talte for håndskrift. I en replikasjon fikk studentene i snitt **70 % riktig med håndskrift og 74 % med tastatur** på begrepsspørsmålene. Usikkerheten var for stor til å anbefale et bytte på det grunnlaget. To oversiktsartikler bygde på minst seks av de samme forsøkene. Ett resultat pekte i motsatt retning i originalstudien og oversiktsartikkelen.
+
+Prøv deretter **«Fortsett med de to oversiktsartiklene. Hvilke forsøk oppfyller alle tre vilkårene?»** Agenten kan bruke [søkeloggen](skills/academic-skill/assets/research/notes-ledger.json), lete etter motbevis og vise hva som endret seg. Nye søk krever tilgang til søkeverktøy i klienten. Du kan kontrollere loggen lokalt uten nett.
+
+[Slik fungerer dybdesøk](skills/academic-skill/references/deep-research.md) · [Prøv eksemplet lokalt](docs/Compatibility.md#inspect-a-deep-research-trail)
 
 ### Undersøk en påstand
 
