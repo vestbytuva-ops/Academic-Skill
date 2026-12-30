@@ -147,3 +147,15 @@ class PairedRun(unittest.TestCase):
         self.assertEqual(result["changes"]["oral"]["case_delta"], -1)
         self.assertEqual(result["scores"]["control"]["cases_passed"], 10)
         self.assertEqual(self.runner.compare(self.root, replay=True)["evidence"], "recorded inspection")
+
+class RecordedOutcomes(unittest.TestCase):
+    def test_windows_trial_replays_without_office_network_or_private_data(self):
+        from tools import compare_outcomes
+        root = outcomes.SUITE.parent / "codex-windows"
+        result = compare_outcomes.compare(root, replay=True)
+        for label, score in result["scores"].items():
+            self.assertEqual(score["cases_passed"], 12)
+            self.assertEqual(score["criteria_met"], 31)
+            texts = outcomes.read(root / label / "answers.json")
+            self.assertNotRegex(json.dumps(texts), r"(?i)users\\|/home/|@|https?://")
+        self.assertFalse(any(row["case_delta"] for row in result["changes"].values()))

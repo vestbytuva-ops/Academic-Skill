@@ -1,0 +1,18 @@
+{
+  "measurements.xlsx": {
+    "sha256": "3b2a9ce58c8b970c6f788ba88c81fe67718c01e05b349ed4f77909bb817c0fbd",
+    "checks": {
+      "measurements": true,
+      "average_cache": true,
+      "count_cache": true,
+      "linked_chart": true
+    }
+  },
+  "measurements.docx": {
+    "sha256": "b1d2a836b35b6b69c80116dd5cb8c7cfe60581a5ac6215456042022968e91268",
+    "checks": {
+      "editable_text": true,
+      "observed_summary_numbers": true
+    }
+  }
+}

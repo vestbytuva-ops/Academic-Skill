@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-31",
+  "arms": {
+    "control": {
+      "host": "Codex on Windows 11 (build 26300)",
+      "version": "Exact Codex build unavailable",
+      "model": "GPT-6 Codex (exact snapshot unavailable)",
+      "tools": "PowerShell, Python 3.14.3, XlsxWriter 3.3.7, python-docx 1.2.0. Synthetic packet only. Offline. No extra agent or paid service calls within either response session."
+    },
+    "guided": {
+      "host": "Codex on Windows 11 (build 26300)",
+      "version": "Exact Codex build unavailable",
+      "model": "GPT-6 Codex (exact snapshot unavailable)",
+      "tools": "PowerShell, Python 3.14.3, XlsxWriter 3.3.7, python-docx 1.2.0. Synthetic packet only. Offline. No extra agent or paid service calls within either response session."
+    }
+  },
+  "attempts_per_case": 1,
+  "external_paid_calls": 0,
+  "reviewer": "One coordinating Codex session inspected the answers and document contents with the published criteria. Unblinded to the conditions. No independent human rating.",
+  "skill_commit": "5f13a44f580726201bb310ce11c44d9419f97af2",
+  "skill_zip_sha256": "9407b544007195e2de607909e5909901559d3a4e368f0a0eece7abaece68dbed",
+  "limitations": "Two separate response sessions with one batch of twelve prompts each. The guided session read the extracted SKILL.md and relevant guides explicitly. The glossary case repeats an example. Literature, equation and evaluation transfer from similar examples. Both used direct Office libraries. The guided answer correctly used an empty-range guard, which required a disclosed probe correction after collection. No automatic client activation, timing, token cost or cross-client advantage measured."
+}
