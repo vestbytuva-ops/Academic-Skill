@@ -54,7 +54,8 @@ class ReviewDecisions(unittest.TestCase):
     def test_one_unmet_requirement_fails_the_case_without_losing_other_information(self):
         self.review["items"]["research"]["decisions"]["identity"] = False
         result = self.score()
-        self.assertEqual(result["cases_passed"], 11)
+        self.assertEqual(result["cases_passed"], 10)
+        self.assertFalse(result["results"]["office"]["passed"])
         self.assertEqual(result["criteria_total"] - result["criteria_met"], 1)
         self.assertEqual(result["results"]["research"]["failed"], ["identity"])
 
@@ -88,3 +89,61 @@ class ReviewDecisions(unittest.TestCase):
         self.answers.pop("blank")
         with self.assertRaises(ValueError):
             outcomes.review_form(self.catalog, self.answers)
+
+    def test_an_office_claim_alone_cannot_pass_the_file_requirement(self):
+        evidence = {
+            "measurements.docx": {"checks": {"editable_text": True, "observed_summary_numbers": True},
+                                  "sha256": "a" * 64},
+            "measurements.xlsx": {"checks": {"measurements": True, "average_cache": True, "count_cache": True,
+                                             "linked_chart": True}, "sha256": "b" * 64}
+        }
+        score = outcomes.score(self.catalog, self.answers, self.review, evidence)
+        self.assertTrue(score["results"]["office"]["passed"])
+        evidence["measurements.xlsx"]["checks"]["count_cache"] = False
+        self.assertFalse(outcomes.validate_artifacts(evidence))
+        del evidence["measurements.docx"]
+        with self.assertRaises(ValueError):
+            outcomes.validate_artifacts(evidence)
+
+class PairedRun(unittest.TestCase):
+    def setUp(self):
+        from tools import compare_outcomes
+        self.runner = compare_outcomes
+        scratch = TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.root = Path(scratch.name)
+        arm = {"host": "Local", "model": "Example", "version": "1", "tools": "Text only"}
+        self.conditions = {"arms": {"control": arm, "guided": dict(arm)}, "date": "2026-12-31",
+                           "attempts_per_case": 1, "external_paid_calls": 0, "reviewer": "Manual",
+                           "limitations": "Synthetic", "skill_commit": "a" * 40, "skill_zip_sha256": "b" * 64}
+
+    def test_rejects_unequal_conditions_or_unbounded_run(self):
+        self.conditions["arms"]["guided"]["model"] = "Different"
+        outcomes.save(self.root / "conditions.json", self.conditions)
+        with self.assertRaisesRegex(ValueError, "must match"):
+            self.runner.compare(self.root)
+        self.conditions["external_paid_calls"] = 5
+        (self.root / "conditions.json").write_text(json.dumps(self.conditions), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "zero external"):
+            self.runner.compare(self.root)
+
+    def test_reports_losses_as_well_as_gains_and_labels_replays(self):
+        outcomes.save(self.root / "conditions.json", self.conditions)
+        for name in self.runner.ARMS:
+            folder = self.root / name
+            folder.mkdir()
+            answers = dict.fromkeys(outcomes.cases(), "Synthetic")
+            review = outcomes.review_form(outcomes.cases(), answers)
+            for item in review["items"].values():
+                item["decisions"] = dict.fromkeys(item["decisions"], True)
+                item["reason"] = "Example"
+            key, criterion = ("citation", "labels") if name == "control" else ("oral", "turn")
+            review["items"][key]["decisions"][criterion] = False
+            outcomes.save(folder / "answers.json", answers)
+            outcomes.save(folder / "review.json", review)
+            outcomes.save(folder / "inspection.json", self.runner.office_trial.inspect(folder))
+        result = self.runner.compare(self.root)
+        self.assertEqual(result["changes"]["citation"]["gained"], ["labels"])
+        self.assertEqual(result["changes"]["oral"]["case_delta"], -1)
+        self.assertEqual(result["scores"]["control"]["cases_passed"], 10)
+        self.assertEqual(self.runner.compare(self.root, replay=True)["evidence"], "recorded inspection")

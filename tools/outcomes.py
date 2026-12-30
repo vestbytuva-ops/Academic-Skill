@@ -5,6 +5,11 @@ import json
 from pathlib import Path
 import re
 
+if __package__:
+    from . import office_trial
+else:
+    import office_trial
+
 ROOT = Path(__file__).resolve().parents[1]
 SUITE = ROOT / "tests/outcomes/cases.json"
 MAX_CASES = 12
@@ -89,7 +94,23 @@ def review_form(catalog, answers):
     }
 
 
-def score(catalog, answers, review):
+def validate_artifacts(report):
+    require_keys(report, office_trial.NAMES, "Office inspection")
+    passed = True
+    for name, item in report.items():
+        checks = item["checks"]
+        if checks == {"readable": False} or checks == {"measurements": False}:
+            passed = False
+            continue
+        expected = (["editable_text", "observed_summary_numbers"] if name.endswith(".docx")
+                    else ["measurements", "average_cache", "count_cache", "linked_chart"])
+        require_keys(checks, expected, "Inspection checks")
+        if not re.fullmatch("[0-9a-f]{64}", item["sha256"]) or not all(v is True for v in checks.values()):
+            passed = False
+    return passed
+
+
+def score(catalog, answers, review, artifacts=None):
     """Score recorded decisions with independent hard limits. Never infer truth from keywords."""
     expected = review_form(catalog, answers)
     require_keys(review, expected, "review")
@@ -110,6 +131,8 @@ def score(catalog, answers, review):
         failed = [name for name, passed in marks.items() if not passed]
         controls = case.get("controls", {})
         checks = {}
+        if controls.get("office"):
+            checks["office_probe"] = artifacts is not None and validate_artifacts(artifacts)
         if "max_words" in controls:
             words = len(answers[key].split())
             checks["word_limit"] = words <= controls["max_words"]
@@ -122,7 +145,7 @@ def score(catalog, answers, review):
         "cases_total": len(result),
         "criteria_met": sum(row["met"] for row in result.values()),
         "criteria_total": sum(row["total"] for row in result.values()),
-        "results": result,
+        "results": result, "artifacts": artifacts,
     }
 
 
@@ -131,13 +154,17 @@ def main():
     parser.add_argument("output", type=Path, help="New local JSON packet, review form or score")
     parser.add_argument("--answers", type=Path, help="Prepare a blank review for an ID-to-answer JSON file")
     parser.add_argument("--review", type=Path, help="Score a completed review alongside --answers")
+    parser.add_argument("--artifacts", type=Path, help="Inspect the local Office files when scoring a review")
     args = parser.parse_args()
+    if args.artifacts and not args.review:
+        parser.error("--artifacts requires --review")
     if args.review and not args.answers:
         parser.error("--review requires --answers")
     try:
         catalog = cases()
         if args.review:
-            data = score(catalog, read(args.answers), read(args.review))
+            probe = office_trial.inspect(args.artifacts) if args.artifacts else None
+            data = score(catalog, read(args.answers), read(args.review), probe)
         elif args.answers:
             data = review_form(catalog, read(args.answers))
         else:
