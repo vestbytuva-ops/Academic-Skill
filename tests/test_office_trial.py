@@ -45,6 +45,23 @@ class OfficeProbe(unittest.TestCase):
             self.assertEqual(len(file["sha256"]), 64)
             self.assertEqual([k for k, ok in file["checks"].items() if not ok], expected)
 
+    @unittest.skipUnless(importlib.util.find_spec("xlsxwriter"), "requires XlsxWriter")
+    def test_only_matching_nonempty_range_guards_are_equivalent(self):
+        import xlsxwriter
+        for formula, expected in (
+            ('=IF(COUNT(B2:B5),AVERAGE(B2:B5),"")', True),
+            ('=IF(COUNT(B2:B5)>0,AVERAGE($B$2:$B$5),"")', True),
+            ('=IF(COUNT(B2:B4),AVERAGE(B2:B5),"")', False),
+            ('=IF(0,AVERAGE(B2:B5),7)', False),
+            ('=AVERAGE(B2:B5)+1', False),
+        ):
+            with xlsxwriter.Workbook(self.xlsx) as book:
+                sheet = book.add_worksheet()
+                sheet.write_column("B2", [8, None, 13, 0])
+                sheet.write_formula("B7", formula, None, 7)
+            probe = trial.inspect(self.folder)[trial.NAMES[0]]
+            self.assertEqual(probe["checks"]["measurements"], expected)
+
     @unittest.skipUnless(importlib.util.find_spec("docx"), "requires python-docx")
     def test_real_word_body_is_read_but_semantics_are_left_for_review(self):
         from docx import Document

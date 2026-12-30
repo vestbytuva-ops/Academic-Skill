@@ -65,10 +65,13 @@ def worksheet(xml, node, path):
     shared = [text_content(item) for item in xml.get("xl/sharedStrings.xml", [])]
     cells = {c.get("r"): c for c in xml[path].iterfind(".//{*}sheetData/{*}row/{*}c")}
     data = {ref: cell_value(c, shared) for ref, c in cells.items()}
-    # Only recognise four consecutive vertical cells measured by a direct AVERAGE.
+    # Recognise a direct average or one guarded against an empty range.
     # An unfamiliar layout needs human inspection instead of an inferred pass.
     for address, cell in cells.items():
         formula = (cell.findtext("{*}f") or "").upper().replace("$", "").replace(" ", "")
+        guarded = re.fullmatch(r'IF\(COUNT\(([A-Z]+\d+:[A-Z]+\d+)\)(?:>0)?,AVERAGE\(\1\),""\)', formula)
+        if guarded:
+            formula = "AVERAGE(" + guarded.group(1) + ")"
         match = re.fullmatch(r"AVERAGE\(([A-Z]+)(\d+):\1(\d+)\)", formula)
         if not match:
             continue
