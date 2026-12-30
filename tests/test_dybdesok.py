@@ -207,6 +207,73 @@ class Investigation(unittest.TestCase):
             self.assertEqual(claim["checks"]["check_passage"], [1, 2])
             self.assertEqual(claim["direct"], [])
 
+    def contrast(self):
+        self.data["sources"][1]["role"] = "synthesis"
+        claim = self.data["claims"][0]
+        for item, unit in zip(claim["evidence"], ["score", "standardized"]):
+            item["basis"] = {"population": "sample", "contrast": "two groups", "outcome": "score",
+                             "follow_up": "day 1", "unit": unit}
+        row = {"id": "test1", "means_at": 1, "estimate_at": 2, "origin": "study",
+               "metric": "standardized_mean_difference", "positive_for": "Private A",
+               "means": {"Private A": 0.23, "Private B": 0.30}, "estimate": 0.35}
+        claim["directions"] = [row]
+        return row
+
+    def test_sign_check_respects_orientation_and_leaves_group_data_private(self):
+        row = self.contrast()
+        for group, estimate, expected in [("Private A", 0.35, "opposite"), ("Private B", 0.35, "same"),
+                                          ("Private A", -0.35, "same"), ("Private B", -0.35, "opposite"),
+                                          ("Private A", 0, "check_zero")]:
+            with self.subTest(group=group, estimate=estimate):
+                row.update(positive_for=group, estimate=estimate)
+                result = investigate(self.data)
+                item = result["claims"][0]
+                self.assertEqual(item["directions"][0]["status"], expected)
+                self.assertEqual("check_direction" in item["actions"], expected != "same")
+                self.assertNotIn("Private", json.dumps(result))
+                self.assertNotIn("0.23", json.dumps(result))
+        row["means"]["Private B"] = 0.23
+        row["estimate"] = 0.01
+        self.assertEqual(investigate(self.data)["claims"][0]["directions"][0]["status"], "check_zero")
+
+    def test_sign_check_requires_access_a_shared_study_and_matching_basis(self):
+        self.contrast()
+        for path, value, expected in [
+            (("sources", 1, "origins"), ["another"], "review_basis"),
+            (("sources", 1, "access"), "abstract", "unresolved"),
+            (("claims", 0, "evidence", 0, "basis", "follow_up"), "day 2", "review_basis"),
+            (("claims", 0, "evidence", 0, "basis"), {"unit": "score"}, "review_basis"),
+            (("claims", 0, "directions", 0, "metric"), "mean_difference", "review_basis"),
+        ]:
+            trial = deepcopy(self.data)
+            target = trial
+            for name in path[:-1]:
+                target = target[name]
+            target[path[-1]] = value
+            with self.subTest(path=path):
+                self.assertEqual(investigate(trial)["claims"][0]["directions"][0]["status"], expected)
+
+    def test_raw_mean_differences_require_matching_units_and_keep_zeroes_for_review(self):
+        row = self.contrast()
+        row.update(metric="mean_difference", estimate=-0.07)
+        basis = self.data["claims"][0]["evidence"][1]["basis"]
+        basis["unit"] = "score"
+        self.assertEqual(investigate(self.data)["claims"][0]["directions"][0]["status"], "same")
+        row.update(metric="standardized_mean_difference")
+        del basis["unit"]
+        self.assertEqual(investigate(self.data)["claims"][0]["directions"][0]["status"], "review_basis")
+
+    def test_sign_check_rejects_uninterpretable_numbers_groups_and_positions(self):
+        self.contrast()
+        for change in ({"metric": "odds_ratio"}, {"positive_for": "ghost"}, {"means_at": False},
+                       {"estimate_at": 3}, {"estimate": float("inf")}, {"estimate": True},
+                       {"means": {"Private A": 2, "private a ": 4}}, {"means": {"Private A": 2}},
+                       {"means": {"Private A": "0.9", "Private B": 0.2}}):
+            trial = deepcopy(self.data)
+            trial["claims"][0]["directions"][0].update(change)
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                investigate(trial)
+
     def comparison(self):
         self.data["sources"].append(source("D", origin="other"))
         right = {"id": "R", "text": "Other claim", "evidence": [evidence("D")]}

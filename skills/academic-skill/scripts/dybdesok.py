@@ -3,6 +3,7 @@
 import argparse
 from collections import defaultdict
 import json
+import math
 from pathlib import Path
 
 from forskningsdata import entries, read_json, record, text, unique_id
@@ -14,7 +15,7 @@ from sokespor import DIMENSIONS, identifiers
 # Search prompts are hints for an agent with authorized tools. Some tasks need
 # re-reading or a private check, so they deliberately have no search template.
 PRIORITIES = (
-    "reconcile", "review_challenge", "check_passage", "check_identity", "outside_selection", "missing_route",
+    "check_direction", "reconcile", "review_challenge", "check_passage", "check_identity", "outside_selection", "missing_route",
     "check_access",
     "follow_lead", "trace_primary", "discover", "align_basis", "check_origins", "challenge", "revise_claim",
 )
@@ -194,6 +195,51 @@ def challenge_record(claim, attempts):
     }
 
 
+def direction_checks(claim, sources, direct):
+    """Check only the sign of matched, unadjusted differences. Never change an estimate."""
+    results = {}
+    evidence = claim.get("evidence", [])
+    for raw in entries(claim, "directions", claim["id"]):
+        row = record(raw, "Direction")
+        key = unique_id(row, results, "Direction")
+        refs = [row.get(field) for field in ("means_at", "estimate_at")]
+        if any(type(i) is not int or not 1 <= i <= len(evidence) for i in refs):
+            raise ValueError(f"{key}: supply one-based evidence positions for both means and estimate")
+        metric = text(row, "metric", key)
+        if metric not in ("mean_difference", "standardized_mean_difference"):
+            raise ValueError(f"{key}: expected an unadjusted mean difference or its standardized form")
+        means = record(row.get("means"), key)
+        group = text(row, "positive_for", key)
+        labels = {" ".join(name.split()).casefold() for name in means if isinstance(name, str)}
+        if len(means) != 2 or len(labels) != 2 or "" in labels or group not in means:
+            raise ValueError(f"{key}: name two distinct groups and the group higher for a positive effect")
+        estimate = row.get("estimate")
+        for value in [*means.values(), estimate]:
+            if type(value) is not int and (type(value) is not float or not math.isfinite(value)):
+                raise ValueError(f"{key}: expected finite numbers")
+        other = next(name for name in means if name != group)
+        origin = text(row, "origin", key)
+        items = [evidence[i - 1] for i in refs]
+        shared = all(origin in sources[item["source"].strip()].get("origins", []) for item in items)
+        left, right = (item.get("basis", {}) for item in items)
+        required = [dim for dim in DIMENSIONS if dim != "unit" or metric == "mean_difference"]
+        matched = ("unit" in left and "unit" in right
+                   and all(dim in left and dim in right and left[dim].strip() == right[dim].strip()
+                           for dim in required))
+        if not all(i in direct for i in refs):
+            status = "unresolved"
+        elif not shared or not matched:
+            status = "review_basis"
+        elif means[group] == means[other] or estimate == 0:
+            status = "check_zero"
+        elif (means[group] > means[other]) != (estimate > 0):
+            status = "opposite"
+        else:
+            status = "same"
+        results[key] = {"id": key, "means_at": refs[0], "estimate_at": refs[1], "status": status}
+    return list(results.values())
+
+
 def assess(claim, sources, seen, attempts, matches, screening, coverage):
     """Classify reported evidence, without treating a negative result as proof of absence."""
     positions = {label: [] for label in ("supports", "contradicts", "limits")}
@@ -244,7 +290,10 @@ def assess(claim, sources, seen, attempts, matches, screening, coverage):
     else:
         state = "unresolved"
 
+    directions = direction_checks(claim, sources, direct)
     actions = []
+    if any(row["status"] != "same" for row in directions):
+        actions.append("check_direction")
     if state == "conflict":
         actions.append("reconcile")
     actions.extend(reasons)
@@ -258,7 +307,7 @@ def assess(claim, sources, seen, attempts, matches, screening, coverage):
         actions.append("revise_claim")
     return {
         "claim": claim["id"].strip(), "state": state, "evidence": positions, "unresolved": unresolved,
-        "direct": direct, "checks": dict(reasons), **challenges,
+        "direct": direct, "checks": dict(reasons), "directions": directions, **challenges,
         "blocked": [k for k, row in attempts.items() if row["status"].strip() == "blocked"],
         "planned": [k for k, row in attempts.items() if row["status"].strip() == "planned"],
         "shared_origins": {origin: keys for origin, keys in by_origin.items() if len(keys) > 1},
