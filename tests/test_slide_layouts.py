@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import unittest
 from unittest.mock import patch
+from xml.etree import ElementTree as ET
 from zipfile import ZipFile
 
 from pptx import Presentation
@@ -66,3 +67,42 @@ class DeckLanguages(unittest.TestCase):
         for patch_data in [{"labels": {"duration": "Time"}}, {"language": "en/uk"}, {"direction": 1}]:
             with self.subTest(patch=patch_data), self.assertRaises(ValueError):
                 slides.validate({**self.plan, **patch_data})
+
+class ChartWorkbook(unittest.TestCase):
+    def setUp(self):
+        self.chart = {"category": "Route", "unit": "Minutes", "values": [["=1+1", 8], ["https://example.org", 6.5]],
+                      "source": "Log", "location": "Table 1"}
+        self.plan = plan_for({"title": "Time per task", "chart": self.chart})
+        self.plan["sources"]["Log"]["url"] = "https://example.org/log?utm_source=chatgpt.com#page=4"
+
+    def test_workbook_keeps_literal_labels_and_a_source_outside_the_chart_range(self):
+        data, _ = slides.render(slides.validate(self.plan))
+        with ZipFile(data) as package:
+            parts = [name for name in package.namelist() if name.endswith(".xlsx")]
+            self.assertEqual(len(parts), 1)
+            chart = ET.fromstring(package.read("ppt/charts/chart1.xml"))
+            formulas = [x.text for x in chart.findall(".//{*}f")]
+            self.assertEqual(formulas, ["Sheet1!$B$1", "Sheet1!$A$2:$A$3", "Sheet1!$B$2:$B$3"])
+            with ZipFile(BytesIO(package.read(parts[0]))) as wb:
+                sheet = ET.fromstring(wb.read("xl/worksheets/sheet1.xml"))
+                self.assertFalse(sheet.findall(".//{*}f"))
+                self.assertFalse(sheet.findall(".//{*}hyperlink"))
+                table = ET.fromstring(wb.read("xl/sharedStrings.xml"))
+                strings = [node.text for node in table.findall(".//{*}t")]
+                cells = {node.get("r"): node for node in sheet.findall(".//{*}c")}
+                labels = {key: strings[int(c.findtext("{*}v"))] for key, c in cells.items() if c.get("t") == "s"}
+                self.assertEqual(labels, {
+                    "A1": "Route", "B1": "Minutes", "A2": "=1+1", "A3": "https://example.org",
+                    "A5": "Synthetic class pilot. Table 1 https://example.org/log#page=4"})
+                self.assertEqual([float(cells[k].findtext("{*}v")) for k in ("B2", "B3")], [8, 6.5])
+
+    def test_fallback_alt_text_uses_the_original_category_unit_and_values(self):
+        exhibit = shapes(saved(self.plan).slides[1])["Exhibit"]
+        alt = exhibit._element.nvGraphicFramePr.cNvPr.get("descr")
+        self.assertEqual(alt, "Route (Minutes). =1+1 8. https://example.org 6.5")
+        self.assertEqual(exhibit.chart.series[0].values, (8, 6.5))
+
+    def test_excessive_worksheet_strings_fail_before_any_label_is_cut(self):
+        self.chart["values"][1][0] = "s" * 32768
+        with self.assertRaisesRegex(ValueError, "worksheet"):
+            saved(self.plan)

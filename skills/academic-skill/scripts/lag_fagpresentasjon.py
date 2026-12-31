@@ -238,9 +238,44 @@ def set_new_deck_properties(deck):
     ).encode("utf-8")
 
 
+def chart_data_with_source(figure, citation):
+    """Match the native chart ranges while writing every supplied label as literal text."""
+    from pptx.chart.data import CategoryChartData
+    from xlsxwriter import Workbook
+
+    class CitedChartData(CategoryChartData):
+        @property
+        def xlsx_blob(self):
+            payload = BytesIO()
+            with Workbook(payload, {"in_memory": True, "strings_to_formulas": False,
+                                    "strings_to_urls": False}) as book:
+                sheet = book.add_worksheet("Sheet1")
+                plain = book.add_format({"font_name": "Aptos", "font_size": 12})
+                header = book.add_format({"font_name": "Aptos", "font_size": 12, "bold": True,
+                                          "font_color": "#FFFFFF", "bg_color": "#17675E"})
+                sheet.set_column(0, 0, 45)
+                sheet.set_column(1, 1, 35)
+                sheet.freeze_panes(1, 0)
+                for column, name in enumerate(("category", "unit")):
+                    sheet.write_string(0, column, figure[name], header)
+                for row, (label, value) in enumerate(figure["values"], 1):
+                    sheet.write_string(row, 0, label, plain)
+                    sheet.write_number(row, 1, value, plain)
+                sheet.write_string(len(figure["values"]) + 2, 0, citation, plain)
+            return payload.getvalue()
+
+    if (len(figure["values"]) > 1048573
+            or any(len(value) > 32767 for value in [figure["unit"], figure["category"], citation,
+                                                      *(row[0] for row in figure["values"])])):
+        raise ValueError("Chart data exceeds the limits of an embedded worksheet")
+    data = CitedChartData()
+    data.categories = [row[0] for row in figure["values"]]
+    data.add_series(figure["unit"], [row[1] for row in figure["values"]])
+    return data
+
+
 def build(plan):
     from pptx import Presentation
-    from pptx.chart.data import CategoryChartData
     from pptx.dml.color import RGBColor
     from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
     from pptx.enum.text import PP_ALIGN
@@ -338,16 +373,19 @@ def build(plan):
         points = next(pages)
         if has_chart:
             figure = entry["chart"]
-            chart_data = CategoryChartData()
-            chart_data.categories = [row[0] for row in figure["values"]]
-            chart_data.add_series(figure["unit"], [row[1] for row in figure["values"]])
+            source = sources[figure["source"]]
+            citation = f'{source["reference"]} {figure["location"]}'
+            if "url" in source:
+                citation += " " + source_url(source["url"])
+            chart_data = chart_data_with_source(figure, citation)
             chart_shape = slide.shapes.add_chart(
                 XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.75), Inches(1.7),
                 Inches(7.05 if points else 11.8), Inches(4.25), chart_data,
             )
             chart_shape.name = "Exhibit"
-            if "alt" in figure:
-                chart_shape._element.nvGraphicFramePr.cNvPr.set("descr", figure["alt"])
+            alt = figure.get("alt") or f'{figure["category"]} ({figure["unit"]}). ' + ". ".join(
+                f"{label} {value}" for label, value in figure["values"])
+            chart_shape._element.nvGraphicFramePr.cNvPr.set("descr", alt)
             chart = chart_shape.chart
             if "scale" in figure:
                 chart.value_axis.minimum_scale, chart.value_axis.maximum_scale = figure["scale"]
