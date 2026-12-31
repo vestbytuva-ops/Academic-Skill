@@ -5,14 +5,16 @@
 <h1 align="center">Academic Skill</h1>
 
 <p align="center">
-  <strong>Følg en påstand tilbake til kilden og vis funnene i en redigerbar presentasjon.</strong><br />
+  <strong>Sjekk en påstand mot kildene. Forbedre argumentet. Presenter det du har dekning for.</strong><br />
   Én ferdighet for elever, studenter, lærere og forskere. Velg faget, læreplanen og språket du vil bruke.
 </p>
 
 <p align="center">
-  <a href="#installer">Installer</a> · <a href="#prøv-den">Prøv den</a> ·
-  <a href="#dybdesøk">Dybdesøk</a> · <a href="#finn-riktig-læreplan">Læreplaner</a> · <a href="docs/Morph.md">Morph-test</a> ·
-  <a href="docs/Validation.md">Testresultater</a> · <a href="README.md">English</a>
+  <a href="#installer">Installer</a>&nbsp;· <a href="#prøv-den">Prøv den</a>&nbsp;·
+  <a href="#bedre-faglige-svar">Faglige svar</a>&nbsp;· <a href="#dybdesøk">Dybdesøk</a>&nbsp;·
+  <a href="docs/Practice.md">Øving</a>&nbsp;· <a href="docs/Slide-checks.md">PowerPoint</a>&nbsp;·
+  <a href="#finn-riktig-læreplan">Læreplaner</a>&nbsp;·
+  <a href="docs/Validation.md">Testresultater</a>&nbsp;· <a href="README.md">English</a>
 </p>
 
 ## Hva husker studenter etter å ha sett en forelesning i dobbel hastighet?
@@ -20,14 +22,14 @@
 En uke senere svarte gruppen som så forelesningene i dobbel hastighet, riktig på **53 %** av spørsmålene. Ved normal hastighet var gjennomsnittet **59 %**. Kan vi da si at de to hastighetene gir like godt resultat? Det har ikke undersøkelsen påvist. [Les tabell 2 og avsnitt 3.2.2](https://castel.psych.ucla.edu/wp-content/uploads/sites/111/2021/11/ACP-Lecture-Speed-Murphy-2021-in-press.pdf#page=4)
 
 <p align="center">
-  <a href="docs/Morph.md"><img src="assets/readme/evidence-chart.png" width="620" alt="PowerPoint-diagram med gjennomsnittlig andel rette svar etter én uke. Ved 1, 1,5, 2 og 2,5 ganger normal hastighet var andelene henholdsvis 59, 54, 53 og 50 prosent." /></a>
+  <a href="assets/readme/evidence-chart.png"><img src="assets/readme/evidence-chart.png" width="620" alt="PowerPoint-diagram med gjennomsnittlig andel rette svar etter én uke. Ved 1, 1,5, 2 og 2,5 ganger normal hastighet var andelene henholdsvis 59, 54, 53 og 50 prosent." /></a>
 </p>
 
 [Følg søket](skills/academic-skill/references/research-search.md) · [Les kildeloggen](skills/academic-skill/assets/research/web-ledger.json) · [Lag de seks lysbildene](skills/academic-skill/references/fagpresentasjon.md) · [Se overgangen](docs/Morph.md)
 
 ## Installer
 
-**Beta · Utviklingsutgave.** Eksemplene på søk og presentasjoner er nye siden [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0). Den utgivelsen har bare kildekodearkiver. Bruk denne revisjonen for å prøve endringene. Versjonsfilen viser fortsatt `5.0.0`. [Endringslogg](CHANGELOG.md) · [Nettside](https://academic-skill.netlify.app)
+**Beta · Utviklingsutgave.** Eksemplene på faglige svar, søk, øving og presentasjoner er nye siden [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0). Den utgivelsen har bare kildekodearkiver. Bruk denne revisjonen for å prøve endringene. Versjonsfilen viser fortsatt `5.0.0`. [Endringslogg](CHANGELOG.md) · [Nettside](https://academic-skill.netlify.app)
 
 **For opplasting** kan du bygge begge pakkene med standardbiblioteket i Python 3.10 eller nyere. Kjør fra roten av en gjennomgått prosjektkopi.
 
@@ -64,6 +66,16 @@ Med Python og tillatt nettilgang kan [versjonskontrollen](skills/academic-skill/
 
 Skriv **Academic-Skill** og beskriv oppgaven. Den samme [inngangen](skills/academic-skill/SKILL.md) finner veiledningene som passer. Du kan velge én arbeidsmåte eller kombinere flere. Skriver du bare navnet, spør agenten hva du vil jobbe med.
 
+### Bedre faglige svar
+
+> Jeg skrev at flere svarte, og at studieveiledningen derfor ga bedre læring. Læreren vil at jeg skal tolke tallene og vurdere en annen forklaring. Hva bør jeg endre?
+
+**Et forslag til omskriving** av det fiktive eksemplet
+
+> Svarprosenten steg fra 30 av 60 (50 %) til 20 av 30 (omtrent 67 %), selv om ti færre svarte. Færre fikk invitasjon i juli. Det kan også hende at de som valgte å svare, var mer motiverte. For å undersøke læring kan vi trekke lodd om hvem som får veiledningen, og gi begge gruppene samme prøve.
+
+[Utkastet](skills/academic-skill/assets/reasoning/pilot-before.md) blandet antall svar, svarprosent og læring. [Revisjonen](skills/academic-skill/assets/reasoning/pilot-after.md) skiller dem. [Veiledningen om vurderingskriterier](skills/academic-skill/references/high-achievement.md) viser også hvordan du kan kontrollere en diktanalyse, et bevis eller et svar i et internasjonalt fag. Den lover ingen karakter.
+
 ### Dybdesøk
 
 > Bør jeg ta notater for hånd hvis jeg har en begrepsprøve rett etter forelesningen og ikke får tid til å repetere? Undersøk originalforsøket, replikasjonene og det sterkeste argumentet mot rådet ditt.
@@ -71,6 +83,8 @@ Skriv **Academic-Skill** og beskriv oppgaven. Den samme [inngangen](skills/acade
 [Eksempelsvaret](skills/academic-skill/assets/research/notes-report.md) bygger på åtte runder med undersøkelser. Ett forsøk talte for håndskrift. I en replikasjon fikk studentene i snitt **70 % riktig med håndskrift og 74 % med tastatur** på begrepsspørsmålene. Usikkerheten var for stor til å anbefale et bytte på det grunnlaget. To oversiktsartikler bygde på minst seks av de samme forsøkene. Ett resultat pekte i motsatt retning i originalstudien og oversiktsartikkelen.
 
 Prøv deretter **«Fortsett med de to oversiktsartiklene. Hvilke forsøk oppfyller alle tre vilkårene?»** Agenten kan bruke [søkeloggen](skills/academic-skill/assets/research/notes-ledger.json), lete etter motbevis og vise hva som endret seg. Nye søk krever tilgang til søkeverktøy i klienten. Du kan kontrollere loggen lokalt uten nett.
+
+[Følg hvilke kilder en artikkel viser til, og hvem som siterer den](skills/academic-skill/assets/research/notes-report.md#reproducible-index-follow-up-31-december-2026). Fem søk i Crossref og Europe PMC ga 18 treff og 14 nye spor. Konklusjonen ble den samme. Du kan gjenta kontrollen uten nett. Nye oppslag krever tillatelse og søkeord som kan deles offentlig.
 
 [Slik fungerer dybdesøk](skills/academic-skill/references/deep-research.md) · [Prøv eksemplet lokalt](docs/Compatibility.md#inspect-a-deep-research-trail)
 
@@ -91,6 +105,20 @@ I [det fiktive norske tekstsporet](skills/academic-skill/assets/research/seminar
 > Lag seks lysbilder. La publikum vurdere 53 % før de ser sammenligningen. Behold diagrammet redigerbart og gi meg også en statisk kopi.
 
 [Eksempelplanen](skills/academic-skill/assets/research/evidence-talk.json) gir et redigerbart diagram, talernotater, et kort sitat og en klikkbar referanse. Standardvalget er uten bevegelse. [Morph eller Fade](docs/Morph.md) kan rette oppmerksomheten mot sammenligningen. Eksemplet er gjengitt i PowerPoint for Windows. Sjekk avspillingen i programmet du skal bruke.
+
+I en **fiktiv studie** brukte 24 personer i snitt 1,5 minutter kortere tid på oppgave B. Rutene var ikke like lange. For å undersøke effekten av øving kan vi velge like lange og like vanskelige ruter og variere mengden øving før en felles prøve.
+
+<p align="center">
+  <a href="docs/slides/slide-07.png"><img src="docs/slides/slide-07.png" width="740" alt="To forslag til undersøkelser. Bruk like lange og like vanskelige ruter, og varier mengden øving før en felles prøve." /></a>
+</p>
+
+[Redigerbar PPTX uten bevegelse](docs/slides/route-study.pptx) · [Objekt-Morph](docs/slides/route-morph.pptx) · [Toning](docs/slides/route-fade.pptx) · [Se alle ni lysbildene og hva som er testet](docs/Slide-checks.md)
+
+### Øv med det samme materialet
+
+> Still meg ett spørsmål om [antall svar](docs/slides/slide-06.png) og vent. Hvis jeg får riktig brøk, sjekk hvorfor jeg valgte den nevneren.
+
+[Øvingseksemplet](docs/Practice.md) bruker de samme tallene i et oppgaveark, en separat fasit og fire kontrollerte øvingskort. Ett spørsmål står ubesvart. Den valgfrie repetisjonsplanen skiller mellom selvstendige forsøk, hjelp og oppgaver du ennå ikke har prøvd. Du velger hva du vil lagre.
 
 ### Finn riktig læreplan
 
@@ -148,6 +176,8 @@ Den samme [skill-filen](skills/academic-skill/SKILL.md) finner veiledningen for 
 
 I [rapport A1](skills/academic-skill/assets/ordliste-A1.txt) oppga 9 av 14 at de hadde brukt ordlisten siste uke. Karakterer er ikke omtalt. [Sitatkontrollen](skills/academic-skill/references/kildebelegg.md) kan varsle hvis «9 av 14» blir til «14 av 14». Du må fortsatt lese hva tallet gjelder. For en PDF med tekstlag kan du også sjekke hvilken side sitatet står på.
 
+For [skannede sider og sammensatte tabeller](skills/academic-skill/references/kildebelegg.md) må du se utsnittet i sammenheng med originalsiden. I [Windows-testen](docs/Validation.md#visual-evidence-trial-31-december-2026) endret tekstgjenkjenningen et minustegn, og tekstuttrekket blandet to spalter.
+
 I [DOI-eksemplet](skills/academic-skill/references/doi-kontroll.md) har B feil tittel i litteraturlista. C er meldingen om B. Du kan prøve begge kontrollene med [kommandoene i klientveiledningen](docs/Compatibility.md#try-the-research-commands-locally). Oppslag hos Crossref og OpenAlex er valgfrie og må bestilles særskilt.
 
 ## Sjekk innleveringen og litteraturlista
@@ -169,6 +199,10 @@ Prøv [APA 7, Cite Them Right Harvard, IEEE eller Vancouver](skills/academic-ski
 [![Fiktive forskjeller i leseskår. Størst forskjell etter åtte uker, 1,8 poeng med 95 % konfidensintervall fra 0,9 til 3,4.](assets/readme/intervallfigur.svg)](assets/readme/intervallfigur.svg)
 
 Figuren bruker [fiktive estimater og intervallgrenser](skills/academic-skill/assets/intervallfigur.json). Du kan redigere tekst og grafikk i SVG-filen. [Slik lager og kontrollerer du figuren](skills/academic-skill/references/forskningsfigurer.md)
+
+## Hva viser testene?
+
+To Codex-økter på Windows løste de samme 12 oppgavene, én med skillen og én uten. Begge oppfylte **31 av 31 vurderte kriterier**. Denne testen viste ingen poengfordel. Vi fant og rettet en rapportfeil ved manglende verdier og en kontroll som overså en gyldig regnearkformel. [Les svarene, vurderingsgrunnlaget og klientoversikten](docs/Outcomes.md).
 
 ## Bygg og test
 
