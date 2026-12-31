@@ -264,3 +264,25 @@ class RouteStudy(unittest.TestCase):
             observations.append(observed)
         self.assertEqual(observations[0], observations[1])
         self.assertEqual(observations[0], observations[2])
+
+class SlideNavigation(unittest.TestCase):
+    def test_every_slide_including_overflow_and_sources_has_a_real_title(self):
+        entry = {"title": "Recruitment", "points": ["Public invitation"] * 30, "citations": ["Log"]}
+        plan = plan_for(entry)
+        plan["opening_notes"] = "Ask for an initial prediction."
+        deck = saved(plan)
+        self.assertGreater(len(deck.slides), 3)
+        self.assertEqual(deck.slides[0].notes_slide.notes_text_frame.text, plan["opening_notes"])
+        for slide in deck.slides:
+            self.assertTrue(slide.shapes.title.is_placeholder)
+            self.assertEqual(slide.shapes.title.name, "Title")
+            self.assertEqual(slide.shapes[0].text, slide.shapes.title.text)
+
+    def test_two_attribution_lines_fit_below_the_focus_explanation(self):
+        plan = plan_for({"title": "How many?", "points": ["Look at the timed group."],
+                         "focus": {"id": "Observed", "value": "24", "label": "People", "source": "Log",
+                                   "location": "Table 1"}, "citations": ["Report"]})
+        plan["sources"]["Report"] = {"short": "Field report", "reference": "Case discussion."}
+        parts = shapes(saved(plan).slides[1])
+        for first, second in [("Main points", "Exhibit source"), ("Exhibit source", "Citations")]:
+            self.assertLessEqual(parts[first].top + parts[first].height, parts[second].top)

@@ -155,8 +155,9 @@ def deck_labels(plan):
 def validate(plan):
     plan = mapping(plan, "Plan")
     text(plan.get("title"), "title")
-    if "subtitle" in plan:
-        text(plan["subtitle"], "subtitle")
+    for field in ("subtitle", "opening_notes"):
+        if field in plan:
+            text(plan[field], field)
     deck_labels(plan)
     if plan.get("direction", "ltr") not in ("ltr", "rtl"):
         raise ValueError("Use ltr or rtl for the paragraph direction")
@@ -285,7 +286,7 @@ def build(plan):
     from pptx import Presentation
     from pptx.dml.color import RGBColor
     from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
-    from pptx.enum.text import PP_ALIGN
+    from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
     from pptx.util import Inches, Pt
 
     deck = Presentation()
@@ -294,7 +295,7 @@ def build(plan):
     language = plan.get("language", "nb")
     wording = deck_labels(plan)
     deck.core_properties.language = language
-    blank = deck.slide_layouts[6]
+    titled = deck.slide_layouts[5]
     ink, muted, accent = RGBColor.from_string("202B38"), RGBColor.from_string("495865"), RGBColor.from_string("17675E")
     editorial = plan.get("theme") == "editorial"
     if editorial:
@@ -303,7 +304,7 @@ def build(plan):
     sources = plan.get("sources", {})
 
     def new_slide(*, dark=False):
-        slide = deck.slides.add_slide(blank)
+        slide = deck.slides.add_slide(titled)
         if editorial:
             fill = slide.background.fill
             fill.solid()
@@ -311,14 +312,22 @@ def build(plan):
         return slide
 
     def box(slide, name, lines, x, y, width, height, size, *, bold=False, color=ink, line_height=None):
-        shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(width), Inches(height))
+        if name == "Title":
+            # A named text box alone does not give a slide a native navigation title.
+            shape = slide.shapes.title
+            shape.left, shape.top, shape.width, shape.height = map(Inches, (x, y, width, height))
+        else:
+            shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(width), Inches(height))
         shape.name = name
         frame = shape.text_frame
         frame.word_wrap = True
+        frame.auto_size = MSO_AUTO_SIZE.NONE
+        frame.vertical_anchor = MSO_ANCHOR.TOP
         frame.margin_left = frame.margin_right = 0
         for index, line in enumerate(lines):
             paragraph = frame.add_paragraph() if index else frame.paragraphs[0]
             paragraph.text = line
+            paragraph.alignment = PP_ALIGN.LEFT
             paragraph.space_after = Pt(POINT_GAP)
             if line_height is not None:
                 paragraph.line_spacing = Pt(line_height)
@@ -359,6 +368,8 @@ def build(plan):
                 item.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
 
     cover = new_slide(dark=True)
+    if "opening_notes" in plan:
+        cover.notes_slide.notes_text_frame.text = plan["opening_notes"]
     if editorial:
         box(cover, "Title", [plan["title"]], 0.85, 1.18, 11.6, 3.55, 48, bold=True, color=paper)
     else:
@@ -443,6 +454,9 @@ def build(plan):
         else:
             add_points(slide, points, has_chart)
         exhibit = entry.get("chart") or entry.get("focus") or entry.get("quote") or entry.get("layout")
+        keys = list(dict.fromkeys(citation_keys(entry)))
+        cited.update(dict.fromkeys(keys))
+        others = [key for key in keys if not exhibit or key not in {exhibit["source"], exhibit.get("right_source")}]
         if exhibit:
             short = sources[exhibit["source"]]["short"]
             primary = f'{short}, {exhibit["location"]}'
@@ -453,13 +467,9 @@ def build(plan):
                 citation = wording.attribution([primary, secondary])
             else:
                 citation = wording.attribution([primary])
-            box(slide, "Exhibit source", [citation], 0.75, 5.98, 11.8, 0.53, 13,
+            box(slide, "Exhibit source", [citation], 0.75, 6.24 if others else 6.72, 11.8, 0.46, 13,
                 color=paper if dark else muted)
-        keys = list(dict.fromkeys(citation_keys(entry)))
-        cited.update(dict.fromkeys(keys))
-        add_citations(slide, (key for key in keys if not exhibit or key not in {exhibit["source"],
-                                                                             exhibit.get("right_source")}),
-                      color=paper if dark else muted)
+        add_citations(slide, others, color=paper if dark else muted)
         notes = [entry["notes"]] if "notes" in entry else []
         if "seconds" in entry:
             notes.append(f'{wording.duration} {entry["seconds"]} s')

@@ -2,11 +2,12 @@
   "title": "Why did task B\ntake less time?",
   "subtitle": "A classroom study of two route tasks, using synthetic data",
   "language": "en",
+  "opening_notes": "Suppose a group finishes one route task faster than another. What evidence would convince you that practice explains the difference?",
   "theme": "editorial",
   "sources": {
     "Pilot": {
       "short": "Observation log (synthetic)",
-      "reference": "Observation log. Synthetic classroom example. Recruitment and outcome on p. iv, timing in Table 1 and selection in Figure 1 on p. v."
+      "reference": "Observation log. Synthetic classroom example. Page iv covers recruitment, outcomes and Table 1. Figure 1 on page v shows the selection process."
     },
     "Proposal": {
       "short": "Proposed follow-up",
@@ -37,13 +38,13 @@
       },
       "points": [
         "The tasks differed in length.",
-        "The time difference alone cannot tell us how much practice helped."
+        "The time difference alone cannot tell us whether practice helped."
       ],
       "notes": "A group mean leaves room for individual differences. Ask whether everyone had to be faster on B for this result to occur.",
       "seconds": 24
     },
     {
-      "title": "Whose times entered the two means?",
+      "title": "Who completed both tasks?",
       "layout": {
         "kind": "process",
         "source": "Pilot",
@@ -139,7 +140,7 @@
         "alternatives": [
           {
             "explanation": "Route length",
-            "test": "Compare routes of equal length and similar difficulty."
+            "test": "Match the routes for length and difficulty."
           },
           {
             "explanation": "Practice",
@@ -159,7 +160,7 @@
         "events": [
           {
             "when": "Day 1",
-            "event": "Randomly assign extra practice or an unrelated task of equal duration."
+            "event": "Randomly assign practice or a control task of equal duration."
           },
           {
             "when": "Day 2",
