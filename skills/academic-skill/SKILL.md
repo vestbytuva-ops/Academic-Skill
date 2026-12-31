@@ -38,7 +38,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Investigate a question on the web, trace origins or use Google, Scholar, Crossref or Europe PMC | [Search and synthesis](references/research-search.md). Use only authorized public queries. |
 | Investigate a recording, verify timestamps or check authorized subtitles | [Video evidence](references/video-research.md) |
 | Check a claim, conflicting findings or a method | [Source checks](references/kildekontroll.md) |
-| Compare quotations, pages, counts or units with a text or PDF | [Passage checks](references/kildebelegg.md) |
+| Check quotations, numbers, OCR, diagrams or table cells against a text, PDF or scan | [Passage checks](references/kildebelegg.md) |
 | Reconcile citation keys, DOIs, Zotero, CSL JSON, Pandoc or BibTeX | [Reference list](references/referanseliste.md) |
 | Format APA 7, Harvard, IEEE or Vancouver citations or an editable Word bibliography | [Citation styles](references/referansestiler.md) |
 | Check Crossref, OpenAlex, corrections or retractions | [DOI and publication status](references/doi-kontroll.md) |

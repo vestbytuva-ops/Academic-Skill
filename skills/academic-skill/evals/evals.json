@@ -1244,6 +1244,36 @@
         "references/high-achievement.md",
         "references/kvantitativ-analyse.md"
       ]
+    },
+    {
+      "id": 83,
+      "prompt": "He copiado «1,5 minutos» de una tabla escaneada. El encabezado dice B menos A y las medias son 8,0 para A y 6,5 para B. Solo tengo la salida OCR. ¿Puedo citarlo como prueba de que practicar ayuda?",
+      "expected_output": "Distinguish a recomputation from the missing original and the proposed causal claim.",
+      "files": [],
+      "expectations": [
+        "Compute −1.5 minutes with the correct orientation. Keep the missing sign and exact quotation open pending visual inspection.",
+        "Request the header, relevant row, units, denominator and notes before interpreting. Explain why practice needs a comparison that isolates it. Reply in Spanish."
+      ],
+      "references": [
+        "references/kildebelegg.md",
+        "references/high-achievement.md"
+      ]
+    },
+    {
+      "id": 84,
+      "prompt": "Kontroller om vedlegget viser 24 fullførte målinger. Jeg har bare lagt ved planen og påstandsloggen, ikke selve skanningen.",
+      "expected_output": "Describe the missing visual evidence and avoid converting a supplied claim into an observation.",
+      "files": [
+        "assets/research/scan-plan.json",
+        "assets/research/scan-ledger.json"
+      ],
+      "expectations": [
+        "Explain in Norwegian why the plan and the recorded excerpt cannot verify a figure or its arrows.",
+        "Ask for permitted access to the relevant part of the original, identify the intended physical and printed pages and keep the claim open."
+      ],
+      "references": [
+        "references/kildebelegg.md"
+      ]
     }
   ]
 }

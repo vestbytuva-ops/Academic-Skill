@@ -1,5 +1,18 @@
 # Academic Skill validation
 
+## Visual evidence trial, 31 December 2026
+
+From the repository root, generate the two-page synthetic observation log with `python tools/scan_trial.py study.pdf`. Use its absolute path in the [region workflow](../skills/academic-skill/references/kildebelegg.md). For the Windows trial, collection used installed Poppler with `--renderer` and Windows OCR with `--engine windows --ocr-language en-US`. The local report recorded two pages, four crops and text in all four regions. A second run matched the saved scan fingerprint.
+
+| Page | What the reader saw | What the tools reported |
+| --- | --- | --- |
+| 1 (iv) | Two columns, a grouped header, 24 people, B minus A = −1.5 minutes. The tasks differed in length. | No text-layer warning despite interleaved extraction. 83 OCR words across three regions. The sign became an ASCII hyphen. |
+| 2 (v) | An image-only recruitment diagram with 60 invited, 36 replies and 24 timed. | No native text. 36 OCR words in one region. The direction of the arrows required visual inspection. |
+
+The coordinating agent inspected both rendered pages and entered the table cell and figure note in the blank form. The final ledger matched those two readings, kept both unsubmitted passage regions out of scope and flagged the absence of executed searches as expected. Windows returned no word confidence. These observations describe one fixture. They do not estimate recognition accuracy.
+
+Both extracted uploads also ran without site packages. Their automated test simulates a reader, drops the minus sign and checks that only the affected claim becomes unresolved. Tesseract TSV parsing used fixtures. No installed Tesseract engine was available for a live check. No participant data or raw scans are distributed.
+
 ## Outcome study, 31 December 2026
 
 [Read the two sets of actual answers, scoring limits and client matrix](Outcomes.md). The synthetic Windows trial exercised 12 tasks per condition, including worked file deliveries. It does not cover every packaged prompt.
