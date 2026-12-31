@@ -158,6 +158,26 @@ class LocalOCR(unittest.TestCase):
             ocr.windows_words(payload)
 
 class ScanCommand(unittest.TestCase):
+    def test_failed_extraction_keeps_private_crops_out_of_destination_and_permits_retry(self):
+        from PIL import Image
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, output = root / "source.png", root / "trial"
+            Image.new("RGB", (200, 100), "white").save(source)
+            with patch.object(ocr, "annotate", side_effect=ValueError("bad input")):
+                with self.assertRaises(ValueError):
+                    command.collect(source, PLAN, output)
+            self.assertEqual(list(root.iterdir()), [source])
+            self.assertEqual(command.collect(source, PLAN, output)["crops"], 1)
+            self.assertTrue((output / "region-001.png").is_file())
+
+    def test_invalid_machine_boxes_and_incomplete_rows_are_rejected(self):
+        for value in (float("inf"), 1e310, True, 0):
+            with self.assertRaises(ValueError):
+                ocr.windows_words({"words": [{"box": [0, 0, value, 10], "text": "1", "line": 1}]})
+        with self.assertRaises(ValueError):
+            ocr.tsv_words(TSV.splitlines()[0] + "\n5\t1")
+
     def test_default_command_does_not_start_ocr_or_echo_source_material(self):
         from PIL import Image
         with TemporaryDirectory() as tmp:
@@ -227,6 +247,15 @@ class ReaderReview(unittest.TestCase):
         self.assertNotIn("words", result["regions"][0])
         with self.assertRaises(ValueError):
             scans.ReviewedScan(self.report, "Pilot")
+
+    def test_completed_reading_cannot_silently_change_during_handoff(self):
+        reading = self.finish()
+        reading["regions"][0]["excerpt"] = "1,5"
+        with self.assertRaisesRegex(ValueError, "changed"):
+            scans.ReviewedScan(reading, "Pilot")
+        self.row["excerpt"] = "1,5"
+        fresh = scans.ReviewedScan(self.finish(), "Pilot")
+        self.assertEqual(fresh.locate("1,5", 1, "TableA")["status"], "exact")
 
     def test_machine_text_incomplete_or_changed_origins_do_not_count(self):
         self.row["visually_checked"] = False

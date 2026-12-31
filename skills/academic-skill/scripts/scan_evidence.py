@@ -217,6 +217,7 @@ def finalize(source, report, form):
     result = {"format": REVIEW, "source": report["source"], "language": report["language"],
               "source_sha256": report["source_sha256"], "scan_sha256": form["scan_sha256"],
               "regions": list(hand.values()), "unreviewed": sorted(items.keys() - hand.keys())}
+    result["review_sha256"] = manifest_digest(result)
     ReviewedScan(result, report["source"])
     return result
 
@@ -227,6 +228,9 @@ class ReviewedScan:
     def __init__(self, data, source_id):
         if data.get("format") != REVIEW or data.get("source") != source_id:
             raise ValueError("Expected a matching visual review, never a raw OCR result")
+        # This catches accidental edits during a hand-off. It cannot authenticate a reader.
+        if data.get("review_sha256") != manifest_digest({k: v for k, v in data.items() if k != "review_sha256"}):
+            raise ValueError("The completed review changed. Recheck the form against the original.")
         for key in ("source_sha256", "scan_sha256"):
             if not re.fullmatch("[0-9a-f]{64}", data[key]):
                 raise ValueError("Invalid review fingerprint")

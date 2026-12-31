@@ -29,6 +29,8 @@ def tsv_words(output):
         raise ValueError("Unexpected Tesseract output")
     result = []
     for row in reader:
+        if None in row or any(row[k] is None for k in needed):
+            raise ValueError("Incomplete OCR row")
         if row["level"] != "5" or not row["text"].strip():
             continue
         score = float(row["conf"])
@@ -47,7 +49,9 @@ def windows_words(payload):
     words = []
     for raw in payload["words"]:
         left, top, right, bottom = raw["box"]
-        if not (0 <= left < right and 0 <= top < bottom):
+        if (any(type(n) not in (float, int) or not math.isfinite(n) for n in raw["box"])
+                or not isinstance(raw["text"], str) or not raw["text"].strip()
+                or not (0 <= left < right and 0 <= top < bottom)):
             raise ValueError("Invalid Windows word bounds")
         words.append({"text": raw["text"], "line": raw["line"], "box": raw["box"],
                       "angle": payload.get("angle"), "confidence": None})
@@ -93,7 +97,8 @@ def annotate(report, directory, engine, language, executable=None):
                 width, height = (item["pixels"][i + 2] - item["pixels"][i] for i in (0, 1))
                 if any(w["box"][2] > width or w["box"][3] > height for w in readings):
                     raise ValueError("Word outside region")
-            except (OSError, ValueError, TypeError, AttributeError, KeyError, subprocess.TimeoutExpired):
+            except (OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError, csv.Error,
+                    subprocess.TimeoutExpired):
                 item["ocr_status"] = "unavailable_or_failed"
                 continue
             if not readings:

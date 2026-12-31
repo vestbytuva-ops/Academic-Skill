@@ -3,6 +3,7 @@ import argparse
 import json
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 
 from forskningsdata import read_json
 import local_ocr
@@ -21,7 +22,18 @@ def collect(source, plan, destination, *, renderer=None, engine="none", language
     if not source.is_file():
         raise ValueError("Missing local source")
     program(renderer, "pdftoppm")
-    destination.mkdir(mode=0o700)
+    if destination.exists() or destination.is_symlink():
+        raise FileExistsError("Choose a new output folder")
+    with TemporaryDirectory(dir=destination.parent) as temp:
+        stage = Path(temp)
+        summary = prepare(source, plan, stage, renderer, engine, language, executable, key, original, pages)
+        destination.mkdir(mode=0o700)
+        for artifact in stage.iterdir():
+            artifact.rename(destination / artifact.name)
+    return summary
+
+
+def prepare(source, plan, destination, renderer, engine, language, executable, key, original, pages):
     report = extract_regions(source, plan, destination, renderer=renderer)
     report["engine_requested"] = engine
     report["ocr_language_requested"] = language or original if engine != "none" else None
@@ -70,7 +82,7 @@ def main():
             parser.error("--review requires --finalize")
         result = collect(args.source, read_json(args.plan), args.output, renderer=args.renderer,
                          engine=args.engine, language=args.ocr_language, executable=args.tesseract)
-    except (ValueError, TypeError, KeyError, OSError, RecursionError) as exc:
+    except (ValueError, TypeError, KeyError, IndexError, OverflowError, AttributeError, OSError, RecursionError) as exc:
         parser.error("Check the source, pages, tool paths and new output folder. " + type(exc).__name__)
     print(json.dumps(result, sort_keys=True))
     if result["crops"] != result["regions"] or args.engine != "none" and result["regions_with_ocr"] < result["regions"]:
