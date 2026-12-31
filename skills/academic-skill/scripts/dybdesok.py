@@ -165,6 +165,8 @@ def passage_needs_review(item, source, match, coverage):
     """A matching text fragment alone cannot establish the timing and speaker."""
     if match is not None and match != "exact":
         return True
+    if "region" in item or coverage.get("visual_review"):
+        return match != "exact" or not coverage.get("visual_review") or not item.get("region")
     if "track" in source or "start" in item or "cues" in coverage:
         return (match != "exact" or "start" not in item or coverage.get("track") != "manual"
                 or not source.get("track_language") or bool(coverage.get("overlapping_cues")))

@@ -13,6 +13,8 @@ with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
     import scan_evidence as scans
     import local_ocr as ocr
     import scan_source as command
+    import sjekk_forskningslogg as ledger
+    import dybdesok
 
 PLAN = {"source": "Pilot", "language": "nb-NO", "regions": [
     {"id": "TableA", "kind": "table", "label": "Tabell 1", "page": 1,
@@ -243,3 +245,44 @@ class ReaderReview(unittest.TestCase):
         self.source.write_bytes(b"different")
         with self.assertRaises(ValueError):
             self.finish()
+
+    def test_visual_evidence_must_bind_a_completed_review_to_unlock_the_claim(self):
+        source = {"id": "Pilot", "title": "Local sheet", "locator": "Page iv", "access": "excerpt",
+                  "supplied": True, "role": "primary", "origins": ["Cohort"]}
+        item = {"source": "Pilot", "page": 1, "region": "TableA", "location": "Table 1, change",
+                "assessment": "supports", "quote": "−1,5"}
+        book = {"question": "Change?", "sources": [source], "searches": [],
+                "claims": [{"id": "A", "text": "Change was negative.", "evidence": [item]}]}
+        output = self.root / "checked.json"
+        output.write_text(json.dumps(self.finish()), encoding="utf-8")
+        bound = [("Pilot", output)]
+        result = ledger.report(book, bindings=bound)
+        self.assertTrue(result["matches"][0]["manual_reading"])
+        self.assertNotIn("Synthetic observation", str(result))
+        self.assertNotIn("−1,5", str(result))
+        claim = dybdesok.investigate(book, bindings=bound)["claims"][0]
+        self.assertEqual(claim["state"], "reported_support")
+        unbound = dybdesok.investigate(book)["claims"][0]
+        self.assertIn("check_passage", unbound["actions"])
+        item["quote"] = "1,5"
+        self.assertEqual(dybdesok.investigate(book, bindings=bound)["claims"][0]["state"], "unresolved")
+        with self.assertRaises(ValueError):
+            ledger.report(book, bindings=[("Pilot", self.root / "scan/scan.json")])
+
+    def test_scan_review_cli_exposes_scope_and_rejects_ocr_as_final_evidence(self):
+        completed, output = self.root / "manual.json", self.root / "reviewed.json"
+        completed.write_text(json.dumps(self.form), encoding="utf-8")
+        args = [sys.executable, "-B", "-S", str(SCRIPTS / "scan_source.py"), self.source,
+                "--finalize", self.root / "scan/scan.json", "--review", completed, "--output", output]
+        result = subprocess.run(args, cwd=self.root, check=True, capture_output=True)
+        self.assertEqual(json.loads(result.stdout), {"manual_readings": 1})
+        book = {"question": "Source?", "sources": [{"id": "Pilot", "title": "Example", "locator": "iv",
+                "access": "excerpt"}], "claims": [{"id": "A", "text": "A decrease.", "evidence": [
+                    {"source": "Pilot", "region": "TableA", "page": 1, "quote": "−1,5",
+                     "location": "Row 2", "assessment": "supports"}]}]}
+        local = self.root / "ledger.json"
+        local.write_text(json.dumps(book), encoding="utf-8")
+        run = subprocess.run([sys.executable, "-B", "-S", str(SCRIPTS / "sjekk_forskningslogg.py"),
+                              local, "--source", "Pilot", output], cwd=self.root, capture_output=True)
+        self.assertIn(b"original image was not reopened", run.stdout)
+        self.assertIn(b"exact", run.stdout)
