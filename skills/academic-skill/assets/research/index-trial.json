@@ -1,0 +1,273 @@
+[
+  {
+    "format": 1,
+    "sha256": "49065822e86c12727af63bd942867bf9503441c129cc1ab2fc683faadb6ee9d5",
+    "result": {
+      "request": {
+        "id": "TitleSearch",
+        "provider": "crossref",
+        "purpose": "discover",
+        "targets": [
+          "Original",
+          "Replication"
+        ],
+        "pages": 2,
+        "page_size": 2,
+        "round": 9,
+        "query": "Mueller Oppenheimer The Pen Is Mightier Than the Keyboard",
+        "field": "bibliographic",
+        "from": "2014-01-01",
+        "until": "2022-12-31"
+      },
+      "pages": [
+        {
+          "hits": 130882,
+          "returned": 2,
+          "records": [
+            {
+              "relations": [],
+              "doi": "10.1177/0956797614524581"
+            },
+            {
+              "relations": [],
+              "doi": "10.1007/s10648-019-09468-2"
+            }
+          ],
+          "page": 1,
+          "events": [
+            "http_200"
+          ]
+        },
+        {
+          "hits": 130882,
+          "returned": 2,
+          "records": [
+            {
+              "relations": [],
+              "doi": "10.59620/2993-3323.1002"
+            },
+            {
+              "relations": [],
+              "doi": "10.1111/tct.12241"
+            }
+          ],
+          "page": 2,
+          "events": [
+            "http_200"
+          ]
+        }
+      ],
+      "stop": "page_limit",
+      "date": "2026-12-31"
+    }
+  },
+  {
+    "format": 1,
+    "sha256": "6956e71f497d64fdfa974646640ba161a7954f4bf9dc0ef51f124eedb2b6b8ae",
+    "result": {
+      "request": {
+        "id": "SeedSearch",
+        "provider": "europepmc",
+        "purpose": "discover",
+        "targets": [
+          "Original"
+        ],
+        "pages": 1,
+        "page_size": 2,
+        "round": 9,
+        "query": "DOI:\"10.1177/0956797614524581\""
+      },
+      "pages": [
+        {
+          "hits": 1,
+          "returned": 1,
+          "records": [
+            {
+              "relations": [],
+              "doi": "10.1177/0956797614524581",
+              "europepmc": "MED:24760141"
+            }
+          ],
+          "page": 1,
+          "events": [
+            "http_200"
+          ]
+        }
+      ],
+      "stop": "reported_total",
+      "date": "2026-12-31"
+    }
+  },
+  {
+    "format": 1,
+    "sha256": "876949905ffce2828b163015f82fc3bcb779e541a1785fb217bf5cd55beae048",
+    "result": {
+      "request": {
+        "id": "Citing",
+        "provider": "europepmc",
+        "purpose": "forward",
+        "targets": [
+          "Original",
+          "Replication"
+        ],
+        "pages": 2,
+        "page_size": 3,
+        "round": 10,
+        "seed": "M",
+        "record": "MED:24760141"
+      },
+      "pages": [
+        {
+          "hits": 149,
+          "returned": 3,
+          "records": [
+            {
+              "relations": [],
+              "europepmc": "MED:42509965"
+            },
+            {
+              "relations": [],
+              "europepmc": "MED:42383748"
+            },
+            {
+              "relations": [],
+              "europepmc": "MED:42306342"
+            }
+          ],
+          "page": 1,
+          "events": [
+            "http_200"
+          ]
+        },
+        {
+          "hits": 149,
+          "returned": 3,
+          "records": [
+            {
+              "relations": [],
+              "europepmc": "MED:42112949"
+            },
+            {
+              "relations": [],
+              "europepmc": "MED:42193592"
+            },
+            {
+              "relations": [],
+              "europepmc": "MED:41880123"
+            }
+          ],
+          "page": 2,
+          "events": [
+            "http_200"
+          ]
+        }
+      ],
+      "stop": "page_limit",
+      "date": "2026-12-31"
+    }
+  },
+  {
+    "format": 1,
+    "sha256": "2dcb8da0f76d93c21aaea8d665a5c2262fc301e8a598183d22b9cff93cf3d9c9",
+    "result": {
+      "request": {
+        "id": "Prior",
+        "provider": "europepmc",
+        "purpose": "backward",
+        "targets": [
+          "Original"
+        ],
+        "pages": 2,
+        "page_size": 3,
+        "round": 10,
+        "seed": "M",
+        "record": "MED:24760141"
+      },
+      "pages": [
+        {
+          "hits": 41,
+          "returned": 3,
+          "records": [
+            {
+              "relations": [],
+              "doi": "10.1037/h0076613"
+            },
+            {
+              "relations": [],
+              "doi": "10.1080/15391523.2006.10782459"
+            },
+            {
+              "relations": [],
+              "europepmc": "MED:12081085"
+            }
+          ],
+          "page": 1,
+          "events": [
+            "http_200"
+          ]
+        },
+        {
+          "hits": 41,
+          "returned": 3,
+          "records": [
+            {
+              "relations": [],
+              "europepmc": "MED:21506451"
+            },
+            {
+              "relations": [],
+              "doi": "10.1016/0361-476x(79)90069-9"
+            },
+            {
+              "relations": [],
+              "doi": "10.1037/0022-0663.73.2.242"
+            }
+          ],
+          "page": 2,
+          "events": [
+            "http_200"
+          ]
+        }
+      ],
+      "stop": "page_limit",
+      "date": "2026-12-31"
+    }
+  },
+  {
+    "format": 1,
+    "sha256": "c574ab3760587208dce05d985156ce454e5464f0d18e442b12ee56b606f6b64a",
+    "result": {
+      "request": {
+        "id": "Replicate",
+        "provider": "europepmc",
+        "purpose": "challenge",
+        "targets": [
+          "Original"
+        ],
+        "pages": 1,
+        "page_size": 2,
+        "round": 11,
+        "query": "DOI:\"10.1177/0956797620965541\""
+      },
+      "pages": [
+        {
+          "hits": 1,
+          "returned": 1,
+          "records": [
+            {
+              "relations": [],
+              "doi": "10.1177/0956797620965541",
+              "europepmc": "MED:33539228"
+            }
+          ],
+          "page": 1,
+          "events": [
+            "http_200"
+          ]
+        }
+      ],
+      "stop": "reported_total",
+      "date": "2026-12-31"
+    }
+  }
+]

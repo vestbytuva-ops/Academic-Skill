@@ -45,6 +45,26 @@ def execute(plan, ledger, output, *, live=False, replay=None, cache=None):
             "version_groups_to_check": len(version_groups(updated["sources"]))}
 
 
+def replay_series(source, ledger, output):
+    """Replay up to twenty local snapshots in order. This path has no network branch."""
+    if (os.path.lexists(output) or not output.parent.is_dir() or not source.is_file()
+            or source.stat().st_size > CACHE_LIMIT):
+        raise ValueError("Check local trial inputs and the new destination")
+    receipts = read_json(source)
+    if not isinstance(receipts, list) or not 1 <= len(receipts) <= 20:
+        raise ValueError("Expected one to twenty local snapshots")
+    log = record(read_json(ledger), "Ledger")
+    original = len(log.get("sources", []))
+    returned = 0
+    for entry in receipts:
+        result = transport.replay(entry["result"]["request"], entry)
+        log = integrate(log, result, replay=True)
+        returned += sum(page["returned"] for page in result["pages"])
+    save(output, log)
+    return {"status": "replayed", "runs": len(receipts), "returned": returned,
+            "added": len(log["sources"]) - original, "replay": True}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("request", type=Path, help="Public-only request JSON, distinct from the ledger")
@@ -55,15 +75,21 @@ def main():
                       help="Send only the approved public query or MED identifier to the chosen index")
     mode.add_argument("--replay", type=Path, help="Read this saved result with no network fallback")
     parser.add_argument("--cache", type=Path, help="Save a new local snapshot of this live request")
+    mode.add_argument("--replay-series", action="store_true", help="Read the request file as a local snapshot list")
     args = parser.parse_args()
+    if args.replay_series and args.cache:
+        parser.error("--cache is for live searches only")
     try:
-        summary = execute(args.request, args.ledger, args.output,
-                          live=args.live, replay=args.replay, cache=args.cache)
+        if args.replay_series:
+            summary = replay_series(args.request, args.ledger, args.output)
+        else:
+            summary = execute(args.request, args.ledger, args.output,
+                              live=args.live, replay=args.replay, cache=args.cache)
     except (OSError, TypeError, ValueError, KeyError, AttributeError, RecursionError, OverflowError) as exc:
         # Underlying exceptions may contain private paths, JSON labels or query fragments.
         parser.error("Check the request, ledger, cache and new output paths. " + type(exc).__name__)
     print(json.dumps(summary, sort_keys=True))
-    if summary["stop"] not in ("planned", "reported_total", "page_limit"):
+    if not args.replay_series and summary["stop"] not in ("planned", "reported_total", "page_limit"):
         sys.exit(1)
 
 

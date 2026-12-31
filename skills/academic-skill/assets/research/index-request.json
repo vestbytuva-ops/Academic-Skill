@@ -1,0 +1,14 @@
+{
+  "id": "TitleSearch",
+  "provider": "crossref",
+  "query": "Mueller Oppenheimer The Pen Is Mightier Than the Keyboard",
+  "page_size": 2,
+  "pages": 2,
+  "from": "2014-01-01",
+  "until": "2022-12-31",
+  "round": 9,
+  "targets": [
+    "Original",
+    "Replication"
+  ]
+}

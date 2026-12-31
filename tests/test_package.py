@@ -620,6 +620,22 @@ class AcademicPackages(unittest.TestCase):
                 probe = office_trial.inspect(root)
                 self.assertTrue(outcomes.validate_artifacts(probe), probe)
 
+    def test_replay_public_index_trial_offline_from_both_uploads(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/research"
+                output = root / "new.json"
+                run = subprocess.run([sys.executable, "-S", "-B", "-X", "utf8",
+                                      str(skill / "scripts/scholarly_search.py"), str(sample / "index-trial.json"),
+                                      "--ledger", str(sample / "notes-ledger.json"), "--output", str(output),
+                                      "--replay-series"], capture_output=True, cwd=root, check=True)
+                self.assertEqual(json.loads(run.stdout)["added"], 14)
+                self.assertTrue(all(row["retrieval"]["replay"] for row in document(output)["searches"][-5:]))
+
     def test_report_generator_runs_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:

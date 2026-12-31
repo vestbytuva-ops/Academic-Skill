@@ -176,6 +176,8 @@ def distributions(generated):
         "scripts/scholarly_fetch.py",
         "scripts/scholarly_ledger.py",
         "scripts/scholarly_search.py",
+        "assets/research/index-trial.json",
+        "assets/research/index-request.json",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")

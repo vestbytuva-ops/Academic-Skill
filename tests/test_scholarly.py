@@ -440,3 +440,40 @@ class IndexCoverageReview(unittest.TestCase):
             row["retrieval"] = {**saved, **fields}
             with self.subTest(fields=fields), self.assertRaises(ValueError):
                 ledger.report(self.log)
+
+class RecordedIndexTrial(unittest.TestCase):
+    def test_replay_preserves_prior_findings_without_treating_new_leads_as_read(self):
+        folder = SCRIPTS.parent / "assets/research"
+        initial = folder / "notes-ledger.json"
+        trial = folder / "index-trial.json"
+        self.assertNotIn('"title"', trial.read_text(encoding="utf-8"))
+        self.assertEqual(index.prepare(cli.read_json(folder / "index-request.json")),
+                         cli.read_json(trial)[0]["result"]["request"])
+        with TemporaryDirectory() as tmp, patch.object(fetch, "build_opener", side_effect=AssertionError("network")):
+            output = Path(tmp) / "replay.json"
+            result = cli.replay_series(trial, initial, output)
+            self.assertEqual((result["runs"], result["returned"], result["added"]), (5, 18, 14))
+            current = cli.read_json(output)
+            old = cli.read_json(initial)
+            self.assertEqual(current["claims"], old["claims"])
+            review = dybdesok.investigate(current)
+            self.assertEqual(review["rounds"][-1]["round"], 11)
+            last = current["searches"][-1]
+            self.assertEqual(last["retrieval"]["same_publication"], {"U": ["U", "UM"]})
+            self.assertEqual(last["found"], ["U"])
+            self.assertEqual(current["searches"][-4]["found"], ["M"])
+            self.assertTrue(all(s["role"] == "lead" and s["access"] == "metadata"
+                                for s in current["sources"][-14:]))
+            with self.assertRaises(ValueError):
+                cli.replay_series(trial, initial, output)
+
+    def test_corruption_in_a_later_request_does_not_publish_a_partial_replay(self):
+        folder = SCRIPTS.parent / "assets/research"
+        entries = cli.read_json(folder / "index-trial.json")
+        entries[-1]["result"]["date"] = "2000-01-01"
+        with TemporaryDirectory() as tmp:
+            corrupt, output = Path(tmp) / "bad.json", Path(tmp) / "out.json"
+            cli.save(corrupt, entries)
+            with self.assertRaises(ValueError):
+                cli.replay_series(corrupt, folder / "notes-ledger.json", output)
+            self.assertFalse(output.exists())
