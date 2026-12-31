@@ -172,6 +172,7 @@ def distributions(generated):
         "assets/reasoning/pilot-after.md",
         "assets/reasoning/pilot-before.json",
         "assets/reasoning/pilot-after.json",
+        "scripts/scholarly_index.py",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")
