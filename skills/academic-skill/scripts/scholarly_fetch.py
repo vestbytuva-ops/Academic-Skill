@@ -1,5 +1,6 @@
 """Opt-in scholarly metadata transport with fixed endpoints and bounded retry behavior."""
 from datetime import datetime, timezone
+import hashlib
 from http.client import HTTPException
 import json
 import time
@@ -8,7 +9,9 @@ from urllib.request import Request, build_opener
 
 from doioppslag import MAX_BYTES, TIMEOUT, NoRedirect
 from forskningsdata import distinct_fields, invalid_constant
-from scholarly_index import EDGES, endpoint, parse_page, prepare, query
+from scholarly_index import EDGES, VERSION_FIELDS, doi_value, endpoint, parse_page, prepare, query
+from sokeplan import date_field
+import re
 
 USER_AGENT = "Academic-Skill (+https://github.com/vestbytuva-ops/Academic-Skill)"
 RETRYABLE = (408, 429, 500, 502, 503, 504)
@@ -108,4 +111,84 @@ def collect(request, *, live=False, fetch=fetch_page, wait=time.sleep):
                 break
             cursor = next_cursor
             seen_cursors.add(cursor)
+    return result
+
+def digest(result):
+    content = json.dumps(result, sort_keys=True, allow_nan=False, ensure_ascii=False, separators=(",", ":"))
+    return hashlib.sha256(content.encode("utf-8")).hexdigest()
+
+
+def snapshot(result):
+    if result["stop"] == "planned":
+        raise ValueError("A plan is not a cache of an executed search")
+    return {"format": 1, "sha256": digest(result), "result": result}
+
+
+def check_events(events):
+    if not isinstance(events, list) or not 1 <= len(events) <= MAX_ATTEMPTS + 1:
+        raise ValueError("Invalid cached events")
+    allowed = {"invalid_page", "invalid_json", "unexpected_status", "retry_later",
+               "network_error", "repeated_page", "response_too_large"}
+    for event in events:
+        if event not in allowed and not re.fullmatch("http_[1-5][0-9]{2}", event):
+            raise ValueError("Invalid cached status")
+
+
+def check_record(item):
+    if not isinstance(item, dict) or item.keys() - {"doi", "title", "europepmc", "relations"}:
+        raise ValueError("Unknown cached fields")
+    if "doi" in item and (not item["doi"] or doi_value(item["doi"]) != item["doi"]):
+        raise ValueError("Invalid cached DOI")
+    if "europepmc" in item and not re.fullmatch(r"[A-Z]{2,8}:[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}", item["europepmc"]):
+        raise ValueError("Invalid cached record ID")
+    if not item.get("doi") and not item.get("europepmc"):
+        raise ValueError("No cached identifier")
+    if "title" in item and not (isinstance(item["title"], str) and 0 < len(item["title"]) <= 1000
+                               and item["title"].isprintable()):
+        raise ValueError("Invalid cached title")
+    if not isinstance(item["relations"], list):
+        raise ValueError("Invalid cached relations")
+    for relation in item["relations"]:
+        if relation.keys() - {"kind", "direction", "doi"} or (
+                relation.get("direction") not in ("updates", "updated_by") and relation["kind"] not in VERSION_FIELDS):
+            raise ValueError("Unknown cached relation")
+        if not re.fullmatch("[a-z-]{1,64}", relation["kind"]) or doi_value(relation["doi"]) != relation["doi"]:
+            raise ValueError("Invalid cached relation")
+
+
+def replay(request, cache):
+    """Check an explicit local receipt. This detects drift but cannot authenticate the author."""
+    plan = prepare(request)
+    result = cache["result"]
+    if (type(cache["format"]) is not int or cache["format"] != 1 or digest(result) != cache["sha256"]
+            or digest(result["request"]) != digest(plan)):
+        raise ValueError("Cache differs from the requested search or its saved digest")
+    if result.keys() - {"request", "date", "stop", "failure", "pages"}:
+        raise ValueError("Unexpected cached search fields")
+    if date_field(result, "date", "Cache") > datetime.now(timezone.utc).date().isoformat():
+        raise ValueError("Future cache date")
+    pages = result["pages"]
+    if (result["stop"] not in ("reported_total", "inconsistent_total", "page_limit", "total_changed",
+                               "short_page", "missing_or_repeated_cursor", "blocked")
+            or not isinstance(pages, list) or len(pages) > plan["pages"] or not pages and "failure" not in result):
+        raise ValueError("Invalid cached coverage")
+    if (result["stop"] == "blocked") != ("failure" in result):
+        raise ValueError("Inconsistent failure state")
+    if "failure" in result:
+        entry = result["failure"]
+        if (set(entry) != {"page", "events"} or entry["page"] != len(pages) + 1
+                or entry["page"] > plan["pages"]):
+            raise ValueError("Invalid failed page")
+        check_events(entry["events"])
+    for number, page in enumerate(pages, 1):
+        if (set(page) != {"page", "returned", "hits", "records", "events"} or page["page"] != number
+                or not isinstance(page["records"], list) or type(page["returned"]) is not int
+                or type(page["hits"]) is not int
+                or not len(page["records"]) <= page["returned"] <= min(page["hits"], plan["page_size"])):
+            raise ValueError("Invalid cached page")
+        check_events(page["events"])
+        if page["events"][-1] != "http_200":
+            raise ValueError("Missing successful response")
+        for item in page["records"]:
+            check_record(item)
     return result

@@ -295,3 +295,37 @@ class LedgerIntegration(unittest.TestCase):
         self.assertEqual((row["hits"], row["found"]), (40, ["Q1.1"]))
         self.assertEqual((row["retrieval"]["unidentified"], row["retrieval"]["stop"]), (1, "blocked"))
         self.assertEqual(row["retrieval"]["failure"]["page"], 2)
+
+class ReplayingSearches(unittest.TestCase):
+    def setUp(self):
+        self.client = Mock(return_value=mock_page(cross_response([{"DOI": "10.1234/a"}])))
+        self.result = fetch.collect(request(), live=True, fetch=self.client)
+
+    def test_identical_request_uses_the_original_date_and_no_transport(self):
+        snapshot = fetch.snapshot(self.result)
+        with patch.object(fetch, "build_opener", side_effect=AssertionError("unexpected network")):
+            replay = fetch.replay(request(), snapshot)
+            row = ledger.integrate({"question": "Private?"}, replay, replay=True)["searches"][0]
+            self.assertEqual(row["date"], self.result["date"])
+            self.assertTrue(row["retrieval"]["replay"])
+        for change in ({"query": "different"}, {"page_size": 3}, {"provider": "europepmc"}, {"id": "Q2"}):
+            with self.assertRaises(ValueError):
+                fetch.replay(request(**change), snapshot)
+
+    def test_rejects_corrupt_future_and_relabelled_records_even_with_a_new_digest(self):
+        cache = fetch.snapshot(self.result)
+        self.result["pages"][0]["records"][0]["doi"] = "bad value"
+        with self.assertRaisesRegex(ValueError, "digest"):
+            fetch.replay(request(), cache)
+        with self.assertRaisesRegex(ValueError, "DOI"):
+            fetch.replay(request(), fetch.snapshot(self.result))
+        self.result["date"] = "9999-12-31"
+        with self.assertRaisesRegex(ValueError, "Future"):
+            fetch.replay(request(), fetch.snapshot(self.result))
+        with self.assertRaises(ValueError):
+            fetch.snapshot(fetch.collect(request()))
+
+    def test_a_saved_denial_stays_a_denial(self):
+        blocked = fetch.collect(request(), live=True, fetch=Mock(return_value=(None, ["http_429"])))
+        replay = fetch.replay(request(), fetch.snapshot(blocked))
+        self.assertEqual(replay["stop"], "blocked")
