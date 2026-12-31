@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-31",
+  "host": "Codex on Windows 11, build 26300",
+  "version": "Exact client build for the response sessions unavailable",
+  "model": "GPT-6 Codex, exact snapshot unavailable",
+  "tools": "Local UTF-8 file access, arithmetic and JSON or word-count checks. Offline, no external services.",
+  "attempts_per_case": 1,
+  "response_limit": 8,
+  "external_paid_calls": 0,
+  "suite": "reasoning",
+  "prompt_sha256": "57f601a58f2bc8bc37a6b60ec5a30266611201d69cd58b6e57a9d5c34b089f23",
+  "skill_commit": "d6b14f3c145548842fecf2a9d5b17d4230a99af6",
+  "skill_zip_sha256": "cef85fa1ccee1c646cbea1dc9d3d3345f974c14176bbee10fa88a2934a932e8f",
+  "baseline": "Questions only. No skill consulted.",
+  "candidate": "Same questions plus the explicitly selected standalone extraction. The session reported reading SKILL.md and the guides listed below.",
+  "references": [
+    "arbeidsgrunnlag.md",
+    "high-achievement.md",
+    "oppgaveforstaelse.md",
+    "kildekontroll.md",
+    "kildebelegg.md",
+    "kvantitativ-analyse.md",
+    "personlig-stemme.md",
+    "sprakvask.md",
+    "skriving.md",
+    "english.md",
+    "teaching.md",
+    "sluttkontroll.md"
+  ],
+  "reviewer": "One separate model session received only the randomized review packet, without the key. No human reviewer.",
+  "limitations": "Four fictional prompts shared one context in each of two isolated sessions. Same model family for answers and review. No automatic activation, cross-client, student progress or population effect measured."
+}
