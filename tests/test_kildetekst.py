@@ -162,3 +162,20 @@ class PassageSearch(unittest.TestCase):
             with self.subTest(source=source):
                 self.assertEqual(sources.Document((source,)).locate(excerpt)["status"], "not_found")
         self.assertEqual(sources.Document(("1 000 kroner",)).locate("1 000 kroner")["status"], "exact")
+
+    def test_corrupted_text_layer_cannot_clear_an_otherwise_matching_quote(self):
+        for signal, code in (("\u0000", "unmapped_characters"), ("\ue001", "unmapped_characters"),
+                             ("(cid:23)", "missing_glyph_map"), ("\ufffd", "replacement_character")):
+            page = "Value: 15 " + signal
+            with self.subTest(code=code):
+                self.assertIn(code, sources.text_layer_warnings(page))
+                doc = sources.Document((page, "Value: 16"))
+                self.assertEqual(doc.locate("Value: 15", 1)["status"], "incomplete_text")
+                self.assertEqual(doc.locate("Value: 16", 2)["status"], "exact")
+        self.assertEqual(sources.text_layer_warnings("\u200b\u200e"), ["invisible_text"])
+        self.assertEqual(sources.text_layer_warnings("\n "), ["no_text"])
+
+    def test_short_non_latin_and_bidirectional_pages_are_not_inherently_corrupt(self):
+        for page in ("表", "١٢", "−1,4", "ឧទាហរណ៍", "\u200eتجربة", "Nå\n\t7"):
+            with self.subTest(page=page):
+                self.assertFalse(sources.text_layer_warnings(page))
