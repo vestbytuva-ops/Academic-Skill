@@ -1,4 +1,6 @@
 """Editable exhibits with fixed reading order. Shared citation and notes handling stays in the deck builder."""
+from datetime import date
+import re
 from unicodedata import east_asian_width, combining
 
 from forskningsdata import entries, record, text
@@ -54,6 +56,23 @@ def validate(layout, context):
         for labels in (headers, [row[0] for row in rows]):
             if len({label.strip().casefold() for label in labels}) != len(labels):
                 raise ValueError(f"{context}: distinguish the sides and the comparison dimensions")
+    elif kind == "timeline":
+        expected = common | {"events"}
+        events = entries(layout, "events", context)
+        if not 2 <= len(events) <= 4:
+            raise ValueError(f"{context}: use two to four time points")
+        dates = []
+        for number, item in enumerate(events, 1):
+            where = f"{context} event {number}"
+            if set(record(item, where)) != {"when", "event"}:
+                raise ValueError(f"{where}: include just when and event")
+            stamp = limited(item, "when", where, 15)
+            limited(item, "event", where, 86 if len(events) < 4 else 72)
+            # Only interpret dates the author expressed unambiguously. Never silently sort them.
+            if re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", stamp):
+                dates.append(date.fromisoformat(stamp))
+        if dates != sorted(dates):
+            raise ValueError(f"{context}: ISO dates must be in chronological order")
     else:
         raise ValueError(f"{context}: unknown layout kind")
     if set(layout) != expected or kind != layout["kind"]:
@@ -127,10 +146,31 @@ def draw_comparison(slide, spec, box, ink, accent, paper, rtl):
             paragraph.font.color.rgb = paper if not i else ink
 
 
+def draw_timeline(slide, spec, box, ink, accent, paper, rtl):
+    from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+
+    events = spec["events"]
+    step = 4.25 / len(events)
+    # These are successive observations, with no distance scale implied by elapsed time.
+    for index, event in enumerate(events):
+        top = 1.61 + step * index
+        label_x, text_x = (9.35, 0.75) if rtl else (0.75, 4.40)
+        stamp = box(slide, f"When {index + 1}", [event["when"]], label_x, top,
+                    3.20, step - 0.09, 23, color=accent, bold=True)
+        detail = box(slide, f"Event {index + 1}", [event["event"]], text_x, top,
+                     8.15, step - 0.09, 21, color=ink)
+        stamp.text_frame.paragraphs[0].alignment = PP_ALIGN.LEFT if rtl else PP_ALIGN.RIGHT
+        for item in (stamp, detail):
+            item.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+            item.text_frame.paragraphs[0].space_after = 0
+
+
 def draw(slide, layout, box, ink, accent, paper, rtl):
     if layout["kind"] == "process":
         draw_process(slide, layout, box, ink, accent, rtl)
     elif layout["kind"] == "comparison":
         draw_comparison(slide, layout, box, ink, accent, paper, rtl)
+    elif layout["kind"] == "timeline":
+        draw_timeline(slide, layout, box, ink, accent, paper, rtl)
     else:
         raise ValueError("Unknown layout kind")

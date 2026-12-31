@@ -180,3 +180,29 @@ class ComparisonTable(unittest.TestCase):
                        {"rows": self.layout["rows"] * 2}]:
             with self.subTest(change=change), self.assertRaises(ValueError):
                 slides.validate({**self.plan, "slides": [{"title": "Test", "layout": {**self.layout, **change}}]})
+
+class ObservationTimeline(unittest.TestCase):
+    def setUp(self):
+        self.layout = {"kind": "timeline", "source": "Log", "location": "Methods",
+                       "events": [{"when": "2026-11-02", "event": "Collect baseline times."},
+                                  {"when": "2026-11-04", "event": "Hold the practice session."},
+                                  {"when": "2026-12-04", "event": "Measure transfer."}]}
+        self.plan = plan_for({"title": "Follow-up", "layout": self.layout})
+
+    def test_local_time_labels_and_equal_spacing_have_no_implied_duration_scale(self):
+        self.layout["events"][1]["when"] = "練習日"
+        content = shapes(saved(self.plan).slides[1])
+        self.assertEqual(list(content), ["Title", "When 1", "Event 1", "When 2", "Event 2", "When 3",
+                                         "Event 3", "Exhibit source"])
+        self.assertEqual(content["When 2"].text, "練習日")
+        self.assertEqual(content["Event 3"].text, "Measure transfer.")
+        for n in (1, 2, 3):
+            self.assertEqual(content[f"When {n}"].top, content[f"Event {n}"].top)
+        self.assertLess(content["Event 3"].top + content["Event 3"].height, content["Exhibit source"].top)
+
+    def test_invalid_dates_or_unreadable_rows_cannot_be_silently_reordered_or_cut(self):
+        events = self.layout["events"]
+        for change in [{"when": "2026-02-30"}, {"when": "2025-12-03"}, {"event": "Long event " * 20}]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                entry = {**self.layout, "events": [events[0], {**events[1], **change}]}
+                slides.validate(plan_for({"title": "Timeline", "layout": entry}))
