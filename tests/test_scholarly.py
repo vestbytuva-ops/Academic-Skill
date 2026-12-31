@@ -400,3 +400,16 @@ class MultipleViews(unittest.TestCase):
                 {"id": "B", "doi": "10.1234/paper", "europepmc": "MED:2"}]
         new, found, conflicts = ledger.merge_candidates(same, [{"doi": "10.1234/paper"}], "Q")
         self.assertEqual((new, found, conflicts), (same, [], [1]))
+
+class PublishedComparisons(unittest.TestCase):
+    def test_report_and_ledger_distinguish_the_text_from_the_figure_row(self):
+        folder = SCRIPTS.parent / "assets/research"
+        report = (folder / "notes-report.md").read_text(encoding="utf-8")
+        book = cli.read_json(folder / "notes-ledger.json")
+        locators = " ".join(e["location"] for c in book["claims"] for e in c["evidence"]
+                            if e["source"] in ("U", "UM") and "location" in e)
+        for text in (report, locators):
+            self.assertIn("−0.45", text)
+            self.assertIn("−0.46", text)
+            self.assertIn("−0.15 to 0.84", text)
+        self.assertIn("Figure 2", locators)
