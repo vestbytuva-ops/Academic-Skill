@@ -181,6 +181,7 @@ def distributions(generated):
         "scripts/scan_evidence.py",
         "scripts/local_ocr.py",
         "scripts/windows_ocr.ps1",
+        "scripts/scan_source.py",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")

@@ -1,5 +1,7 @@
 """Small synthetic sources. All checks run locally without real student documents."""
 from copy import deepcopy
+import json
+import subprocess
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -10,6 +12,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "skills/academic-skill/scripts"
 with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
     import scan_evidence as scans
     import local_ocr as ocr
+    import scan_source as command
 
 PLAN = {"source": "Pilot", "language": "nb-NO", "regions": [
     {"id": "TableA", "kind": "table", "label": "Tabell 1", "page": 1,
@@ -151,3 +154,45 @@ class LocalOCR(unittest.TestCase):
         payload["words"][0]["box"] = [-3, 10, 21, 22]
         with self.assertRaises(ValueError):
             ocr.windows_words(payload)
+
+class ScanCommand(unittest.TestCase):
+    def test_default_command_does_not_start_ocr_or_echo_source_material(self):
+        from PIL import Image
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, plan, output = root / "secret.png", root / "plan.json", root / "work"
+            Image.new("RGB", (1000, 600), "white").save(source)
+            plan.write_text(json.dumps(PLAN), encoding="utf-8")
+            cmd = [sys.executable, "-B", str(SCRIPTS / "scan_source.py"), source, "--plan", plan, "--output", output]
+            run = subprocess.run(cmd, cwd=root, capture_output=True, check=True)
+            self.assertNotIn(b"secret", run.stdout)
+            self.assertEqual(json.loads(run.stdout)["regions_with_ocr"], 0)
+            self.assertEqual(command.read_json(output / "scan.json")["engine_requested"], "none")
+            self.assertEqual(subprocess.run(cmd, cwd=root, capture_output=True).returncode, 2)
+
+    def test_recognition_output_never_prefills_the_reader_form(self):
+        from PIL import Image
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, output = root / "image.png", root / "private"
+            Image.new("RGB", (200, 100), "white").save(source)
+            with patch.object(ocr, "recognize", return_value=(ocr.tsv_words(TSV), "nb")):
+                stats = command.collect(source, PLAN, output, engine="windows")
+            self.assertEqual(stats["regions_with_ocr"], 1)
+            self.assertTrue(stats["requires_visual_review"])
+            form = command.read_json(output / "review-form.json")
+            self.assertEqual(form["regions"][0]["excerpt"], "")
+            self.assertNotIn("−1,5", str(form))
+            self.assertIn("denominator", form["regions"][0]["checks"])
+
+    def test_manual_fallback_remains_usable_without_image_software(self):
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source, output = root / "example.png", root / "local"
+            source.write_bytes(b"stand-in")
+            with patch.object(scans, "read_image", side_effect=ImportError):
+                result = command.collect(source, PLAN, output, engine="windows")
+            self.assertEqual(result["crops"], 0)
+            region = command.read_json(output / "scan.json")["pages"][0]["regions"][0]
+            self.assertEqual(region["ocr_status"], "no_crop")
+            self.assertEqual(region["method"], "manual")
