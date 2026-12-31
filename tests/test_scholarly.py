@@ -15,6 +15,7 @@ with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
     import scholarly_index as index
     import scholarly_fetch as fetch
     import scholarly_ledger as ledger
+    import dybdesok
 
 
 def request(provider="crossref", **extra):
@@ -241,3 +242,56 @@ class IndexMatching(unittest.TestCase):
         self.assertEqual(ledger.version_groups(rows), [["S.1", "S.2", "S.3"]])
         self.assertEqual(len(found), 4)
         self.assertTrue(all(not row["origins"] for row in rows))
+
+class LedgerIntegration(unittest.TestCase):
+    def setUp(self):
+        self.data = {"question": "Private coursework", "claims": [{"id": "Effect", "text": "Hypothesis"}]}
+        self.plan = request(page_size=2, pages=3, targets=["Effect"], purpose="challenge")
+
+    def test_only_identical_plans_can_be_completed_and_no_access_is_inferred(self):
+        plan = ledger.integrate(self.data, fetch.collect(self.plan))
+        self.assertEqual(plan["searches"][0]["status"], "planned")
+        self.assertNotIn("searches", self.data)
+        with self.assertRaisesRegex(ValueError, "identical"):
+            ledger.base_ledger(plan, dict(self.plan, query="changed"))
+        client = Mock(return_value=mock_page(cross_response([{"DOI": "10.1234/study"}])))
+        log = ledger.integrate(plan, fetch.collect(self.plan, live=True, fetch=client))
+        self.assertEqual(len(log["searches"]), 1)
+        self.assertNotIn("screened", log["searches"][0])
+        review = dybdesok.investigate(log)
+        self.assertEqual(review["claims"][0]["unassessed"], ["Q1.1"])
+        self.assertEqual(review["rounds"][0]["new_origins"], [])
+        self.assertNotIn("Private", str(client.call_args))
+        with self.assertRaises(ValueError):
+            ledger.base_ledger(log, self.plan)
+
+    def test_unknown_targets_and_wrong_direction_seed_fail_before_collection(self):
+        with self.assertRaisesRegex(ValueError, "target"):
+            ledger.base_ledger(self.data, request(targets=["Wrong"]))
+        source = {"id": "Anchor", "title": "Paper", "role": "lead", "access": "metadata",
+                  "locator": "https://europepmc.org/article/MED/23", "europepmc": "MED:23"}
+        plan = {"provider": "europepmc", "purpose": "forward", "id": "Q2", "seed": "Anchor", "record": "MED:23"}
+        self.data["sources"] = [source]
+        with self.assertRaisesRegex(ValueError, "seed"):
+            ledger.base_ledger(self.data, plan)
+        source["supplied"] = True
+        with self.assertRaisesRegex(ValueError, "seed"):
+            ledger.base_ledger(self.data, dict(plan, record="MED:99"))
+        client = Mock(return_value=mock_page({"hitCount": 0, "citationList": {"citation": []}}))
+        log = ledger.integrate(self.data, fetch.collect(plan, live=True, fetch=client))
+        self.assertEqual(log["searches"][0]["found"], [])
+        self.assertEqual(log["searches"][0]["seed"], "Anchor")
+
+    def test_partial_results_are_counted_but_blocked_first_page_is_not_a_zero_result(self):
+        failure = (None, ["http_403"])
+        client = Mock(side_effect=[failure])
+        blocked = ledger.integrate(self.data, fetch.collect(self.plan, live=True, fetch=client))
+        row = blocked["searches"][0]
+        self.assertEqual((row["status"], row["reason"]), ("blocked", "http_403"))
+        self.assertFalse(set(row) & {"found", "screened", "hits"})
+        client = Mock(side_effect=[mock_page(cross_response([{"DOI": "10.1234/abc"}, {}], 40)), failure])
+        result = fetch.collect(self.plan, live=True, fetch=client, wait=Mock())
+        row = ledger.integrate(self.data, result)["searches"][0]
+        self.assertEqual((row["hits"], row["found"]), (40, ["Q1.1"]))
+        self.assertEqual((row["retrieval"]["unidentified"], row["retrieval"]["stop"]), (1, "blocked"))
+        self.assertEqual(row["retrieval"]["failure"]["page"], 2)

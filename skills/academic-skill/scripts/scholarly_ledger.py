@@ -3,7 +3,8 @@ from collections import defaultdict
 from copy import deepcopy
 from urllib.parse import quote
 
-from scholarly_index import VERSION_FIELDS, doi_value
+from scholarly_index import EDGES, PLATFORMS, VERSION_FIELDS, doi_value, prepare, query
+from sjekk_forskningslogg import report
 
 
 def keys(row):
@@ -98,3 +99,68 @@ def version_groups(sources):
         if len(group) > 1:
             groups.append(sorted(group))
     return sorted(groups)
+
+def base_ledger(data, request):
+    """Fail before any network access when the local ledger cannot accept this search."""
+    plan = prepare(request)
+    log = deepcopy(data)
+    log.setdefault("searches", [])
+    log.setdefault("sources", [])
+    report(log)
+    if set(plan["targets"]) - {claim["id"].strip() for claim in log.get("claims", [])}:
+        raise ValueError("Unknown claim target")
+    seen = {row["id"].strip() for row in log["sources"] if row.get("supplied")}
+    for row in list(log["searches"]):
+        if row["id"].strip() == plan["id"]:
+            if row["status"] != "planned" or row.get("public_request") != plan:
+                raise ValueError("Choose a new ID or execute the identical recorded plan")
+            log["searches"].remove(row)
+        if row["status"] == "run":
+            seen.update(row["found"])
+        if row["status"] != "planned" and row.get("round", 1) > plan["round"]:
+            raise ValueError("Choose the current or a later search round")
+    if plan["purpose"] in EDGES:
+        seeds = [s for s in log["sources"] if s["id"].strip() == plan["seed"]]
+        if plan["seed"] not in seen or not seeds or seeds[0].get("europepmc") != plan["record"]:
+            raise ValueError("The seed must already be supplied or found with the same Europe PMC record")
+    return log
+
+
+def integrate(data, result, *, replay=False):
+    plan = prepare(result["request"])
+    log = base_ledger(data, plan)
+    key = plan["id"]
+    filters = []
+    if "field" in plan:
+        filters.append("query." + plan["field"])
+    if "from" in plan:
+        filters.append(plan["from"] + " to " + plan["until"])
+    row = {name: plan[name] for name in ("id", "purpose", "targets", "round", "seed") if name in plan}
+    row.update(platform=PLATFORMS[plan["provider"]], query=query(plan), filters=", ".join(filters) or "None",
+               public_request=plan, status="planned")
+    log["searches"].append(row)
+    if result["stop"] != "planned":
+        row["date"] = result["date"]
+        if any(r.get("date", "") > row["date"] for r in log["searches"][:-1]):
+            raise ValueError("This attempt predates a later search. Replay against an earlier ledger")
+        pages = result["pages"]
+        trace = {"stop": result["stop"], "replay": replay, "pages": [
+            {k: p[k] for k in ("page", "returned", "hits", "events")} for p in pages]}
+        if "failure" in result:
+            trace["failure"] = result["failure"]
+        row["retrieval"] = trace
+        if not pages:
+            row.update(status="blocked", reason=result["failure"]["events"][-1])
+        else:
+            records = [item for p in pages for item in p["records"]]
+            log["sources"], found, conflicts = merge_candidates(log["sources"], records, key)
+            returned = sum(p["returned"] for p in pages)
+            trace.update(returned=returned, unidentified=returned - len(records), conflicts=conflicts,
+                         repeated=len(records) - len(found) - len(conflicts))
+            row.update(status="run", found=found, hits=pages[0]["hits"],
+                       scope=f"{len(pages)} page(s), {returned} returned, {len(found)} unique leads. "
+                             f"Stop: {result['stop']}. Metadata only. No screening assumed.")
+            if len(found) > row["hits"]:
+                trace["reported_hits"] = row.pop("hits")
+    report(log)
+    return log
