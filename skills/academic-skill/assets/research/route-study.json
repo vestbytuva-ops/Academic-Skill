@@ -1,0 +1,178 @@
+{
+  "title": "Why did task B\ntake less time?",
+  "subtitle": "A classroom study of two route tasks, using synthetic data",
+  "language": "en",
+  "theme": "editorial",
+  "sources": {
+    "Pilot": {
+      "short": "Observation log (synthetic)",
+      "reference": "Observation log. Synthetic classroom example. Recruitment and outcome on p. iv, timing in Table 1 and selection in Figure 1 on p. v."
+    },
+    "Proposal": {
+      "short": "Proposed follow-up",
+      "reference": "Classroom proposal. The follow-up is a design exercise. It contributes no observed results."
+    }
+  },
+  "slides": [
+    {
+      "title": "How far apart were the two means?",
+      "focus": {
+        "id": "TimeGap",
+        "value": "−1.5",
+        "label": "Mean time for B minus mean time for A, in minutes",
+        "source": "Pilot",
+        "location": "p. iv, Table 1"
+      },
+      "notes": "Ask which task took less time. Subtract the mean for A from the mean for B. The negative sign depends on that choice of order.",
+      "seconds": 16
+    },
+    {
+      "title": "Task B took less time on average",
+      "focus": {
+        "id": "TimeGap",
+        "value": "−1.5",
+        "label": "B minus A, in minutes",
+        "source": "Pilot",
+        "location": "p. iv, Table 1 and note"
+      },
+      "points": [
+        "The tasks differed in length.",
+        "The time difference alone cannot tell us how much practice helped."
+      ],
+      "notes": "A group mean leaves room for individual differences. Ask whether everyone had to be faster on B for this result to occur.",
+      "seconds": 24
+    },
+    {
+      "title": "Whose times entered the two means?",
+      "layout": {
+        "kind": "process",
+        "source": "Pilot",
+        "location": "p. v, Figure 1",
+        "stages": [
+          {
+            "value": "60",
+            "label": "People invited",
+            "to_next": "36 of the 60 invitees replied to the survey."
+          },
+          {
+            "value": "36",
+            "label": "Survey respondents",
+            "to_next": "24 of 36 respondents completed both timed tasks."
+          },
+          {
+            "value": "24",
+            "label": "People who completed both tasks"
+          }
+        ]
+      },
+      "notes": "Follow the same people through recruitment. Of the 36 respondents, 12 did not complete a timed trial. Nothing here tells us how those 12 would have performed.",
+      "seconds": 22
+    },
+    {
+      "title": "The same 24 people completed both tasks",
+      "chart": {
+        "category": "Route task",
+        "unit": "Mean time (minutes)",
+        "source": "Pilot",
+        "location": "p. iv, Table 1",
+        "values": [
+          [
+            "A",
+            8
+          ],
+          [
+            "B",
+            6.5
+          ]
+        ],
+        "scale": [
+          0,
+          10
+        ],
+        "emphasis": "B",
+        "alt": "On average, task A took 8 minutes and task B took 6.5 minutes. Both means describe the same 24 participants."
+      },
+      "notes": "Compute 6.5 minus 8.0 aloud. We cannot assess individual changes or the spread of times from two means alone.",
+      "seconds": 24
+    },
+    {
+      "title": "Which participation rate answers the question?",
+      "layout": {
+        "kind": "comparison",
+        "headers": [
+          "Measure",
+          "All invitees",
+          "Respondents"
+        ],
+        "rows": [
+          [
+            "People in group",
+            "60",
+            "36"
+          ],
+          [
+            "People timed",
+            "24",
+            "24"
+          ],
+          [
+            "Share timed",
+            "40%",
+            "66.7%"
+          ]
+        ],
+        "align": "numbers",
+        "source": "Pilot",
+        "location": "p. v, Figure 1. Shares calculated from the counts",
+        "alt": "The timed group represents 24 of 60 invitees and 24 of 36 respondents. The denominator changes."
+      },
+      "notes": "Divide 24 by 60 to describe all invitees. Divide 24 by 36 to describe respondents. The latter result rounds to 66.7%. Neither percentage measures performance.",
+      "seconds": 26
+    },
+    {
+      "title": "What could explain the gap?",
+      "layout": {
+        "kind": "case",
+        "source": "Pilot",
+        "location": "p. iv, note to Table 1. The tests are proposals",
+        "situation": "Both tasks used the same group, but the routes differed in length.",
+        "alternatives": [
+          {
+            "explanation": "Route length",
+            "test": "Compare routes of equal length and similar difficulty."
+          },
+          {
+            "explanation": "Practice",
+            "test": "Vary the amount of practice before a common test."
+          }
+        ]
+      },
+      "notes": "The observation log gives no task order and no estimate of a practice effect. Both explanations could matter. Invite a third explanation before proposing the next study.",
+      "seconds": 30
+    },
+    {
+      "title": "How could we test the effect of practice?",
+      "layout": {
+        "kind": "timeline",
+        "source": "Proposal",
+        "location": "Study plan. Rows show sequence only",
+        "events": [
+          {
+            "when": "Day 1",
+            "event": "Randomly assign extra practice or an unrelated task of equal duration."
+          },
+          {
+            "when": "Day 2",
+            "event": "Give both groups the same route test and compare mean times."
+          },
+          {
+            "when": "Day 8",
+            "event": "Try a new route to see whether any benefit transfers."
+          }
+        ]
+      },
+      "notes": "Use the same instructions and timing rules for both groups. Record dropouts by group. Specify the primary comparison before collecting results. Ask how the route on day 8 tests transfer.",
+      "seconds": 28
+    }
+  ]
+}

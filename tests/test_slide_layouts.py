@@ -233,3 +233,34 @@ class CaseStudy(unittest.TestCase):
                 plan = deepcopy(self.plan)
                 plan["slides"][0]["layout"]["alternatives"][0].update(edit)
                 slides.validate(plan)
+
+class RouteStudy(unittest.TestCase):
+    def test_all_three_modes_keep_identical_evidence_notes_and_attribution(self):
+        from animate_powerpoint import inspect_file
+        plan = json.loads((SKILL / "assets/research/route-study.json").read_text(encoding="utf-8"))
+        observations = []
+        for mode in ("none", "fade", "morph"):
+            data, count = slides.render(slides.validate(plan), mode)
+            self.assertEqual(count, 9)
+            entries = inspect_file(data)["slides"]
+            self.assertEqual([(s["slide"], s["transition_info"]["effect"]) for s in entries if s["has_transition"]],
+                             [] if mode == "none" else [(3, mode)])
+            deck = Presentation(data)
+            observed = []
+            for index in range(1, 8):
+                page = deck.slides[index]
+                self.assertIn("Exhibit source", shapes(page))
+                self.assertIn(plan["slides"][index - 1]["notes"], page.notes_slide.notes_text_frame.text)
+                observed.append(([shape.text for shape in page.shapes if shape.has_text_frame],
+                                 page.notes_slide.notes_text_frame.text))
+            a, b = shapes(deck.slides[4])["Exhibit"].chart.series[0].values
+            self.assertEqual(b - a, float(shapes(deck.slides[1])["!!TimeGap"].text.replace("−", "-")))
+            table = shapes(deck.slides[5])["Evidence comparison"].table
+            groups = [int(shapes(deck.slides[3])[f"Stage {i}"].text) for i in (1, 2, 3)]
+            for j in (1, 2):
+                self.assertEqual(int(table.cell(1, j).text), groups[j - 1])
+                self.assertEqual(int(table.cell(2, j).text), groups[2])
+                self.assertEqual(float(table.cell(3, j).text.rstrip("%")), round(groups[2] * 100 / groups[j - 1], 1))
+            observations.append(observed)
+        self.assertEqual(observations[0], observations[1])
+        self.assertEqual(observations[0], observations[2])
