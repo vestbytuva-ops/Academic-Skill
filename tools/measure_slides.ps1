@@ -10,7 +10,17 @@ $path = (Get-Item -LiteralPath $Deck -ErrorAction Stop).FullName
 if ([System.IO.Path]::GetExtension($path) -ne '.pptx' -or $path.StartsWith('\\')) { throw 'Use a local .pptx' }
 if (Test-Path -LiteralPath $OutputFolder) { throw 'Choose a new local output folder' }
 $folder = (New-Item -ItemType Directory -Path $OutputFolder -ErrorAction Stop).FullName
-$hash = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+function Get-DeckFingerprint ([string]$Source) {
+    $stream = [System.IO.File]::OpenRead($Source)
+    $algorithm = [System.Security.Cryptography.SHA256]::Create()
+    try {
+        return [BitConverter]::ToString($algorithm.ComputeHash($stream)).Replace('-', '').ToLowerInvariant()
+    } finally {
+        $stream.Dispose()
+        $algorithm.Dispose()
+    }
+}
+$hash = Get-DeckFingerprint $path
 $results = [System.Collections.Generic.List[object]]::new()
 
 function Add-TextMeasurement ($Shape, $Page, $Owner, $Row, $Column) {
@@ -52,7 +62,7 @@ try {
     if (-not $running -and $app.Presentations.Count -eq 0) { $app.Quit() }
     [void][Runtime.InteropServices.Marshal]::ReleaseComObject($app)
 }
-if ((Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash) {
+if ((Get-DeckFingerprint $path) -ne $hash) {
     throw 'Source changed during rendering'
 }
 $receipt = @{format='academic-powerpoint-bounds/1'; sha256=$hash; version=$version; build=$build;

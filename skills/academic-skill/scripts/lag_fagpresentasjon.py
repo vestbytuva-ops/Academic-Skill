@@ -323,6 +323,12 @@ def build(plan):
         frame.auto_size = MSO_AUTO_SIZE.NONE
         frame.vertical_anchor = MSO_ANCHOR.TOP
         frame.margin_left = frame.margin_right = 0
+        if name == "Main points":
+            # Reserve a small end inset for font overhang and line wrapping in the desktop client.
+            if plan.get("direction") == "rtl":
+                frame.margin_left = Pt(8)
+            else:
+                frame.margin_right = Pt(8)
         for index, line in enumerate(lines):
             paragraph = frame.add_paragraph() if index else frame.paragraphs[0]
             paragraph.text = line

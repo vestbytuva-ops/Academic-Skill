@@ -1,0 +1,28 @@
+{
+  "title": "Kva kan vi seie om tidsbruken?",
+  "language": "nn-NO",
+  "theme": "editorial",
+  "sources": {
+    "Log": {
+      "short": "Døme på observasjonslogg",
+      "reference": "Oppdikta observasjonslogg for klasserommet. Tabell 1 og figur 1."
+    }
+  },
+  "slides": [
+    {
+      "title": "Kven gjeld tala for?",
+      "points": [
+        "Av 60 inviterte svarte 36 på undersøkinga. Berre 24 av dei som svarte, gjennomførte begge oppgåvene på tid.",
+        "Skal vi finne delen av alle inviterte som fullførte, deler vi 24 på 60. Det svarar til 40 prosent.",
+        "Viss vi avgrensar oss til dei som svarte, deler vi 24 på 36. Då får vi to tredelar.",
+        "Vi har framleis berre målingar frå dei same 24 personane. Kva veit vi om tidsbruken til dei andre?",
+        "Forskjellen mellom gjennomsnitta er eitt og eit halvt minutt. Oppgåve B tok kortare tid i snitt.",
+        "Vi veit ikkje korleis tidsbruken til kvar enkelt deltakar endra seg frå den eine oppgåva til den andre."
+      ],
+      "citations": [
+        "Log"
+      ],
+      "notes": "Be elevane grunngi kva tal dei bruker i nemnaren."
+    }
+  ]
+}

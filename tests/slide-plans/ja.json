@@ -1,0 +1,46 @@
+{
+  "title": "だれが両方の課題を終えたか",
+  "language": "ja-JP",
+  "labels": {
+    "references": "参考文献",
+    "source": "出典",
+    "sources": "出典",
+    "continued": "続き",
+    "duration": "時間"
+  },
+  "theme": "editorial",
+  "sources": {
+    "Log": {
+      "short": "架空の調査記録",
+      "reference": "調査記録の図1。授業用の架空のデータを使用。"
+    }
+  },
+  "slides": [
+    {
+      "title": "調査への参加者",
+      "layout": {
+        "kind": "process",
+        "source": "Log",
+        "location": "図1",
+        "stages": [
+          {
+            "value": "60",
+            "label": "案内を受けた人",
+            "to_next": "60人のうち36人が回答した。"
+          },
+          {
+            "value": "36",
+            "label": "回答した人",
+            "to_next": "回答者のうち24人が両方の課題を終えた。"
+          },
+          {
+            "value": "24",
+            "label": "両方の課題を終えた人"
+          }
+        ]
+      },
+      "notes": "回答した人と課題を終えた人を区別する。",
+      "seconds": 20
+    }
+  ]
+}
