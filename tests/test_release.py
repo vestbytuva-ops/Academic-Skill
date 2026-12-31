@@ -82,3 +82,16 @@ class ReleaseFiles(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Stale archive"):
                 release.check_uploads(TAG, stage=folder)
             self.assertFalse(folder.exists())
+
+    def test_archive_paths_are_portable_even_if_runner_temp_has_an_alias(self):
+        release.check_member_names(["academic-skill/a.md", "academic-skill/b.md"])
+        for names in (["/root"], ["D:/path"], ["dir:a"], ["a\\b"], ["../f"], ["x/../../f"], ["a//b"],
+                      ["x/."], ["a", "A"], ["a.md", "a.md"], ["x /foo"]):
+            with self.subTest(names=names), self.assertRaises(ValueError):
+                release.check_member_names(names)
+        with TemporaryDirectory() as tmp:
+            alias = Path(tmp) / "nested"
+            alias.mkdir()
+            with patch.object(release, "TemporaryDirectory") as folder:
+                folder.return_value.__enter__.return_value = str(alias / "..")
+                release.verify_extracted(self.files, VERSION)

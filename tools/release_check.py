@@ -77,18 +77,28 @@ def verify_folder(folder, expected):
             raise ValueError(f"Unexpected bytes in {name}")
 
 
+def check_member_names(names):
+    """Validate portable paths before extracting only locally matched bytes into an empty directory."""
+    if len({name.casefold() for name in names}) != len(names):
+        raise ValueError("Overlapping archive entries")
+    for name in names:
+        if ("\\" in name or ":" in name or any(part in ("", ".", "..") or part.endswith((" ", "."))
+                                                   for part in name.split("/"))):
+            raise ValueError("Unsafe archive path")
+
+
 def verify_extracted(files, version):
     # Input bytes must come from the local builder or match them exactly.
     with TemporaryDirectory() as directory:
         roots = []
         for index, name in enumerate(ARCHIVES):
-            folder = Path(directory) / str(index)
+            # The runner's temporary root may itself be an alias (macOS /var or Windows short names).
+            folder = Path(directory).resolve() / str(index)
             folder.mkdir()
             with ZipFile(BytesIO(files[name])) as package:
-                names = package.namelist()
-                if (len(set(names)) != len(names) or package.testzip() or
-                        any(not (folder / f).resolve().is_relative_to(folder) or "\\" in f for f in names)):
-                    raise ValueError(f"Invalid archive entries in {name}")
+                check_member_names(package.namelist())
+                if package.testzip():
+                    raise ValueError(f"Corrupt archive entry in {name}")
                 package.extractall(folder)
             root = folder / ("skills/academic-skill" if index == 0 else "academic-skill")
             if not (root / "SKILL.md").is_file() or (root / "VERSION").read_bytes() != (version + "\n").encode():
