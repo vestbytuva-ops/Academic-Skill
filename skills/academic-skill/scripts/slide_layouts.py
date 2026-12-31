@@ -73,6 +73,21 @@ def validate(layout, context):
                 dates.append(date.fromisoformat(stamp))
         if dates != sorted(dates):
             raise ValueError(f"{context}: ISO dates must be in chronological order")
+    elif kind == "case":
+        expected = common | {"situation", "alternatives"}
+        limited(layout, "situation", context, 104)
+        choices = entries(layout, "alternatives", context)
+        if len(choices) != 2:
+            raise ValueError(f"{context}: contrast two explanations with a test for each")
+        names = set()
+        for index, option in enumerate(choices):
+            where = f"{context} alternative {index + 1}"
+            if set(record(option, where)) != {"explanation", "test"}:
+                raise ValueError(f"{where}: include an explanation and a way to test it")
+            names.add(limited(option, "explanation", where, 29).casefold())
+            limited(option, "test", where, 78)
+        if len(names) != 2:
+            raise ValueError(f"{context}: the two explanations must be distinct")
     else:
         raise ValueError(f"{context}: unknown layout kind")
     if set(layout) != expected or kind != layout["kind"]:
@@ -165,6 +180,22 @@ def draw_timeline(slide, spec, box, ink, accent, paper, rtl):
             item.text_frame.paragraphs[0].space_after = 0
 
 
+def draw_case(slide, spec, box, ink, accent, paper, rtl):
+    from pptx.enum.text import MSO_ANCHOR
+
+    lead, side = (7.5, 0.75) if rtl else (0.75, 6.60)
+    brief = box(slide, "Situation", [spec["situation"]], lead, 1.69, 5.05, 4.0,
+                29, bold=True, color=accent)
+    brief.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+    brief.text_frame.paragraphs[0].space_after = 0
+    for index, option in enumerate(spec["alternatives"]):
+        y = 1.67 + 2.20 * index
+        box(slide, f"Explanation {index + 1}", [option["explanation"]], side, y, 5.95, 0.58,
+            22, bold=True, color=ink)
+        box(slide, f"Test {index + 1}", [option["test"]], side, y + 0.62, 5.95, 1.36,
+            19, color=ink)
+
+
 def draw(slide, layout, box, ink, accent, paper, rtl):
     if layout["kind"] == "process":
         draw_process(slide, layout, box, ink, accent, rtl)
@@ -172,5 +203,7 @@ def draw(slide, layout, box, ink, accent, paper, rtl):
         draw_comparison(slide, layout, box, ink, accent, paper, rtl)
     elif layout["kind"] == "timeline":
         draw_timeline(slide, layout, box, ink, accent, paper, rtl)
+    elif layout["kind"] == "case":
+        draw_case(slide, layout, box, ink, accent, paper, rtl)
     else:
         raise ValueError("Unknown layout kind")

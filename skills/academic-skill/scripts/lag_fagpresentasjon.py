@@ -371,7 +371,7 @@ def build(plan):
 
     cited = {}
     for entry in plan["slides"]:
-        dark = editorial and "quote" in entry
+        dark = editorial and ("quote" in entry or entry.get("layout", {}).get("kind") == "case")
         slide = new_slide(dark=dark)
         box(slide, "Title", [entry["title"]], 0.75, 0.45, 11.8, 1.2, 29,
             bold=True, color=paper if dark else ink)
@@ -430,7 +430,8 @@ def build(plan):
                 labels.font.bold = True
                 labels.font.color.rgb = ink
         if "layout" in entry:
-            slide_layouts.draw(slide, entry["layout"], box, ink, accent, paper, plan.get("direction") == "rtl")
+            palette = (paper, highlight, ink) if dark else (ink, accent, paper)
+            slide_layouts.draw(slide, entry["layout"], box, *palette, plan.get("direction") == "rtl")
         elif "focus" in entry:
             add_focus(slide, entry["focus"], points)
         elif "quote" in entry:

@@ -206,3 +206,30 @@ class ObservationTimeline(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 entry = {**self.layout, "events": [events[0], {**events[1], **change}]}
                 slides.validate(plan_for({"title": "Timeline", "layout": entry}))
+
+class CaseStudy(unittest.TestCase):
+    def setUp(self):
+        self.layout = {"kind": "case", "source": "Log", "location": "Note to Table 1",
+                       "situation": "The same group completed B faster. The two routes differed in length.",
+                       "alternatives": [
+                           {"explanation": "Route length", "test": "Compare routes of equal length."},
+                           {"explanation": "Practice", "test": "Randomly assign an extra practice session."}]}
+        self.plan = plan_for({"title": "What explains the gap?", "layout": self.layout, "notes": "Ask why."})
+
+    def test_explanations_keep_their_tests_and_reader_visible_source_in_both_themes(self):
+        for theme, text_color in [("classic", "202B38"), ("editorial", "FCFAF4")]:
+            page = saved({**self.plan, "theme": theme}).slides[1]
+            content = shapes(page)
+            self.assertEqual(list(content), ["Title", "Situation", "Explanation 1", "Test 1", "Explanation 2",
+                                             "Test 2", "Exhibit source"])
+            self.assertEqual(content["Test 2"].text, self.layout["alternatives"][1]["test"])
+            self.assertEqual(str(content["Test 1"].text_frame.paragraphs[0].font.color.rgb), text_color)
+            self.assertEqual(content["Exhibit source"].text, "Pilot log, Note to Table 1")
+            self.assertEqual(page.notes_slide.notes_text_frame.text, "Ask why.")
+
+    def test_each_explanation_needs_its_own_discriminating_test(self):
+        for edit in [{"explanation": "Practice"}, {"test": ""}, {"explanation": "X" * 30}]:
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                plan = deepcopy(self.plan)
+                plan["slides"][0]["layout"]["alternatives"][0].update(edit)
+                slides.validate(plan)
