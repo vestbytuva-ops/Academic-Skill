@@ -142,3 +142,12 @@ class LocalOCR(unittest.TestCase):
                 page = ocr.annotate(deepcopy(data), folder, "tesseract", "nor")["pages"][0]
                 self.assertEqual(page["regions"][0]["ocr_status"], "unavailable_or_failed")
                 self.assertNotIn("private path", str(page))
+
+    def test_windows_coordinates_retain_deskew_angle_and_unknown_confidence(self):
+        payload = {"angle": 2, "words": [{"line": "1", "box": [3, 10, 21, 22], "text": "blå"}]}
+        reading, = ocr.windows_words(payload)
+        self.assertIsNone(reading["confidence"])
+        self.assertEqual((reading["angle"], reading["text"]), (2, "blå"))
+        payload["words"][0]["box"] = [-3, 10, 21, 22]
+        with self.assertRaises(ValueError):
+            ocr.windows_words(payload)

@@ -35,7 +35,7 @@ def json_bytes(document):
 
 def read_bytes(path):
     data = path.read_bytes()
-    if path.suffix in {".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css", ".tex", ".bib", ".csv", ".csl", ".srt", ".vtt"}:
+    if path.suffix in {".ps1", ".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css", ".tex", ".bib", ".csv", ".csl", ".srt", ".vtt"}:
         return data.replace(b"\r\n", b"\n")
     return data
 
@@ -180,6 +180,7 @@ def distributions(generated):
         "assets/research/index-request.json",
         "scripts/scan_evidence.py",
         "scripts/local_ocr.py",
+        "scripts/windows_ocr.ps1",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")

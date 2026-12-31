@@ -1,7 +1,9 @@
 """Optional local OCR. Scores are recognition hints, never verification of an excerpt."""
 import csv
 from io import StringIO
+import json
 import math
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -40,7 +42,27 @@ def tsv_words(output):
     return result
 
 
+def windows_words(payload):
+    """WinRT provides boxes in the deskewed frame and no word-level confidence."""
+    words = []
+    for raw in payload["words"]:
+        left, top, right, bottom = raw["box"]
+        if not (0 <= left < right and 0 <= top < bottom):
+            raise ValueError("Invalid Windows word bounds")
+        words.append({"text": raw["text"], "line": raw["line"], "box": raw["box"],
+                      "angle": payload.get("angle"), "confidence": None})
+    return words
+
+
 def recognize(crop, engine, language, executable=None):
+    if engine == "windows":
+        if os.name != "nt" or not re.fullmatch(r"[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*", language):
+            raise ValueError("Windows OCR needs an installed language")
+        shell = Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"
+        bridge = Path(__file__).resolve().with_name("windows_ocr.ps1")
+        payload = json.loads(run_local([str(shell), "-NoProfile", "-NonInteractive", "-File", str(bridge),
+                                        "-Image", str(crop.resolve()), "-Language", language]))
+        return windows_words(payload), payload["language"]
     if engine == "tesseract":
         if not re.fullmatch(r"[a-zA-Z0-9_]{2,24}(?:\+[a-zA-Z0-9_]{2,24}){0,3}", language):
             raise ValueError("Choose installed Tesseract language codes")
