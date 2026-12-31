@@ -375,3 +375,28 @@ class PublicCommand(unittest.TestCase):
                 cli.execute(self.plan, self.book, self.row, replay=self.cache)
             service.assert_not_called()
         self.assertFalse(self.row.exists())
+
+class MultipleViews(unittest.TestCase):
+    def test_one_paper_reporting_replication_and_synthesis_keeps_both_scopes(self):
+        sources = [{"id": key, "title": key, "doi": "10.1234/paper", "role": role,
+                    "locator": "https://doi.org/10.1234/paper", "origins": origins,
+                    "access": "excerpt", "supplied": True}
+                   for key, role, origins in (("UM", "synthesis", ["U", "M"]), ("U", "primary", ["U"]))]
+        data = {"question": "Review", "sources": sources}
+        index_record = {"source": "MED", "id": "123", "doi": "10.1234/paper"}
+        page = {"hitCount": 1, "resultList": {"result": [index_record]}}
+        result = fetch.collect(request("europepmc"), live=True, fetch=Mock(return_value=mock_page(page)))
+        log = ledger.integrate(data, result)
+        row = log["searches"][0]
+        self.assertEqual(row["found"], ["U"])
+        self.assertEqual(row["retrieval"]["same_publication"], {"U": ["U", "UM"]})
+        self.assertEqual(row["retrieval"]["conflicts"], [])
+        self.assertEqual(log["sources"][0]["origins"], ["U", "M"])
+        self.assertEqual(log["sources"][1]["role"], "primary")
+        self.assertEqual(log["sources"][1]["europepmc"], "MED:123")
+
+    def test_two_accessions_do_not_disappear_into_a_shared_doi(self):
+        same = [{"id": "A", "doi": "10.1234/paper", "europepmc": "MED:1"},
+                {"id": "B", "doi": "10.1234/paper", "europepmc": "MED:2"}]
+        new, found, conflicts = ledger.merge_candidates(same, [{"doi": "10.1234/paper"}], "Q")
+        self.assertEqual((new, found, conflicts), (same, [], [1]))

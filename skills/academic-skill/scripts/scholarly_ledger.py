@@ -19,7 +19,7 @@ def identifiers(row):
     return values
 
 
-def merge_candidates(sources, results, prefix):
+def merge_candidates(sources, results, prefix, *, views=None):
     """Return a new list and the discovery route. Never collapse distinct DOIs by title."""
     rows = deepcopy(sources)
     by_id = {row["id"].strip(): row for row in rows}
@@ -34,8 +34,18 @@ def merge_candidates(sources, results, prefix):
             raise ValueError("An index candidate must have a stable identifier")
         matched = set().union(*(lookup[link] for link in links))
         if len(matched) > 1:
-            conflicts.append(number)
-            continue
+            # One article can be cited as a replication and as a synthesis. Reference
+            # the bibliographic hit once, and keep every scoped ledger view intact.
+            dois = {doi_value(by_id[k].get("doi", by_id[k].get("locator"))) for k in matched}
+            accessions = {by_id[k].get("europepmc") for k in matched} | {item.get("europepmc")}
+            if (len(dois) != 1 or None in dois or len(accessions - {None}) > 1
+                    or item.get("doi") and item["doi"] not in dois):
+                conflicts.append(number)
+                continue
+            primary = min(matched)
+            if views is not None:
+                views[primary] = sorted(matched)
+            matched = {primary}
         if matched:
             key = next(iter(matched))
             source = by_id[key]
@@ -153,7 +163,10 @@ def integrate(data, result, *, replay=False):
             row.update(status="blocked", reason=result["failure"]["events"][-1])
         else:
             records = [item for p in pages for item in p["records"]]
-            log["sources"], found, conflicts = merge_candidates(log["sources"], records, key)
+            views = {}
+            log["sources"], found, conflicts = merge_candidates(log["sources"], records, key, views=views)
+            if views:
+                trace["same_publication"] = views
             returned = sum(p["returned"] for p in pages)
             trace.update(returned=returned, unidentified=returned - len(records), conflicts=conflicts,
                          repeated=len(records) - len(found) - len(conflicts))
