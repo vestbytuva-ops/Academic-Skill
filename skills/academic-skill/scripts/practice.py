@@ -6,6 +6,8 @@ import re
 import unicodedata
 
 from forskningsdata import KEY, entries, read_json, record, text
+from practice_files import LABEL_NAMES, export
+from rens_kildelenker import clean_url
 
 
 def identifier(value):
@@ -52,7 +54,12 @@ def references(row, name, allowed):
 
 def validate(data):
     """Validate the links and structure. A reader must verify every answer against the source."""
-    fields(record(data, "Practice"), ("format", "id", "title", "language", "sources", "objectives", "items"))
+    fields(record(data, "Practice"), ("format", "id", "title", "language", "sources", "objectives", "items"),
+           ("labels",))
+    if "labels" in data:
+        fields(record(data["labels"], "Labels"), LABEL_NAMES)
+        for label in data["labels"].values():
+            plain(label)
     if data["format"] != "academic-practice/1":
         raise ValueError("Unknown practice format")
     identifier(data["id"])
@@ -123,7 +130,7 @@ def one(plan, key=None, action="ask"):
         raise ValueError("Unknown practice action")
     sources = index(plan, "sources")
     reveal = {field: item[field] for field in ("status", "answer", "steps", "alternatives", "reason") if field in item}
-    reveal["evidence"] = [sources[k]["locator"] for k in item["evidence"]]
+    reveal["evidence"] = [clean_url(sources[k]["locator"].strip()) for k in item["evidence"]]
     return json.dumps(reveal, ensure_ascii=False, indent=2)
 
 
@@ -134,13 +141,20 @@ def main():
     action.add_argument("--ask", metavar="ID", help="Print only this prompt (default: first prompt)")
     action.add_argument("--hint", metavar="ID", help="Give the requested hint only")
     action.add_argument("--answer", metavar="ID", help="Reveal this item after an attempt or explicit request")
+    action.add_argument("--export", type=Path, metavar="DIR", help="Write questions to a new local folder")
+    parser.add_argument("--key", action="store_true", help="Also write a separate worked answer key")
     args = parser.parse_args()
+    if args.key and not args.export:
+        parser.error("--key requires --export")
     try:
         plan = validate(read_json(args.plan))
+        if args.export:
+            print(json.dumps({"files": export(plan, args.export, key=args.key)}))
+            return
         chosen = "hint" if args.hint is not None else "answer" if args.answer is not None else "ask"
         print(one(plan, getattr(args, chosen), chosen))
     except (OSError, ValueError, TypeError, KeyError, RecursionError):
-        parser.error("Check the local study file, unique IDs, evidence, prerequisites and answer status.")
+        parser.error("Check the plan, item IDs, evidence, labels and any new output folder.")
 
 
 if __name__ == "__main__":

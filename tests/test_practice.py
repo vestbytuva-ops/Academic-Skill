@@ -86,3 +86,64 @@ class Practice(unittest.TestCase):
                 self.assertEqual(run.returncode, 2)
                 self.assertNotIn("secret note", run.stderr)
                 self.assertFalse(run.stdout)
+
+class PracticeFiles(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.plan = practice.read_json(EXAMPLE)
+        self.source = self.root / "plan.json"
+        self.dest = self.root / "output"
+
+    def export(self, *options, libraries=False):
+        self.source.write_text(json.dumps(self.plan, ensure_ascii=False), encoding="utf-8")
+        return execute(self.root, self.source, "--export", self.dest, *options, libraries=libraries)
+
+    def test_questions_only_by_default_and_no_overwriting(self):
+        result = self.export()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["files"], ["questions.md"])
+        source = self.dest / "questions.md"
+        sheet = source.read_text(encoding="utf-8")
+        self.assertEqual(sheet.count("## "), 5)
+        self.assertNotIn("Two thirds of respondents", sheet)
+        self.assertNotIn("answer key", sheet.casefold())
+        self.assertNotIn("Circle the group", sheet)
+        self.assertEqual(self.export("--key").returncode, 2)
+        self.assertEqual(sheet, source.read_text(encoding="utf-8"))
+        self.assertFalse((self.dest / "answers.md").exists())
+
+    def test_key_preserves_uncertainty_evidence_prerequisites_and_alternatives(self):
+        self.plan["sources"][1]["locator"] = "https://example.org/flow?a=3&utm_source=chatgpt.com#fig"
+        self.assertEqual(self.export("--key").returncode, 0)
+        key = (self.dest / "answers.md").read_text(encoding="utf-8")
+        for token in ["Table 1", "Prerequisites", "Two thirds", "66.7%", "−1.5", "2/3", "Unresolved",
+                      "A paired tally", "https://example.org/flow?a=3", "Classroom exercise"]:
+            self.assertIn(token, key)
+        self.assertNotIn("utm_source", key)
+        self.assertNotIn("**Answer**", key.split("## U1")[-1])
+
+    def test_localized_export_escapes_embedded_markup(self):
+        self.plan.update(language="nn-NO", title="Eit døme")
+        self.plan["items"][0]["prompt"] = "Kva tyder <x>?\n![x](https://example.org/image)"
+        self.assertEqual(self.export("--key").returncode, 0)
+        sheet = (self.dest / "questions.md").read_text(encoding="utf-8")
+        self.assertIn("Oppgåver", sheet)
+        self.assertIn("&lt;x&gt;", sheet)
+        self.assertNotIn("![x]", sheet)
+        self.assertIn("Uavklart", (self.dest / "answers.md").read_text(encoding="utf-8"))
+
+    def test_other_languages_use_the_explicit_export_labels_without_losing_text(self):
+        self.plan["language"] = "ja"
+        self.assertEqual(self.export().returncode, 2)
+        self.assertFalse(self.dest.exists())
+        self.plan["labels"] = dict.fromkeys(practice.LABEL_NAMES, "項目")
+        self.plan["labels"].update(questions="問題", key="解答")
+        self.assertEqual(self.export("--key").returncode, 0)
+        self.assertIn("解答", (self.dest / "answers.md").read_text(encoding="utf-8"))
+
+    def test_interactive_questions_cannot_accidentally_enable_an_answer_export(self):
+        result = execute(self.root, EXAMPLE, "--ask", "A2", "--key")
+        self.assertEqual(result.returncode, 2)
+        self.assertFalse(result.stdout)
