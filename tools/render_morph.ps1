@@ -1,6 +1,6 @@
 #Requires -Version 5.1
 # Internal renderer for verify_morph.py. Use only on its three freshly generated decks.
-param([string]$Folder, [string]$Times, [string]$Edit, [switch]$DecodeOnly)
+param([string]$Folder, [string]$Times, [string]$Edit, [switch]$DecodeOnly, [switch]$Route)
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Run with Windows PowerShell 5.1' }
 $modes = @('none', 'fade', 'morph')
@@ -24,10 +24,31 @@ if (-not $DecodeOnly) {
                     $status = $deck.CreateVideoStatus
                 } while (($status -in @(0, 1, 2)) -and ($watch.Elapsed.TotalSeconds -lt 120))
                 if ($status -ne 3) { throw "PowerPoint export failed for $mode with status $status" }
-                $deck.Slides.Item(5).Shapes.Item('Prompt').TextFrame.TextRange.Text = $Edit
+                if ($Route) {
+                    $table = $deck.Slides.Item(6).Shapes.Item('Evidence comparison').Table
+                    $table.Cell(2,1).Shape.TextFrame.TextRange.Text = 'Group size'
+                    $table.Cell(4,3).Shape.TextFrame.TextRange.Text = '2 in 3'
+                } else {
+                    $deck.Slides.Item(5).Shapes.Item('Prompt').TextFrame.TextRange.Text = $Edit
+                }
                 $deck.SaveCopyAs($copy, 24)
             } finally {
                 $deck.Close()
+            }
+            $saved = $app.Presentations.Open($copy, -1, 0, 0)
+            try {
+                if ($Route) {
+                    $table = $saved.Slides.Item(6).Shapes.Item('Evidence comparison').Table
+                    if ($table.Cell(2,1).Shape.TextFrame.TextRange.Text -ne 'Group size' -or
+                        $table.Cell(4,3).Shape.TextFrame.TextRange.Text -ne '2 in 3') {
+                        throw 'Native table edits did not survive reopening'
+                    }
+                } elseif ($saved.Slides.Item(5).Shapes.Item('Prompt').TextFrame.TextRange.Text -ne $Edit) {
+                    throw 'Prompt edit was lost'
+                }
+                $settings[$mode].reopened = $true
+            } finally {
+                $saved.Close()
             }
         }
         $settings | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $Folder 'office.json') -Encoding UTF8
