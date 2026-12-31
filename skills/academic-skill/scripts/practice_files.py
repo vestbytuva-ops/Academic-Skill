@@ -1,5 +1,7 @@
 """Separate learner sheets and answer keys. No files are written until export is requested."""
+import csv
 from html import escape
+from io import StringIO
 import re
 
 from rens_kildelenker import clean_url
@@ -68,10 +70,45 @@ def markdown(data):
     return ("\n\n".join(rows) + "\n").encode("utf-8")
 
 
-def export(plan, destination, *, key=False):
+def card_files(plan):
+    """Export checked items only. Anki uses the first field to match a custom note ID."""
+    sources = {row["id"]: clean_url(row["locator"].strip()) for row in plan["sources"]}
+    goals = {row["id"]: row for row in plan["objectives"]}
+    anki = StringIO(newline="")
+    anki.write("#separator:Comma\n#html:false\n#tags column:4\n#columns:ID,Front,Back,Tags\n")
+    writer = csv.writer(anki, quoting=csv.QUOTE_ALL, lineterminator="\n")
+    quizlet = []
+    for item in plan["items"]:
+        if item["status"] != "checked":
+            continue
+        uid = plan["id"] + "/" + item["id"]
+
+        def single(value):
+            # Tabs and line breaks are record separators in Quizlet. Preserve the original in the plan.
+            value = " ".join(value.split())
+            if value.startswith(("=", "+", "-", "@", "#", "＝", "＋", "－", "＠")):
+                return f"[{uid}] {value}"
+            return value
+
+        front = single(item["prompt"])
+        locators = " / ".join(sources[k] for k in item["evidence"])
+        accepted = " / ".join([item["answer"], *item.get("alternatives", [])])
+        back = single(f"{accepted} ({locators})")
+        tags = [plan["id"], item["kind"], "goal::" + item["objective"]]
+        tags.extend("requires::" + k for k in goals[item["objective"]]["requires"])
+        writer.writerow([uid, front, back, " ".join(tags)])
+        quizlet.append(front + "\t" + back + " [" + uid + "]\n")
+    if not quizlet:
+        raise ValueError("No checked items are ready for flashcards")
+    return {"anki.csv": anki.getvalue().encode("utf-8"), "quizlet.tsv": "".join(quizlet).encode("utf-8")}
+
+
+def export(plan, destination, *, key=False, cards=False):
     outputs = {"questions.md": markdown(sheet(plan, False))}
     if key:
         outputs["answers.md"] = markdown(sheet(plan, True))
+    if cards:
+        outputs.update(card_files(plan))
     write_new(destination, outputs)
     return sorted(outputs)
 

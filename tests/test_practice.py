@@ -1,5 +1,7 @@
 """Practice checks use synthetic notes and verify the actual learner-facing CLI."""
 from copy import deepcopy
+import csv
+from io import StringIO
 import json
 from pathlib import Path
 import subprocess
@@ -147,3 +149,42 @@ class PracticeFiles(unittest.TestCase):
         result = execute(self.root, EXAMPLE, "--ask", "A2", "--key")
         self.assertEqual(result.returncode, 2)
         self.assertFalse(result.stdout)
+
+    def test_cards_round_trip_under_the_actual_separator_rules_without_unresolved_items(self):
+        self.plan["items"][0].update(prompt='Hva betyr "måling", her?\tPrøv.\n説明', answer='Det er "tid", i minutt.')
+        result = self.export("--cards")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["omitted_unresolved"], 1)
+        self.assertFalse((self.dest / "answers.md").exists())
+        raw = (self.dest / "anki.csv").read_text(encoding="utf-8")
+        self.assertEqual(raw.splitlines()[:4], ["#separator:Comma", "#html:false", "#tags column:4",
+                                             "#columns:ID,Front,Back,Tags"])
+        anki = list(csv.reader(StringIO(raw.split("\n", 4)[4]), strict=True))
+        quizlet = [line.split("\t") for line in (self.dest / "quizlet.tsv").read_text(encoding="utf-8").splitlines()]
+        self.assertEqual(len(anki), len(quizlet))
+        self.assertEqual(len(anki), 4)
+        self.assertEqual(anki[0][1], 'Hva betyr "måling", her? Prøv. 説明')
+        self.assertIn('Det er "tid", i minutt.', anki[0][2])
+        self.assertIn("Figure 1", anki[1][2])
+        self.assertIn("requires::Population", anki[2][3])
+        self.assertNotIn("Routes/U1", raw)
+        self.assertIn("−1.5", anki[2][2])
+        for (uid, front, back, tags), pair in zip(anki, quizlet, strict=True):
+            self.assertEqual(pair, [front, back + " [" + uid + "]"])
+            self.assertTrue(tags.startswith("Routes "))
+
+    def test_ids_survive_reordering_and_content_edits_and_leading_operators_stay_text(self):
+        self.plan["items"].reverse()
+        self.plan["items"][-1].update(prompt="  =3 + 2", answer="-2")
+        self.assertEqual(self.export("--cards").returncode, 0)
+        row = (self.dest / "quizlet.tsv").read_text(encoding="utf-8").splitlines()[-1]
+        front, back = row.split("\t")
+        self.assertEqual(front, "[Routes/R1] =3 + 2")
+        self.assertTrue(back.startswith("[Routes/R1] -2"))
+        self.assertTrue(back.endswith("[Routes/R1]"))
+
+    def test_no_import_file_or_partial_folder_for_an_unresolved_only_pack(self):
+        self.plan["items"] = self.plan["items"][-1:]
+        self.assertEqual(self.export("--cards").returncode, 2)
+        self.assertFalse(self.dest.exists())
+        self.assertEqual(self.export("--key").returncode, 0)

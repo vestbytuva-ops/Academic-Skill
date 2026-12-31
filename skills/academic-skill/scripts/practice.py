@@ -143,13 +143,17 @@ def main():
     action.add_argument("--answer", metavar="ID", help="Reveal this item after an attempt or explicit request")
     action.add_argument("--export", type=Path, metavar="DIR", help="Write questions to a new local folder")
     parser.add_argument("--key", action="store_true", help="Also write a separate worked answer key")
+    parser.add_argument("--cards", action="store_true", help="Include answers in checked Anki and Quizlet cards")
     args = parser.parse_args()
-    if args.key and not args.export:
-        parser.error("--key requires --export")
+    if (args.key or args.cards) and not args.export:
+        parser.error("--key and --cards are only available with --export")
     try:
         plan = validate(read_json(args.plan))
         if args.export:
-            print(json.dumps({"files": export(plan, args.export, key=args.key)}))
+            result = {"files": export(plan, args.export, key=args.key, cards=args.cards)}
+            if args.cards:
+                result["omitted_unresolved"] = sum(row["status"] == "unresolved" for row in plan["items"])
+            print(json.dumps(result))
             return
         chosen = "hint" if args.hint is not None else "answer" if args.answer is not None else "ask"
         print(one(plan, getattr(args, chosen), chosen))
