@@ -35,7 +35,7 @@ def json_bytes(document):
 
 def read_bytes(path):
     data = path.read_bytes()
-    if path.suffix in {".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css", ".tex", ".bib", ".csv", ".csl", ".srt", ".vtt"}:
+    if path.suffix in {".ps1", ".md", ".txt", ".yaml", ".json", ".py", ".mmd", ".puml", ".css", ".tex", ".bib", ".csv", ".csl", ".srt", ".vtt"}:
         return data.replace(b"\r\n", b"\n")
     return data
 
@@ -168,6 +168,31 @@ def distributions(generated):
         "assets/latex/kilder.bib",
         "assets/powerpoint-animasjonsplan.json",
         "assets/utskrift.css",
+        "assets/reasoning/pilot-before.md",
+        "assets/reasoning/pilot-after.md",
+        "assets/reasoning/pilot-before.json",
+        "assets/reasoning/pilot-after.json",
+        "scripts/scholarly_index.py",
+        "scripts/scholarly_fetch.py",
+        "scripts/scholarly_ledger.py",
+        "scripts/scholarly_search.py",
+        "assets/research/index-trial.json",
+        "assets/research/index-request.json",
+        "scripts/scan_evidence.py",
+        "scripts/local_ocr.py",
+        "scripts/windows_ocr.ps1",
+        "scripts/scan_source.py",
+        "assets/research/scan-plan.json",
+        "assets/research/scan-ledger.json",
+        "scripts/slide_layouts.py",
+        "assets/research/route-study.json",
+        "scripts/check_slides.py",
+        "scripts/practice.py",
+        "assets/research/practice.json",
+        "scripts/practice_files.py",
+        "scripts/practice_print.py",
+        "scripts/practice_review.py",
+        "assets/research/attempts.json",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")

@@ -477,6 +477,34 @@ class AcademicPackages(unittest.TestCase):
                 self.assertNotEqual(rejected.returncode, 0)
                 self.assertEqual(dest.read_bytes(), before)
 
+    def test_compare_a_rubric_revision_from_both_installs(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/reasoning"
+                before = {p: p.read_bytes() for p in sample.iterdir()}
+                cmd = [sys.executable, "-B", "-S", "-X", "utf8", str(skill / "scripts/sjekk_innlevering.py"),
+                       str(sample / "pilot-after.md"), "--requirements", str(sample / "pilot-after.json"),
+                       "--previous", str(sample / "pilot-before.md"), str(sample / "pilot-before.json"), "--complete"]
+                revision = json.loads(subprocess.check_output(cmd, cwd=root))
+                self.assertEqual([r["to"] for r in revision["revision"]["changed"]], ["met", "met"])
+                self.assertEqual(revision["review"], [])
+                self.assertNotIn("volunteers", json.dumps(revision))
+                stale = root / "missing-argument.md"
+                text = (sample / "pilot-after.md").read_text(encoding="utf-8")
+                stale.write_text(text.replace("The smaller invitation list changed the denominator.", ""),
+                                 encoding="utf-8")
+                cmd[6] = str(stale)
+                run = subprocess.run(cmd, cwd=root, capture_output=True, encoding="utf-8")
+                self.assertEqual(run.returncode, 1, run.stderr)
+                finding = json.loads(run.stdout)["criteria"]["Measure"]
+                self.assertEqual((finding["recorded"], finding["status"]), ("met", "unknown"))
+                self.assertIn("reasoning", finding["unlocated"])
+                self.assertEqual(before, {p: p.read_bytes() for p in sample.iterdir()})
+
     def test_submission_example_reports_the_draft_and_rechecks_the_revision(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
@@ -572,6 +600,151 @@ class AcademicPackages(unittest.TestCase):
                     self.assertEqual(result.returncode, expected, result.stderr)
                     self.assertEqual(json.loads(result.stdout)["matches"][0]["status"], status)
 
+    def test_office_trial_can_use_the_packaged_report_builder_in_both_formats(self):
+        from tools import office_trial, outcomes
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                source = root / "times.json"
+                source.write_text(json.dumps({
+                    "language": "en", "title": "Lab measurements", "source": "User-supplied times",
+                    "unit": "minutes", "category": "Trial", "series": ["Time"], "missing": "blank",
+                    "rows": [["A", 8], ["B", None], ["C", 13], ["D", 0]],
+                }), encoding="utf-8")
+                for filename in office_trial.NAMES:
+                    subprocess.run([sys.executable, "-B", "-X", "utf8", str(skill / "scripts/lag_rapport.py"),
+                                    str(source), str(root / filename)], cwd=root, check=True, capture_output=True)
+                probe = office_trial.inspect(root)
+                self.assertTrue(outcomes.validate_artifacts(probe), probe)
+
+    def test_replay_public_index_trial_offline_from_both_uploads(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/research"
+                output = root / "new.json"
+                run = subprocess.run([sys.executable, "-S", "-B", "-X", "utf8",
+                                      str(skill / "scripts/scholarly_search.py"), str(sample / "index-trial.json"),
+                                      "--ledger", str(sample / "notes-ledger.json"), "--output", str(output),
+                                      "--replay-series"], capture_output=True, cwd=root, check=True)
+                self.assertEqual(json.loads(run.stdout)["added"], 14)
+                self.assertTrue(all(row["retrieval"]["replay"] for row in document(output)["searches"][-5:]))
+
+    def test_visual_reading_from_both_uploads_works_without_ocr_and_detects_a_lost_sign(self):
+        from tools.scan_trial import build
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                sample = root / prefix / "assets/research"
+                source = root / "study.pdf"
+                build(source)
+
+                def run(name, *args, expected=0):
+                    cmd = [sys.executable, "-S", "-B", "-X", "utf8", root / prefix / "scripts" / name, *args]
+                    proc = subprocess.run(cmd, capture_output=True, cwd=root)
+                    self.assertEqual(proc.returncode, expected, proc.stderr or proc.stdout)
+                    return json.loads(proc.stdout)
+
+                stats = run("scan_source.py", source, "--plan", sample / "scan-plan.json",
+                            "--output", "private", expected=1)
+                self.assertEqual((stats["pages"], stats["regions"], stats["crops"]), (2, 4, 0))
+                form = document(root / "private/review-form.json")
+                readings = {"timing": "−1.5", "flow": "Twelve respondents did not complete a timed trial."}
+                form["regions"] = [row for row in form["regions"] if row["id"] in readings]
+                for row in form["regions"]:
+                    row.update(visually_checked=True, excerpt=readings[row["id"]])
+                    row["checks"] = {key: "Simulated reader check of " + key for key in row["checks"]}
+                manual = root / "completed.json"
+                manual.write_text(json.dumps(form), encoding="utf-8")
+                run("scan_source.py", source, "--finalize", "private/scan.json",
+                    "--review", manual, "--output", "checked.json")
+                binding = ["--source", "Cohort", "checked.json"]
+                book = sample / "scan-ledger.json"
+                report = run("sjekk_forskningslogg.py", book, *binding, "--json", expected=1)
+                self.assertEqual(report["review"], ["No executed searches recorded"])
+                self.assertEqual(report["coverage"]["Cohort"]["unreviewed_regions"], 2)
+                self.assertEqual([m["pages"] for m in report["matches"]], [[1], [2]])
+                self.assertTrue(all(m["status"] == "exact" for m in report["matches"]))
+                altered = document(book)
+                altered["claims"][0]["evidence"][0]["quote"] = "1.5"
+                (root / "changed.json").write_text(json.dumps(altered), encoding="utf-8")
+                result = run("dybdesok.py", "changed.json", *binding)
+                self.assertEqual([row["state"] for row in result["claims"]], ["unresolved", "reported_support"])
+
+    def test_route_study_and_local_checker_work_together_from_both_archives(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                cmd = [sys.executable, "-E", "-B", "-X", "utf8"]
+                target = root / "classroom.pptx"
+                run = subprocess.run([*cmd, skill / "scripts/lag_fagpresentasjon.py",
+                                      skill / "assets/research/route-study.json", target, "--motion", "morph"],
+                                     cwd=root, capture_output=True, check=True)
+                self.assertIn(b"9 slides, 170 s", run.stdout)
+                audit = subprocess.run([*cmd, skill / "scripts/check_slides.py", target],
+                                       cwd=root, capture_output=True, check=True)
+                data = json.loads(audit.stdout)
+                self.assertFalse(data["issues"])
+                self.assertFalse(data["rendered"])
+                self.assertEqual(data["shapes"], 44)
+
+    def test_practice_from_both_uploads_reveals_one_item_then_exports_only_requested_files(self):
+        from pypdf import PdfReader
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                plan = skill / "assets/research/practice.json"
+                before = inventory(root)
+
+                def practice(*args, pdf=False):
+                    command = [sys.executable, "-B", "-X", "utf8", *([] if pdf else ["-S"]),
+                               skill / "scripts/practice.py", plan, *args]
+                    result = subprocess.run(command, cwd=root, encoding="utf-8", capture_output=True, timeout=60)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    return result.stdout
+
+                self.assertEqual(practice("--ask", "A1").strip(), document(plan)["items"][1]["prompt"])
+                self.assertEqual(practice("--hint", "A1").strip(), document(plan)["items"][1]["hint"])
+                answer = json.loads(practice("--answer", "A1"))
+                self.assertIn("24/36", answer["alternatives"])
+                self.assertIn("Figure 1", answer["evidence"][0])
+                self.assertNotIn("answer", json.loads(practice("--answer", "U1")))
+                self.assertEqual(before, inventory(root))
+                pack = root / "study"
+                report = json.loads(practice("--export", pack, "--pdf", "--key", "--cards", "--template", pdf=True))
+                self.assertEqual(report["omitted_unresolved"], 1)
+                self.assertEqual(set(inventory(pack)), {"anki.csv", "quizlet.tsv", "questions.md", "answers.md",
+                                                        "questions.pdf", "answers.pdf", "attempts.json"})
+                for name in ("anki.csv", "quizlet.tsv"):
+                    self.assertEqual((pack / name).read_text(encoding="utf-8"),
+                                     (ROOT / "docs/practice" / name).read_text(encoding="utf-8"))
+                self.assertNotIn("Two thirds", (pack / "questions.md").read_text(encoding="utf-8"))
+                self.assertNotIn("Two thirds", PdfReader(pack / "questions.pdf").pages[0].extract_text())
+                self.assertIn("Two thirds", PdfReader(pack / "answers.pdf").pages[0].extract_text())
+                self.assertEqual(document(pack / "attempts.json")["attempts"], [])
+                result = root / "revision"
+                practice("--review", plan.with_name("attempts.json"), "--as-of", "2026-09-15", "--output", result,
+                         "--spaced")
+                self.assertEqual(set(inventory(result)), {"errors.csv", "progress.json", "review.csv"})
+                rows = document(result / "progress.json")["items"]
+                self.assertEqual([r["state"] for r in rows], ["independent", "helped", "independent",
+                                                           "unattempted", "unresolved"])
+                self.assertNotIn("U1", (result / "review.csv").read_text(encoding="utf-8"))
+
     def test_report_generator_runs_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
@@ -633,7 +806,7 @@ class AcademicPackages(unittest.TestCase):
         available = {p.relative_to(MAIN).as_posix() for p in (MAIN / "references").rglob("*.md")}
         suite = document(MAIN / "evals/evals.json")
         self.assertEqual(suite["skill_name"], NAME)
-        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 79)))
+        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 91)))
         for case in suite["evals"]:
             self.assertTrue(case["prompt"] and case["expected_output"] and case["expectations"])
             self.assertEqual(bool(case["references"]), case.get("expect_skill", NAME) == NAME)
@@ -642,8 +815,8 @@ class AcademicPackages(unittest.TestCase):
                 resource = (MAIN / path).resolve()
                 self.assertTrue(resource.is_relative_to(MAIN) and resource.is_file(), path)
         trials = document(ROOT / "tests/workflows.json")
-        self.assertEqual(len(trials["explicit"]), 60)
-        self.assertEqual(len(trials["selection"]), 47)
+        self.assertEqual(len(trials["explicit"]), 61)
+        self.assertEqual(len(trials["selection"]), 49)
         self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 4)
         self.assertEqual({row["language"] for row in trials["explicit"]},
                          {"nb", "nn", "en", "fr", "de", "pt", "es"})

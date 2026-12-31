@@ -10,6 +10,7 @@ import tallbelegg
 from forskningsdata import entries, read_json, record, text, unique_id
 from kildetekst import Document, direct_quotes, read_pages, source_paths, wording_cues
 from videotekst import Captions, window
+from scan_evidence import ReviewedScan
 
 ACCESS = ("full-text", "excerpt", "abstract", "metadata", "missing")
 ASSESSMENTS = ("supports", "limits", "contradicts", "pending")
@@ -20,12 +21,14 @@ def comparison_title(item, key):
     return " ".join(text(item, "title", key).split()).casefold()
 
 
-def locate(documents, source, quote, page, interval=None):
+def locate(documents, source, quote, page, interval=None, region=None):
     if not quote:
         return {"status": "no_quote"}
     if source not in documents:
         return {"status": "no_file"}
     document = documents[source]
+    if isinstance(document, ReviewedScan):
+        return document.locate(quote, page, region)
     if isinstance(document, Captions):
         return document.locate(quote, interval)
     return document.locate(quote, page)
@@ -33,7 +36,8 @@ def locate(documents, source, quote, page, interval=None):
 
 def compare_claim(key, statement, passages, review, comparisons, quotations):
     """Compare only passages that passed the selected access and location checks."""
-    for cue in wording_cues(statement, passages):
+    cues = wording_cues(statement, passages)
+    for cue in cues:
         review.append(f"{key}: compare wording in context ({cue})")
     result = tallbelegg.compare(statement, passages)
     comparisons.append({"claim": key, **result})
@@ -48,6 +52,11 @@ def compare_claim(key, statement, passages, review, comparisons, quotations):
         quotations.append({"claim": key, **cited})
         for position in cited["unmatched"]:
             review.append(f"{key}: direct quotation {position} not found in a supporting passage")
+
+    # Keep indices and labels separate from private claim text, passages and human-facing messages.
+    checks = {"wording": cues, "quantities": result["unmatched"], "quotations": cited["unmatched"],
+              "order": result.get("check_order"), "format": result.get("check_format")}
+    return {name: value for name, value in checks.items() if value}
 
 
 def report(data, selection=None, *, bindings=()):
@@ -70,7 +79,14 @@ def report(data, selection=None, *, bindings=()):
 
     documents, coverage, review = {}, {}, []
     for key, path in source_paths(bindings, sources).items():
-        if path.suffix.lower() in (".vtt", ".srt"):
+        if path.suffix.lower() == ".json":
+            try:
+                reading = ReviewedScan(record(read_json(path), "Visual review"), key)
+            except (ValueError, KeyError, TypeError, AttributeError):
+                raise ValueError(f"{key}: supply a completed visual review for this source") from None
+            documents[key] = reading
+            coverage[key] = reading.coverage
+        elif path.suffix.lower() in (".vtt", ".srt"):
             track = metadata[key].get("track", "unknown")
             if track not in ("manual", "automatic", "translation", "unknown"):
                 raise ValueError(f"{key}: invalid caption track type")
@@ -108,6 +124,7 @@ def report(data, selection=None, *, bindings=()):
     used = set()
     comparisons = []
     quotations = []
+    claim_checks = {}
     quote_count = 0
     missing_quotes = []
     for raw in entries(log, "claims", "Ledger"):
@@ -132,6 +149,12 @@ def report(data, selection=None, *, bindings=()):
             if "page" in evidence and (type(page) is not int or page < 1 or not quote):
                 raise ValueError(f"{key}: page requires a positive integer and a quote")
             interval = None
+            region = text(evidence, "region", key) if "region" in evidence else None
+            visual = isinstance(documents.get(source), ReviewedScan)
+            if region and (page is None or source in documents and not visual):
+                raise ValueError(f"{key}: a visual region requires a page, quote and matching review file")
+            if region and not visual:
+                review.append(f"{key}: {source} visual reading is unbound")
             is_caption = isinstance(documents.get(source), Captions)
             if "start" in evidence or "end" in evidence:
                 interval = window(evidence.get("start"), evidence.get("end"))
@@ -149,13 +172,16 @@ def report(data, selection=None, *, bindings=()):
             elif assessment == "supports":
                 missing_quotes.append(f"{key}: {source} evidence {index} has no recorded quote")
             if documents:
-                result = locate(documents, source, quote, page, interval)
+                result = locate(documents, source, quote, page, interval, region)
                 matches.append({"claim": key, "source": source, "evidence": index, **result})
                 if result["status"] != "exact":
                     review.append(f"{key}: {source} evidence {index} ({result['status']})")
                     if result["status"] != "normalized":
                         quote = None
             used.add(source)
+            if (region or visual) and (not visual or result["status"] != "exact"):
+                review.append(f"{key}: {source} needs the exact manually checked region")
+                continue
             if assessment == "supports" and sources[source] in READABLE and source in allowed:
                 supported = True
                 if quote:
@@ -165,7 +191,9 @@ def report(data, selection=None, *, bindings=()):
         if not supported:
             review.append(f"{key}: no recorded support from a full text or excerpt")
         if passages:
-            compare_claim(key, statement, passages, review, comparisons, quotations)
+            flags = compare_claim(key, statement, passages, review, comparisons, quotations)
+            if flags:
+                claim_checks[key] = flags
     if quote_count and not documents:
         review.extend(missing_quotes)
     for key in sorted(documents.keys() - used):
@@ -182,7 +210,7 @@ def report(data, selection=None, *, bindings=()):
         review.extend(findings)
     return {**extra, "scope": "source_files" if documents else scope, "sources": len(sources), "coverage": coverage,
             "claims": len(claims), "quotes_recorded": quote_count, "matches": matches,
-            "quantities": comparisons, "direct_quotes": quotations, "review": review}
+            "quantities": comparisons, "direct_quotes": quotations, "claim_checks": claim_checks, "review": review}
 
 
 def audit(data, selection=None):
@@ -196,7 +224,7 @@ def main():
     parser.add_argument("ledger", type=Path)
     parser.add_argument("--selection", type=Path, help="Check the ledger against a full literature selection log")
     parser.add_argument("--source", nargs=2, action="append", default=[], metavar=("ID", "FILE"),
-                        help="Check quotes against a local .txt, .md, .pdf, .vtt or .srt file per source. Repeat for all IDs.")
+                        help="Check quotes against a local .txt, .md, .pdf, visual review .json, .vtt or .srt file per source. Repeat for all IDs.")
     parser.add_argument("--json", action="store_true", help="Emit a structured report with the scope of the audit")
     args = parser.parse_args()
     try:
@@ -214,7 +242,10 @@ def main():
             status = result["search_trace"]["status"]
             print("Searches: " + ", ".join(f"{len(ids)} {state}" for state, ids in status.items()))
         for source, coverage in result["coverage"].items():
-            if "cues" in coverage:
+            if coverage.get("visual_review"):
+                print(f"{source}: {coverage['reviewed_regions']} visual readings checked against manual entries. "
+                      "The original image was not reopened.")
+            elif "cues" in coverage:
                 print(f"{source}: {coverage['cues']} cues, caption text only. Audio and images unchecked.")
             elif coverage["unreadable_pages"]:
                 print(f"{source}: blank or unreliable text on page(s) {coverage['unreadable_pages']}"

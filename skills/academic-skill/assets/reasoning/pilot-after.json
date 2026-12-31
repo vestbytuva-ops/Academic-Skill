@@ -1,0 +1,73 @@
+{
+  "criteria": [
+    {
+      "id": "Measure",
+      "requirement": "Distinguish the outcome, count and rate.",
+      "basis": {
+        "origin": "teacher",
+        "locator": "Pilot brief, criterion 1",
+        "observable": "Name the outcome and compare both counts and rates.",
+        "requires": [
+          "claim",
+          "evidence",
+          "reasoning"
+        ]
+      },
+      "status": "met",
+      "location": "L1",
+      "quote": "The pilot measured replies, not learning.",
+      "reason": "Both invitation counts anchor the observed rates. The next passage explains the apparent reversal.",
+      "steps": [
+        {
+          "role": "claim",
+          "location": "L1",
+          "quote": "The pilot measured replies, not learning."
+        },
+        {
+          "role": "evidence",
+          "location": "L1",
+          "quote": "30 of 60 invited students replied (50%)"
+        },
+        {
+          "role": "evidence",
+          "location": "L1",
+          "quote": "20 of 30 replied (about 67%)"
+        },
+        {
+          "role": "reasoning",
+          "location": "L3",
+          "quote": "The smaller invitation list changed the denominator."
+        }
+      ]
+    },
+    {
+      "id": "Decision",
+      "requirement": "Evaluate the learning claim and propose a test.",
+      "basis": {
+        "origin": "teacher",
+        "locator": "Pilot brief, criterion 2",
+        "observable": "Weigh a competing explanation and propose a design measuring learning.",
+        "requires": [
+          "alternative",
+          "verification"
+        ]
+      },
+      "status": "met",
+      "location": "L5",
+      "quote": "July volunteers may have been more motivated.",
+      "reason": "Explains possible selection and proposes a direct test without claiming an effect.",
+      "steps": [
+        {
+          "role": "alternative",
+          "location": "L5",
+          "quote": "July volunteers may have been more motivated."
+        },
+        {
+          "role": "verification",
+          "location": "L5",
+          "quote": "A common quiz with random allocation to guide and comparison groups"
+        }
+      ]
+    }
+  ]
+}

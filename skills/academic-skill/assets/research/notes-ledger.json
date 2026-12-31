@@ -695,7 +695,7 @@
         {
           "source": "U",
           "assessment": "contradicts",
-          "location": "PDF p. 7, Table 1 and results. The mean proportions were .70 for handwriting and .74 for laptop. The standardized estimate was g = −0.13 with 95% CI −0.45 to 0.20.",
+          "location": "PDF p. 7, Table 1 and results. The mean proportions were .70 for handwriting and .74 for laptop. The standardized estimate was g = −0.13 with 95% CI −0.45 to 0.20 in the prose. Figure 2, p. 9, conceptual panel, Tufts (2017) gives −0.46 to 0.20 for the same estimate.",
           "basis": {
             "population": "Undergraduates",
             "contrast": "Handwriting vs laptop",
@@ -841,7 +841,7 @@
         {
           "source": "UM",
           "assessment": "supports",
-          "location": "PDF p. 8 defines longhand minus laptop. Figure 2, p. 9, conceptual panel, Morehead Experiment 2 shows g = +0.35, 95% CI −0.15 to 0.85.",
+          "location": "PDF p. 8 defines longhand minus laptop. Figure 2, p. 9, conceptual panel, Morehead Experiment 2 shows g = +0.35, 95% CI −0.15 to 0.84.",
           "basis": {
             "population": "Morehead experiment 2 immediate sample",
             "contrast": "Handwriting vs laptop",

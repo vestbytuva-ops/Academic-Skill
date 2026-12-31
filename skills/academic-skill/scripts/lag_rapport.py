@@ -37,6 +37,8 @@ def validate(data):
         check_text(name, "series")
     if len({name.strip().casefold() for name in series}) != len(series):
         raise ValueError("Every series needs a distinct name")
+    if data.get("missing", "reject") not in ("reject", "blank"):
+        raise ValueError('missing must be "reject" or "blank"')
     rows = data.get("rows")
     if not isinstance(rows, list) or not rows:
         raise ValueError("rows must contain at least one data row")
@@ -47,6 +49,8 @@ def validate(data):
             raise ValueError(f"Row {index}: expected a label and {len(series)} numbers")
         check_text(row[0], f"Row {index} label")
         for name, number in zip(series, row[1:]):
+            if number is None and data.get("missing") == "blank":
+                continue
             if type(number) not in (int, float):
                 raise ValueError(f"Row {index}, {name}: expected a number")
             try:

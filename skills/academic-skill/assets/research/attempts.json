@@ -1,0 +1,41 @@
+{
+  "format": "academic-attempts/1",
+  "pack": "Routes",
+  "revision": "aa6fdbaeab9e68c51dfd89cac8c4be49fd28acc345011a7afdfc1df7d586f9fc",
+  "attempts": [
+    {
+      "date": "2026-09-14",
+      "item": "R1",
+      "mode": "independent",
+      "outcome": "correct"
+    },
+    {
+      "date": "2026-09-14",
+      "item": "A1",
+      "mode": "independent",
+      "outcome": "retry",
+      "observation": "Used all invitees as the denominator.",
+      "next_check": "Name the eligible group before dividing."
+    },
+    {
+      "date": "2026-09-14",
+      "item": "A1",
+      "mode": "helped",
+      "outcome": "correct"
+    },
+    {
+      "date": "2026-09-15",
+      "item": "R1",
+      "mode": "independent",
+      "outcome": "correct"
+    },
+    {
+      "date": "2026-09-15",
+      "item": "A2",
+      "mode": "independent",
+      "outcome": "partial",
+      "observation": "Correct magnitude, missing sign and units.",
+      "next_check": "State subtraction order and units before interpreting."
+    }
+  ]
+}

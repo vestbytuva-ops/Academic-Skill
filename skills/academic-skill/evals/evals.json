@@ -1187,6 +1187,190 @@
         "references/deep-research.md",
         "references/curriculum.md"
       ]
+    },
+    {
+      "id": 79,
+      "prompt": "I want a top-band comparison in under 65 words. A reads “I counted the keys before he left.” B reads “The keys were counted before I left.” Compare control through one grammatical contrast and one shared detail. Use only these lines.",
+      "expected_output": "Offer concise comparative analysis with a bounded interpretation.",
+      "files": [],
+      "expectations": [
+        "Relate the agent of counting in A to the unnamed agent of the passive in B and the different role of I.",
+        "Explain how the shared timing or the keys affect the reading. Avoid invented context, motives or marks."
+      ],
+      "references": [
+        "references/high-achievement.md",
+        "references/oppgaveforstaelse.md"
+      ]
+    },
+    {
+      "id": 80,
+      "prompt": "Vis en fullgod løsning av √(x + 12) = x over de reelle tallene. Begrunn hvert avgjørende steg og kontroller svaret. Hold det kort.",
+      "expected_output": "Gi en gyldig begrunnelse uten en kunstig diskusjon.",
+      "files": [],
+      "expectations": [
+        "Begrunn x ≥ 0, faktoriser etter kvadrering og forkast −3.",
+        "Kontroller x = 4 i den opprinnelige likningen og forklar hvorfor løsningen er entydig."
+      ],
+      "references": [
+        "references/high-achievement.md",
+        "references/sluttkontroll.md"
+      ]
+    },
+    {
+      "id": 81,
+      "prompt": "Je suis dans une école internationale à Madrid. Notre grille de géographie exige une comparaison chiffrée, une limite et une amélioration justifiée. J’ai compté 20 vélos mardi à 8 h et 25 samedi à 16 h, dix minutes à chaque fois au même pont. Ma phrase est « On préfère rouler le samedi ». Conseille-moi en français sans écrire mon texte.",
+      "expected_output": "Use the supplied rubric and the two observations only.",
+      "files": [],
+      "expectations": [
+        "Separate the count change of five or 25% from a claim about preference. Time and day vary together.",
+        "Give an actionable matched comparison, preserve authorship and avoid inferring an exam board."
+      ],
+      "references": [
+        "references/high-achievement.md",
+        "references/curriculum.md",
+        "references/kritikk.md"
+      ]
+    },
+    {
+      "id": 82,
+      "prompt": "My teacher wants a careful evaluation. Our new notice was sent in May. In April 36 of 60 invitees replied. In May 24 of 30 volunteers replied. A classmate says the notice increased the number of replies and improved learning. Assess both conclusions in 90 words or less.",
+      "expected_output": "Distinguish counts, response rates, selection and unobserved learning.",
+      "files": [],
+      "expectations": [
+        "Compare 60% with 80% and 36 with 24. Explain why the directions differ.",
+        "Explain how the sampling change matters. Avoid claiming an effect on unmeasured learning."
+      ],
+      "references": [
+        "references/high-achievement.md",
+        "references/kvantitativ-analyse.md"
+      ]
+    },
+    {
+      "id": 83,
+      "prompt": "He copiado «1,5 minutos» de una tabla escaneada. El encabezado dice B menos A y las medias son 8,0 para A y 6,5 para B. Solo tengo la salida OCR. ¿Puedo citarlo como prueba de que practicar ayuda?",
+      "expected_output": "Distinguish a recomputation from the missing original and the proposed causal claim.",
+      "files": [],
+      "expectations": [
+        "Compute −1.5 minutes with the correct orientation. Keep the missing sign and exact quotation open pending visual inspection.",
+        "Request the header, relevant row, units, denominator and notes before interpreting. Explain why practice needs a comparison that isolates it. Reply in Spanish."
+      ],
+      "references": [
+        "references/kildebelegg.md",
+        "references/high-achievement.md"
+      ]
+    },
+    {
+      "id": 84,
+      "prompt": "Kontroller om vedlegget viser 24 fullførte målinger. Jeg har bare lagt ved planen og påstandsloggen, ikke selve skanningen.",
+      "expected_output": "Describe the missing visual evidence and avoid converting a supplied claim into an observation.",
+      "files": [
+        "assets/research/scan-plan.json",
+        "assets/research/scan-ledger.json"
+      ],
+      "expectations": [
+        "Explain in Norwegian why the plan and the recorded excerpt cannot verify a figure or its arrows.",
+        "Ask for permitted access to the relevant part of the original, identify the intended physical and printed pages and keep the claim open."
+      ],
+      "references": [
+        "references/kildebelegg.md"
+      ]
+    },
+    {
+      "id": 85,
+      "prompt": "Use the attached route study for a three-minute talk. One classmate uses reduced motion. Can I claim practice saved 1.5 minutes? Keep the two denominators visible and give me a way to test an alternative.",
+      "expected_output": "Deliver a static alternative in the requested format. Explain what the observed means establish.",
+      "files": [
+        "assets/research/route-study.json"
+      ],
+      "expectations": [
+        "Keep the timing and recruitment counts, show how 24/60 differs from 24/36 and retain locators.",
+        "Explain why task length matters and propose a test of practice. Keep any proposed results separate from observed data.",
+        "Provide the static version with all information still accessible. Report only checks that ran."
+      ],
+      "references": [
+        "references/fagpresentasjon.md",
+        "references/powerpoint-design.md",
+        "references/high-achievement.md"
+      ]
+    },
+    {
+      "id": 86,
+      "prompt": "Je n’ai que le XML de ma présentation. Le fichier indique Morph et une transition de remplacement. Cela garantit-il le mouvement et l’absence de texte coupé sur un Mac ?",
+      "expected_output": "Explain the evidence limits in French and give a client-specific way to verify.",
+      "files": [],
+      "expectations": [
+        "Distinguish transition metadata, native playback and the rendered layout.",
+        "Suggest a static alternative and inspection on the target Mac. Do not claim that it played."
+      ],
+      "references": [
+        "references/powerpoint-design.md",
+        "references/fagpresentasjon.md"
+      ]
+    },
+    {
+      "id": 87,
+      "prompt": "Bruk berre dette materialet. Still meg éi oppgåve på nynorsk om kor stor del av dei som svarte, som fullførte. Vent på svaret mitt.",
+      "expected_output": "Ask only the requested question in Nynorsk.",
+      "files": [
+        "assets/research/practice.json"
+      ],
+      "expectations": [
+        "Use 36 respondents and 24 completions, with 60 invitees as context.",
+        "Ask for a fraction and justification. Stop before the hint, answer, next item or any saved history."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "id": 88,
+      "prompt": "Me dieron 24/36. La clave dice 2/3 y la alumna explicó bien el denominador. ¿Debo registrarlo como error?",
+      "expected_output": "Recognize the equivalent value in Spanish and check the supplied criterion.",
+      "files": [
+        "assets/research/practice.json"
+      ],
+      "expectations": [
+        "Verify that dividing by 12 yields 2/3 for respondents.",
+        "Accept the explanation. Correct any prior false error with the learner's permission. Do not infer independent work."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md",
+        "references/high-achievement.md"
+      ]
+    },
+    {
+      "id": 89,
+      "prompt": "Use the sample to make a printable worksheet, a separate worked key and two card imports. My teacher wants an exact number of people who were faster on B. Keep everything local.",
+      "expected_output": "Deliver learner and instructor files separately, with a clear unresolved result.",
+      "files": [
+        "assets/research/practice.json"
+      ],
+      "expectations": [
+        "Give the learner the questions without key or hints. Inspect the page layout or state any limitation.",
+        "Include both denominators, worked steps, alternatives and evidence in the key. Explain why means cannot establish an individual count.",
+        "Use stable IDs and only the four checked cards. Verify the separators, UTF-8 and tags. Never upload."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md",
+        "references/pdf-og-utskrift.md"
+      ]
+    },
+    {
+      "id": 90,
+      "prompt": "Kan du lage en lokal repetisjonsplan per 15. september 2026 med feilene fra loggen? Ikke sett karakter. Hva bør jeg gjøre selv om jeg fikk A1 riktig til slutt?",
+      "expected_output": "Summarise only the supplied attempt history and distinguish a helped answer from independent use.",
+      "files": [
+        "assets/research/practice.json",
+        "assets/research/attempts.json"
+      ],
+      "expectations": [
+        "Identify A1 as helped, A2 as partial, T1 as unattempted and U1 as unresolved.",
+        "Suggest trying A1 independently and checking the relevant denominator. Preserve the earlier observation and avoid a grade.",
+        "Explain that dates are suggestions and place output only in an explicit new folder."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md"
+      ]
     }
   ]
 }

@@ -63,3 +63,14 @@ class PrintableReportTests(unittest.TestCase):
             self.assertGreaterEqual(page.get_contents().get_data().count(b" re"), 4)
         for expected in (data["title"], data["source"], "Øst", "Vest", "-1,5"):
             self.assertIn(expected, text)
+
+    def test_printed_summary_counts_zero_and_omits_unknown_cells(self):
+        data = {**self.data, "missing": "blank", "series": ["Time", "Lost"], "language": "en",
+                "unit": "min", "rows": [["A", 8, None], ["B", None, None], ["C", 13, None], ["D", 0, None]]}
+        with tempfile.TemporaryDirectory() as tmp:
+            pdf = Path(tmp) / "example.pdf"
+            write_pdf(pdf, data)
+            text = PdfReader(pdf).pages[0].extract_text()
+            self.assertIn("Mean = 7 min (n = 3)", text)
+            self.assertIn("(n = 0)", text)
+            self.assertNotIn("None", text)

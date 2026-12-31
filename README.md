@@ -5,14 +5,16 @@
 <h1 align="center">Academic Skill</h1>
 
 <p align="center">
-  <strong>Trace a claim to its source. Turn the evidence into an editable presentation.</strong><br />
+  <strong>Test a claim against the evidence. Improve a draft. Present what holds up.</strong><br />
   One Agent Skill for students, teachers and researchers, in the language of your course or your choice.
 </p>
 
 <p align="center">
-  <a href="#install">Install</a> · <a href="#try-it">Try it</a> ·
-  <a href="#deep-research">Deep research</a> · <a href="#choose-the-right-curriculum">Curricula</a> · <a href="docs/Morph.md">Morph test</a> ·
-  <a href="docs/Validation.md">Checks</a> · <a href="README.nb.md">Norsk bokmål</a>
+  <a href="#install">Install</a>&nbsp;· <a href="#try-it">Try it</a>&nbsp;·
+  <a href="#stronger-answers">Reasoning</a>&nbsp;· <a href="#deep-research">Deep research</a>&nbsp;·
+  <a href="docs/Practice.md">Practice</a>&nbsp;· <a href="docs/Slide-checks.md">PowerPoint</a>&nbsp;·
+  <a href="#choose-the-right-curriculum">Curricula</a>&nbsp;·
+  <a href="docs/Validation.md">Checks</a>&nbsp;· <a href="README.nb.md">Norsk bokmål</a>
 </p>
 
 ## What do students remember at double speed?
@@ -20,14 +22,14 @@
 In one experiment, students answered **53%** of questions correctly a week after watching at double speed, compared with **59%** at normal speed. Could we conclude that the two speeds are equivalent? The analysis does not establish that. [Read Table 2 and §3.2.2](https://castel.psych.ucla.edu/wp-content/uploads/sites/111/2021/11/ACP-Lecture-Speed-Murphy-2021-in-press.pdf#page=4)
 
 <p align="center">
-  <a href="docs/Morph.md"><img src="assets/readme/evidence-chart.png" width="620" alt="PowerPoint chart of delayed mean scores. Playback at 1×, 1.5×, 2× and 2.5× yielded 59%, 54%, 53% and 50% respectively." /></a>
+  <a href="assets/readme/evidence-chart.png"><img src="assets/readme/evidence-chart.png" width="620" alt="PowerPoint chart of delayed mean scores. Playback at 1×, 1.5×, 2× and 2.5× yielded 59%, 54%, 53% and 50% respectively." /></a>
 </p>
 
 [Follow the searches](skills/academic-skill/references/research-search.md) · [Check the evidence](skills/academic-skill/assets/research/web-ledger.json) · [Build the six slides](skills/academic-skill/references/fagpresentasjon.md) · [See the transition](docs/Morph.md)
 
 ## Install
 
-**Beta · Development checkout.** The research and presentation examples on this page are changes since [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0). That release has source archives only. To try the changes, use this revision. Its version marker still reads `5.0.0`. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
+**Beta · Development checkout.** The reasoning, research, practice and presentation examples are new since [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0). That release has source archives only. To try the changes, use this revision. Its version marker still reads `5.0.0`. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
 
 **Upload a ZIP** from a reviewed checkout. With Python 3.10 or later, run these commands at the repository root. Building the two files uses only the standard library.
 
@@ -64,6 +66,16 @@ With Python and permitted internet access, the [optional release check](skills/a
 
 Start with **Academic-Skill** and a task. The [single entry point](skills/academic-skill/SKILL.md) selects the relevant guides. You can specify one workflow or combine several. If you only give the name, the agent asks what you want to work on.
 
+### Stronger answers
+
+> My draft says more students replied, so the study guide improved learning. The rubric asks me to interpret the evidence and weigh another explanation. What should I change?
+
+**A possible revision** for this fictional pilot
+
+> The response rate rose from 30/60 (50%) to 20/30 (about 67%), even though ten fewer students replied. July’s smaller invitation list explains how the rate could rise. Volunteers may also have been more motivated. To test learning, randomly assign the guide and compare both groups on the same quiz.
+
+The [original claim](skills/academic-skill/assets/reasoning/pilot-before.md) confused response counts, rates and learning. The [revised draft](skills/academic-skill/assets/reasoning/pilot-after.md) separates them. The [rubric guide](skills/academic-skill/references/high-achievement.md) shows how to recheck the argument and adapt the method to literature, proof or a supplied international rubric. It makes no grade prediction.
+
 ### Deep research
 
 > Should I take notes by hand if I have a conceptual quiz right after the lecture and no time to review? Check the original experiment, the replications and the strongest case against your advice.
@@ -71,6 +83,8 @@ Start with **Academic-Skill** and a task. The [single entry point](skills/academ
 The [worked answer](skills/academic-skill/assets/research/notes-report.md) follows eight rounds of research. One study favoured handwriting. A replication found **70% for handwriting and 74% for typing** on conceptual questions. The uncertainty was too large to recommend switching on that basis. Two reviews drew on at least six of the same experiments. One effect pointed in opposite directions in the original study and a review.
 
 Ask **“Continue with the two reviews. Which experiments match all three conditions?”** The agent can pick up the [search trail](skills/academic-skill/assets/research/notes-ledger.json), check for contrary evidence and show what changed. Live research uses the authorized tools in your client. The local checks work offline.
+
+[Follow the citations in both directions](skills/academic-skill/assets/research/notes-report.md#reproducible-index-follow-up-31-december-2026). Five Crossref and Europe PMC queries returned 18 records and added 14 leads. The conclusion stayed the same. You can replay the saved responses offline. Live queries require authorization and public search terms.
 
 [How deep research works](skills/academic-skill/references/deep-research.md) · [Run the example](docs/Compatibility.md#inspect-a-deep-research-trail)
 
@@ -91,6 +105,20 @@ The [fictional English track](skills/academic-skill/assets/research/seminar.srt)
 > Give me a six-slide talk. Let the audience consider 53% before revealing the comparison. Keep the chart editable and include a static copy.
 
 The [example plan](skills/academic-skill/assets/research/evidence-talk.json) produces a native chart, speaker notes, an excerpt and a linked reference. The default is static. [Morph or Fade](docs/Morph.md) can move attention to the comparison. Windows PowerPoint rendered the example. Check playback in your target client.
+
+In a **fictional route study**, the same 24 people averaged 1.5 minutes less on B than on A. The routes differed in length. To test the effect of practice, match the routes for length and difficulty and vary practice before a common test.
+
+<p align="center">
+  <a href="docs/slides/slide-07.png"><img src="docs/slides/slide-07.png" width="740" alt="Two proposed tests. Match routes for length and difficulty, then vary practice before a common test." /></a>
+</p>
+
+[Editable static PPTX](docs/slides/route-study.pptx) · [Objects Morph](docs/slides/route-morph.pptx) · [Fade](docs/slides/route-fade.pptx) · [All nine previews and playback limits](docs/Slide-checks.md)
+
+### Practise from the same evidence
+
+> Ask one question about the [response counts](docs/slides/slide-06.png) and wait. If I get the fraction right, check why I chose that denominator.
+
+The [practice example](docs/Practice.md) turns the same material into a worksheet, a separate worked key and four checked cards. One question stays unresolved. The optional review plan distinguishes independent attempts, help and untried questions. You choose what to save.
 
 ### Choose the right curriculum
 
@@ -155,6 +183,8 @@ The same [skill entry](skills/academic-skill/SKILL.md) reads the references for 
 
 In [report A1](skills/academic-skill/assets/ordliste-A1.txt), 9 of 14 students said they had used the glossary in the past week. The excerpt says nothing about grades. The [passage check](skills/academic-skill/references/kildebelegg.md) can flag a change from 9 of 14 to 14 of 14. A reader still needs to check what was measured. With a searchable PDF you can also locate a quotation by physical page.
 
+For [scans and complex tables](skills/academic-skill/references/kildebelegg.md), compare the selected region with the original page before counting it as evidence. In the [Windows trial](docs/Validation.md#visual-evidence-trial-31-december-2026), OCR changed a minus sign and text extraction interleaved two columns.
+
 In the [DOI example](skills/academic-skill/references/doi-kontroll.md), B has a title mismatch and C is the notice about B. Try both checks with the [local commands](docs/Compatibility.md#try-the-research-commands-locally). Live Crossref and OpenAlex lookups require an explicit request.
 
 ## Review a submission and its references
@@ -176,6 +206,10 @@ Try [APA 7, Cite Them Right Harvard, IEEE or Vancouver](skills/academic-skill/re
 [![Fictional reading score differences. The largest estimate is 1.8 points at eight weeks with a 95% confidence interval from 0.9 to 3.4.](assets/readme/intervallfigur.svg)](assets/readme/intervallfigur.svg)
 
 This Norwegian example uses [fictional estimates and interval bounds](skills/academic-skill/assets/intervallfigur.json). Set `language` to `en` and supply English labels for an English plot. [Build and check an editable SVG](skills/academic-skill/references/forskningsfigurer.md)
+
+## What the tests show
+
+Two Windows Codex sessions answered the same 12 tasks, one with the skill and one without. Both met **31 of 31 reviewed criteria**. This trial found no score advantage. It exposed a report bug involving missing values and a checker that missed a valid spreadsheet formula. Both were fixed. [Read the answers, scoring limits and client coverage](docs/Outcomes.md).
 
 ## Build and validate
 

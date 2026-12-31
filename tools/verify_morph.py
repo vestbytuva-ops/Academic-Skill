@@ -55,7 +55,7 @@ def check_movement(frames):
             require(peak < 50, f"Unexpected movement in {mode} control")
 
 
-def inspect_copy(path, mode):
+def inspect_copy(path, mode, route=False):
     from pptx import Presentation
 
     with ZipFile(path) as z:
@@ -63,8 +63,10 @@ def inspect_copy(path, mode):
     report = subprocess.run([sys.executable, str(SCRIPTS / "animate_powerpoint.py"), "inspect", str(path)],
                             check=True, capture_output=True, text=True)
     slides = json.loads(report.stdout)["slides"]
-    require(len(slides) == 6, "Unexpected page count")
-    require(slides[2]["morph_pairs"] == {"!!Delayed": "candidate"}, "PowerPoint lost the focus pair")
+    require(len(slides) == (9 if route else 6), "Unexpected page count")
+    focus = "!!TimeGap" if route else "!!Delayed"
+    require(slides[2]["morph_pairs"] == {focus: "candidate"}, "PowerPoint lost the focus pair")
+    require(all(not s["has_transition"] for i, s in enumerate(slides) if i != 2), "Unexpected extra motion")
     entry = slides[2]["transition_info"]
     if mode == "none":
         require(entry is None, "Static control has a transition")
@@ -74,6 +76,18 @@ def inspect_copy(path, mode):
             require(entry.get("option") == "byObject", "Unexpected Morph option")
     deck = Presentation(path)
     controls = [{shape.name: shape for shape in slide.shapes} for slide in deck.slides]
+    if route:
+        plan = json.loads((SKILL / "assets/research/route-study.json").read_text(encoding="utf-8"))
+        table = controls[5]["Evidence comparison"].table
+        require((table.cell(1, 0).text, table.cell(3, 2).text) == ("Group size", "2 in 3"),
+                "The native cell edits were lost")
+        require(controls[4]["Exhibit"].chart.series[0].values == (8, 6.5), "Chart data changed")
+        require(all(controls[i][focus].text == "−1.5" for i in (1, 2)), "Focus sign or value changed")
+        for number, row in enumerate(plan["slides"], 1):
+            exhibit = next(row[key] for key in ("focus", "chart", "layout") if key in row)
+            require(exhibit["location"] in controls[number]["Exhibit source"].text, "Visible locator changed")
+            require(row["notes"] in deck.slides[number].notes_slide.notes_text_frame.text, "Lost speaker notes")
+        return entry
     require(controls[4]["Prompt"].text == EDIT, "The PowerPoint edit was lost")
     require(controls[3]["Exhibit"].chart.series[0].values == (59, 54, 53, 50), "Chart data changed")
     require(all(controls[i]["!!Delayed"].text == "53%" for i in (1, 2)), "Focus value changed")
@@ -87,24 +101,28 @@ def inspect_copy(path, mode):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path, help="A new folder for local PPTX, MP4, image and JSON results")
+    parser.add_argument("--route", action="store_true", help="Test the route study with a chart and table edits")
     args = parser.parse_args()
     if sys.platform != "win32":
         parser.error("Requires Windows, Windows PowerShell 5.1 and desktop Microsoft PowerPoint")
     folder = args.output.resolve()
     folder.mkdir(exist_ok=False)
+    source = "route-study.json" if args.route else "evidence-talk.json"
     for mode in MODES:
         subprocess.run([sys.executable, str(SCRIPTS / "lag_fagpresentasjon.py"),
-                        str(SKILL / "assets/research/evidence-talk.json"), str(folder / f"{mode}.pptx"),
+                        str(SKILL / "assets/research" / source), str(folder / f"{mode}.pptx"),
                         "--motion", mode], check=True)
     # PowerPoint COM and the Windows media decoder use separate PowerShell sessions.
     command = ["powershell.exe", "-NoProfile", "-NonInteractive", "-File",
                str(ROOT / "tools/render_morph.ps1"), str(folder), ",".join(map(str, TIMES)), EDIT]
+    if args.route:
+        command.append("-Route")
     subprocess.run(command, check=True)
     subprocess.run([*command, "-DecodeOnly"], check=True)
     settings = json.loads((folder / "office.json").read_text(encoding="utf-8-sig"))
     frames = {}
     for mode in MODES:
-        settings[mode]["after_save"] = inspect_copy(folder / f"{mode}-office.pptx", mode)
+        settings[mode]["after_save"] = inspect_copy(folder / f"{mode}-office.pptx", mode, args.route)
         frames[mode] = {t: measure(folder / f"{mode}-{t}.jpg") for t in TIMES}
         print(mode, "peak between endpoints", max(f["between"] for f in frames[mode].values()))
     with (folder / "measurements.json").open("x", encoding="utf-8") as output:

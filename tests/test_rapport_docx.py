@@ -149,3 +149,15 @@ class WordReportTests(unittest.TestCase):
             cache = [float(el.text) for el in values.findall(".//c:pt/c:v", NS)]
             self.assertEqual(cache, [cells[column + "2"], cells[column + "3"]])
             self.assertEqual(cache, [row[index + 1] for row in DATA["rows"]])
+
+    def test_missing_time_stays_blank_in_word_table_and_embedded_chart(self):
+        data = {**DATA, "missing": "blank", "series": ["Time"], "unit": "min",
+                "rows": [["A", 8], ["B", None], ["C", 13], ["D", 0]]}
+        with ZipFile(self.render(data)) as package:
+            doc = ET.fromstring(package.read("word/document.xml"))
+            self.assertIn("Time: Mean = 7 min (n = 3)", "".join(doc.itertext()))
+            rows = doc.findall(".//w:tbl/w:tr", NS)
+            self.assertEqual("".join(rows[2].findall("w:tc", NS)[1].itertext()), "")
+            self.assertEqual("".join(rows[4].findall("w:tc", NS)[1].itertext()), "0")
+            chart = ET.fromstring(package.read("word/charts/chart1.xml"))
+            self.assertEqual([p.get("idx") for p in chart.findall(".//c:val//c:pt", NS)], ["0", "2", "3"])

@@ -14,7 +14,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import CondPageBreak, LongTable, Paragraph, SimpleDocTemplate, Spacer, TableStyle
 from reportlab.platypus.doctemplate import LayoutError
 
-from report_labels import labels_for
+from report_labels import labels_for, observed_statistics
 
 
 REGULAR, BOLD = "AcademicVera", "AcademicVeraBold"
@@ -44,7 +44,9 @@ def compact_chart(data, width, labels):
     if (len(rows) > 10 or label_width > width * 0.35 or sum(legend_widths) > width
             or any("\n" in label for label in [*series, *(row[0] for row in rows)])):
         return None
-    values = [value for row in rows for value in row[1:]]
+    values = [value for row in rows for value in row[1:] if value is not None]
+    if not values:
+        return None
     low, high = min(0, min(values)), max(0, max(values))
     if low == high:
         return None
@@ -70,6 +72,8 @@ def compact_chart(data, width, labels):
         top = plot_top - group * i - gap / 2
         figure.add(String(0, top - len(series) * bar / 2 - 3, label, fontName=REGULAR, fontSize=9))
         for j, number in enumerate(numbers):
+            if number is None:
+                continue
             figure.add(Rect(min(x(0), x(number)), top - (j+1)*bar, abs(x(number)-x(0)), bar-1,
                             fillColor=colors.HexColor(PALETTE[j]), strokeColor=None))
     ticks = [low, high]
@@ -101,6 +105,7 @@ def write_pdf(path, data):
     if data["summary"]:
         story.append(para(data["summary"], body))
     story.append(para(labels.caption(labels.source, data["source"]), small))
+    story.extend(para(line, body) for line in observed_statistics(data, labels))
     chart = compact_chart(data, width, labels)
     story.append(CondPageBreak((chart.height if chart else 0) + 75))
     story.append(para(labels.caption(labels.unit, data["unit"]), heading))

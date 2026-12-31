@@ -143,3 +143,18 @@ class ExcelReport(unittest.TestCase):
             self.assertEqual(category.findtext("c:f", namespaces=NS), "Data!$A$6:$A$8")
             cache = category.findall("c:strCache/c:pt/c:v", NS)
             self.assertEqual([point.text for point in cache], labels)
+
+    def test_counts_and_chart_preserve_blank_zero_and_empty_series(self):
+        self.data.update(missing="blank", rows=[["A", 8, None], ["B", None, None],
+                                                ["C", 13, None], ["D", 0, None]])
+        self.generate()
+        self.assertIsNone(self.cell(self.raw, "B7").find("s:v", NS))
+        self.assertEqual(self.cell(self.raw, "B9").findtext("s:v", namespaces=NS), "0")
+        for address, expected in (("B6", "7"), ("C6", "0"), ("D6", "13"), ("E6", "3"), ("E7", "0")):
+            self.assertEqual(self.cell(self.overview, address).findtext("s:v", namespaces=NS), expected)
+        for col in "BCD":
+            cell = self.cell(self.overview, col + "7")
+            self.assertFalse(cell.findtext("s:v", namespaces=NS))
+            self.assertTrue(cell.findtext("s:f", namespaces=NS).startswith("IF(COUNT("))
+        points = self.chart.findall(".//c:ser[1]/c:val/c:numRef/c:numCache/c:pt", NS)
+        self.assertEqual([p.get("idx") for p in points], ["0", "2", "3"])

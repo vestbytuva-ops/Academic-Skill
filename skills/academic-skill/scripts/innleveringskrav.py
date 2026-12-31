@@ -146,13 +146,69 @@ def word_count(manuscript, rule, result):
 ASSESSMENTS = ("met", "partial", "missing", "unknown", "not_applicable")
 
 
+MOVES = ("claim", "evidence", "reasoning", "alternative", "limitation", "condition", "verification", "judgment")
+
+
+def check_moves(item, key, row, positions, document, review):
+    """Locate each selected part of an argument. One sentence can serve several purposes."""
+    expected = entries(item["basis"], "requires", key)
+    if any(role not in MOVES for role in expected) or len(set(expected)) != len(expected):
+        raise ValueError(f"{key}: choose distinct roles from {', '.join(MOVES)}")
+    if row["recorded"] == "not_applicable":
+        return True
+    anchors = []
+    covered = set()
+    for source in entries(item, "steps", key):
+        fields(source, ("role", "quote", "location"), key)
+        role = text(source, "role", key)
+        if role not in MOVES:
+            raise ValueError(f"{key}: unknown reasoning role")
+        location = text(source, "location", key)
+        quote = text(source, "quote", key)
+        found = location in positions and document.locate(quote, positions[location])["status"] == "exact"
+        anchor = {"role": role, "located": found}
+        if found:
+            anchor["location"] = location
+            covered.add(role)
+        else:
+            review.append({"code": "criterion_move", "check": key})
+        anchors.append(anchor)
+    missing = [role for role in expected if role not in covered]
+    row.update(steps=anchors, unlocated=missing)
+    if missing:
+        review.append({"code": "criterion_gap", "check": key})
+    return not missing and all(a["located"] for a in anchors)
+
+
+def criterion_basis(item, key, row, review):
+    """Keep a reader's interpretation distinct from the person who set a requirement."""
+    basis = item["basis"]
+    fields(basis, ("origin", "locator", "observable", "requires"), key)
+    origin = text(basis, "origin", key)
+    if origin not in ("teacher", "official", "advice"):
+        raise ValueError(f"{key}: choose teacher, official or advice")
+    if origin != "advice" or "locator" in basis:
+        text(basis, "locator", key)
+    text(basis, "observable", key)
+    row["origin"] = origin
+    if row["recorded"] not in ("met", "partial"):
+        return True
+    gaps = []
+    if "quote" not in item:
+        gaps.append("criterion_anchor")
+    if "reason" not in item:
+        gaps.append("criterion_reason")
+    review.extend({"code": code, "check": key} for code in gaps)
+    return not gaps
+
+
 def check_criteria(manuscript, plan, result):
     """Validate a reader's assessment. A cited paragraph alone cannot award a grade."""
     criteria = {}
     positions = {block.location: i for i, block in enumerate(manuscript.blocks, 1)}
     document = None
     for item in entries(plan, "criteria", "Requirements"):
-        fields(item, ("id", "requirement", "status", "location", "quote", "reason", "action"), "Criterion")
+        fields(item, ("id", "requirement", "status", "location", "quote", "reason", "action", "basis", "steps"), "Criterion")
         key = unique_id(item, criteria, "Criterion")
         text(item, "requirement", key)
         assessment = item.get("status", "unknown")
@@ -187,6 +243,16 @@ def check_criteria(manuscript, plan, result):
         elif assessment in ("missing", "not_applicable"):
             text(item, "reason", key)
             if assessment == "missing" and result["scope"] != "complete":
+                state = "unknown"
+        if "basis" in item and not criterion_basis(item, key, row, result["review"]):
+            state = "unknown"
+        if "steps" in item and ("basis" not in item or assessment not in ("met", "partial")):
+            raise ValueError(f"{key}: steps require basis and a met or partial judgment")
+        if "basis" in item and ("steps" in item or "requires" in item["basis"]):
+            if document is None:
+                document = Document(tuple(b.text for b in manuscript.blocks))
+            located = check_moves(item, key, row, positions, document, result["review"])
+            if not located and state == "met":
                 state = "unknown"
         row["status"] = state
         criteria[key] = row

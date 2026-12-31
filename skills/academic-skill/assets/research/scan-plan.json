@@ -1,0 +1,58 @@
+{
+  "source": "Cohort",
+  "language": "en",
+  "regions": [
+    {
+      "id": "left",
+      "page": 1,
+      "printed": "iv",
+      "label": "Recruitment, left column",
+      "kind": "passage",
+      "box": [
+        420,
+        1540,
+        4900,
+        3830
+      ]
+    },
+    {
+      "id": "right",
+      "page": 1,
+      "printed": "iv",
+      "label": "Outcome, right column",
+      "kind": "passage",
+      "box": [
+        5100,
+        1540,
+        9540,
+        3830
+      ]
+    },
+    {
+      "id": "timing",
+      "page": 1,
+      "printed": "iv",
+      "label": "Table 1, change in minutes",
+      "kind": "table",
+      "box": [
+        410,
+        3930,
+        9600,
+        9280
+      ]
+    },
+    {
+      "id": "flow",
+      "page": 2,
+      "printed": "v",
+      "label": "Figure 1, selection into the timed group",
+      "kind": "figure",
+      "box": [
+        300,
+        1400,
+        9700,
+        9030
+      ]
+    }
+  ]
+}

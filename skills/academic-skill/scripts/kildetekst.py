@@ -130,13 +130,30 @@ def wording_cues(statement, passages):
     return cues
 
 
+def text_layer_warnings(raw):
+    """Conservative extraction signals, independent of language and page length."""
+    if not raw.strip():
+        return ["no_text"]
+    warnings = []
+    if "\ufffd" in raw:
+        warnings.append("replacement_character")
+    if any(unicodedata.category(c) in ("Cs", "Co") or
+           unicodedata.category(c) == "Cc" and not c.isspace() for c in raw):
+        warnings.append("unmapped_characters")
+    if re.search(r"\(cid:\d+\)", raw, re.IGNORECASE):
+        warnings.append("missing_glyph_map")
+    if not any(c.isprintable() and not c.isspace() for c in raw):
+        warnings.append("invisible_text")
+    return warnings
+
+
 class Document:
     """Normalize each physical page once per document, never across page breaks."""
 
     def __init__(self, pages):
         self.pages = pages
         self.searchable = tuple(normalized(page) for page in pages)
-        self.gaps = [i for i, page in enumerate(self.searchable, 1) if not page or "\ufffd" in page]
+        self.gaps = [i for i, page in enumerate(self.pages, 1) if text_layer_warnings(page)]
 
     def locate(self, quote, page_number=None):
         if page_number is not None and (type(page_number) is not int or page_number < 1):

@@ -1,0 +1,150 @@
+{
+  "format": "academic-practice/1",
+  "id": "Routes",
+  "language": "en",
+  "title": "Interpreting a classroom timing study",
+  "sources": [
+    {
+      "id": "Rubric",
+      "locator": "Classroom exercise, supplied criteria A and B",
+      "note": "A. State who enters each calculation. B. Use the sign and unit to interpret the difference and explain how a competing account could be tested."
+    },
+    {
+      "id": "Flow",
+      "locator": "Synthetic observation log, p. v, Figure 1",
+      "note": "60 invited. 36 replied. 24 completed both timed tasks."
+    },
+    {
+      "id": "Times",
+      "locator": "Synthetic observation log, p. iv, Table 1 and note",
+      "note": "The same 24 people took 8.0 minutes on average for A and 6.5 for B. The tasks differed in length."
+    },
+    {
+      "id": "Garden",
+      "locator": "Constructed transfer case, field notes",
+      "note": "Two groups timed the same walk. One had practised and also carried lighter packs. Their mean time was lower."
+    }
+  ],
+  "objectives": [
+    {
+      "id": "Population",
+      "goal": "Select the denominator that matches a question.",
+      "criterion": "A. Name the eligible group and explain the division.",
+      "basis": "Rubric",
+      "requires": []
+    },
+    {
+      "id": "Difference",
+      "goal": "Interpret a difference between means.",
+      "criterion": "B. State the subtraction order, value and unit.",
+      "basis": "Rubric",
+      "requires": [
+        "Population"
+      ]
+    },
+    {
+      "id": "Inference",
+      "goal": "Test a competing explanation in another setting.",
+      "criterion": "B. Describe a plausible cause and one discriminating comparison.",
+      "basis": "Rubric",
+      "requires": [
+        "Difference"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "R1",
+      "objective": "Population",
+      "kind": "retrieval",
+      "evidence": [
+        "Flow"
+      ],
+      "prompt": "In the route study, which group belongs in the denominator for the share of respondents who completed both tasks?",
+      "hint": "Who is eligible to be counted as a respondent?",
+      "status": "checked",
+      "answer": "All 36 people who replied.",
+      "steps": [
+        "The question restricts the population to respondents.",
+        "The 24 people who completed both tasks belong in the numerator."
+      ],
+      "alternatives": [
+        "The group who replied to the survey, including those who did not finish."
+      ]
+    },
+    {
+      "id": "A1",
+      "objective": "Population",
+      "kind": "application",
+      "evidence": [
+        "Flow"
+      ],
+      "prompt": "Of 60 invitees, 36 replied and 24 completed both tasks. What fraction of respondents completed both? Explain your denominator.",
+      "hint": "Circle the group named after “of”.",
+      "status": "checked",
+      "answer": "Two thirds of respondents. Use all 36 replies because the question includes respondents who did not finish.",
+      "steps": [
+        "Restrict the group to the 36 respondents.",
+        "Divide 24 by 36. Cancel the common factor 12 to get 2/3."
+      ],
+      "alternatives": [
+        "24/36",
+        "2/3",
+        "Approximately 66.7% of respondents."
+      ]
+    },
+    {
+      "id": "A2",
+      "objective": "Difference",
+      "kind": "application",
+      "evidence": [
+        "Times"
+      ],
+      "prompt": "The same 24 people averaged 8.0 minutes on A and 6.5 minutes on B. Calculate B minus A and interpret the sign.",
+      "hint": "Write the two symbols in subtraction order before inserting their means.",
+      "status": "checked",
+      "answer": "−1.5 minutes. B took less time on average.",
+      "steps": [
+        "Subtract 8.0 from 6.5 to obtain −1.5 minutes.",
+        "Check by adding 1.5 minutes to 6.5. This recovers 8.0.",
+        "The means alone cannot tell us whether every person was faster on B."
+      ],
+      "alternatives": [
+        "The mean for B was 90 seconds lower than the mean for A."
+      ]
+    },
+    {
+      "id": "T1",
+      "objective": "Inference",
+      "kind": "transfer",
+      "evidence": [
+        "Times",
+        "Garden"
+      ],
+      "prompt": "On the same walk, a group that practised carried lighter packs and finished faster on average. Can we credit practice? Design a fairer comparison.",
+      "hint": "Which other difference could make walking easier?",
+      "status": "checked",
+      "answer": "Lighter packs could explain the gap. Hold weight constant and randomly assign extra practice or a control activity.",
+      "steps": [
+        "Practice and pack weight both differ, so these means cannot separate their effects.",
+        "Randomly assign extra practice or an equal-duration control activity. Keep the route and pack weight the same.",
+        "Compare mean times under identical timing rules and account for missing finishes."
+      ],
+      "alternatives": [
+        "Randomly assign practice and pack weight independently, then compare practice groups within each weight."
+      ]
+    },
+    {
+      "id": "U1",
+      "objective": "Inference",
+      "kind": "transfer",
+      "evidence": [
+        "Times"
+      ],
+      "prompt": "How many of the 24 people were individually faster on task B?",
+      "hint": "What kind of record would let you compare one person with themselves?",
+      "status": "unresolved",
+      "reason": "The table gives group means. Different individual patterns can yield the same means. A paired tally or another authorized summary would be needed."
+    }
+  ]
+}

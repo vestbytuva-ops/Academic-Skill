@@ -13,6 +13,8 @@ This conclusion concerns university students taking notes on a recorded lecture.
 | [Morehead et al., Experiment 1](https://doi.org/10.1007/s10648-019-09468-2), Figure 1 | 20% | 17% | Immediate conceptual test. The planned contrast was not significant (p = .31). |
 | [Morehead et al., Experiment 2](https://doi.org/10.1007/s10648-019-09468-2), Figure 3 | 23% | 30% | Immediate conceptual test. This contrast pointed in the other direction (p = .09). |
 
+**A check on the interval.** The [results paragraph](https://static1.squarespace.com/static/587ea259197aea1c1d66ec5b/t/601f2ac8268c6a7b9735c877/1612655305004/urryetal_psci_2021.pdf#page=7) gives the Tufts lower confidence limit as −0.45. The [Tufts row in Figure 2, conceptual panel](https://static1.squarespace.com/static/587ea259197aea1c1d66ec5b/t/601f2ac8268c6a7b9735c877/1612655305004/urryetal_psci_2021.pdf#page=9) prints −0.46. Both include zero, so this difference does not change the recommendation. I use the prose value above and leave the reason for the difference open.
+
 Compare the two columns **within** a row. The first uses z scores, the others use the reported proportions multiplied by 100. A non-significant result alone cannot establish equivalence. The [2018 correction](https://doi.org/10.1177/0956797618781773) revised the analysis of the [2014 study](https://doi.org/10.1177/0956797614524581). Counting them separately would double-count the experiment.
 
 ## Why two reviews can look different
@@ -23,7 +25,7 @@ Compare the two columns **within** a row. The first uses z scores, the others us
 
 ## Two checks that changed my reading
 
-**One effect points the other way.** In [Morehead et al., Experiment 2, PDF pp. 15–16](https://www.researchgate.net/profile/Kayla-Morehead/publication/330856100_How_Much_Mightier_Is_the_Pen_than_the_Keyboard_for_Note-Taking_A_Replication_and_Extension_of_Mueller_and_Oppenheimer_2014/links/5c5c820aa6fdccb608af3927/How-Much-Mightier-Is-the-Pen-than-the-Keyboard-for-Note-Taking-A-Replication-and-Extension-of-Mueller-and-Oppenheimer-2014.pdf#page=15), handwriting minus typing on the immediate conceptual test is 0.23 − 0.30 = **−0.07**, or seven percentage points lower for handwriting. [Urry et al., pp. 8–9](https://static1.squarespace.com/static/587ea259197aea1c1d66ec5b/t/601f2ac8268c6a7b9735c877/1612655305004/urryetal_psci_2021.pdf#page=8) define positive effects as favouring handwriting. Their Figure 2 shows **+0.35** for this experiment, with a 95% CI of −0.15 to 0.85. The two measures have different units. Only their directions are being compared.
+**One effect points the other way.** In [Morehead et al., Experiment 2, PDF pp. 15–16](https://www.researchgate.net/profile/Kayla-Morehead/publication/330856100_How_Much_Mightier_Is_the_Pen_than_the_Keyboard_for_Note-Taking_A_Replication_and_Extension_of_Mueller_and_Oppenheimer_2014/links/5c5c820aa6fdccb608af3927/How-Much-Mightier-Is-the-Pen-than-the-Keyboard-for-Note-Taking-A-Replication-and-Extension-of-Mueller-and-Oppenheimer-2014.pdf#page=15), handwriting minus typing on the immediate conceptual test is 0.23 − 0.30 = **−0.07**, or seven percentage points lower for handwriting. [Urry et al., pp. 8–9](https://static1.squarespace.com/static/587ea259197aea1c1d66ec5b/t/601f2ac8268c6a7b9735c877/1612655305004/urryetal_psci_2021.pdf#page=8) define positive effects as favouring handwriting. Their Figure 2 shows **+0.35** for this experiment, with a 95% CI of −0.15 to 0.84. The two measures have different units. Only their directions are being compared.
 
 The [public analysis manuscript, version 12](https://osf.io/6mf6h/files/osfstorage/5c5f469176653c0018278a2a) uses a positive t value of 1.37 in lines 1369–1370 and includes this effect in the conceptual inputs at line 1454. That observation alone cannot establish why the signs differ. I found no verified resolution in the materials checked. I would ask for clarification before relying on the pooled magnitude. I have not changed it.
 
@@ -42,3 +44,17 @@ The [ledger](notes-ledger.json) records 25 completed searches or lookups on 30 D
 The broad ERIC query returned 199,523 records. I checked the first 20 titles and selected abstracts. Requiring a term from each concept group narrowed this to three records, including [Morehead](https://eric.ed.gov/?id=EJ1225471) and [Crumb](https://eric.ed.gov/?id=EJ1322048). This missed the known Tufts article. The [third record](https://eric.ed.gov/?id=EJ1282397) concerned schoolchildren. Database counts can change.
 
 The planned Google Scholar check of later citations remains open. The priority is to resolve the effect direction and confirm which groups took the immediate test without review. A consistent advantage in independent, closely matched experiments would change my advice. This targeted check did not estimate a new pooled effect or exhaust the literature.
+
+## Reproducible index follow-up, 31 December 2026
+
+I tested whether two indexes would lead back to the same evidence. [Replay the searches offline](../../references/research-search.md#optional-public-index-searches) from the earlier ledger. The [five snapshots](index-trial.json) preserve the public queries, returned identifiers, totals, page counts, UTC dates and stopping points. Titles were removed and snapshot digests recalculated for distribution. Neither abstracts nor full articles are bundled.
+
+| Search | Records returned / reported | Interpretation |
+| --- | ---: | --- |
+| Crossref bibliographic search, 2014–2022 | 4 / 130,882 | The first four records included the original and the Morehead replication. The total is a broad index count. |
+| Europe PMC original DOI | 1 / 1 | MED:24760141 identifies the same original. |
+| Citing that MED record | 6 / 149 | Two pages of leads. A citation does not establish agreement. |
+| References from that record | 6 / 41 | Two pages. Several records had a DOI and no title. |
+| Europe PMC replication DOI | 1 / 1 | MED:33539228 identifies Urry et al. The paper provides both a direct replication and a synthesis. |
+
+Eight pages returned 18 records, adding 14 leads to the previous ledger. None of these additions was used as a new measured outcome. I checked the corrected Study 1 results against the publisher's correction and checked the replication paragraph against the conceptual panel of Figure 2. The recommendation above is unchanged. This targeted follow-up cannot establish comprehensive coverage or resolve the direction discrepancy.

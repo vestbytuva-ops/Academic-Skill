@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Multilingual study, curricula, rubrics, academic writing, deep research, web/video, citations, exams, LaTeX, Office, PowerPoint Morph, PDF, diagrams, pixel art, UML, code, Devin and game development.
+  Multilingual study, curricula, rubrics, reasoning, writing, deep research, web, video, citations, exams, LaTeX, Office, PowerPoint Morph, PDF, diagrams, pixel art, UML, code, Devin and games.
 ---
 
 # Academic Skill
@@ -28,16 +28,17 @@ For school assignments, exam preparation, teaching or assessment where local req
 
 | Task | Guide |
 | --- | --- |
+| Aim for top-level work, analyse in depth, justify a solution or improve a draft against criteria | [Reasoning against assessment criteria](references/high-achievement.md). Identify what the reader should see, check the decisive evidence and recheck the revision. |
 | Interpret the brief, constraints or command words | [Assignment](references/oppgaveforstaelse.md) |
 | Preserve a writing voice or review a temporary style profile | [Voice](references/personlig-stemme.md) |
 | Outline, argue, synthesise or revise | [Academic writing](references/skriving.md) and [English conventions](references/english.md) when relevant |
 | Edit for clarity and flow | [Copyediting](references/sprakvask.md) |
 | Assess a draft or interpret teacher feedback | [Critique](references/kritikk.md) |
 | Do deep research or dybdesøk, compare competing explanations or resume a multi-source investigation | [Deep research](references/deep-research.md). Run permitted searches, inspect the originals, follow gaps and test the strongest alternative before reporting. |
-| Investigate a question on the web, trace origins or design Google, Scholar and database searches | [Search and synthesis](references/research-search.md) |
+| Investigate a question on the web, trace origins or use Google, Scholar, Crossref or Europe PMC | [Search and synthesis](references/research-search.md). Use only authorized public queries. |
 | Investigate a recording, verify timestamps or check authorized subtitles | [Video evidence](references/video-research.md) |
 | Check a claim, conflicting findings or a method | [Source checks](references/kildekontroll.md) |
-| Compare quotations, pages, counts or units with a text or PDF | [Passage checks](references/kildebelegg.md) |
+| Check quotations, numbers, OCR, diagrams or table cells against a text, PDF or scan | [Passage checks](references/kildebelegg.md) |
 | Reconcile citation keys, DOIs, Zotero, CSL JSON, Pandoc or BibTeX | [Reference list](references/referanseliste.md) |
 | Format APA 7, Harvard, IEEE or Vancouver citations or an editable Word bibliography | [Citation styles](references/referansestiler.md) |
 | Check Crossref, OpenAlex, corrections or retractions | [DOI and publication status](references/doi-kontroll.md) |
@@ -48,7 +49,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Design interviews, code material or identify themes | [Qualitative analysis](references/kvalitativ-analyse.md) |
 | Respond to reviewers and track revisions | [Reviewer response](references/fagfellesvar.md) |
 | Edit, compile or debug a manuscript | [LaTeX](references/latex-manuskript.md) |
-| Explain a concept, give a hint, plan revision, quiz or check an answer key | [Learning and exams](references/laering-og-eksamen.md). Wait after each oral practice question. |
+| Explain a concept, quiz, check an answer key, export practice sheets or flashcards, or plan spaced review | [Learning and exams](references/laering-og-eksamen.md). Ask one question and wait in quiz mode. Save observations only on request. |
 | Plan slides, a talk or speaker notes | [Presentations](references/presentasjoner.md) |
 | Plan a conference talk, seminar or defence | [Academic talks](references/fagpresentasjon.md) |
 | Select a chart, plot intervals or write a caption | [Figures](references/forskningsfigurer.md) |

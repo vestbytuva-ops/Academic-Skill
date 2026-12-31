@@ -1,6 +1,6 @@
 # Installation and compatibility
 
-[English overview](../README.md) · [Norsk hurtigstart](../README.nb.md) · [Validation results](Validation.md)
+[English overview](../README.md) · [Norsk hurtigstart](../README.nb.md) · [Validation results](Validation.md) · [Client checks and answer quality](Outcomes.md)
 
 The standard installation registers one skill called `academic-skill`. Describe the workflow in your request, for example “Quiz me from these notes” or “Help me test movement in this Godot game”. The skill reads the relevant files from its own directory. Pixel art, draw.io, UML and game development are available through the same command in Codex and Claude Code. [Visual workflow guide](../skills/academic-skill/references/visuelle-arbeidsmater.md) · [Game development guide](../skills/academic-skill/references/spillutvikling/arbeidsflyt.md)
 
@@ -48,6 +48,8 @@ The main workflow and shared guidance use English. The original Norwegian file n
 | Reports, academic slides and SVG plots | Select `nb`, `nn`, `en`, `en-GB`, `de`, `fr`, `es` or `pt-BR` in the plan. Supply your own translated content. |
 | [Bibliography previews](../skills/academic-skill/references/referansestiler.md) | Pandoc with citeproc. These support the same language choices and `pt-PT`. Editable Word export also requires python-docx. |
 
+For other languages, the [slide builder](../skills/academic-skill/references/fagpresentasjon.md) accepts complete label sets and right-to-left paragraph direction. [Practice sheets](Practice.md) use their own translated labels. Inspect script shaping and font coverage on the target device.
+
 From `skills/academic-skill/`, try these offline examples. No API token is required.
 
 ~~~sh
@@ -91,7 +93,10 @@ The new workflows run through the same `academic-skill` entry. Choose local file
 | DOI metadata and notices | Python 3.10+ with local JSON files. Network access only for requested live checks. | Compare the byline, title and dates on the publication and read any notice. |
 | Paired measurements and descriptive statistics | Python 3.10+ standard library and UTF-8 CSV | Show the denominator and calculate differences for complete pairs. |
 | Interval plots | Python 3.10+ standard library for SVG. Use an SVG viewer to review the file. | Supply labelled estimates, bounds and a caption. |
-| Interviews, reviewer replies and exam practice | No local script needed | Work from the supplied text and criteria. |
+| Interviews, reviewer replies and oral practice | No local script needed | Work from the supplied text and criteria. |
+| [Practice files and observations](Practice.md) | Python 3.10+ for Markdown, CSV, TSV and JSON. ReportLab 4 with Vera for optional PDFs. | Ask one question and wait. Keep the answer key separate. |
+| [Public scholarly searches](../skills/academic-skill/references/research-search.md#optional-public-index-searches) | Python 3.10+ for plans and replay. Authorized live requests also need HTTPS access to the selected provider. | Keep a search plan. Distinguish a replay from a new search. |
+| [Selected PDF and image regions](../skills/academic-skill/references/kildebelegg.md) | Pillow for crops. A trusted local `pdftoppm` for PDF rendering. Optional installed Windows OCR language or Tesseract. | Inspect the original page and record what remains uncertain. |
 | Web searches and source trails | Standard Python for drafts and local logs. A browser or appropriate database is required for live searches. | Record exact queries, source access, contrary evidence and open questions. |
 | Timed video evidence | Standard Python for local UTF-8 WebVTT and basic numbered SubRip. | Cite the edition, time range and channel you actually checked. |
 | Academic PowerPoint | Python 3.10+ with `python-pptx`, or the client's slide tools | Deliver slide text, sources and speaker notes |
@@ -121,6 +126,18 @@ python -S scripts/dybdesok.py assets/research/notes-ledger.json --queries nb
 Keep one private copy before editing a ledger. Compare it with a later copy using `python -S scripts/dybdesok.py current.json --previous earlier.json`. Keep all past attempts in order. `changes` identifies new runs, access blocks and claims and comparisons to revisit. Use `--selection` for a screening log and repeat `--source ID FILE` for each local file you want checked. Use `python` without `-S` if the chosen file reader needs an installed package.
 
 These commands make no requests and do not update the input files. Exit 0 means diagnostics were produced, even if the evidence conflicts. Invalid input exits 2. A default successful report includes identifiers and evidence positions. Use neutral IDs and protect files, error logs and optional draft queries as working material.
+
+### Three checks you can reproduce locally
+
+Use a fresh local output path. Run from the skill folder. The second command saves an expanded ledger from recorded public responses. It sends no queries.
+
+```sh
+python -S scripts/sjekk_innlevering.py assets/reasoning/pilot-after.md --requirements assets/reasoning/pilot-after.json --previous assets/reasoning/pilot-before.md assets/reasoning/pilot-before.json --complete
+python -S scripts/scholarly_search.py assets/research/index-trial.json --ledger assets/research/notes-ledger.json --output ../replayed.json --replay-series
+python -S scripts/practice.py assets/research/practice.json --ask A1
+```
+
+The [draft review](../skills/academic-skill/references/high-achievement.md) checks locations and changes in the supplied judgments. The [index replay](../skills/academic-skill/assets/research/notes-report.md#reproducible-index-follow-up-31-december-2026) adds 14 leads for inspection. The [practice prompt](Practice.md) asks one question and reveals no solution.
 
 ## Follow the research examples offline
 
@@ -152,7 +169,7 @@ python -S scripts/animate_powerpoint.py inspect talk.pptx
 python scripts/lag_fagpresentasjon.py assets/research/evidence-talk.json handout.pptx
 ```
 
-Expect six slides and a native transition into slide 3 in `talk.pptx`. For explicit Fade use `--motion fade`. The default handout is static. The [rendering test and limitations](Morph.md) distinguish file inspection from observed playback.
+Expect six slides and a native transition into slide 3 in `talk.pptx`. For explicit Fade use `--motion fade`. The default handout is static. The [rendering test and limitations](Morph.md) distinguish file inspection from observed playback. For editable tables, diagrams and timelines see the [nine-slide example and saved PowerPoint checks](Slide-checks.md).
 
 ## Try the research commands locally
 
@@ -181,7 +198,7 @@ python -X utf8 scripts/sjekk_referanser.py references.json --document manuscript
 
 The importer keeps every exported record pending and flags matching DOIs for review. The second command checks a CSL JSON reference list against a [Pandoc JSON document](../skills/academic-skill/references/referanseliste.md) prepared before citation processing. Omit `--document` to check the list alone. Neither command establishes that an article supports a claim.
 
-For a PDF, install `pypdf` in your Python environment and supply `--source ID path/to/file.pdf` for each source. Enter the printed number in `location` and optionally set `page` to the physical position starting at 1, including the cover. Inspect `coverage`, normalized matches and ambiguous passages visually. The script has no OCR. See the [passage guide](../skills/academic-skill/references/kildebelegg.md).
+For a PDF, install `pypdf` in your Python environment and supply `--source ID path/to/file.pdf` for each source. Enter the printed number in `location` and optionally set `page` to the physical position starting at 1, including the cover. Inspect `coverage`, normalized matches and ambiguous passages visually. For a scanned page, use the separate, opt-in [region check](../skills/academic-skill/references/kildebelegg.md). Only manually checked readings can support a claim. See the [Windows trial](Validation.md#visual-evidence-trial-31-december-2026).
 
 For a private bibliography, start with `python -X utf8 scripts/sjekk_doi.py references.json --id Study1`, using the relevant ID from your file. Review `unique_dois` locally. Only when the user requests live lookups, add `--online crossref`, `--online openalex` or both. Each selected registry receives the selected DOIs. Omitting `--id` selects the whole file. The report keeps each registry's findings separate. Check the publisher's notice before drawing conclusions about an article's status.
 

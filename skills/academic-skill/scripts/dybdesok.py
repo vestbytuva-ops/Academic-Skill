@@ -15,7 +15,7 @@ from sokespor import DIMENSIONS, identifiers
 # Search prompts are hints for an agent with authorized tools. Some tasks need
 # re-reading or a private check, so they deliberately have no search template.
 PRIORITIES = (
-    "check_direction", "reconcile", "review_challenge", "check_passage", "check_identity", "outside_selection", "missing_route",
+    "check_direction", "check_claim", "reconcile", "review_coverage", "review_challenge", "check_passage", "check_identity", "outside_selection", "missing_route",
     "check_access",
     "follow_lead", "trace_primary", "discover", "align_basis", "check_origins", "challenge", "revise_claim",
 )
@@ -128,7 +128,7 @@ def trail(searches, sources, claims):
             step["blocked"].append(key)
             continue
         step["run"].append(key)
-        if not search["found"]:
+        if not search["found"] and not search.get("hits"):
             step["empty"].append(key)
         for source in search["found"]:
             if source in seen:
@@ -165,6 +165,8 @@ def passage_needs_review(item, source, match, coverage):
     """A matching text fragment alone cannot establish the timing and speaker."""
     if match is not None and match != "exact":
         return True
+    if "region" in item or coverage.get("visual_review"):
+        return match != "exact" or not coverage.get("visual_review") or not item.get("region")
     if "track" in source or "start" in item or "cues" in coverage:
         return (match != "exact" or "start" not in item or coverage.get("track") != "manual"
                 or not source.get("track_language") or bool(coverage.get("overlapping_cues")))
@@ -188,7 +190,7 @@ def challenge_record(claim, attempts):
         excluded.add(source)
     return {
         "challenges_run": list(runs),
-        "empty_challenges": [name for name, hits in runs.items() if not hits],
+        "empty_challenges": [name for name, hits in runs.items() if not hits and not attempts[name].get("hits")],
         "in_evidence": sorted(candidates & recorded),
         "set_aside": sorted(excluded),
         "unassessed": sorted(candidates - recorded - excluded),
@@ -299,6 +301,12 @@ def assess(claim, sources, seen, attempts, matches, screening, coverage):
     actions.extend(reasons)
     if not direct:
         actions.append("trace_primary" if has_context or unresolved else "discover")
+    limited = [key for key, row in attempts.items() if row["status"] == "run" and "retrieval" in row
+               and (row["retrieval"]["stop"] != "reported_total" or row["retrieval"]["unidentified"]
+                    or row["retrieval"]["conflicts"])]
+    if limited:
+        actions.append("review_coverage")
+        challenges["limited_searches"] = limited
     if challenges["unassessed"]:
         actions.append("review_challenge")
     elif not challenges["in_evidence"]:
@@ -355,6 +363,7 @@ def compare(data, claims, findings, sources):
             "shared_sources": sorted(cited[left] & cited[right]),
             "shared_origins": sorted(origins[left] & origins[right]),
             "conflicts": [side for side in sides if findings[side]["state"] == "conflict"],
+            "check_claims": [side for side in sides if findings[side].get("claim_checks")],
             "status": "one_sided" if absent else "review_basis" if missing or different else "labels_match",
         }
     return list(comparisons.values())
@@ -430,7 +439,11 @@ def investigate(data, *, bindings=(), selection=None, previous=None, queries=Non
     findings = []
     for key, claim in claims.items():
         attempts = {s: searches[s] for s in targeted[key]}
-        findings.append(assess(claim, sources, seen, attempts, matches[key], screening, checked["coverage"]))
+        finding = assess(claim, sources, seen, attempts, matches[key], screening, checked["coverage"])
+        if key in checked["claim_checks"]:
+            finding["claim_checks"] = checked["claim_checks"][key]
+            finding["actions"].insert(0, "check_claim")
+        findings.append(finding)
 
     by_claim = {row["claim"]: row for row in findings}
     comparisons = compare(data, claims, by_claim, sources)

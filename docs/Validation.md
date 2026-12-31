@@ -1,5 +1,42 @@
 # Academic Skill validation
 
+## Development verification, 31 December 2026
+
+The Windows suite passed **562 tests with no skips** on Python 3.14.3 with Pandoc 3.9. Skill Creator's local validator accepted the skill. Both upload archives passed the build check and CRC checks. The extracted skill trees contained the same **171 files**. The plugin ZIP has one additional manifest. See [release safeguards](Release.md) for the separate checks on a future approved tag.
+
+| What was exercised | What the observation supports |
+| --- | --- |
+| [Rubric review](../skills/academic-skill/references/high-achievement.md) | Both extracted installations checked the pilot revision against its earlier draft and checklist. The recorded passages matched. A reader still decides whether the argument is sound. |
+| [Paired responses](Outcomes.md) | On the recorded revision, two Windows Codex sessions met 31/31 criteria each. No measured advantage. No scores for other clients. |
+| [Search investigation](../skills/academic-skill/assets/research/notes-report.md#reproducible-index-follow-up-31-december-2026) | Five authorized searches returned 18 records over eight pages. Offline replay from each ZIP added 14 leads. Neither replay nor metadata inspection counts as reading the studies. |
+| [Practice](Practice.md) | Both extractions printed a single Nynorsk question without the answer and ran the English example. The PDF had one question sheet and two key pages. The CSV and TSV matched the samples byte for byte. No signed-in imports. |
+| [Release tests](../tests/test_release.py) | The existing `v5.0.0` tag and the development commit disagree. The release command refused the pairing. No tag, draft or published asset was changed. |
+
+The 27 [practice tests](../tests/test_practice.py) include duplicates, alternate solutions, unresolved items, help on a successful day and an edited answer key. The five fictional attempts produced two error records. ReportLab 4.5.1 wrote the PDFs. We inspected all three rendered pages after fitting short solutions with their source locations. The built-in font rejects unsupported characters. Use the editable Markdown fallback with appropriate fonts.
+
+Both READMEs passed [local page, anchor and image checks](../tests/test_readmes.py). We inspected light desktop and dark narrow previews made locally with Pandoc and Chrome. These approximate GitHub's layout. For per-revision CI results use [the validation runs](https://github.com/vestbytuva-ops/Academic-Skill/actions/workflows/validate.yml). Installer success covers file delivery. It cannot establish activation or answer quality in a signed-in workspace.
+
+## PowerPoint checks, 31 December 2026
+
+[Download editable examples, inspect the previews and reproduce the desktop checks](Slide-checks.md). Both extracted uploads also generate and check the nine-slide study without invoking Office.
+
+## Visual evidence trial, 31 December 2026
+
+From the repository root, generate the two-page synthetic observation log with `python tools/scan_trial.py study.pdf`. Use its absolute path in the [region workflow](../skills/academic-skill/references/kildebelegg.md). For the Windows trial, collection used installed Poppler with `--renderer` and Windows OCR with `--engine windows --ocr-language en-US`. The local report recorded two pages, four crops and text in all four regions. A second run matched the saved scan fingerprint.
+
+| Page | What the reader saw | What the tools reported |
+| --- | --- | --- |
+| 1 (iv) | Two columns, a grouped header, 24 people, B minus A = −1.5 minutes. The tasks differed in length. | No text-layer warning despite interleaved extraction. 83 OCR words across three regions. The sign became an ASCII hyphen. |
+| 2 (v) | An image-only recruitment diagram with 60 invited, 36 replies and 24 timed. | No native text. 36 OCR words in one region. The direction of the arrows required visual inspection. |
+
+The coordinating agent inspected both rendered pages and entered the table cell and figure note in the blank form. The final ledger matched those two readings, kept both unsubmitted passage regions out of scope and flagged the absence of executed searches as expected. Windows returned no word confidence. These observations describe one fixture. They do not estimate recognition accuracy.
+
+Both extracted uploads also ran without site packages. Their automated test simulates a reader, drops the minus sign and checks that only the affected claim becomes unresolved. Tesseract TSV parsing used fixtures. No installed Tesseract engine was available for a live check. No participant data or raw scans are distributed.
+
+## Outcome study, 31 December 2026
+
+[Read the two sets of actual answers, scoring limits and client matrix](Outcomes.md). The synthetic Windows trial exercised 12 tasks per condition, including worked file deliveries. It does not cover every packaged prompt.
+
 ## Reproduce the package checks
 
 From a checkout with Python 3.10 or newer, run the following commands in the repository root.
@@ -104,7 +141,7 @@ GitHub runs the [validation workflow](../.github/workflows/validate.yml) on Ubun
 
 ## Check behavior separately
 
-The [workflow cases](../tests/workflows.json) contain 45 explicit requests, 34 selection prompts including three unrelated requests, and a missing-source case. The [50 evaluation prompts](../skills/academic-skill/evals/evals.json) include expected outputs, assessment criteria and any required input files. The automated checks validate fixture structure, coverage and resource links. They do not grade generated answers.
+The [workflow cases](../tests/workflows.json) contain 61 explicit requests, 49 selection prompts including four unrelated requests, and a missing-source case. The [90 evaluation prompts](../skills/academic-skill/evals/evals.json) include expected outputs, assessment criteria and any required input files. The automated checks validate fixture structure, coverage and resource links. For the subset with actual responses and reviewer judgments, see the [paired trial](Outcomes.md).
 
 To check behavior in a client, open a fresh conversation, supply only the prompt and its listed files, then compare the answer with the expectations. Record the revision, client, tools available and any unmet criterion. For example, try the selection counts, paired measurements and disputed exam answer. Check whether the answer preserves the denominator, acknowledges missing information and follows the requested interaction format.
 

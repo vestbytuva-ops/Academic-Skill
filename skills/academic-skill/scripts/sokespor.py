@@ -46,6 +46,37 @@ def compare_basis(claim, key, review):
     return {"different_basis": differences, "missing_basis": gaps}
 
 
+def indexed_coverage(row, key):
+    """Count returned records separately from shortlisted sources and human screening."""
+    detail = record(row["retrieval"], key)
+    pages = entries(detail, "pages", key)
+    if not pages or type(detail.get("replay")) is not bool:
+        raise ValueError(f"{key}: missing retrieval pages or replay flag")
+    total = 0
+    for n, item in enumerate(pages, 1):
+        record(item, key)
+        if (item.get("page") != n or type(item.get("returned")) is not int or type(item.get("hits")) is not int
+                or not 0 <= item["returned"] <= item["hits"]):
+            raise ValueError(f"{key}: inconsistent page coverage")
+        total += item["returned"]
+    conflicts = entries(detail, "conflicts", key)
+    if any(type(n) is not int or n < 1 or n > total for n in conflicts) or len(set(conflicts)) != len(conflicts):
+        raise ValueError(f"{key}: invalid identifier conflicts")
+    for label in ("unidentified", "repeated", "returned"):
+        if type(detail.get(label)) is not int or detail[label] < 0:
+            raise ValueError(f"{key}: missing retrieval count")
+    if (total != detail["returned"] or row.get("hits", detail.get("reported_hits")) != pages[0]["hits"]
+            or total != detail["repeated"] + detail["unidentified"] + len(conflicts) + len(row["found"])):
+        raise ValueError(f"{key}: reconcile returned records with unique leads, repeats and unresolved IDs")
+    stop = text(detail, "stop", key)
+    if stop == "reported_total" and (total != pages[0]["hits"] or any(p["hits"] != total for p in pages)):
+        raise ValueError(f"{key}: incomplete retrieval labelled as complete")
+    if (stop == "blocked") != ("failure" in detail):
+        raise ValueError(f"{key}: missing or inconsistent failed page")
+    return {"pages": len(pages), "returned": total, "leads": len(row["found"]), "stop": stop,
+            "replay": detail["replay"], "unmatched": detail["unidentified"] + len(conflicts)}
+
+
 def audit(log):
     """Called after the ledger has checked source, claim and evidence references."""
     review = []
@@ -93,6 +124,7 @@ def audit(log):
 
     by_status = {"planned": [], "blocked": [], "run": []}
     routes = defaultdict(list)
+    coverage = {}
     seen = set()
     for raw in entries(log, "searches", "Ledger"):
         row = record(raw, "Search")
@@ -133,6 +165,12 @@ def audit(log):
                 raise ValueError(f"{key}: {field} must cover all recorded results")
         if "hits" in row and row.get("screened", 0) > row["hits"]:
             raise ValueError(f"{key}: screened exceeds hits")
+        if "retrieval" in row:
+            coverage[key] = indexed_coverage(row, key)
+            if coverage[key]["stop"] != "reported_total":
+                review.append(f"{key}: limited index coverage")
+            if coverage[key]["unmatched"]:
+                review.append(f"{key}: reconcile unresolved record identities")
         for source in found:
             if source not in origins:
                 raise ValueError(f"{key}: unknown source ID in found")
@@ -167,4 +205,7 @@ def audit(log):
         claims.append({"claim": key, "reported_support_by_origin": dict(groups),
                        **compare_basis(claim, key, review)})
     overlaps = {origin: ids for origin, ids in shared.items() if len(ids) > 1}
-    return {"status": by_status, "found_by": dict(routes), "known_overlap": overlaps, "claims": claims}, review
+    result = {"status": by_status, "found_by": dict(routes), "known_overlap": overlaps, "claims": claims}
+    if coverage:
+        result["indexed_coverage"] = coverage
+    return result, review

@@ -5,14 +5,16 @@ from collections import deque
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
+import re
 from textwrap import TextWrapper
 from unicodedata import east_asian_width
 from urllib.parse import urlsplit
 
 from animate_powerpoint import TRANSITIONS, Transition, write_plan
-from figure_labels import labels_for
+from figure_labels import Labels, labels_for
 from forskningsdata import KEY, read_json
 from rens_kildelenker import clean_url
+import slide_layouts
 
 
 POINT_SIZE = 22
@@ -85,9 +87,11 @@ def items(value, field):
 
 def citation_keys(slide):
     keys = list(slide.get("citations", []))
-    for kind in ("chart", "focus", "quote"):
+    for kind in ("chart", "focus", "quote", "layout"):
         if kind in slide:
             keys.append(slide[kind].get("source"))
+            if kind == "layout" and "right_source" in slide[kind]:
+                keys.append(slide[kind]["right_source"])
     return keys
 
 
@@ -101,8 +105,12 @@ def source_url(value):
 
 
 def validate_exhibit(slide, context):
-    if len(slide.keys() & {"chart", "focus", "quote"}) > 1:
+    if len(slide.keys() & {"chart", "focus", "quote", "layout"}) > 1:
         raise ValueError(f"{context}: use one exhibit per slide")
+    if "layout" in slide:
+        if slide.get("points"):
+            raise ValueError(f"{context}: move commentary on a structured layout to the notes")
+        slide_layouts.validate(slide["layout"], context)
     if "focus" in slide:
         focus = mapping(slide["focus"], f"{context}.focus")
         for name in ("id", "value", "label", "location"):
@@ -127,12 +135,32 @@ def validate_exhibit(slide, context):
             raise ValueError(f"{context}: use a short excerpt and keep commentary in notes")
 
 
+def deck_labels(plan):
+    """Accept a compact translation for languages outside the built-in menu."""
+    language = plan.get("language", "nb")
+    if "labels" not in plan:
+        return labels_for(language)
+    if not isinstance(language, str) or not re.fullmatch(r"[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*", language):
+        raise ValueError("Set a language tag for the supplied labels")
+    names = ("references", "duration", "continued", "source", "sources")
+    labels = mapping(plan["labels"], "labels")
+    if set(labels) != set(names):
+        raise ValueError("Supply exactly these labels: " + ", ".join(names))
+    for name in names:
+        text(labels[name], name)
+    return Labels(labels["references"], labels["duration"], labels["continued"], "", "", ".",
+                  labels["source"], labels["sources"])
+
+
 def validate(plan):
     plan = mapping(plan, "Plan")
     text(plan.get("title"), "title")
-    if "subtitle" in plan:
-        text(plan["subtitle"], "subtitle")
-    labels_for(plan.get("language", "nb"))
+    for field in ("subtitle", "opening_notes"):
+        if field in plan:
+            text(plan[field], field)
+    deck_labels(plan)
+    if plan.get("direction", "ltr") not in ("ltr", "rtl"):
+        raise ValueError("Use ltr or rtl for the paragraph direction")
     if plan.get("theme", "classic") not in ("classic", "editorial"):
         raise ValueError("Choose the classic or editorial theme")
     sources = mapping(plan.get("sources", {}), "sources")
@@ -218,21 +246,56 @@ def set_new_deck_properties(deck):
     ).encode("utf-8")
 
 
+def chart_data_with_source(figure, citation):
+    """Match the native chart ranges while writing every supplied label as literal text."""
+    from pptx.chart.data import CategoryChartData
+    from xlsxwriter import Workbook
+
+    class CitedChartData(CategoryChartData):
+        @property
+        def xlsx_blob(self):
+            payload = BytesIO()
+            with Workbook(payload, {"in_memory": True, "strings_to_formulas": False,
+                                    "strings_to_urls": False}) as book:
+                sheet = book.add_worksheet("Sheet1")
+                plain = book.add_format({"font_name": "Aptos", "font_size": 12})
+                header = book.add_format({"font_name": "Aptos", "font_size": 12, "bold": True,
+                                          "font_color": "#FFFFFF", "bg_color": "#17675E"})
+                sheet.set_column(0, 0, 45)
+                sheet.set_column(1, 1, 35)
+                sheet.freeze_panes(1, 0)
+                for column, name in enumerate(("category", "unit")):
+                    sheet.write_string(0, column, figure[name], header)
+                for row, (label, value) in enumerate(figure["values"], 1):
+                    sheet.write_string(row, 0, label, plain)
+                    sheet.write_number(row, 1, value, plain)
+                sheet.write_string(len(figure["values"]) + 2, 0, citation, plain)
+            return payload.getvalue()
+
+    if (len(figure["values"]) > 1048573
+            or any(len(value) > 32767 for value in [figure["unit"], figure["category"], citation,
+                                                      *(row[0] for row in figure["values"])])):
+        raise ValueError("Chart data exceeds the limits of an embedded worksheet")
+    data = CitedChartData()
+    data.categories = [row[0] for row in figure["values"]]
+    data.add_series(figure["unit"], [row[1] for row in figure["values"]])
+    return data
+
+
 def build(plan):
     from pptx import Presentation
-    from pptx.chart.data import CategoryChartData
     from pptx.dml.color import RGBColor
     from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
-    from pptx.enum.text import PP_ALIGN
+    from pptx.enum.text import MSO_ANCHOR, MSO_AUTO_SIZE, PP_ALIGN
     from pptx.util import Inches, Pt
 
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(40 / 3), Inches(7.5)
     deck.core_properties.title = plan["title"]
     language = plan.get("language", "nb")
-    wording = labels_for(language)
+    wording = deck_labels(plan)
     deck.core_properties.language = language
-    blank = deck.slide_layouts[6]
+    titled = deck.slide_layouts[5]
     ink, muted, accent = RGBColor.from_string("202B38"), RGBColor.from_string("495865"), RGBColor.from_string("17675E")
     editorial = plan.get("theme") == "editorial"
     if editorial:
@@ -241,26 +304,43 @@ def build(plan):
     sources = plan.get("sources", {})
 
     def new_slide(*, dark=False):
-        slide = deck.slides.add_slide(blank)
-        if editorial:
-            fill = slide.background.fill
-            fill.solid()
-            fill.fore_color.rgb = ink if dark else paper
+        slide = deck.slides.add_slide(titled)
+        fill = slide.background.fill
+        fill.solid()
+        fill.fore_color.rgb = (ink if dark else paper) if editorial else RGBColor.from_string("FFFFFF")
         return slide
 
     def box(slide, name, lines, x, y, width, height, size, *, bold=False, color=ink, line_height=None):
-        shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(width), Inches(height))
+        if name == "Title":
+            # A named text box alone does not give a slide a native navigation title.
+            shape = slide.shapes.title
+            shape.left, shape.top, shape.width, shape.height = map(Inches, (x, y, width, height))
+        else:
+            shape = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(width), Inches(height))
         shape.name = name
         frame = shape.text_frame
         frame.word_wrap = True
+        frame.auto_size = MSO_AUTO_SIZE.NONE
+        frame.vertical_anchor = MSO_ANCHOR.TOP
         frame.margin_left = frame.margin_right = 0
+        if name == "Main points":
+            # Reserve a small end inset for font overhang and line wrapping in the desktop client.
+            if plan.get("direction") == "rtl":
+                frame.margin_left = Pt(8)
+            else:
+                frame.margin_right = Pt(8)
         for index, line in enumerate(lines):
             paragraph = frame.add_paragraph() if index else frame.paragraphs[0]
             paragraph.text = line
+            paragraph.alignment = PP_ALIGN.LEFT
             paragraph.space_after = Pt(POINT_GAP)
             if line_height is not None:
                 paragraph.line_spacing = Pt(line_height)
             paragraph.font.name = "Aptos"
+            paragraph._p.get_or_add_pPr().get_or_add_defRPr().set("lang", language)
+            if plan.get("direction") == "rtl":
+                paragraph._p.get_or_add_pPr().set("rtl", "1")
+                paragraph.alignment = PP_ALIGN.RIGHT
             paragraph.font.size = Pt(size)
             paragraph.font.bold = bold
             paragraph.font.color.rgb = color
@@ -293,6 +373,8 @@ def build(plan):
                 item.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
 
     cover = new_slide(dark=True)
+    if "opening_notes" in plan:
+        cover.notes_slide.notes_text_frame.text = plan["opening_notes"]
     if editorial:
         box(cover, "Title", [plan["title"]], 0.85, 1.18, 11.6, 3.55, 48, bold=True, color=paper)
     else:
@@ -305,25 +387,28 @@ def build(plan):
 
     cited = {}
     for entry in plan["slides"]:
-        dark = editorial and "quote" in entry
+        dark = editorial and ("quote" in entry or entry.get("layout", {}).get("kind") == "case")
         slide = new_slide(dark=dark)
-        box(slide, "Title", [entry["title"]], 0.75, 0.45, 11.8, 1.2, 29,
+        box(slide, "Title", [entry["title"]], 0.75, 0.45, 11.8, 1.12, 29,
             bold=True, color=paper if dark else ink)
         has_chart = "chart" in entry
         pages = point_pages(entry.get("points", []), has_chart)
         points = next(pages)
         if has_chart:
             figure = entry["chart"]
-            chart_data = CategoryChartData()
-            chart_data.categories = [row[0] for row in figure["values"]]
-            chart_data.add_series(figure["unit"], [row[1] for row in figure["values"]])
+            source = sources[figure["source"]]
+            citation = f'{source["reference"]} {figure["location"]}'
+            if "url" in source:
+                citation += " " + source_url(source["url"])
+            chart_data = chart_data_with_source(figure, citation)
             chart_shape = slide.shapes.add_chart(
                 XL_CHART_TYPE.COLUMN_CLUSTERED, Inches(0.75), Inches(1.7),
                 Inches(7.05 if points else 11.8), Inches(4.25), chart_data,
             )
             chart_shape.name = "Exhibit"
-            if "alt" in figure:
-                chart_shape._element.nvGraphicFramePr.cNvPr.set("descr", figure["alt"])
+            alt = figure.get("alt") or f'{figure["category"]} ({figure["unit"]}). ' + ". ".join(
+                f"{label} {value}" for label, value in figure["values"])
+            chart_shape._element.nvGraphicFramePr.cNvPr.set("descr", alt)
             chart = chart_shape.chart
             if "scale" in figure:
                 chart.value_axis.minimum_scale, chart.value_axis.maximum_scale = figure["scale"]
@@ -360,7 +445,10 @@ def build(plan):
                 labels.font.name = "Aptos"
                 labels.font.bold = True
                 labels.font.color.rgb = ink
-        if "focus" in entry:
+        if "layout" in entry:
+            palette = (paper, highlight, ink) if dark else (ink, accent, paper)
+            slide_layouts.draw(slide, entry["layout"], box, *palette, plan.get("direction") == "rtl")
+        elif "focus" in entry:
             add_focus(slide, entry["focus"], points)
         elif "quote" in entry:
             quote = entry["quote"]
@@ -370,16 +458,23 @@ def build(plan):
                 box(slide, "Prompt", [quote["prompt"]], 0.85, 4.38, 11.55, 1.2, 22, color=paper if dark else ink)
         else:
             add_points(slide, points, has_chart)
-        exhibit = entry.get("chart") or entry.get("focus") or entry.get("quote")
-        if exhibit:
-            short = sources[exhibit["source"]]["short"]
-            citation = wording.attribution([f'{short}, {exhibit["location"]}'])
-            box(slide, "Exhibit source", [citation], 0.75, 5.98, 11.8, 0.53, 13,
-                color=paper if dark else muted)
+        exhibit = entry.get("chart") or entry.get("focus") or entry.get("quote") or entry.get("layout")
         keys = list(dict.fromkeys(citation_keys(entry)))
         cited.update(dict.fromkeys(keys))
-        add_citations(slide, (key for key in keys if not exhibit or key != exhibit["source"]),
-                      color=paper if dark else muted)
+        others = [key for key in keys if not exhibit or key not in {exhibit["source"], exhibit.get("right_source")}]
+        if exhibit:
+            short = sources[exhibit["source"]]["short"]
+            primary = f'{short}, {exhibit["location"]}'
+            if "right_source" in entry.get("layout", {}):
+                other = sources[exhibit["right_source"]]["short"]
+                primary = f'{exhibit["headers"][1]} ({primary})'
+                secondary = f'{exhibit["headers"][2]} ({other}, {exhibit["right_location"]})'
+                citation = wording.attribution([primary, secondary])
+            else:
+                citation = wording.attribution([primary])
+            box(slide, "Exhibit source", [citation], 0.75, 6.24 if others else 6.72, 11.8, 0.46, 13,
+                color=paper if dark else muted)
+        add_citations(slide, others, color=paper if dark else muted)
         notes = [entry["notes"]] if "notes" in entry else []
         if "seconds" in entry:
             notes.append(f'{wording.duration} {entry["seconds"]} s')
@@ -389,7 +484,7 @@ def build(plan):
         for points in pages:
             continuation = new_slide()
             title = f"{entry['title']} ({wording.continued})"
-            box(continuation, "Title", [title], 0.75, 0.45, 11.8, 1.2, 29, bold=True)
+            box(continuation, "Title", [title], 0.75, 0.45, 11.8, 1.12, 29, bold=True)
             add_points(continuation, points)
             add_citations(continuation, keys)
 
@@ -405,7 +500,7 @@ def build(plan):
             group.append(refs.popleft())
             lines += count
         slide = new_slide()
-        box(slide, "Title", [wording.references], 0.75, 0.45, 11.8, 1.2, 29, bold=True)
+        box(slide, "Title", [wording.references], 0.75, 0.45, 11.8, 1.12, 29, bold=True)
         bibliography = box(slide, "Bibliography", [sources[key]["reference"] for key in group],
                            0.75, 1.85, 11.8, 4.6, 18)
         for key, paragraph in zip(group, bibliography.text_frame.paragraphs):
