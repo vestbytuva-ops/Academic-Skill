@@ -2,7 +2,7 @@
 
 The repository ships one installable directory at [skills/academic-skill](../skills/academic-skill). The [root manifest](../plugin.json) supplies the identity used by the Codex and Claude marketplaces. The skill includes references, evaluation prompts, the optional Norwegian text checker and the visual scripts and examples.
 
-Use the [release page](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) to check which files are actually attached. As checked on 29 December 2026, [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0) has only source archives. To use the new research and slide workflows, build both uploads from the revision containing the changes. Its version marker is still 5.0.0.
+Use the [release page](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) to check which files are actually attached. As checked on 31 December 2026, [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0) has only source archives. To use the new reasoning, research, slide and practice workflows, build both uploads from the revision containing the changes. Its version marker is still 5.0.0.
 
 ## Build the uploads
 

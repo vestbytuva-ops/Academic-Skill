@@ -4,6 +4,27 @@
 
 ## Unreleased
 
+### Reason from the criteria and check the revision
+
+- Turn a supplied rubric into [observable evidence](skills/academic-skill/references/high-achievement.md). Follow worked revisions in literature, social science, mathematics and an international classroom. Compare drafts and flag missing support separately from changed requirements.
+- Inspect [twelve paired tasks](docs/Outcomes.md), the original answers, scoring decisions, file checks and limits of the single Windows comparison. Both conditions met 31 of 31 reviewed criteria.
+- Preserve missing measurements as blanks while keeping measured zeros in Word, Excel and PDF reports. Test the formula range, cached value, linked chart and embedded workbook.
+
+### Follow citations and inspect the original page
+
+- Plan or run bounded, authorized [Crossref and Europe PMC searches](skills/academic-skill/references/research-search.md). Replay five recorded queries offline, follow citing papers and references, and retain partial coverage, duplicates and error details.
+- Correct a transcribed confidence limit in the [note-taking investigation](skills/academic-skill/assets/research/notes-report.md). Preserve the discrepancy between the Tufts paragraph and Figure 2. Flag changed claim wording and comparisons for fresh review.
+- [Inspect selected page regions](skills/academic-skill/references/kildebelegg.md) with optional local OCR. Link a reader's check to the original document and crop, including headers, units, footnotes and uncertainty. Machine readings alone cannot establish support.
+
+### Build an editable talk or a practice session
+
+- Use native process diagrams, comparison tables, timelines and case slides. Supply localized labels and right-to-left paragraphs. Inspect [PowerPoint previews, measured bounds, contrast and motion](docs/Slide-checks.md), with separate static, Fade and Objects Morph decks.
+- Build [practice from supplied notes](docs/Practice.md). Ask one question, give an optional hint and keep the worked key separate. Export Markdown, A4 PDF, Anki CSV or Quizlet TSV. Review dated attempts and errors locally, with an optional schedule and no background learner profile.
+
+### Verify both uploads before release
+
+- Check the tag, commit, manifest versions, extracted contents and checksums. A [manual workflow](docs/Release.md) can add verified files to an existing approved draft, recheck the downloads and stop on conflicting assets. Publishing remains a separate decision.
+
 ### Continue a deep investigation
 
 - Use [deep research](skills/academic-skill/references/deep-research.md) to follow a finding into the next search, test a competing explanation and explain how the answer changes. Compare alternatives under the same criteria and continue from an earlier report or search log. The workflow stays inside Academic Skill.
