@@ -183,6 +183,7 @@ def distributions(generated):
         "scripts/windows_ocr.ps1",
         "scripts/scan_source.py",
         "assets/research/scan-plan.json",
+        "assets/research/scan-ledger.json",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")

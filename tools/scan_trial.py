@@ -36,7 +36,7 @@ def diagram():
             center = 2 * (x + 202)
             draw.line((center-40, 525, center+22, 525), fill=INK, width=5)
             draw.polygon([(center+18, 511), (center+39, 525), (center+18, 539)], fill=INK)
-    line(36, 368, "Counts are people. Arrows show selection, not elapsed time.", 15)
+    line(36, 368, "Each count represents people at one stage of recruitment.", 15)
     line(36, 399, "Twelve respondents did not complete a timed trial.", 15)
     line(36, 472, "SYNTHETIC SOURCE     /     No participant records", 10, TEAL)
     line(668, 472, "v", 11, TEAL)

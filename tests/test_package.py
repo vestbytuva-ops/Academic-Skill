@@ -636,6 +636,49 @@ class AcademicPackages(unittest.TestCase):
                 self.assertEqual(json.loads(run.stdout)["added"], 14)
                 self.assertTrue(all(row["retrieval"]["replay"] for row in document(output)["searches"][-5:]))
 
+    def test_visual_reading_from_both_uploads_works_without_ocr_and_detects_a_lost_sign(self):
+        from tools.scan_trial import build
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                sample = root / prefix / "assets/research"
+                source = root / "study.pdf"
+                build(source)
+
+                def run(name, *args, expected=0):
+                    cmd = [sys.executable, "-S", "-B", "-X", "utf8", root / prefix / "scripts" / name, *args]
+                    proc = subprocess.run(cmd, capture_output=True, cwd=root)
+                    self.assertEqual(proc.returncode, expected, proc.stderr or proc.stdout)
+                    return json.loads(proc.stdout)
+
+                stats = run("scan_source.py", source, "--plan", sample / "scan-plan.json",
+                            "--output", "private", expected=1)
+                self.assertEqual((stats["pages"], stats["regions"], stats["crops"]), (2, 4, 0))
+                form = document(root / "private/review-form.json")
+                readings = {"timing": "−1.5", "flow": "Twelve respondents did not complete a timed trial."}
+                form["regions"] = [row for row in form["regions"] if row["id"] in readings]
+                for row in form["regions"]:
+                    row.update(visually_checked=True, excerpt=readings[row["id"]])
+                    row["checks"] = {key: "Simulated reader check of " + key for key in row["checks"]}
+                manual = root / "completed.json"
+                manual.write_text(json.dumps(form), encoding="utf-8")
+                run("scan_source.py", source, "--finalize", "private/scan.json",
+                    "--review", manual, "--output", "checked.json")
+                binding = ["--source", "Cohort", "checked.json"]
+                book = sample / "scan-ledger.json"
+                report = run("sjekk_forskningslogg.py", book, *binding, "--json", expected=1)
+                self.assertEqual(report["review"], ["No executed searches recorded"])
+                self.assertEqual(report["coverage"]["Cohort"]["unreviewed_regions"], 2)
+                self.assertEqual([m["pages"] for m in report["matches"]], [[1], [2]])
+                self.assertTrue(all(m["status"] == "exact" for m in report["matches"]))
+                altered = document(book)
+                altered["claims"][0]["evidence"][0]["quote"] = "1.5"
+                (root / "changed.json").write_text(json.dumps(altered), encoding="utf-8")
+                result = run("dybdesok.py", "changed.json", *binding)
+                self.assertEqual([row["state"] for row in result["claims"]], ["unresolved", "reported_support"])
+
     def test_report_generator_runs_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:

@@ -1,0 +1,47 @@
+{
+  "question": "How did mean completion times differ and how many respondents missed the timed trial?",
+  "searches": [],
+  "sources": [
+    {
+      "id": "Cohort",
+      "title": "Observation log (synthetic)",
+      "locator": "Printed pages iv–v, Table 1 and Figure 1",
+      "role": "primary",
+      "access": "excerpt",
+      "supplied": true,
+      "origins": [
+        "Pilot"
+      ]
+    }
+  ],
+  "claims": [
+    {
+      "id": "Change",
+      "text": "Among those timed, mean completion time for task B minus that for task A was −1.5 minutes.",
+      "evidence": [
+        {
+          "source": "Cohort",
+          "assessment": "supports",
+          "location": "Table 1, timed group, B minus A and footnote",
+          "quote": "−1.5",
+          "page": 1,
+          "region": "timing"
+        }
+      ]
+    },
+    {
+      "id": "Selection",
+      "text": "Twelve respondents did not complete a timed trial.",
+      "evidence": [
+        {
+          "source": "Cohort",
+          "assessment": "supports",
+          "location": "Figure 1, note under the recruitment diagram",
+          "quote": "Twelve respondents did not complete a timed trial.",
+          "page": 2,
+          "region": "flow"
+        }
+      ]
+    }
+  ]
+}
