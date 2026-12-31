@@ -106,3 +106,40 @@ class ChartWorkbook(unittest.TestCase):
         self.chart["values"][1][0] = "s" * 32768
         with self.assertRaisesRegex(ValueError, "worksheet"):
             saved(self.plan)
+
+class ProcessDiagram(unittest.TestCase):
+    def setUp(self):
+        self.layout = {"kind": "process", "source": "Log", "location": "Figure 1", "stages": [
+            {"value": "60", "label": "Invited", "to_next": "36 of the 60 invitees replied."},
+            {"value": "36", "label": "Replied", "to_next": "24 respondents took the test."},
+            {"value": "24", "label": "Timed"}]}
+        self.plan = plan_for({"title": "Recruitment", "layout": self.layout, "notes": "Check the denominator."})
+
+    def test_stages_are_native_and_follow_logical_order_in_both_directions(self):
+        from pptx.enum.shapes import MSO_SHAPE
+        for rtl in (False, True):
+            self.plan["direction"] = "rtl" if rtl else "ltr"
+            page = saved(self.plan).slides[1]
+            parts = shapes(page)
+            self.assertEqual(list(parts), ["Title", "Stage 1", "Stage label 1", "Link 1",
+                                           "Stage 2", "Stage label 2", "Link 2", "Stage 3", "Stage label 3",
+                                           "Exhibit source"])
+            self.assertEqual(parts["Stage 1"].left > parts["Stage 3"].left, rtl)
+            self.assertEqual(parts["Link 1"].auto_shape_type, MSO_SHAPE.LEFT_ARROW if rtl else MSO_SHAPE.RIGHT_ARROW)
+            self.assertEqual(parts["Link 2"]._element.nvSpPr.cNvPr.get("descr"), "24 respondents took the test.")
+            self.assertEqual(parts["Exhibit source"].text, "Pilot log, Figure 1")
+            parts["Stage 3"].text = "23"
+            self.assertEqual(parts["Stage 3"].text, "23")
+            self.assertEqual(page.notes_slide.notes_text_frame.text, "Check the denominator.")
+
+    def test_ambiguous_or_uncited_diagrams_fail_before_export(self):
+        for change in [{"source": "Missing"}, {"location": ""}, {"stages": self.layout["stages"][:1]},
+                       {"stages": self.layout["stages"][:2]}, {"kind": "other"}, {"ignored": "fact"}]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                slides.validate(plan_for({"title": "Result", "layout": {**self.layout, **change}}))
+        for extra in [{"points": ["would vanish"]}, {"focus": {}}]:
+            with self.assertRaises(ValueError):
+                slides.validate(plan_for({"title": "Result", "layout": self.layout, **extra}))
+        self.layout["stages"][1]["value"] = "測定結果"
+        with self.assertRaisesRegex(ValueError, "shorten"):
+            slides.validate(self.plan)

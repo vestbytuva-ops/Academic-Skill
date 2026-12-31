@@ -14,6 +14,7 @@ from animate_powerpoint import TRANSITIONS, Transition, write_plan
 from figure_labels import Labels, labels_for
 from forskningsdata import KEY, read_json
 from rens_kildelenker import clean_url
+import slide_layouts
 
 
 POINT_SIZE = 22
@@ -86,7 +87,7 @@ def items(value, field):
 
 def citation_keys(slide):
     keys = list(slide.get("citations", []))
-    for kind in ("chart", "focus", "quote"):
+    for kind in ("chart", "focus", "quote", "layout"):
         if kind in slide:
             keys.append(slide[kind].get("source"))
     return keys
@@ -102,8 +103,12 @@ def source_url(value):
 
 
 def validate_exhibit(slide, context):
-    if len(slide.keys() & {"chart", "focus", "quote"}) > 1:
+    if len(slide.keys() & {"chart", "focus", "quote", "layout"}) > 1:
         raise ValueError(f"{context}: use one exhibit per slide")
+    if "layout" in slide:
+        if slide.get("points"):
+            raise ValueError(f"{context}: move commentary on a structured layout to the notes")
+        slide_layouts.validate(slide["layout"], context)
     if "focus" in slide:
         focus = mapping(slide["focus"], f"{context}.focus")
         for name in ("id", "value", "label", "location"):
@@ -422,7 +427,9 @@ def build(plan):
                 labels.font.name = "Aptos"
                 labels.font.bold = True
                 labels.font.color.rgb = ink
-        if "focus" in entry:
+        if "layout" in entry:
+            slide_layouts.draw(slide, entry["layout"], box, ink, accent, paper, plan.get("direction") == "rtl")
+        elif "focus" in entry:
             add_focus(slide, entry["focus"], points)
         elif "quote" in entry:
             quote = entry["quote"]
@@ -432,7 +439,7 @@ def build(plan):
                 box(slide, "Prompt", [quote["prompt"]], 0.85, 4.38, 11.55, 1.2, 22, color=paper if dark else ink)
         else:
             add_points(slide, points, has_chart)
-        exhibit = entry.get("chart") or entry.get("focus") or entry.get("quote")
+        exhibit = entry.get("chart") or entry.get("focus") or entry.get("quote") or entry.get("layout")
         if exhibit:
             short = sources[exhibit["source"]]["short"]
             citation = wording.attribution([f'{short}, {exhibit["location"]}'])
