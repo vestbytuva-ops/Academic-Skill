@@ -143,3 +143,40 @@ class ProcessDiagram(unittest.TestCase):
         self.layout["stages"][1]["value"] = "測定結果"
         with self.assertRaisesRegex(ValueError, "shorten"):
             slides.validate(self.plan)
+
+class ComparisonTable(unittest.TestCase):
+    def setUp(self):
+        self.layout = {"kind": "comparison", "source": "Log", "location": "Table 1",
+                       "right_source": "Second", "right_location": "Table 2",
+                       "alt": "B took 1.5 minutes less with the same 24 participants.", "align": "numbers",
+                       "headers": ["Measure", "A", "B"],
+                       "rows": [["Participants", "24", "24"], ["Minutes", "8.0", "6.5"]]}
+        self.plan = plan_for({"title": "Timing", "layout": self.layout})
+        self.plan["sources"]["Second"] = {"short": "Pilot follow-up", "reference": "Second table."}
+
+    def test_both_sides_remain_attributed_and_every_cell_can_be_edited(self):
+        deck = saved(self.plan)
+        content = shapes(deck.slides[1])
+        frame = content["Evidence comparison"]
+        self.assertEqual(frame._element.nvGraphicFramePr.cNvPr.get("descr"), self.layout["alt"])
+        source = content["Exhibit source"].text
+        self.assertIn("A (Pilot log, Table 1)", source)
+        self.assertIn("B (Pilot follow-up, Table 2)", source)
+        self.assertNotIn("Citations", content)
+        self.assertIn("Second table.", shapes(deck.slides[2])["Bibliography"].text)
+        table = frame.table
+        self.assertTrue(table.first_row)
+        self.assertEqual([[cell.text for cell in row.cells] for row in table.rows],
+                         [self.layout["headers"], *self.layout["rows"]])
+        table.cell(1, 0).text, table.cell(2, 2).text = "People", "6.25"
+        data = BytesIO()
+        deck.save(data)
+        edited = shapes(Presentation(data).slides[1])["Evidence comparison"].table
+        self.assertEqual((edited.cell(1, 0).text, edited.cell(2, 2).text), ("People", "6.25"))
+
+    def test_sides_need_distinct_headings_complete_rows_and_real_locators(self):
+        for change in [{"right_source": "missing"}, {"right_location": ""}, {"headers": ["Who", "A", "a "]},
+                       {"rows": [["Time", "only one side"]]}, {"alt": ""}, {"align": "guess"},
+                       {"rows": self.layout["rows"] * 2}]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                slides.validate({**self.plan, "slides": [{"title": "Test", "layout": {**self.layout, **change}}]})

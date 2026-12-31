@@ -90,6 +90,8 @@ def citation_keys(slide):
     for kind in ("chart", "focus", "quote", "layout"):
         if kind in slide:
             keys.append(slide[kind].get("source"))
+            if kind == "layout" and "right_source" in slide[kind]:
+                keys.append(slide[kind]["right_source"])
     return keys
 
 
@@ -442,12 +444,20 @@ def build(plan):
         exhibit = entry.get("chart") or entry.get("focus") or entry.get("quote") or entry.get("layout")
         if exhibit:
             short = sources[exhibit["source"]]["short"]
-            citation = wording.attribution([f'{short}, {exhibit["location"]}'])
+            primary = f'{short}, {exhibit["location"]}'
+            if "right_source" in entry.get("layout", {}):
+                other = sources[exhibit["right_source"]]["short"]
+                primary = f'{exhibit["headers"][1]} ({primary})'
+                secondary = f'{exhibit["headers"][2]} ({other}, {exhibit["right_location"]})'
+                citation = wording.attribution([primary, secondary])
+            else:
+                citation = wording.attribution([primary])
             box(slide, "Exhibit source", [citation], 0.75, 5.98, 11.8, 0.53, 13,
                 color=paper if dark else muted)
         keys = list(dict.fromkeys(citation_keys(entry)))
         cited.update(dict.fromkeys(keys))
-        add_citations(slide, (key for key in keys if not exhibit or key != exhibit["source"]),
+        add_citations(slide, (key for key in keys if not exhibit or key not in {exhibit["source"],
+                                                                             exhibit.get("right_source")}),
                       color=paper if dark else muted)
         notes = [entry["notes"]] if "notes" in entry else []
         if "seconds" in entry:

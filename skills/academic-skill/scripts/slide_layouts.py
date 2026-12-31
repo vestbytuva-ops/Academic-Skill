@@ -32,6 +32,28 @@ def validate(layout, context):
             limited(item, "label", where, 40 if len(stages) < 4 else 25)
             if number < len(stages):
                 text(item, "to_next", where)
+    elif kind == "comparison":
+        expected = common | {"headers", "rows", "alt", "align"}
+        if "right_source" in layout or "right_location" in layout:
+            for key in ("right_source", "right_location"):
+                text(layout, key, context)
+                expected.add(key)
+        text(layout, "alt", context)
+        if layout.get("align") not in ("numbers", "text"):
+            raise ValueError(f"{context}: align the two sides as numbers or text")
+        headers = entries(layout, "headers", context)
+        rows = entries(layout, "rows", context)
+        if not 1 <= len(rows) <= 4:
+            raise ValueError(f"{context}: compare one to four dimensions")
+        for index, row in enumerate([headers, *rows]):
+            if not isinstance(row, list) or len(row) != 3:
+                raise ValueError(f"{context}: use three cells per row")
+            for column, cell in enumerate(row):
+                limit = 20 if index == 0 else (30 if column == 0 else 42)
+                limited({"cell": cell}, "cell", f"{context} row {index}", limit)
+        for labels in (headers, [row[0] for row in rows]):
+            if len({label.strip().casefold() for label in labels}) != len(labels):
+                raise ValueError(f"{context}: distinguish the sides and the comparison dimensions")
     else:
         raise ValueError(f"{context}: unknown layout kind")
     if set(layout) != expected or kind != layout["kind"]:
@@ -68,8 +90,47 @@ def draw_process(slide, spec, box, ink, accent, rtl):
             arrow._element.nvSpPr.cNvPr.set("descr", item["to_next"])
 
 
+def draw_comparison(slide, spec, box, ink, accent, paper, rtl):
+    from pptx.dml.color import RGBColor
+    from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+    from pptx.util import Inches, Pt
+
+    rows = [spec["headers"], *spec["rows"]]
+    height = min(4.05, 1.23 * len(rows))
+    shape = slide.shapes.add_table(len(rows), 3, Inches(0.75), Inches(1.69 + (4.05 - height) / 2),
+                                   Inches(11.8), Inches(height))
+    shape.name = "Evidence comparison"
+    shape._element.nvGraphicFramePr.cNvPr.set("descr", spec["alt"])
+    table = shape.table
+    table.first_row = True
+    table.first_col = True
+    if rtl:
+        table._tbl.tblPr.set("rtl", "1")
+    for index, width in enumerate([3.3, 4.25, 4.25]):
+        table.columns[index].width = Inches(width)
+    for i, row in enumerate(rows):
+        for j, value in enumerate(row):
+            cell = table.cell(i, j)
+            cell.text = value
+            cell.vertical_anchor = MSO_ANCHOR.MIDDLE
+            cell.margin_top = cell.margin_bottom = Pt(2)
+            cell.fill.solid()
+            cell.fill.fore_color.rgb = ink if i == 0 else (RGBColor.from_string("E0EDE9") if i % 2 else paper)
+            paragraph = cell.text_frame.paragraphs[0]
+            paragraph.alignment = PP_ALIGN.RIGHT if rtl or (j and spec["align"] == "numbers") else PP_ALIGN.LEFT
+            if rtl:
+                paragraph._p.get_or_add_pPr().set("rtl", "1")
+            paragraph.space_after = Pt(0)
+            paragraph.font.name = "Aptos"
+            paragraph.font.size = Pt(17)
+            paragraph.font.bold = not i or not j
+            paragraph.font.color.rgb = paper if not i else ink
+
+
 def draw(slide, layout, box, ink, accent, paper, rtl):
     if layout["kind"] == "process":
         draw_process(slide, layout, box, ink, accent, rtl)
+    elif layout["kind"] == "comparison":
+        draw_comparison(slide, layout, box, ink, accent, paper, rtl)
     else:
         raise ValueError("Unknown layout kind")
