@@ -286,3 +286,23 @@ class ReaderReview(unittest.TestCase):
                               local, "--source", "Pilot", output], cwd=self.root, capture_output=True)
         self.assertIn(b"original image was not reopened", run.stdout)
         self.assertIn(b"exact", run.stdout)
+
+class SyntheticStudy(unittest.TestCase):
+    def test_image_only_page_and_interleaved_text_need_different_checks(self):
+        from tools import scan_trial
+        from pypdf import PdfReader
+        with TemporaryDirectory() as folder:
+            target = Path(folder) / "study.pdf"
+            scan_trial.build(target)
+            plan = command.read_json(SCRIPTS.parent / "assets/research/scan-plan.json")
+            pages = scans.plan_regions(plan)[-1]
+            self.assertEqual(scans.classify(target, pages), {1: [], 2: ["no_text"]})
+            first, second = PdfReader(target).pages
+            self.assertIn("−1.5", first.extract_text())
+            self.assertLess(first.extract_text().index("Outcome"), first.extract_text().index("We invited"))
+            self.assertEqual(len(second.images), 1)
+            self.assertFalse(second.extract_text())
+            self.assertEqual([r["kind"] for r in pages[1]], ["passage", "passage", "table"])
+            self.assertEqual(pages[2][0]["kind"], "figure")
+            with self.assertRaises(FileExistsError):
+                scan_trial.build(target)
