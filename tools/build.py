@@ -186,6 +186,7 @@ def distributions(generated):
         "assets/research/scan-ledger.json",
         "scripts/slide_layouts.py",
         "assets/research/route-study.json",
+        "scripts/check_slides.py",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")

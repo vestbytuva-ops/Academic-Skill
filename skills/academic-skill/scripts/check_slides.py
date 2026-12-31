@@ -1,0 +1,119 @@
+"""Check generated academic decks locally. Geometry cannot establish rendered fit or accessibility."""
+import argparse
+from itertools import combinations
+import json
+from pathlib import Path
+import sys
+from zipfile import BadZipFile
+
+from forskningsdata import entries, read_json, record, text
+
+EMU = 12700  # DrawingML units per point
+MIN_MARGIN = 12
+TOLERANCE = 0.5
+
+
+def rectangle(shape):
+    return tuple(n / EMU for n in (shape.left, shape.top, shape.width, shape.height))
+
+
+def intersects(first, second):
+    a, b, w, h = first
+    x, y, width, height = second
+    return (min(a + w, x + width) - max(a, x) > TOLERANCE
+            and min(b + h, y + height) - max(b, y) > TOLERANCE)
+
+
+def allowance(data):
+    """A reason applies to one pair of native shape IDs on one slide, never to the whole slide."""
+    if set(record(data, "Intent")) != {"overlaps"}:
+        raise ValueError("Supply only an overlaps list")
+    approved = set()
+    for item in entries(data, "overlaps", "Intent"):
+        if set(record(item, "Overlap")) != {"slide", "shapes", "reason"}:
+            raise ValueError("An intentional overlap needs a slide, two shape IDs and a reason")
+        text(item, "reason", "Overlap")
+        ids = entries(item, "shapes", "Overlap")
+        if len(ids) != 2 or ids[0] == ids[1] or any(type(n) is not int or n < 1 for n in [item["slide"], *ids]):
+            raise ValueError("Use a one-based slide and two different positive shape IDs")
+        pair = (item["slide"], *sorted(ids))
+        if pair in approved:
+            raise ValueError("Duplicate overlap reason")
+        approved.add(pair)
+    return approved
+
+
+def finding(page, problem, *ids):
+    return {"slide": page, "problem": problem, "shapes": list(ids)}
+
+
+def geometry(deck, intent):
+    approved = allowance(intent)
+    issues, intentional, count = [], [], 0
+    width, height = deck.slide_width / EMU, deck.slide_height / EMU
+    if not len(deck.slides):
+        issues.append(finding(0, "empty_deck"))
+    for page, slide in enumerate(deck.slides, 1):
+        bounds = {}
+        for shape in slide.shapes:
+            count += 1
+            key = shape.shape_id
+            if key in bounds:
+                issues.append(finding(page, "duplicate_shape_id", key))
+                continue
+            try:
+                bounds[key] = rectangle(shape)
+            except (TypeError, ValueError):
+                issues.append(finding(page, "missing_geometry", key))
+                continue
+            x, y, w, h = bounds[key]
+            clearance = min(x, y, width - x - w, height - y - h)
+            if w <= 0 or h <= 0 or clearance < -TOLERANCE:
+                issues.append(finding(page, "outside_slide", key))
+            elif clearance < MIN_MARGIN - TOLERANCE:
+                issues.append(finding(page, "narrow_margin", key))
+            if shape.rotation or hasattr(shape, "shapes"):
+                issues.append(finding(page, "inspect_rotation_or_group", key))
+        for first, second in combinations(sorted(bounds), 2):
+            if intersects(bounds[first], bounds[second]):
+                pair = page, first, second
+                if pair in approved:
+                    approved.remove(pair)
+                    intentional.append({"slide": page, "shapes": [first, second]})
+                else:
+                    issues.append(finding(page, "overlap", first, second))
+    for page, first, second in sorted(approved):
+        issues.append(finding(page, "unused_overlap_reason", first, second))
+    return {"slides": len(deck.slides), "shapes": count, "intentional_overlaps": intentional, "issues": issues}
+
+
+def audit(deck, intent=None):
+    report = geometry(deck, {"overlaps": []} if intent is None else intent)
+    report["scope"] = "shape_geometry"
+    report["rendered"] = False
+    return report
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
+    parser.add_argument("deck", type=Path, help="Generated .pptx file to check")
+    parser.add_argument("--intent", type=Path, help="Local JSON with individually justified overlaps")
+    args = parser.parse_args()
+    try:
+        from pptx import Presentation
+        from pptx.exc import PackageNotFoundError
+    except ImportError:
+        parser.error("Install python-pptx to check editable slides")
+    try:
+        if args.deck.suffix.lower() != ".pptx" or not args.deck.is_file():
+            raise ValueError("Expected a local PPTX")
+        report = audit(Presentation(args.deck), read_json(args.intent) if args.intent else None)
+    except (ValueError, OSError, TypeError, KeyError, AttributeError, BadZipFile, PackageNotFoundError) as exc:
+        parser.error("Check the deck and optional review files. " + type(exc).__name__)
+    print(json.dumps(report, ensure_ascii=True, allow_nan=False, indent=2))
+    if report["issues"]:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -384,7 +384,7 @@ def build(plan):
     for entry in plan["slides"]:
         dark = editorial and ("quote" in entry or entry.get("layout", {}).get("kind") == "case")
         slide = new_slide(dark=dark)
-        box(slide, "Title", [entry["title"]], 0.75, 0.45, 11.8, 1.2, 29,
+        box(slide, "Title", [entry["title"]], 0.75, 0.45, 11.8, 1.12, 29,
             bold=True, color=paper if dark else ink)
         has_chart = "chart" in entry
         pages = point_pages(entry.get("points", []), has_chart)
@@ -479,7 +479,7 @@ def build(plan):
         for points in pages:
             continuation = new_slide()
             title = f"{entry['title']} ({wording.continued})"
-            box(continuation, "Title", [title], 0.75, 0.45, 11.8, 1.2, 29, bold=True)
+            box(continuation, "Title", [title], 0.75, 0.45, 11.8, 1.12, 29, bold=True)
             add_points(continuation, points)
             add_citations(continuation, keys)
 
@@ -495,7 +495,7 @@ def build(plan):
             group.append(refs.popleft())
             lines += count
         slide = new_slide()
-        box(slide, "Title", [wording.references], 0.75, 0.45, 11.8, 1.2, 29, bold=True)
+        box(slide, "Title", [wording.references], 0.75, 0.45, 11.8, 1.12, 29, bold=True)
         bibliography = box(slide, "Bibliography", [sources[key]["reference"] for key in group],
                            0.75, 1.85, 11.8, 4.6, 18)
         for key, paragraph in zip(group, bibliography.text_frame.paragraphs):
