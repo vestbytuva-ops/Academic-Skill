@@ -1,6 +1,7 @@
 """Local source-region planning and visual checks for passages, diagrams and tables."""
 from collections import defaultdict
 import hashlib
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -177,3 +178,80 @@ def extract_regions(source, plan, directory, *, renderer=None):
     if original != fingerprint(source):
         raise ValueError("Source changed during extraction")
     return result
+
+REVIEW = "academic-visual-review/1"
+
+
+def manifest_digest(data):
+    encoded = json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    return hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
+def finalize(source, report, form):
+    """Check the original and selected region identities. Visual judgment belongs to the reader."""
+    if (report.get("format") != SCHEMA or report.get("source") != form.get("source")
+            or report.get("source_sha256") != form.get("source_sha256")
+            or form.get("scan_sha256") != manifest_digest(report)
+            or not source.is_file() or source.stat().st_size > MAX_INPUT
+            or fingerprint(source) != report["source_sha256"]):
+        raise ValueError("The report, reader form and original source do not match")
+    items = {}
+    for page in report["pages"]:
+        for region in page["regions"]:
+            key = unique_id(region, items, "Region")
+            if page["page"] != region["page"]:
+                raise ValueError("Physical page mismatch")
+            items[key] = region
+    hand = {}
+    for reading in entries(form, "regions", "Review"):
+        name = unique_id(reading, hand, "Review")
+        if name not in items or reading.get("visually_checked") is not True:
+            raise ValueError("Confirm each retained reading against its original page")
+        region = items[name]
+        note = {k: region[k] for k in ("id", "kind", "page", "printed", "label", "box")}
+        note.update(method=region["method"], confidence=region["confidence"],
+                    excerpt=reading["excerpt"], checks=reading["checks"], visually_checked=True)
+        if "crop_sha256" in region:
+            note["crop_sha256"] = region["crop_sha256"]
+        hand[name] = note
+    result = {"format": REVIEW, "source": report["source"], "language": report["language"],
+              "source_sha256": report["source_sha256"], "scan_sha256": form["scan_sha256"],
+              "regions": list(hand.values()), "unreviewed": sorted(items.keys() - hand.keys())}
+    ReviewedScan(result, report["source"])
+    return result
+
+
+class ReviewedScan:
+    """Read an explicit review file. It carries no authority to open additional paths."""
+
+    def __init__(self, data, source_id):
+        if data.get("format") != REVIEW or data.get("source") != source_id:
+            raise ValueError("Expected a matching visual review, never a raw OCR result")
+        for key in ("source_sha256", "scan_sha256"):
+            if not re.fullmatch("[0-9a-f]{64}", data[key]):
+                raise ValueError("Invalid review fingerprint")
+        plan_regions({"source": source_id, "language": data["language"], "regions": [
+            {k: r[k] for k in ("id", "kind", "page", "printed", "label", "box")} for r in data["regions"]]})
+        self.regions = {}
+        for row in data["regions"]:
+            name = row["id"]
+            checks = record(row["checks"], name)
+            needed = KINDS[row["kind"]]
+            if (row.get("visually_checked") is not True or set(checks) != set(needed)
+                    or row.get("method") not in ("manual", "windows", "tesseract")):
+                raise ValueError("Record each required visual check")
+            for key in needed:
+                text(checks, key, name)
+            text(row, "excerpt", name)
+            self.regions[name] = row
+        self.coverage = {"visual_review": True, "reviewed_regions": len(self.regions),
+                         "unreviewed_regions": len(entries(data, "unreviewed", source_id))}
+
+    def locate(self, quote, page, region):
+        if region not in self.regions:
+            return {"status": "unreviewed_region"}
+        entry = self.regions[region]
+        result = {"pages": [entry["page"]], "method": entry["method"], "manual_reading": True}
+        if page != entry["page"]:
+            return {**result, "status": "wrong_page"}
+        return {**result, "status": "exact" if quote == entry["excerpt"] else "different_reading"}

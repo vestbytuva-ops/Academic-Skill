@@ -196,3 +196,50 @@ class ScanCommand(unittest.TestCase):
             region = command.read_json(output / "scan.json")["pages"][0]["regions"][0]
             self.assertEqual(region["ocr_status"], "no_crop")
             self.assertEqual(region["method"], "manual")
+
+class ReaderReview(unittest.TestCase):
+    def setUp(self):
+        from PIL import Image
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.source = self.root / "source.png"
+        Image.new("RGB", (200, 100), "white").save(self.source)
+        command.collect(self.source, PLAN, self.root / "scan")
+        self.report = command.read_json(self.root / "scan/scan.json")
+        self.form = command.read_json(self.root / "scan/review-form.json")
+        self.row = self.form["regions"][0]
+        self.row.update(excerpt="−1,5", visually_checked=True)
+        self.row["checks"] = {name: "Synthetic observation" for name in scans.KINDS["table"]}
+
+    def finish(self):
+        return scans.finalize(self.source, self.report, self.form)
+
+    def test_sign_region_and_page_must_all_match_the_readers_actual_entry(self):
+        result = self.finish()
+        reader = scans.ReviewedScan(result, "Pilot")
+        self.assertEqual(reader.locate("−1,5", 1, "TableA")["status"], "exact")
+        self.assertEqual(reader.locate("1,5", 1, "TableA")["status"], "different_reading")
+        self.assertEqual(reader.locate("−1,5", 2, "TableA")["status"], "wrong_page")
+        self.assertEqual(reader.locate("−1,5", 1, "TableB")["status"], "unreviewed_region")
+        self.assertNotIn("words", result["regions"][0])
+        with self.assertRaises(ValueError):
+            scans.ReviewedScan(self.report, "Pilot")
+
+    def test_machine_text_incomplete_or_changed_origins_do_not_count(self):
+        self.row["visually_checked"] = False
+        with self.assertRaises(ValueError):
+            self.finish()
+        self.row["visually_checked"] = True
+        self.row["checks"]["denominator"] = " "
+        with self.assertRaises(ValueError):
+            self.finish()
+        self.row["checks"]["denominator"] = "Invited count"
+        original = deepcopy(self.report)
+        self.report["pages"][0]["regions"][0]["box"][0] = 0
+        with self.assertRaises(ValueError):
+            self.finish()
+        self.report = original
+        self.source.write_bytes(b"different")
+        with self.assertRaises(ValueError):
+            self.finish()
