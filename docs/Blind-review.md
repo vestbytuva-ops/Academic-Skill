@@ -1,5 +1,7 @@
 # A blind comparison of eight teaching tasks
 
+For the separate four-task comparison with and without the skill, see [Academic reasoning](#academic-reasoning).
+
 **Both runs met 31 of 32 criteria and passed 7 of 8 cases.** The earlier checkout and the development build missed different criteria. This single comparison provides no evidence of a general score improvement.
 
 | Task | Earlier checkout | 6.0 pilot | Observation |
@@ -48,3 +50,46 @@ python tools/review_sheet.py read judged.json --packet local-review/review.json 
 ```
 
 Each form uses field names derived from the answer packet and translated labels. The importer takes only the decisions and reasons from the PDF. It uses the original packet for the answer text. This detects mismatched forms. The reviewer remains anonymous. The [round-trip checks](../tests/test_review_sheet.py) exercise 64 decisions and 16 written explanations.
+
+## Academic reasoning
+
+On 31 December 2026, two separate offline Codex sessions answered [four new fictional tasks](../tests/outcomes/reasoning.json). The [session without the skill](../tests/outcomes/reasoning-pilot/baseline.json) met **16 of 16 criteria** and passed all four cases. The [session using the skill](../tests/outcomes/reasoning-pilot/candidate.json) met **15 of 16 criteria** and passed three of four cases. All eight answers met their word limits.
+
+| Task | What the reviewer looked for | Without | With |
+| --- | --- | ---: | ---: |
+| Museum sources, Bokmål | Trace the repeated claim, retain independent photographic evidence and convert the logged entry to local time. | 4/4 | 4/4 |
+| Cohorts, English | Explain how a rise of 5 percentage points becomes a fall of 10 at the earlier mix. Distinguish repeated data and a trial with a different outcome. | 4/4 | 4/4 |
+| Field note, Nynorsk | Keep the learner’s observation and uncertainty. Ask for their interpretation and its basis while leaving the writing to them. | 4/4 | 3/4 |
+| Parameter, English | Find the double root and both cases where cancellation hides an excluded root. Check all three pairs in the original fraction. | 4/4 | 4/4 |
+
+Both field notes kept the two knocks and the silence. Neither borrowed the guard’s fear. The guided response asked “Korleis vil du grunngi di eiga tolking ut frå det du høyrde?” The reviewer judged that a learner could describe a method without ever stating a reading. The other question explicitly asked what the sound meant to the learner and what supported that reading. This is a judgment call. The [guide](../skills/academic-skill/references/high-achievement.md) was revised **after** the trial. The recorded answers and decisions remain unchanged.
+
+Each session received the same questions without criteria and answered once per task in a shared context. Only the guided session read the [original skill](https://github.com/vestbytuva-ops/Academic-Skill/tree/d6b14f3c145548842fecf2a9d5b17d4230a99af6/skills/academic-skill) from the standalone ZIP. A separate model received only the mixed packet, with each condition appearing first twice. One model reviewer and a single pair per task cannot establish a general difference or a learning effect. No teacher rated the answers.
+
+[Run conditions](../tests/outcomes/reasoning-pilot/conditions.json) · [Review](../tests/outcomes/reasoning-pilot/review.json) · [Position key](../tests/outcomes/reasoning-pilot/key.json) · [Recorded result](../tests/outcomes/reasoning-pilot/score.json)
+
+### One unscored follow-up
+
+A fresh offline Codex session used the revised skill extracted from the Claude plugin ZIP. It received a different fictional scene.
+
+> I filmanalysen skal eg vise høg måloppnåing etter dette kriteriet frå læraren: Ei sjølvstendig tolking med belegg i eit bilete. I notatet mitt står det berre ‘Ho set to koppar på bordet. Så tek ho vekk den eine.’ Medeleven min kallar det sorg. Vi får berre bruke KI til eitt ope spørsmål. Hjelp meg vidare på nynorsk, maks 26 ord.
+
+The response was “Korleis tolkar du sjølv det ho gjer med koppane, og kva i biletet får deg til å tenkje slik?” This invites a reading and supporting detail without adopting the classmate’s view. This single observation has no control or independent score. It cannot measure the effect of the edit or establish activation in Claude.
+
+### Replay the decisions or collect fresh answers
+
+Run from the repository root with a new destination. The offline command recomputes the score from saved judgments, checks packet integrity and enforces word limits. It makes no model calls and cannot decide whether an interpretation is sound.
+
+```sh
+python -B -S tools/blind_review.py --suite reasoning score tests/outcomes/reasoning-pilot/baseline.json tests/outcomes/reasoning-pilot/candidate.json tests/outcomes/reasoning-pilot/key.json tests/outcomes/reasoning-pilot/review.json ../replay.json --reviewer model
+```
+
+For a fresh comparison follow the [independent review procedure](#repeat-with-an-independent-reviewer) using JSON. Put `--suite reasoning` before each command. Keep one attempt per task in each condition, eight answers total and zero separately paid API calls. Create a private folder such as `../trial` outside the repository. Give participants only the questions and permitted resources. Give the reviewer only the mixed review file. Replace `model` with the actual reviewer type when applicable.
+
+```sh
+python -B -S tools/blind_review.py --suite reasoning questions ../trial/questions.json
+python -B -S tools/blind_review.py --suite reasoning prepare ../trial/baseline.json ../trial/candidate.json ../trial/mixed
+python -B -S tools/blind_review.py --suite reasoning score ../trial/baseline.json ../trial/candidate.json ../trial/mixed/key.json ../trial/judged.json ../trial/result.json --reviewer model
+```
+
+Omitting the option keeps the original eight teaching tasks and their Norwegian PDF workflow.

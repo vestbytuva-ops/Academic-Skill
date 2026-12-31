@@ -1,5 +1,9 @@
 # Academic Skill validation
 
+## Academic reasoning follow-up, 31 December 2026
+
+The [academic reasoning trial](Blind-review.md#academic-reasoning) compared actual responses to four fictional prompts with and without the skill. The model reviewer awarded 15/16 with it and 16/16 without it. One further question tested the revised guidance without a comparative score. [Automated tests](../tests/test_blind_review.py) check the offline workflow and replay the saved decisions. They do not generate or grade fresh responses.
+
 ## 6.0 development build, 31 December 2026
 
 - On Windows with Python 3.14.3 and Pandoc 3.9, the full suite ran 607 tests, with 605 passing and two skipped because this environment lacked a JDK and R. Three additional [fillable form tests](../tests/test_review_sheet.py) passed separately. The JavaScript, Python and SQL exercises ran locally. Optional Java and R tests run when those runtimes are available.
