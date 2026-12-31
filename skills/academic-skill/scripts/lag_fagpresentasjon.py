@@ -305,10 +305,9 @@ def build(plan):
 
     def new_slide(*, dark=False):
         slide = deck.slides.add_slide(titled)
-        if editorial:
-            fill = slide.background.fill
-            fill.solid()
-            fill.fore_color.rgb = ink if dark else paper
+        fill = slide.background.fill
+        fill.solid()
+        fill.fore_color.rgb = (ink if dark else paper) if editorial else RGBColor.from_string("FFFFFF")
         return slide
 
     def box(slide, name, lines, x, y, width, height, size, *, bold=False, color=ink, line_height=None):

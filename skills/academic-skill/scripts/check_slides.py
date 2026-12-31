@@ -142,11 +142,81 @@ def order_checks(page, slide):
         yield finding(page, "reading_order")
 
 
+def luminance(color):
+    """Relative luminance of an opaque sRGB triplet."""
+    def linear(value):
+        x = value / 255
+        return x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4
+    return sum(weight * linear(channel) for weight, channel in zip((0.2126, 0.7152, 0.0722), bytes.fromhex(color)))
+
+
+def ratio(first, second):
+    low, high = sorted((luminance(first), luminance(second)))
+    return (high + 0.05) / (low + 0.05)
+
+
+def solid(node, inherited=None):
+    if node is None:
+        return inherited
+    for fill in node:
+        kind = fill.tag.split("}")[-1]
+        if kind == "solidFill":
+            color = fill.find("{*}srgbClr")
+            if color is not None and not len(color) and len(color.get("val", "")) == 6:
+                return color.get("val")
+            return None
+        if kind in ("gradFill", "blipFill", "pattFill", "grpFill"):
+            return None
+    return inherited
+
+
+def contrast_checks(deck):
+    """Evaluate declared colors of generated text. Do not guess a theme or picture background."""
+    counts = {"tested_runs": 0, "unresolved_runs": 0, "linked_runs": 0}
+    issues = []
+    for page, slide in enumerate(deck.slides, 1):
+        background = solid(slide._element.find(".//{*}bgPr"))
+        for shape in slide.shapes:
+            frames = []
+            if shape.has_text_frame:
+                frames.append((shape.text_frame, solid(shape._element.find("{*}spPr"), background)))
+            elif shape.has_table:
+                for cell in shape.table.iter_cells():
+                    frames.append((cell.text_frame, solid(cell._tc.find("{*}tcPr"))))
+            problems = set()
+            for frame, bg in frames:
+                for paragraph in frame.paragraphs:
+                    defaults = paragraph._p.find("{*}pPr/{*}defRPr")
+                    for run in paragraph.runs:
+                        if not run.text.strip():
+                            continue
+                        props = run._r.find("{*}rPr")
+                        if props is not None and props.find("{*}hlinkClick") is not None:
+                            counts["linked_runs"] += 1
+                            continue
+                        color = solid(props, solid(defaults))
+                        size = run.font.size or paragraph.font.size
+                        bold = run.font.bold if run.font.bold is not None else paragraph.font.bold
+                        if not color or not bg or not size:
+                            counts["unresolved_runs"] += 1
+                            problems.add("inspect_contrast")
+                            continue
+                        counts["tested_runs"] += 1
+                        large = size.pt >= 18 or size.pt >= 14 and bold
+                        if ratio(color, bg) < (3.0 if large else 4.5):
+                            problems.add("low_text_contrast")
+            for problem in sorted(problems):
+                issues.append(finding(page, problem, shape.shape_id))
+    return counts, issues
+
+
 def audit(deck, intent=None):
     report = geometry(deck, {"overlaps": []} if intent is None else intent)
     for page, slide in enumerate(deck.slides, 1):
         report["issues"].extend(order_checks(page, slide))
-    report["scope"] = "shape_geometry_and_native_roles"
+    report["contrast"], problems = contrast_checks(deck)
+    report["issues"].extend(problems)
+    report["scope"] = "shape_geometry_native_roles_and_declared_text_contrast"
     report["rendered"] = False
     return report
 

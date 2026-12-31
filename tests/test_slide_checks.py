@@ -112,3 +112,41 @@ class ReadingOrder(unittest.TestCase):
         last.getparent().remove(last)
         page.shapes.title.text = ""
         self.assertCountEqual(codes(deck), ["missing_navigation_title", "missing_source"])
+
+class DeclaredContrast(unittest.TestCase):
+    def test_srgb_uses_the_unrounded_ratio(self):
+        self.assertEqual(checks.ratio("000000", "FFFFFF"), 21.0)
+        self.assertLess(checks.ratio("777777", "FFFFFF"), 4.5)
+        self.assertGreater(checks.ratio("767676", "FFFFFF"), 4.5)
+
+    def test_small_text_and_large_bold_text_use_different_thresholds(self):
+        from pptx.dml.color import RGBColor
+        deck = example()
+        page = deck.slides[1]
+        page.background.fill.fore_color.rgb = RGBColor.from_string("FFFFFF")
+        paragraph = page.shapes[-1].text_frame.paragraphs[0]
+        paragraph.font.color.rgb = RGBColor.from_string("777777")
+        self.assertIn("low_text_contrast", codes(deck))
+        paragraph.font.size = Pt(14)
+        paragraph.font.bold = True
+        self.assertEqual(codes(deck), [])
+        paragraph.runs[0].font.color.rgb = RGBColor.from_string("EEEEEE")
+        self.assertIn("low_text_contrast", codes(deck))
+
+    def test_native_table_colors_and_unresolved_fills_are_not_skipped(self):
+        from pptx.dml.color import RGBColor
+        deck = example()
+        table = deck.slides[5].shapes[1].table
+        table.cell(0, 1).fill.fore_color.rgb = RGBColor.from_string("FFFFFF")
+        table.cell(1, 1).fill.background()
+        result = checks.audit(deck)
+        self.assertEqual(result["contrast"]["unresolved_runs"], 1)
+        self.assertGreater(result["contrast"]["tested_runs"], 30)
+        self.assertCountEqual([row["problem"] for row in result["issues"]],
+                              ["inspect_contrast", "low_text_contrast"])
+
+    def test_theme_links_are_counted_separately_from_direct_text(self):
+        deck = example()
+        run = deck.slides[-1].shapes[-1].text_frame.paragraphs[0].runs[0]
+        run.hyperlink.address = "https://example.org"
+        self.assertEqual(checks.audit(deck)["contrast"]["linked_runs"], 1)
