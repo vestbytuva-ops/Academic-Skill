@@ -89,6 +89,7 @@ class Practice(unittest.TestCase):
                 self.assertNotIn("secret note", run.stderr)
                 self.assertFalse(run.stdout)
 
+
 class PracticeFiles(unittest.TestCase):
     def setUp(self):
         temp = TemporaryDirectory()
@@ -250,3 +251,107 @@ class PracticeFiles(unittest.TestCase):
         pages = [" ".join(page.extract_text().split()) for page in PdfReader(self.dest / "answers.pdf").pages]
         self.assertEqual(len(pages), 2)
         self.assertTrue(any("A2 Application" in s and "90 seconds" in s and "Table 1" in s for s in pages))
+
+
+class PracticeReview(unittest.TestCase):
+    def setUp(self):
+        temp = TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.root = Path(temp.name)
+        self.history = practice.read_json(EXAMPLE.with_name("attempts.json"))
+        self.path = self.root / "observations.json"
+        self.dest = self.root / "summary"
+        self.plan = practice.read_json(EXAMPLE)
+
+    def review(self, *options):
+        self.path.write_text(json.dumps(self.history, ensure_ascii=False), encoding="utf-8")
+        return execute(self.root, EXAMPLE, "--review", self.path, "--as-of", "2026-09-15",
+                       "--output", self.dest, *options)
+
+    def test_progress_distinguishes_help_and_non_attempts_without_inventing_scores(self):
+        run = self.review()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["files"], ["errors.csv", "progress.json"])
+        progress = practice.read_json(self.dest / "progress.json")
+        rows = {v["item"]: v for v in progress["items"]}
+        self.assertEqual([r["state"] for r in rows.values()],
+                         ["independent", "helped", "independent", "unattempted", "unresolved"])
+        self.assertEqual([r["outcome"] for r in rows.values()], ["correct", "correct", "partial", None, None])
+        self.assertEqual(rows["A1"]["attempts"], 2)
+        self.assertEqual(rows["A2"]["requires"], ["Population"])
+        self.assertIsNone(rows["T1"]["last_date"])
+        self.assertNotIn("score", str(progress))
+        self.assertNotIn("24/36", str(progress))
+        self.assertEqual(practice.read_json(self.path), self.history)
+        self.assertEqual(self.review("--spaced").returncode, 2)
+        self.assertFalse((self.dest / "review.csv").exists())
+
+    def test_spaced_plan_uses_observed_dates_and_omits_the_unresolved_item(self):
+        run = self.review("--spaced")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        with (self.dest / "review.csv").open(encoding="utf-8", newline="") as file:
+            rows = list(csv.DictReader(file))
+        self.assertEqual([(r["item"], r["suggested_date"], r["status"]) for r in rows],
+                         [("A1", "2026-09-15", "due"), ("T1", "2026-09-15", "first_try"),
+                          ("A2", "2026-09-16", "later"), ("R1", "2026-09-18", "later")])
+        self.assertEqual(rows[1]["requires"], "Difference")
+        summary = practice.read_json(self.dest / "progress.json")
+        self.assertEqual([v["consecutive_independent_success_days"] for v in summary["items"]], [2, 0, 0, 0, 0])
+
+    def test_help_on_a_successful_day_resets_spacing_even_if_the_last_answer_was_independent(self):
+        attempts = self.history["attempts"]
+        attempts.insert(3, {**attempts[3], "mode": "helped"})
+        data = practice.review(self.plan, self.history, "2026-09-16", spaced=True)
+        self.assertIn(b'"2026-09-16","due","R1"', data["review.csv"])
+        self.assertEqual(json.loads(data["progress.json"])["items"][0]["consecutive_independent_success_days"], 0)
+
+    def test_invalid_history_rejects_unknown_items_repeated_attempts_and_unscored_answers(self):
+        for edit in [{"date": "2025-02-29"}, {"date": "20260915"}, {"date": "2026-09-16"},
+                     {"item": "U1"}, {"item": "unknown"}, {"observation": ""}, {"next_check": 2},
+                     {"mode": "graded"}, {"outcome": "A+"}, {"name": "private"}, {"date": "2026-09-13"}]:
+            changed = deepcopy(self.history)
+            changed["attempts"][-1].update(edit)
+            with self.subTest(edit=edit), self.assertRaises(ValueError):
+                practice.review(self.plan, changed, "2026-09-15")
+        self.history["attempts"].append(self.history["attempts"][-1])
+        self.assertEqual(self.review().returncode, 2)
+        self.assertFalse(self.dest.exists())
+
+    def test_template_has_no_observations_and_changed_solutions_require_rechecking(self):
+        folder = self.root / "sample"
+        run = execute(self.root, EXAMPLE, "--export", folder, "--template")
+        self.assertEqual(run.returncode, 0, run.stderr)
+        template = practice.read_json(folder / "attempts.json")
+        self.assertEqual(template, {**self.history, "attempts": []})
+        self.assertEqual(json.loads(run.stdout)["files"], ["attempts.json", "questions.md"])
+        self.plan["items"][0]["answer"] = "changed"
+        with self.assertRaises(ValueError):
+            practice.review(self.plan, self.history, "2026-09-15")
+        self.history["pack"] = "Other"
+        self.assertEqual(self.review().returncode, 2)
+        self.assertFalse(self.dest.exists())
+
+    def test_user_can_remove_a_false_error_and_export_quoted_unicode_without_formulas(self):
+        del self.history["attempts"][1]
+        self.history["attempts"][-1].update(observation='=f("å",1)\t日', next_check=" +2,\nminus")
+        run = self.review()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        with (self.dest / "errors.csv").open(encoding="utf-8", newline="") as file:
+            errors = list(csv.DictReader(file, strict=True))
+        self.assertEqual(len(errors), 1)
+        self.assertEqual(errors[0]["observation"], '[A2] =f("å",1) 日')
+        self.assertEqual(errors[0]["next_check"], "[A2] +2, minus")
+        self.assertNotIn("minus", run.stdout)
+
+    def test_private_log_requires_a_complete_review_request_and_never_echoes_input(self):
+        for options in [("--review", self.path), ("--ask", "R1", "--spaced"),
+                        ("--ask", "R1", "--template"), ("--as-of", "2026-09-15")]:
+            run = execute(self.root, EXAMPLE, *options)
+            self.assertEqual(run.returncode, 2)
+            self.assertFalse(run.stdout)
+        self.assertEqual(list(self.root.iterdir()), [])
+        self.history["attempts"][0]["private"] = "sensitive record"
+        result = self.review("--spaced")
+        self.assertEqual(result.returncode, 2)
+        self.assertNotIn("sensitive record", result.stderr)
+        self.assertFalse(self.dest.exists())

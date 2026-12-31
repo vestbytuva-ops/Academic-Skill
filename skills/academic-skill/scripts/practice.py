@@ -6,7 +6,8 @@ import re
 import unicodedata
 
 from forskningsdata import KEY, entries, read_json, record, text
-from practice_files import LABEL_NAMES, export
+from practice_files import LABEL_NAMES, export, write_new
+from practice_review import review
 from practice_print import PrintUnavailable
 from rens_kildelenker import clean_url
 
@@ -143,16 +144,32 @@ def main():
     action.add_argument("--hint", metavar="ID", help="Give the requested hint only")
     action.add_argument("--answer", metavar="ID", help="Reveal this item after an attempt or explicit request")
     action.add_argument("--export", type=Path, metavar="DIR", help="Write questions to a new local folder")
+    action.add_argument("--review", type=Path, metavar="LOG", help="Summarise an explicit local attempt file")
+    parser.add_argument("--as-of", metavar="YYYY-MM-DD", help="Last date included in the supplied log")
+    parser.add_argument("--output", type=Path, metavar="DIR", help="New local directory for the summary and errors")
+    parser.add_argument("--spaced", action="store_true", help="Include illustrative next practice dates")
+    parser.add_argument("--template", action="store_true", help="Include a blank attempt file for this exact plan")
     parser.add_argument("--key", action="store_true", help="Also write a separate worked answer key")
     parser.add_argument("--cards", action="store_true", help="Include answers in checked Anki and Quizlet cards")
     parser.add_argument("--pdf", action="store_true", help="Add A4 PDFs of selected sheets (requires ReportLab)")
     args = parser.parse_args()
-    if (args.key or args.cards or args.pdf) and not args.export:
-        parser.error("--key, --cards and --pdf are only available with --export")
+    if (args.key or args.cards or args.pdf or args.template) and not args.export:
+        parser.error("--key, --cards, --pdf and --template are only available with --export")
+    if args.review:
+        if not (args.as_of and args.output):
+            parser.error("--review requires --as-of and --output")
+    elif args.as_of is not None or args.output or args.spaced:
+        parser.error("--as-of, --output and --spaced require --review")
     try:
         plan = validate(read_json(args.plan))
+        if args.review:
+            outputs = review(plan, read_json(args.review), args.as_of, args.spaced)
+            write_new(args.output, outputs)
+            print(json.dumps({"files": sorted(outputs)}))
+            return
         if args.export:
-            result = {"files": export(plan, args.export, key=args.key, cards=args.cards, pdf=args.pdf)}
+            result = {"files": export(plan, args.export, key=args.key, cards=args.cards,
+                                      pdf=args.pdf, template=args.template)}
             if args.cards:
                 result["omitted_unresolved"] = sum(row["status"] == "unresolved" for row in plan["items"])
             print(json.dumps(result))
@@ -161,7 +178,9 @@ def main():
         print(one(plan, getattr(args, chosen), chosen))
     except PrintUnavailable as exc:
         parser.error(str(exc))
-    except (OSError, ValueError, TypeError, KeyError, RecursionError):
+    except (OSError, ValueError, TypeError, KeyError, RecursionError, OverflowError):
+        if args.review:
+            parser.error("Check the plan revision, observations, dates and unused output folder.")
         parser.error("Check the plan, item IDs, evidence, labels and any new output folder.")
 
 

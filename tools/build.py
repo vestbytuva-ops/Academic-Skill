@@ -191,6 +191,8 @@ def distributions(generated):
         "assets/research/practice.json",
         "scripts/practice_files.py",
         "scripts/practice_print.py",
+        "scripts/practice_review.py",
+        "assets/research/attempts.json",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")

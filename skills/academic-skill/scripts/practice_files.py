@@ -103,7 +103,7 @@ def card_files(plan):
     return {"anki.csv": anki.getvalue().encode("utf-8"), "quizlet.tsv": "".join(quizlet).encode("utf-8")}
 
 
-def export(plan, destination, *, key=False, cards=False, pdf=False):
+def export(plan, destination, *, key=False, cards=False, pdf=False, template=False):
     outputs = {}
     for name, reveal in [("questions", False), ("answers", True)]:
         if reveal and not key:
@@ -115,6 +115,9 @@ def export(plan, destination, *, key=False, cards=False, pdf=False):
             outputs[name + ".pdf"] = print_sheet(data)
     if cards:
         outputs.update(card_files(plan))
+    if template:
+        from practice_review import empty_history, json_bytes
+        outputs["attempts.json"] = json_bytes(empty_history(plan))
     write_new(destination, outputs)
     return sorted(outputs)
 
