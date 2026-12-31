@@ -57,3 +57,46 @@ class Requests(unittest.TestCase):
                 index.endpoint(request(**overrides))
         with self.assertRaises(ValueError):
             index.endpoint(request(), page=2)
+
+def cross_response(rows, hits=None):
+    return {"status": "ok", "message": {"total-results": len(rows) if hits is None else hits, "items": rows}}
+
+
+class IndexPages(unittest.TestCase):
+    def test_crossref_marks_versions_and_update_direction_without_importing_abstracts(self):
+        payload = cross_response([{
+            "DOI": "10.1234/ABC", "title": ["A title"], "abstract": "Do not import this abstract",
+            "relation": {"is-preprint-of": [{"id-type": "doi", "id": "10.1234/Article"}]},
+            "update-to": [{"DOI": "10.1234/Previous", "type": "correction", "source": "publisher"}],
+        }])
+        page, cursor = index.parse_page(index.prepare(request()), payload)
+        self.assertIsNone(cursor)
+        record = page["records"][0]
+        self.assertEqual(record["doi"], "10.1234/abc")
+        self.assertEqual(record["relations"], [
+            {"kind": "is-preprint-of", "doi": "10.1234/article"},
+            {"direction": "updates", "kind": "correction", "doi": "10.1234/previous"},
+        ])
+        self.assertNotIn("abstract", str(page))
+
+    def test_unmatched_references_and_unidentifiable_rows_are_visible_in_coverage(self):
+        plan = {"provider": "europepmc", "purpose": "backward", "page_size": 3}
+        data = {"hitCount": 41, "referenceList": {"reference": [
+            {"doi": "10.1234/ABC", "match": "N"}, {"source": "MED", "id": "23"},
+            {"title": "No identifier", "authorString": "Sensitive field"}]}}
+        page, _ = index.parse_page(plan, data)
+        self.assertEqual((page["hits"], page["returned"], len(page["records"])), (41, 3, 2))
+        self.assertNotIn("title", page["records"][0])
+        self.assertEqual(page["records"][1]["europepmc"], "MED:23")
+        self.assertNotIn("Sensitive", str(page))
+
+    def test_no_results_distinguished_from_an_unusable_response(self):
+        plan = index.prepare(request("europepmc"))
+        self.assertEqual(index.parse_page(plan, {"hitCount": 0})[0]["records"], [])
+        for response in ({}, {"hitCount": False}, {"hitCount": 1}, {"hitCount": -1},
+                         {"hitCount": 0, "nextCursorMark": []},
+                         {"hitCount": 0, "resultList": {"result": [{"id": 1}]}}):
+            with self.assertRaises(ValueError):
+                index.parse_page(plan, response)
+        with self.assertRaises(ValueError):
+            index.parse_page(index.prepare(request()), {"status": "error", "message": "private"})

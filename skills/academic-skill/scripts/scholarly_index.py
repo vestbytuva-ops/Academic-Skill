@@ -2,7 +2,10 @@
 import re
 from urllib.parse import urlencode
 
+from doidata import crossref_notices
+from doioppslag import lookup_allowed
 from forskningsdata import KEY, record, text
+from sjekk_referanser import doi_key
 from sokeplan import date_field
 from sokespor import identifiers
 
@@ -97,3 +100,71 @@ def endpoint(plan, page=1, cursor="*"):
         raise ValueError("Invalid Europe PMC cursor")
     return EPMC + "search?" + urlencode({"query": query(plan), "format": "json", "resultType": "lite",
                                           "pageSize": size, "cursorMark": cursor})
+
+VERSION_FIELDS = {"is-preprint-of", "has-preprint", "is-version-of", "has-version",
+                  "is-identical-to", "is-manuscript-of", "has-manuscript"}
+
+
+def doi_value(value):
+    key = doi_key(value)
+    return key if key and len(key) <= 512 and lookup_allowed(key) else None
+
+
+def candidate(raw, provider):
+    """Keep minimal public lead metadata. Abstracts and full-text links are not evidence."""
+    row = record(raw, "Index result")
+    output = {"relations": []}
+    key = doi_value(row.get("DOI" if provider == "crossref" else "doi"))
+    if key:
+        output["doi"] = key
+    title = row.get("title")
+    if provider == "crossref":
+        title = title[0] if isinstance(title, list) and title else None
+        for kind, entries in record(row.get("relation", {}), "Relations").items():
+            if kind not in VERSION_FIELDS or not isinstance(entries, list):
+                continue
+            for entry in entries:
+                if not isinstance(entry, dict) or str(entry.get("id-type", "")).lower() != "doi":
+                    continue
+                related = doi_value(entry.get("id"))
+                if related and related != key:
+                    output["relations"].append({"kind": kind, "doi": related})
+        for change in crossref_notices(row):
+            output["relations"].append({"kind": change["kind"], "direction": change["relation"],
+                                        "doi": doi_value(change["doi"])})
+    else:
+        source, number = row.get("source"), str(row.get("id", ""))
+        if (isinstance(source, str) and re.fullmatch("[A-Z]{2,8}", source)
+                and re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}", number)):
+            output["europepmc"] = f"{source}:{number}"
+    if not key and "europepmc" not in output:
+        return None
+    if isinstance(title, str):
+        title = " ".join(title.split())
+        if 0 < len(title) <= 1000 and title.isprintable():
+            output["title"] = title
+    return output
+
+
+def parse_page(plan, payload):
+    data = record(payload, "Index response")
+    cursor = None
+    if plan["provider"] == "crossref":
+        if data.get("status") != "ok":
+            raise ValueError("Unsuccessful Crossref response")
+        body = record(data.get("message"), "Crossref message")
+        hits, rows = body.get("total-results"), body.get("items")
+    else:
+        hits = data.get("hitCount")
+        name = {"forward": "citation", "backward": "reference"}.get(plan["purpose"], "result")
+        listing = record(data.get(name + "List", {}), "Europe PMC list")
+        rows = listing.get(name, [] if hits == 0 else None)
+        if name == "result":
+            cursor = data.get("nextCursorMark")
+            if cursor is not None and (not isinstance(cursor, str) or len(cursor) > 4096 or not cursor.isprintable()):
+                raise ValueError("Invalid response cursor")
+    if (type(hits) is not int or hits < 0 or not isinstance(rows, list)
+            or len(rows) > min(hits, plan["page_size"])):
+        raise ValueError("Unexpected count or response shape")
+    records = [candidate(row, plan["provider"]) for row in rows]
+    return {"hits": hits, "returned": len(rows), "records": [r for r in records if r is not None]}, cursor
