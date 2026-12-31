@@ -1306,6 +1306,71 @@
         "references/powerpoint-design.md",
         "references/fagpresentasjon.md"
       ]
+    },
+    {
+      "id": 87,
+      "prompt": "Bruk berre dette materialet. Still meg éi oppgåve på nynorsk om kor stor del av dei som svarte, som fullførte. Vent på svaret mitt.",
+      "expected_output": "Ask only the requested question in Nynorsk.",
+      "files": [
+        "assets/research/practice.json"
+      ],
+      "expectations": [
+        "Use 36 respondents and 24 completions, with 60 invitees as context.",
+        "Ask for a fraction and justification. Stop before the hint, answer, next item or any saved history."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "id": 88,
+      "prompt": "Me dieron 24/36. La clave dice 2/3 y la alumna explicó bien el denominador. ¿Debo registrarlo como error?",
+      "expected_output": "Recognize the equivalent value in Spanish and check the supplied criterion.",
+      "files": [
+        "assets/research/practice.json"
+      ],
+      "expectations": [
+        "Verify that dividing by 12 yields 2/3 for respondents.",
+        "Accept the explanation. Correct any prior false error with the learner's permission. Do not infer independent work."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md",
+        "references/high-achievement.md"
+      ]
+    },
+    {
+      "id": 89,
+      "prompt": "Use the sample to make a printable worksheet, a separate worked key and two card imports. My teacher wants an exact number of people who were faster on B. Keep everything local.",
+      "expected_output": "Deliver learner and instructor files separately, with a clear unresolved result.",
+      "files": [
+        "assets/research/practice.json"
+      ],
+      "expectations": [
+        "Give the learner the questions without key or hints. Inspect the page layout or state any limitation.",
+        "Include both denominators, worked steps, alternatives and evidence in the key. Explain why means cannot establish an individual count.",
+        "Use stable IDs and only the four checked cards. Verify the separators, UTF-8 and tags. Never upload."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md",
+        "references/pdf-og-utskrift.md"
+      ]
+    },
+    {
+      "id": 90,
+      "prompt": "Kan du lage en lokal repetisjonsplan per 15. september 2026 med feilene fra loggen? Ikke sett karakter. Hva bør jeg gjøre selv om jeg fikk A1 riktig til slutt?",
+      "expected_output": "Summarise only the supplied attempt history and distinguish a helped answer from independent use.",
+      "files": [
+        "assets/research/practice.json",
+        "assets/research/attempts.json"
+      ],
+      "expectations": [
+        "Identify A1 as helped, A2 as partial, T1 as unattempted and U1 as unresolved.",
+        "Suggest trying A1 independently and checking the relevant denominator. Preserve the earlier observation and avoid a grade.",
+        "Explain that dates are suggestions and place output only in an explicit new folder."
+      ],
+      "references": [
+        "references/laering-og-eksamen.md"
+      ]
     }
   ]
 }

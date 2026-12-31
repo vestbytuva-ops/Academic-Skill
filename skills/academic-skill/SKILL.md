@@ -49,7 +49,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Design interviews, code material or identify themes | [Qualitative analysis](references/kvalitativ-analyse.md) |
 | Respond to reviewers and track revisions | [Reviewer response](references/fagfellesvar.md) |
 | Edit, compile or debug a manuscript | [LaTeX](references/latex-manuskript.md) |
-| Explain a concept, give a hint, plan revision, quiz or check an answer key | [Learning and exams](references/laering-og-eksamen.md). Wait after each oral practice question. |
+| Explain a concept, quiz, check an answer key, export practice sheets or flashcards, or plan spaced review | [Learning and exams](references/laering-og-eksamen.md). Ask one question and wait in quiz mode. Save observations only on request. |
 | Plan slides, a talk or speaker notes | [Presentations](references/presentasjoner.md) |
 | Plan a conference talk, seminar or defence | [Academic talks](references/fagpresentasjon.md) |
 | Select a chart, plot intervals or write a caption | [Figures](references/forskningsfigurer.md) |
