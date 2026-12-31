@@ -155,3 +155,56 @@ class PublicTransport(unittest.TestCase):
         data, trace = self.run_page([TimeoutError("name")] * 3)
         self.assertEqual(trace, ["network_error"] * 3)
         self.assertEqual(self.wait.call_count, 2)
+
+def mock_page(data):
+    return data, ["http_200"]
+
+
+class Coverage(unittest.TestCase):
+    def test_opt_in_requires_an_explicit_boolean_and_stops_at_the_limit(self):
+        client = Mock(return_value=mock_page(cross_response([{"DOI": "10.1234/example"}], 15)))
+        plan = request(page_size=1)
+        for option in (False, 1, "yes", None):
+            result = fetch.collect(plan, live=option, fetch=client)
+            self.assertNotIn("date", result)
+            self.assertEqual(result["stop"], "planned")
+        client.assert_not_called()
+        result = fetch.collect(plan, live=True, fetch=client)
+        self.assertEqual(result["stop"], "page_limit")
+        client.assert_called_once()
+
+    def test_partial_failure_preserves_first_page_and_failed_attempt(self):
+        client = Mock(side_effect=[mock_page(cross_response([{"DOI": "10.1234/a"}], 3)), (None, ["http_403"])])
+        wait = Mock()
+        result = fetch.collect(request(page_size=1, pages=4), live=True, fetch=client, wait=wait)
+        self.assertEqual(result["failure"], {"page": 2, "events": ["http_403"]})
+        self.assertEqual(result["pages"][0]["records"][0]["doi"], "10.1234/a")
+        wait.assert_called_once()
+        self.assertEqual(client.call_count, 2)
+
+    def test_ignored_offsets_and_changing_hit_counts_are_visible(self):
+        first = mock_page(cross_response([{"DOI": "10.1234/a"}], 3))
+        for second, stop in ((first, "blocked"), (mock_page(cross_response([{"DOI": "10.1234/b"}], 5)),
+                                                 "total_changed"), (mock_page(cross_response([], 3)), "short_page")):
+            client = Mock(side_effect=[first, second])
+            result = fetch.collect(request(page_size=1, pages=4), live=True, fetch=client, wait=Mock())
+            self.assertEqual(result["stop"], stop)
+            self.assertEqual(client.call_count, 2)
+
+    def test_cursor_only_and_no_remote_next_page_url(self):
+        def page(ident, cursor):
+            return mock_page({"hitCount": 3, "nextCursorMark": cursor, "nextPageUrl": "https://example.invalid",
+                              "resultList": {"result": [{"id": ident, "source": "MED"}]}})
+        client = Mock(side_effect=[page(1, "abc+2"), page(2, "abc+2")])
+        result = fetch.collect(request("europepmc", page_size=1, pages=3), live=True, fetch=client, wait=Mock())
+        self.assertEqual(client.call_args.args[2], "abc+2")
+        self.assertEqual(result["stop"], "missing_or_repeated_cursor")
+        self.assertNotIn("https:", str(result))
+
+    def test_europe_pmc_must_echo_the_requested_seed_or_query_when_present(self):
+        plan = {"provider": "europepmc", "id": "Q", "purpose": "forward", "seed": "A", "record": "MED:12"}
+        for item in (plan, request("europepmc")):
+            client = Mock(return_value=mock_page({"hitCount": 0, "request": {"id": "44", "source": "MED"}}))
+            result = fetch.collect(item, live=True, fetch=client)
+            self.assertIn("invalid_page", result["failure"]["events"])
+            self.assertEqual(result["pages"], [])
