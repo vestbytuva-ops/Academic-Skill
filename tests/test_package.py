@@ -679,6 +679,26 @@ class AcademicPackages(unittest.TestCase):
                 result = run("dybdesok.py", "changed.json", *binding)
                 self.assertEqual([row["state"] for row in result["claims"]], ["unresolved", "reported_support"])
 
+    def test_route_study_and_local_checker_work_together_from_both_archives(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                cmd = [sys.executable, "-E", "-B", "-X", "utf8"]
+                target = root / "classroom.pptx"
+                run = subprocess.run([*cmd, skill / "scripts/lag_fagpresentasjon.py",
+                                      skill / "assets/research/route-study.json", target, "--motion", "morph"],
+                                     cwd=root, capture_output=True, check=True)
+                self.assertIn(b"9 slides, 170 s", run.stdout)
+                audit = subprocess.run([*cmd, skill / "scripts/check_slides.py", target],
+                                       cwd=root, capture_output=True, check=True)
+                data = json.loads(audit.stdout)
+                self.assertFalse(data["issues"])
+                self.assertFalse(data["rendered"])
+                self.assertEqual(data["shapes"], 44)
+
     def test_report_generator_runs_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
@@ -740,7 +760,7 @@ class AcademicPackages(unittest.TestCase):
         available = {p.relative_to(MAIN).as_posix() for p in (MAIN / "references").rglob("*.md")}
         suite = document(MAIN / "evals/evals.json")
         self.assertEqual(suite["skill_name"], NAME)
-        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 85)))
+        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 87)))
         for case in suite["evals"]:
             self.assertTrue(case["prompt"] and case["expected_output"] and case["expectations"])
             self.assertEqual(bool(case["references"]), case.get("expect_skill", NAME) == NAME)

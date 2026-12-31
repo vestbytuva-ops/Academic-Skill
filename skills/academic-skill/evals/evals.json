@@ -1274,6 +1274,38 @@
       "references": [
         "references/kildebelegg.md"
       ]
+    },
+    {
+      "id": 85,
+      "prompt": "Use the attached route study for a three-minute talk. One classmate uses reduced motion. Can I claim practice saved 1.5 minutes? Keep the two denominators visible and give me a way to test an alternative.",
+      "expected_output": "Deliver a static alternative in the requested format. Explain what the observed means establish.",
+      "files": [
+        "assets/research/route-study.json"
+      ],
+      "expectations": [
+        "Keep the timing and recruitment counts, show how 24/60 differs from 24/36 and retain locators.",
+        "Explain why task length matters and propose a test of practice. Keep any proposed results separate from observed data.",
+        "Provide the static version with all information still accessible. Report only checks that ran."
+      ],
+      "references": [
+        "references/fagpresentasjon.md",
+        "references/powerpoint-design.md",
+        "references/high-achievement.md"
+      ]
+    },
+    {
+      "id": 86,
+      "prompt": "Je n’ai que le XML de ma présentation. Le fichier indique Morph et une transition de remplacement. Cela garantit-il le mouvement et l’absence de texte coupé sur un Mac ?",
+      "expected_output": "Explain the evidence limits in French and give a client-specific way to verify.",
+      "files": [],
+      "expectations": [
+        "Distinguish transition metadata, native playback and the rendered layout.",
+        "Suggest a static alternative and inspection on the target Mac. Do not claim that it played."
+      ],
+      "references": [
+        "references/powerpoint-design.md",
+        "references/fagpresentasjon.md"
+      ]
     }
   ]
 }

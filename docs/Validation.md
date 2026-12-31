@@ -1,5 +1,9 @@
 # Academic Skill validation
 
+## PowerPoint checks, 31 December 2026
+
+[Download editable examples, inspect the previews and reproduce the desktop checks](Slide-checks.md). Both extracted uploads also generate and check the nine-slide study without invoking Office.
+
 ## Visual evidence trial, 31 December 2026
 
 From the repository root, generate the two-page synthetic observation log with `python tools/scan_trial.py study.pdf`. Use its absolute path in the [region workflow](../skills/academic-skill/references/kildebelegg.md). For the Windows trial, collection used installed Poppler with `--renderer` and Windows OCR with `--engine windows --ocr-language en-US`. The local report recorded two pages, four crops and text in all four regions. A second run matched the saved scan fingerprint.

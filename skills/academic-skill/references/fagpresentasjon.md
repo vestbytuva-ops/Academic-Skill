@@ -33,7 +33,7 @@ Run the [builder](../scripts/lag_fagpresentasjon.py) from the skill directory wi
 python scripts/lag_fagpresentasjon.py assets/fagpresentasjon.json talk.pptx
 ```
 
-When points overflow, the helper adds continuation slides and keeps the chart and notes on the first slide in that section. Check the final count and readability before planning transitions, animation or timing. Use another presentation tool for a required template, table, chart type or output language outside this helper's scope.
+When points overflow, the helper adds continuation slides and keeps the chart and notes on the first slide in that section. Check the final count and readability before planning transitions, animation or timing. Use another presentation tool when the required template, chart type or table structure falls outside this helper's scope.
 
 ## A finding, a comparison and a limit
 
@@ -52,7 +52,7 @@ For an original design, sketch two different readings of the same evidence. A qu
 | `chart.scale` | Set `[minimum, maximum]` to cover zero and every value. For comparisons keep the same limits and units across slides. |
 | `chart.emphasis` and `chart.alt` | Name one unique category for a contrasting fill and outline. Write a concise description giving the comparison, units and trend. Check it against the data after edits. |
 
-Use at most one of `focus`, `quote` and `chart` per slide. In a new folder or with unique output names, run these commands from the skill directory.
+Use at most one of `focus`, `quote`, `chart` and `layout` per slide. In a new folder or with unique output names, run these commands from the skill directory.
 
 ```sh
 python scripts/lag_fagpresentasjon.py assets/research/evidence-talk.json still.pptx
@@ -66,3 +66,31 @@ Motion is optional. Only adjacent matching focus pairs receive it. The example h
 New presentations omit the template editor and blank preview. They use the creation time in UTC and count slides and notes after pagination. Saving a copy in Office may add your account name. Check document properties, notes and embedded data before sharing. Applying a transition to an existing file preserves its metadata.
 
 Before delivery, review the actual output at thumbnail size and projected size. Read each title and number without the transition. Inspect line breaks, overlap, missing glyphs, citation legibility and any cropped data labels. Check [accessibility](https://support.microsoft.com/en-us/accessibility/powerpoint/make-your-powerpoint-presentations-accessible-to-people-with-disabilities), including slide titles, reading order, meaningful links, contrast and text alternatives. Open the embedded data, test links, verify notes and try presentation mode in the intended player. Report what was checked and any missing tests. An XML match alone cannot establish playback.
+
+## Choose an exhibit for the question
+
+The [route study](../assets/research/route-study.json) is a nine-slide exercise. Follow the same quantity through the source, speaking notes and graphic. For a signed comparison, say what was subtracted from what. For a percentage, keep the numerator and the eligible population visible. Separate observations from a proposed study.
+
+Use `layout` for one of the following structures. Each takes a `kind`, `source` and `location`. Put commentary in `notes` and keep each label short. All four have editable PowerPoint components.
+
+| Audience question | Layout and fields | Check before presenting |
+| --- | --- | --- |
+| Who reached the next stage? | `process` with two to four `stages`. Each needs a `value`, `label` and, except the last, a `to_next` description for the connecting arrow. | Does the arrow represent selection, time or a hypothesized relationship? Describe it without relying on direction or colour alone. |
+| What changes if we use a different denominator? | `comparison` with three `headers`, one to four `rows` of three strings, a descriptive `alt` and `align` set to `numbers` or `text`. The first column names the dimension. | Keep units and precision consistent. Name both sources using `right_source` and `right_location` together if the second column of evidence has a different origin. |
+| When did each measurement occur? | `timeline` with two to four `events` containing `when` and `event`. The reader sees the order supplied. ISO calendar dates must be chronological. | Row spacing shows sequence. Use an actual time axis if elapsed time matters. |
+| How could we tell rival explanations apart? | `case` with a `situation` and two `alternatives`, each containing an `explanation` and a `test`. | State the observation, then propose evidence that could distinguish the accounts. Avoid claiming a test was run. |
+
+Set `opening_notes` for a native cover cue. Choose a language tag and supply `labels` with all five keys `references`, `duration`, `continued`, `source` and `sources` for another language. Set `direction` to `rtl` for right-to-left paragraphs and mirrored process stages. Check dates, chart axes, formulas, mixed scripts and imported fonts in the final client. Localized labels do not translate the supplied content.
+
+## Inspect a saved result
+
+```sh
+python scripts/lag_fagpresentasjon.py assets/research/route-study.json study.pptx
+python scripts/check_slides.py study.pptx
+```
+
+The [checker](../scripts/check_slides.py) inspects the generator's native titles, object order, graphic descriptions, table headers, source footers, margins, geometry and direct text colours. A comparison with support in another language still needs a reader. Open the editable chart data and check the literal category labels, values, units and source below the plotted range. A default chart description lists the data. Supply a concise `alt` that explains the relationship.
+
+An overlap appears with the slide number and two shape IDs. For a deliberate overlap only, pass `--intent intent.json` with a specific reason such as `{"overlaps":[{"slide":2,"shapes":[4,7],"reason":"The label sits inside the boundary of its photograph."}]}`. This leaves clipping, margins and all other pairs subject to checks. Stale reasons trigger review.
+
+Exit 1 means inspect the findings. Exit 2 means the input or environment prevented the check. `rendered: false` means there are no measurements from an actual renderer. Even a clean report cannot see font substitutions, chart label collisions, every language's reading conventions or whether a citation actually supports a title. Inspect the rendered slides at audience size. Use a static copy for reduced motion. Report the application and checks performed.
