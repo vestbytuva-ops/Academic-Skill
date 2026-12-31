@@ -699,6 +699,52 @@ class AcademicPackages(unittest.TestCase):
                 self.assertFalse(data["rendered"])
                 self.assertEqual(data["shapes"], 44)
 
+    def test_practice_from_both_uploads_reveals_one_item_then_exports_only_requested_files(self):
+        from pypdf import PdfReader
+        for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                plan = skill / "assets/research/practice.json"
+                before = inventory(root)
+
+                def practice(*args, pdf=False):
+                    command = [sys.executable, "-B", "-X", "utf8", *([] if pdf else ["-S"]),
+                               skill / "scripts/practice.py", plan, *args]
+                    result = subprocess.run(command, cwd=root, encoding="utf-8", capture_output=True, timeout=60)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    return result.stdout
+
+                self.assertEqual(practice("--ask", "A1").strip(), document(plan)["items"][1]["prompt"])
+                self.assertEqual(practice("--hint", "A1").strip(), document(plan)["items"][1]["hint"])
+                answer = json.loads(practice("--answer", "A1"))
+                self.assertIn("24/36", answer["alternatives"])
+                self.assertIn("Figure 1", answer["evidence"][0])
+                self.assertNotIn("answer", json.loads(practice("--answer", "U1")))
+                self.assertEqual(before, inventory(root))
+                pack = root / "study"
+                report = json.loads(practice("--export", pack, "--pdf", "--key", "--cards", "--template", pdf=True))
+                self.assertEqual(report["omitted_unresolved"], 1)
+                self.assertEqual(set(inventory(pack)), {"anki.csv", "quizlet.tsv", "questions.md", "answers.md",
+                                                        "questions.pdf", "answers.pdf", "attempts.json"})
+                for name in ("anki.csv", "quizlet.tsv"):
+                    self.assertEqual((pack / name).read_text(encoding="utf-8"),
+                                     (ROOT / "docs/practice" / name).read_text(encoding="utf-8"))
+                self.assertNotIn("Two thirds", (pack / "questions.md").read_text(encoding="utf-8"))
+                self.assertNotIn("Two thirds", PdfReader(pack / "questions.pdf").pages[0].extract_text())
+                self.assertIn("Two thirds", PdfReader(pack / "answers.pdf").pages[0].extract_text())
+                self.assertEqual(document(pack / "attempts.json")["attempts"], [])
+                result = root / "revision"
+                practice("--review", plan.with_name("attempts.json"), "--as-of", "2026-09-15", "--output", result,
+                         "--spaced")
+                self.assertEqual(set(inventory(result)), {"errors.csv", "progress.json", "review.csv"})
+                rows = document(result / "progress.json")["items"]
+                self.assertEqual([r["state"] for r in rows], ["independent", "helped", "independent",
+                                                           "unattempted", "unresolved"])
+                self.assertNotIn("U1", (result / "review.csv").read_text(encoding="utf-8"))
+
     def test_report_generator_runs_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:

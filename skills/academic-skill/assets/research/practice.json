@@ -82,7 +82,7 @@
       "prompt": "Of 60 invitees, 36 replied and 24 completed both tasks. What fraction of respondents completed both? Explain your denominator.",
       "hint": "Circle the group named after “of”.",
       "status": "checked",
-      "answer": "Two thirds of respondents.",
+      "answer": "Two thirds of respondents. Use all 36 replies because the question includes respondents who did not finish.",
       "steps": [
         "Restrict the group to the 36 respondents.",
         "Divide 24 by 36. Cancel the common factor 12 to get 2/3."
@@ -124,7 +124,7 @@
       "prompt": "On the same walk, a group that practised carried lighter packs and finished faster on average. Can we credit practice? Design a fairer comparison.",
       "hint": "Which other difference could make walking easier?",
       "status": "checked",
-      "answer": "Pack weight could explain the gap. Hold it constant while varying practice.",
+      "answer": "Lighter packs could explain the gap. Hold weight constant and randomly assign extra practice or a control activity.",
       "steps": [
         "Practice and pack weight both differ, so these means cannot separate their effects.",
         "Randomly assign extra practice or an equal-duration control activity. Keep the route and pack weight the same.",

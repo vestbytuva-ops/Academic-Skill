@@ -44,7 +44,7 @@ def print_sheet(data):
     prompt = ParagraphStyle("prompt", fontName=regular, fontSize=12, leading=17, textColor=ink,
                             spaceAfter=5, allowOrphans=False, allowWidows=False)
     detail = ParagraphStyle("detail", fontName=regular, fontSize=10, leading=14, textColor=ink,
-                            spaceAfter=5, allowOrphans=False, allowWidows=False)
+                            spaceAfter=3, allowOrphans=False, allowWidows=False)
 
     class WritingLines(Flowable):
         def wrap(self, available, height):
