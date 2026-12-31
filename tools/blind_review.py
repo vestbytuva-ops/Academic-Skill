@@ -10,12 +10,13 @@ else:
     import outcomes
 
 CATALOG = outcomes.ROOT / "tests/outcomes/transfer.json"
+CATALOGS = {"transfer": CATALOG, "reasoning": CATALOG.with_name("reasoning.json")}
 OPTIONS = ("A", "B")
 ARMS = ("baseline", "candidate")
 
 
-def cases():
-    data = outcomes.read(CATALOG)
+def cases(suite="transfer"):
+    data = outcomes.read(CATALOGS[suite])
     if not isinstance(data, dict) or not 2 <= len(data) <= outcomes.MAX_CASES:
         raise ValueError("Use two to twelve transfer tasks")
     for key, case in data.items():
@@ -109,6 +110,8 @@ def assess(catalog, versions, key, packet, reviewer):
 
 def main():
     cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--suite", choices=CATALOGS, default="transfer",
+                     help="Use the same task set for questions, prepare and score (default: transfer)")
     actions = cli.add_subparsers(required=True, dest="task")
     actions.add_parser("questions", help="Write only the prompts for both runs").add_argument("output", type=Path)
     for mode in ("prepare", "score"):
@@ -122,7 +125,7 @@ def main():
         cmd.add_argument("output", type=Path)
     args = cli.parse_args()
     try:
-        catalog = cases()
+        catalog = cases(args.suite)
         if args.task == "questions":
             outcomes.save(args.output, outcomes.packet(catalog))
             return

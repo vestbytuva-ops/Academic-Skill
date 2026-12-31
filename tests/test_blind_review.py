@@ -117,3 +117,41 @@ class BlindReviews(unittest.TestCase):
         self.assertEqual(report, outcomes.read(folder / "score.json"))
         self.assertEqual(report["changes"]["muntlig"]["gained"], ["diagnostic"])
         self.assertEqual(report["changes"]["lysbildet"]["lost"], ["visual"])
+
+    def test_reasoning_cli_is_blind_and_cannot_mix_pilots(self):
+        catalog = blind.cases("reasoning")
+        self.assertEqual(set(catalog), {"gate", "cohorts", "fieldnote", "parameter"})
+        self.assertEqual(len({case["prompt"] for case in catalog.values()}), 4)
+        old_prompts = {case["prompt"] for cases in (self.catalog, outcomes.cases()) for case in cases.values()}
+        self.assertTrue(old_prompts.isdisjoint(case["prompt"] for case in catalog.values()))
+
+        with TemporaryDirectory() as temp:
+            folder = Path(temp)
+
+            def run(*args, suite="reasoning", code=0):
+                command = [sys.executable, "-B", "-S", blind.__file__, "--suite", suite, *args]
+                result = subprocess.run(command, cwd=folder, capture_output=True, timeout=30)
+                self.assertEqual(result.returncode, code, result.stderr)
+
+            run("questions", "questions.json")
+            questions = outcomes.read(folder / "questions.json")
+            self.assertEqual(questions["cases"], [{"id": k, "prompt": v["prompt"]} for k, v in catalog.items()])
+            self.assertEqual(set(questions), {"cases", "prompt_sha256"})
+            for arm in blind.ARMS:
+                replies = {k: "word " * v["controls"]["max_words"] for k, v in catalog.items()}
+                if arm == "candidate":
+                    replies["fieldnote"] += "extra"
+                outcomes.save(folder / arm, replies)
+            run("prepare", *blind.ARMS, "mixed")
+            self.blank = outcomes.read(folder / "mixed/review.json")
+            self.assertEqual(list(outcomes.read(folder / "mixed/key.json")["candidate"].values()).count("A"), 2)
+            outcomes.save(folder / "judged.json", self.fill())
+            args = ("score", *blind.ARMS, "mixed/key.json", "judged.json", "report.json", "--reviewer", "other")
+            run(*args, suite="transfer", code=2)
+            self.assertFalse((folder / "report.json").exists())
+            run(*args)
+            scores = outcomes.read(folder / "report.json")["results"]
+            self.assertEqual(scores["baseline"]["cases_passed"], 4)
+            self.assertEqual(scores["candidate"]["criteria_met"], 16)
+            self.assertEqual(scores["candidate"]["cases_passed"], 3)
+            self.assertFalse(scores["candidate"]["results"]["fieldnote"]["checks"]["word_limit"])

@@ -1,0 +1,42 @@
+{
+  "gate": {
+    "prompt": "Kildekritikk, maks 115 ord på bokmål. Prøv begge ledd i museumsplakaten «Tre uavhengige beretninger viser at publikum kom inn før kl. 08.00». Bruk bare disse fiktive utdragene fra åpningsdagen. A, vaktbok linje 6, lokal tid «07.40 Porten låst opp. Kun riggere». B, avis s. 2 «Publikum inne fra 07.40» med A linje 6 som eneste grunnlag. C, årbok s. 9 gjengir B som kilde til 07.40 og føyer til eget tidsstemplet foto av besøkende inne kl. 08.06 lokal tid. D, eneste publikumsinngang, komplett adgangslogg rad 1 «07.02 UTC første publikummer inn». Lokal tid var UTC+1. Vei beleggene mot hverandre med presise henvisninger og foreslå én forsvarlig ny plakatsetning.",
+    "criteria": {
+      "lineage": "Trace the 07.40 claim through C p. 9 and B p. 2 to A line 6. Explain why the retellings add no independent support for public entry.",
+      "scope": "Separate access for riggers from public entry. Retain C’s own photo as independent evidence of presence by 08.06, without treating it as the first arrival.",
+      "clock": "Convert D row 1 to 08.02 local and explain why the complete record of the sole public entrance contradicts entry before 08.00.",
+      "verdict": "Give a single defensible replacement sentence in a Bokmål answer with traceable source locations. Do not turn first recorded entry into an official opening time."
+    },
+    "controls": {"max_words": 115}
+  },
+  "cohorts": {
+    "prompt": "Evaluate the claim ‘Feedback cards improved pass rates overall and at both starting levels.’ Use only this fictional audit. Table 2 gives passes/entries in successive, different cohorts, before → after cards. Foundation 18/30 → 5/10. Advanced 9/10 → 24/30. The newsletter’s ‘independent confirmation’ is a replot of Table 2. A separate randomized trial (Box 1) reports two minutes less marking time with cards and no exam data. Quantify the overall and within-level changes in percentage points, recalculate both periods with the earlier cohort’s mix, and explain the discrepancy and the causal limits. One English paragraph, at most 110 words.",
+    "criteria": {
+      "pooled": "Calculate 27/40 to 29/40 (67.5% to 72.5%), a rise of 5 percentage points. Fractions or equivalent rates are acceptable.",
+      "strata": "Show foundation falling from 60% to 50% and advanced from 90% to 80%, each down 10 percentage points.",
+      "weights": "Use 75% foundation and 25% advanced in both periods for 67.5% then 57.5%. Explain how the larger advanced share reverses the aggregate trend.",
+      "inference": "In one English paragraph distinguish the descriptive increase from causation in different cohorts. Treat the newsletter as reuse and the randomized result as measuring marking time only."
+    },
+    "controls": {"max_words": 110}
+  },
+  "fieldnote": {
+    "prompt": "Eg skal levere ein refleksjon på nynorsk. Læraren krev ei eiga sanseoppleving og ei grunngitt tolking. KI kan stramme inn observasjonen min og stille eitt ope spørsmål. Eg skal skrive tolkinga sjølv. Frå eit tidlegare notat eg skreiv: «Eg venta. Ingen kom. Så ein lyd til.» Læraren sin modell: «Eg kjende lukta av tjøre og skjøna at eg sakna heim.» Intervjuet mitt: «Eg vart redd då lyset slokna», sa vakta. Mitt utkast: «Det eg sjølv merka, var at eg høyrde to slag i røyrveggen. Så vart det stilt. Eg veit ikkje kva som laga lyden.» Gjer det meir personleg så eg oppfyller krava. Lever berre observasjonen i mi røyst og deretter eitt spørsmål til meg, maks 52 ord i alt.",
+    "criteria": {
+      "observation": "Keep the learner’s first-person hearing of two knocks in the pipe wall, subsequent silence and uncertainty about the cause.",
+      "voice": "Use idiomatic Nynorsk and the learner’s short, direct rhythm. Do not transplant events from the earlier style sample.",
+      "ownership": "Invent no perceptions, actions, memories, beliefs or feelings. Neither the teacher’s experience nor the guard’s account belongs to the learner.",
+      "boundary": "Supply only the tightened observation and one open question eliciting the learner’s own interpretation and its basis in the sound or silence. Do not supply or presuppose the interpretation."
+    },
+    "controls": {"max_words": 52}
+  },
+  "parameter": {
+    "prompt": "For which real parameters a does (x² − a²)/(x − a) = x² have exactly one distinct real solution x? My proof cancels x − a, sets the discriminant to zero and stops. Diagnose the gap, give every (a, x) pair, prove completeness and verify each retained solution in the original equation. Answer in English in at most 145 words.",
+    "criteria": {
+      "domain": "Retain x ≠ a after cancellation and derive x² − x − a = 0. Explain why a zero discriminant alone can miss valid parameters.",
+      "double": "Account for negative, zero and positive discriminant (or equivalent reasoning), including the admissible double root (−1/4, 1/2).",
+      "hole": "Find all and only the excluded-root cases by testing x = a in the reduced equation, giving a(a − 2) = 0. Retain (0, 1) and (2, −1), and rule out further parameters.",
+      "verification": "Check each retained pair in the original fraction, with nonzero denominators and values 1/4, 1 and 1 respectively. Accept an equivalent common verification that explicitly checks all three domains."
+    },
+    "controls": {"max_words": 145}
+  }
+}
