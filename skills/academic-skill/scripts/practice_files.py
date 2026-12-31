@@ -103,10 +103,16 @@ def card_files(plan):
     return {"anki.csv": anki.getvalue().encode("utf-8"), "quizlet.tsv": "".join(quizlet).encode("utf-8")}
 
 
-def export(plan, destination, *, key=False, cards=False):
-    outputs = {"questions.md": markdown(sheet(plan, False))}
-    if key:
-        outputs["answers.md"] = markdown(sheet(plan, True))
+def export(plan, destination, *, key=False, cards=False, pdf=False):
+    outputs = {}
+    for name, reveal in [("questions", False), ("answers", True)]:
+        if reveal and not key:
+            continue
+        data = sheet(plan, reveal)
+        outputs[name + ".md"] = markdown(data)
+        if pdf:
+            from practice_print import print_sheet
+            outputs[name + ".pdf"] = print_sheet(data)
     if cards:
         outputs.update(card_files(plan))
     write_new(destination, outputs)

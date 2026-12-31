@@ -7,6 +7,7 @@ import unicodedata
 
 from forskningsdata import KEY, entries, read_json, record, text
 from practice_files import LABEL_NAMES, export
+from practice_print import PrintUnavailable
 from rens_kildelenker import clean_url
 
 
@@ -144,19 +145,22 @@ def main():
     action.add_argument("--export", type=Path, metavar="DIR", help="Write questions to a new local folder")
     parser.add_argument("--key", action="store_true", help="Also write a separate worked answer key")
     parser.add_argument("--cards", action="store_true", help="Include answers in checked Anki and Quizlet cards")
+    parser.add_argument("--pdf", action="store_true", help="Add A4 PDFs of selected sheets (requires ReportLab)")
     args = parser.parse_args()
-    if (args.key or args.cards) and not args.export:
-        parser.error("--key and --cards are only available with --export")
+    if (args.key or args.cards or args.pdf) and not args.export:
+        parser.error("--key, --cards and --pdf are only available with --export")
     try:
         plan = validate(read_json(args.plan))
         if args.export:
-            result = {"files": export(plan, args.export, key=args.key, cards=args.cards)}
+            result = {"files": export(plan, args.export, key=args.key, cards=args.cards, pdf=args.pdf)}
             if args.cards:
                 result["omitted_unresolved"] = sum(row["status"] == "unresolved" for row in plan["items"])
             print(json.dumps(result))
             return
         chosen = "hint" if args.hint is not None else "answer" if args.answer is not None else "ask"
         print(one(plan, getattr(args, chosen), chosen))
+    except PrintUnavailable as exc:
+        parser.error(str(exc))
     except (OSError, ValueError, TypeError, KeyError, RecursionError):
         parser.error("Check the plan, item IDs, evidence, labels and any new output folder.")
 

@@ -188,3 +188,56 @@ class PracticeFiles(unittest.TestCase):
         self.assertEqual(self.export("--cards").returncode, 2)
         self.assertFalse(self.dest.exists())
         self.assertEqual(self.export("--key").returncode, 0)
+
+    def test_a4_pdfs_are_separate_readable_views_with_unicode_and_no_hint_leaks(self):
+        from pypdf import PdfReader
+        self.plan.update(language="nb-NO", title="Reisetid i Åsen & Ørsta")
+        self.plan["items"][0]["prompt"] = 'Kva tyder <img src="file:///example.jpg"> her?'
+        result = self.export("--pdf", "--key", libraries=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["files"], ["answers.md", "answers.pdf", "questions.md", "questions.pdf"])
+
+        def extract(filename):
+            pdf = PdfReader(self.dest / filename)
+            self.assertEqual(pdf.metadata.author, "Academic Skill")
+            for page in pdf.pages:
+                self.assertAlmostEqual(float(page.mediabox.width), 595.28, places=1)
+                self.assertAlmostEqual(float(page.mediabox.height), 841.89, places=1)
+            return " ".join(" ".join(page.extract_text() for page in pdf.pages).split())
+
+        q, a = extract("questions.pdf"), extract("answers.pdf")
+        for token in ["Åsen & Ørsta", "Oppgaver", '<img src="file:///example.jpg">', "A2", "U1"]:
+            self.assertIn(token, q)
+        for token in ["−1.5", "2/3", "Uavklart", "Fasit", "Figure 1", "90 seconds", "Table 1"]:
+            self.assertIn(token, a)
+            self.assertNotIn(token, q)
+        self.assertNotIn("Circle the group", q)
+
+    def test_pdf_questions_never_load_the_key_even_when_answer_fonts_are_missing(self):
+        self.plan["items"][0]["answer"] = "全員"
+        failed = self.export("--pdf", "--key", libraries=True)
+        self.assertEqual(failed.returncode, 2)
+        self.assertIn("font", failed.stderr)
+        self.assertNotIn("全員", failed.stderr)
+        self.assertFalse(self.dest.exists())
+        run = self.export("--pdf", libraries=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(json.loads(run.stdout)["files"], ["questions.md", "questions.pdf"])
+
+    def test_missing_print_dependency_explains_the_markdown_path_without_writing(self):
+        run = self.export("--pdf")
+        self.assertEqual(run.returncode, 2)
+        self.assertIn("ReportLab", run.stderr)
+        self.assertIn("Markdown", run.stderr)
+        self.assertFalse(self.dest.exists())
+
+    def test_long_printed_solutions_wrap_and_keep_the_last_locator(self):
+        from pypdf import PdfReader
+        self.plan["items"][0]["steps"] = ["A passage. " * 600 + "Last worked step."]
+        result = self.export("--pdf", "--key", libraries=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        pdf = PdfReader(self.dest / "answers.pdf")
+        self.assertGreater(len(pdf.pages), 3)
+        rows = " ".join(" ".join(p.extract_text() for p in pdf.pages).split())
+        self.assertIn("Last worked step.", rows)
+        self.assertIn("Table 1 and note", rows)
