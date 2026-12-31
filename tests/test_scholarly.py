@@ -1,6 +1,7 @@
 """Offline checks for the same request shapes as the optional public metadata search."""
 from io import BytesIO
 import json
+import subprocess
 from unittest.mock import Mock
 from urllib.error import HTTPError
 from pathlib import Path
@@ -15,6 +16,7 @@ with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
     import scholarly_index as index
     import scholarly_fetch as fetch
     import scholarly_ledger as ledger
+    import scholarly_search as cli
     import dybdesok
 
 
@@ -329,3 +331,47 @@ class ReplayingSearches(unittest.TestCase):
         blocked = fetch.collect(request(), live=True, fetch=Mock(return_value=(None, ["http_429"])))
         replay = fetch.replay(request(), fetch.snapshot(blocked))
         self.assertEqual(replay["stop"], "blocked")
+
+class PublicCommand(unittest.TestCase):
+    def setUp(self):
+        scratch = TemporaryDirectory()
+        self.addCleanup(scratch.cleanup)
+        self.folder = Path(scratch.name)
+        self.plan, self.book, self.row, self.cache = (self.folder / file for file in
+                                                      ("request.json", "private.json", "new.json", "cache.json"))
+        cli.save(self.plan, request())
+        cli.save(self.book, {"question": "private class", "claims": []})
+
+    def test_plan_in_standard_library_only_outputs_no_terms_or_names(self):
+        run = subprocess.run([sys.executable, "-S", "-B", str(SCRIPTS / "scholarly_search.py"),
+                              self.plan, "--ledger", self.book, "--output", self.row],
+                             cwd=self.folder, capture_output=True, check=True)
+        self.assertEqual(json.loads(run.stdout)["status"], "planned")
+        self.assertNotIn(b"private", run.stdout)
+        self.assertEqual(json.loads(self.row.read_text(encoding="utf-8"))["searches"][0]["query"], request()["query"])
+        self.assertNotIn("searches", json.loads(self.book.read_text(encoding="utf-8")))
+
+    def test_live_and_cached_runs_share_the_same_source_ids_without_a_second_request(self):
+        result = fetch.collect(request(), live=True, fetch=Mock(return_value=mock_page(cross_response([
+            {"DOI": "10.1234/one", "title": ["Paper"]}]))))
+        with patch.object(fetch, "collect", return_value=result) as service:
+            first = cli.execute(self.plan, self.book, self.row, live=True, cache=self.cache)
+            replay = self.folder / "replay.json"
+            second = cli.execute(self.plan, self.book, replay, replay=self.cache)
+            service.assert_called_once()
+        self.assertEqual({**first, "replay": True}, second)
+        self.assertEqual(cli.read_json(self.row)["sources"], cli.read_json(replay)["sources"])
+        self.assertNotIn("private class", self.cache.read_text(encoding="utf-8"))
+
+    def test_validation_precedes_network_and_protects_every_destination(self):
+        with patch.object(fetch, "collect") as service:
+            for opts in ({"cache": self.book, "live": True}, {"cache": self.row, "live": True},
+                         {"cache": self.cache}, {"replay": self.cache, "live": True}):
+                with self.assertRaises(ValueError):
+                    cli.execute(self.plan, self.book, self.row, **opts)
+            with self.assertRaises(ValueError):
+                cli.execute(self.plan, self.book, self.plan, live=True)
+            with self.assertRaises(ValueError):
+                cli.execute(self.plan, self.book, self.row, replay=self.cache)
+            service.assert_not_called()
+        self.assertFalse(self.row.exists())
