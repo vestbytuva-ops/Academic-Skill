@@ -87,9 +87,66 @@ def geometry(deck, intent):
     return {"slides": len(deck.slides), "shapes": count, "intentional_overlaps": intentional, "issues": issues}
 
 
+def order_checks(page, slide):
+    """Check known roles in native shape order. A screen-reader trial remains separate."""
+    from pptx.enum.shapes import MSO_SHAPE_TYPE
+
+    shapes = list(slide.shapes)
+    title = slide.shapes.title
+    if title is None or not title.text.strip():
+        yield finding(page, "missing_navigation_title")
+    elif shapes[0].shape_id != title.shape_id:
+        yield finding(page, "title_not_first", title.shape_id)
+    evidence = False
+    footer = False
+    body = []
+    for shape in shapes:
+        name = shape.name
+        if name in ("Exhibit source", "Citations"):
+            if not shape.has_text_frame or not shape.text.strip():
+                yield finding(page, "empty_source", shape.shape_id)
+            footer = True
+            continue
+        if footer:
+            yield finding(page, "content_after_source", shape.shape_id)
+        if name != "Title":
+            body.append(name)
+        graphic = shape.has_chart or shape.has_table or shape.shape_type == MSO_SHAPE_TYPE.PICTURE
+        if graphic or name.startswith(("Link ", "!!", "Stage ", "When ")) or name in ("Situation", "Excerpt"):
+            evidence = True
+        if graphic or name.startswith("Link "):
+            properties = shape._element.find(".//{*}cNvPr")
+            if properties is None or not properties.get("descr", "").strip():
+                yield finding(page, "missing_alt", shape.shape_id)
+        if shape.has_table and not shape.table.first_row:
+            yield finding(page, "missing_header_row", shape.shape_id)
+    if evidence and not footer:
+        yield finding(page, "missing_source")
+    expected = []
+    if any(name.startswith(("Stage ", "Link ")) for name in body):
+        stages = sum(name.startswith("Stage label ") for name in body)
+        for i in range(1, stages + 1):
+            expected += [f"Stage {i}", f"Stage label {i}"]
+            if i < stages:
+                expected.append(f"Link {i}")
+    elif any(name.startswith(("When ", "Event ")) for name in body):
+        for i in range(1, 1 + sum(name.startswith("When ") for name in body)):
+            expected += [f"When {i}", f"Event {i}"]
+    elif "Situation" in body:
+        expected = ["Situation", "Explanation 1", "Test 1", "Explanation 2", "Test 2"]
+    elif any(name.startswith("!!") for name in body):
+        expected = [next(name for name in body if name.startswith("!!")), "Measure"]
+        if "Main points" in body:
+            expected.append("Main points")
+    if expected and body != expected:
+        yield finding(page, "reading_order")
+
+
 def audit(deck, intent=None):
     report = geometry(deck, {"overlaps": []} if intent is None else intent)
-    report["scope"] = "shape_geometry"
+    for page, slide in enumerate(deck.slides, 1):
+        report["issues"].extend(order_checks(page, slide))
+    report["scope"] = "shape_geometry_and_native_roles"
     report["rendered"] = False
     return report
 

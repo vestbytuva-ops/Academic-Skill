@@ -77,3 +77,38 @@ class DeckGeometry(unittest.TestCase):
             self.assertEqual(result["issues"][0]["problem"], "outside_slide")
             self.assertNotIn(b"Confidential", run.stdout)
             self.assertNotIn(b"private", run.stdout)
+
+class ReadingOrder(unittest.TestCase):
+    def test_alt_text_table_heading_and_source_are_checked_independently(self):
+        deck = example()
+        table = deck.slides[5].shapes[1]
+        table._element.nvGraphicFramePr.cNvPr.set("descr", "")
+        table.table.first_row = False
+        deck.slides[5].shapes[2].text = " "
+        chart = deck.slides[4].shapes[1]
+        chart._element.nvGraphicFramePr.cNvPr.attrib.pop("descr")
+        arrow = deck.slides[3].shapes[3]
+        arrow._element.nvSpPr.cNvPr.attrib.pop("descr")
+        issues = codes(deck)
+        self.assertEqual(issues.count("missing_alt"), 3)
+        self.assertIn("missing_header_row", issues)
+        self.assertIn("empty_source", issues)
+
+    def test_xml_order_changes_are_detected_even_when_objects_have_not_moved(self):
+        deck = example()
+        page = deck.slides[3]
+        first, second = page.shapes[1], page.shapes[2]
+        first._element.addprevious(second._element)
+        issues = codes(deck)
+        self.assertEqual(issues, ["reading_order"])
+        page.shapes[-1]._element.addnext(page.shapes[0]._element)
+        self.assertIn("title_not_first", codes(deck))
+        self.assertIn("content_after_source", codes(deck))
+
+    def test_missing_source_and_empty_title_do_not_pass_an_otherwise_valid_copy(self):
+        deck = example()
+        page = deck.slides[6]
+        last = page.shapes[-1]._element
+        last.getparent().remove(last)
+        page.shapes.title.text = ""
+        self.assertCountEqual(codes(deck), ["missing_navigation_title", "missing_source"])
