@@ -44,3 +44,17 @@ The [ledger](notes-ledger.json) records 25 completed searches or lookups on 30 D
 The broad ERIC query returned 199,523 records. I checked the first 20 titles and selected abstracts. Requiring a term from each concept group narrowed this to three records, including [Morehead](https://eric.ed.gov/?id=EJ1225471) and [Crumb](https://eric.ed.gov/?id=EJ1322048). This missed the known Tufts article. The [third record](https://eric.ed.gov/?id=EJ1282397) concerned schoolchildren. Database counts can change.
 
 The planned Google Scholar check of later citations remains open. The priority is to resolve the effect direction and confirm which groups took the immediate test without review. A consistent advantage in independent, closely matched experiments would change my advice. This targeted check did not estimate a new pooled effect or exhaust the literature.
+
+## Reproducible index follow-up, 31 December 2026
+
+I tested whether two indexes would lead back to the same evidence. [Replay the searches offline](../../references/research-search.md#optional-public-index-searches) from the earlier ledger. The [five snapshots](index-trial.json) preserve the public queries, returned identifiers, totals, page counts, UTC dates and stopping points. Titles were removed and snapshot digests recalculated for distribution. Neither abstracts nor full articles are bundled.
+
+| Search | Records returned / reported | Interpretation |
+| --- | ---: | --- |
+| Crossref bibliographic search, 2014–2022 | 4 / 130,882 | The first four records included the original and the Morehead replication. The total is a broad index count. |
+| Europe PMC original DOI | 1 / 1 | MED:24760141 identifies the same original. |
+| Citing that MED record | 6 / 149 | Two pages of leads. A citation does not establish agreement. |
+| References from that record | 6 / 41 | Two pages. Several records had a DOI and no title. |
+| Europe PMC replication DOI | 1 / 1 | MED:33539228 identifies Urry et al. The paper provides both a direct replication and a synthesis. |
+
+Eight pages returned 18 records, adding 14 leads to the previous ledger. None of these additions was used as a new measured outcome. I checked the corrected Study 1 results against the publisher's correction and checked the replication paragraph against the conceptual panel of Figure 2. The recommendation above is unchanged. This targeted follow-up cannot establish comprehensive coverage or resolve the direction discrepancy.

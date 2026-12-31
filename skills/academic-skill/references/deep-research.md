@@ -66,6 +66,8 @@ For a comparison, make a row per decision criterion and a column per alternative
 
 **Example in Norwegian.** «Gjør et dybdesøk om notater for hånd før en begrepsprøve. Sjekk om forsøkene er uavhengige, og hva som skjer hvis studentene ikke får repetere.» See the [worked answer and evidence trail](../assets/research/notes-report.md).
 
+For a bounded, authorized literature check, see [public index searches](research-search.md#optional-public-index-searches). Review the returned identifiers and versions, check claims in the originals and address any `review_coverage` task before treating a search as sufficient. A conflict between a figure and the prose belongs in the evidence record.
+
 ## Optional local checks
 
 Keep private working notes in the existing [search ledger](research-search.md). A table with equivalent fields also works. The [local helper](../scripts/dybdesok.py) reads JSON and explicitly supplied files offline. The agent or researcher runs the actual searches, evaluates evidence and writes the answer.

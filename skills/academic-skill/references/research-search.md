@@ -57,6 +57,36 @@ When a source includes only partly mapped data, set `partial_origins: true` and 
 
 For comparisons, add an optional `basis` object to each relevant evidence item. Use consistent labels for the dimensions you need from `population`, `contrast`, `outcome`, `follow_up` and `unit`. The report groups the one-based evidence positions under `different_basis` and flags gaps under `missing_basis`. It compares your labels literally. Check differences in the documents before deciding whether to combine results.
 
+## Optional public index searches
+
+Use the [search command](../scripts/scholarly_search.py) for a focused check of Crossref works or Europe PMC records. Choose an index for the question. Crossref is useful for publication identities and version links. Europe PMC's literature coverage helps with biomedical and related research, including some behavioral studies. For other fields use authorized subject indexes as well. Neither index stands in for a web or Google Scholar search.
+
+Start with a private local ledger containing at least a `question`. Give each target claim an ID and `text`. Keep queries in a separate [public request](../assets/research/index-request.json). Do not send essays, names of students, institutional identifiers, restricted passages, login links or confidential hypotheses. Check every outgoing term. A filter can catch an email address and still miss sensitive prose. Do not run a live request if the user restricts the work to supplied material.
+
+From the skill directory, produce an offline plan or replay the five [recorded searches](../assets/research/index-trial.json). Choose new local filenames. Keep the original ledger unchanged.
+
+```sh
+python -S scripts/scholarly_search.py assets/research/index-request.json --ledger assets/research/notes-ledger.json --output ../planned.json
+python -S scripts/scholarly_search.py assets/research/index-trial.json --ledger assets/research/notes-ledger.json --output ../replayed.json --replay-series
+python -S scripts/dybdesok.py ../replayed.json
+```
+
+Only when authorized to use the named external index, add `--live`. The command sends the selected public query, date and page controls or public MED number. Local notes, claim IDs and evidence are kept off the wire. The provider also sees normal network metadata. There is no key, credential forwarding or automatic access to full text.
+
+```sh
+python -S scripts/scholarly_search.py assets/research/index-request.json --ledger ../planned.json --output ../searched.json --live --cache ../receipt.json
+python -S scripts/scholarly_search.py assets/research/index-request.json --ledger ../planned.json --output ../repeated.json --replay ../receipt.json
+```
+
+- For `crossref`, choose `field` as `bibliographic` or `title`. For `europepmc`, use an index query such as `TITLE_ABS:"lecture notes"`. Optionally supply both `from` and `until` in YYYY-MM-DD format. Crossref uses publication dates. Europe PMC uses `FIRST_PDATE`. Keep the exact syntax with the result.
+- Set `purpose` to `discover` or `challenge` and optional `targets` to existing claim IDs. For either citation direction use an explicit previously found or supplied record. For example, after `SeedSearch` in the trial, use `{"id":"CheckCites","provider":"europepmc","round":12,"purpose":"forward","seed":"M","record":"MED:24760141"}`. Use `backward` for references. The current adapter begins citation traversal only from a MED identifier. Never follow a returned arbitrary URL. Verify both ends of a link and read how the citing work treats the claim.
+- Defaults are five results on one page. Limits are four pages, 20 records each, three attempts per page and 4 MiB per response. New pages are paced. Temporary failures use bounded backoff. Long or non-numeric retry instructions stop the run. Crossref uses shallow, relevance-sorted offsets. Europe PMC uses a cursor for text search and numbered citation pages. Pages can shift between requests.
+- `--cache` is opt-in and creates a new private snapshot. `--replay` requires the same normalized request and never falls back to the network. `--replay-series` reads an ordered list of up to twenty snapshots. Both retain the original UTC dates. A digest detects changed bytes, without proving authenticity. Use a fresh ID for updated live results. A new ID is also needed after a failed attempt.
+- Inspect `retrieval`. One successful page followed by a failed request is a partial run. An initial denial is blocked. Exit 1 on a single lookup indicates a coverage problem, exit 2 an input or output error. An intentional page limit can still exit 0. A series replay reports completion of replay only. Review each stop, conflict and unresolved reference. No returned record counts as human screening.
+- [Metadata parsing](../scripts/scholarly_index.py) discards abstracts and keeps stable identifiers where available. [Retrieval](../scripts/scholarly_fetch.py) does not execute or follow result text. [Ledger matching](../scripts/scholarly_ledger.py) reuses DOI and accession routes while preserving prior readings. Distinct publications, preprints, notices and corrections can report the same work. Check `index_relations`, `same_publication` and study origins manually before synthesis. A repeated title alone is insufficient. Open the authorized original, verify the version, design, relevant passage and status, then change `role`, `access` and `origins` only as justified.
+
+References checked 31 December 2026 include the [Crossref terms and scope](https://www.crossref.org/documentation/retrieve-metadata/rest-api/), [query guidance](https://www.crossref.org/documentation/retrieve-metadata/rest-api/tips-for-using-the-crossref-rest-api/), [date filters](https://www.crossref.org/documentation/retrieve-metadata/rest-api/rest-api-filters/), [Europe PMC field registry](https://www.ebi.ac.uk/europepmc/webservices/rest/fields?format=json) and live [reference](https://www.ebi.ac.uk/europepmc/webservices/rest/MED/24760141/references?format=json&page=1&pageSize=2) and [citation](https://www.ebi.ac.uk/europepmc/webservices/rest/MED/24760141/citations?format=json&page=1&pageSize=2) endpoints. The search receipts are observations from a specific date.
+
 ## Worked check from paper to dataset
 
 The [example ledger](../assets/research/web-ledger.json) asks whether double speed always preserves comprehension. It records four targeted web searches, one dataset lookup and one planned PubMed search. It includes deliberate review items. These are searches for the example, with no claim of exhaustive coverage.

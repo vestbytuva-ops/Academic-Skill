@@ -35,7 +35,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Edit for clarity and flow | [Copyediting](references/sprakvask.md) |
 | Assess a draft or interpret teacher feedback | [Critique](references/kritikk.md) |
 | Do deep research or dybdesøk, compare competing explanations or resume a multi-source investigation | [Deep research](references/deep-research.md). Run permitted searches, inspect the originals, follow gaps and test the strongest alternative before reporting. |
-| Investigate a question on the web, trace origins or design Google, Scholar and database searches | [Search and synthesis](references/research-search.md) |
+| Investigate a question on the web, trace origins or use Google, Scholar, Crossref or Europe PMC | [Search and synthesis](references/research-search.md). Use only authorized public queries. |
 | Investigate a recording, verify timestamps or check authorized subtitles | [Video evidence](references/video-research.md) |
 | Check a claim, conflicting findings or a method | [Source checks](references/kildekontroll.md) |
 | Compare quotations, pages, counts or units with a text or PDF | [Passage checks](references/kildebelegg.md) |
