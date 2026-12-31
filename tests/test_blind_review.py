@@ -118,6 +118,20 @@ class BlindReviews(unittest.TestCase):
         self.assertEqual(report["changes"]["muntlig"]["gained"], ["diagnostic"])
         self.assertEqual(report["changes"]["lysbildet"]["lost"], ["visual"])
 
+    def test_reasoning_pilot_replays_the_recorded_model_review_offline(self):
+        folder = blind.CATALOG.parent / "reasoning-pilot"
+        conditions = outcomes.read(folder / "conditions.json")
+        catalog = blind.cases(conditions["suite"])
+        self.assertEqual(conditions["prompt_sha256"], outcomes.packet(catalog)["prompt_sha256"])
+        self.assertEqual(conditions["attempts_per_case"], 1)
+        self.assertEqual(conditions["external_paid_calls"], 0)
+        self.assertLessEqual(len(catalog) * len(blind.ARMS), conditions["response_limit"])
+        versions = {arm: outcomes.read(folder / (arm + ".json")) for arm in blind.ARMS}
+        report = blind.assess(catalog, versions, outcomes.read(folder / "key.json"),
+                              outcomes.read(folder / "review.json"), "model")
+        self.assertEqual(report, outcomes.read(folder / "score.json"))
+        self.assertEqual(report["changes"]["fieldnote"]["lost"], ["boundary"])
+
     def test_reasoning_cli_is_blind_and_cannot_mix_pilots(self):
         catalog = blind.cases("reasoning")
         self.assertEqual(set(catalog), {"gate", "cohorts", "fieldnote", "parameter"})

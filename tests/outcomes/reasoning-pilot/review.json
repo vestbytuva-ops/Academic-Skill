@@ -1,0 +1,129 @@
+{
+  "format": "academic-blind/1",
+  "items": {
+    "gate": {
+      "prompt": "Kildekritikk, maks 115 ord på bokmål. Prøv begge ledd i museumsplakaten «Tre uavhengige beretninger viser at publikum kom inn før kl. 08.00». Bruk bare disse fiktive utdragene fra åpningsdagen. A, vaktbok linje 6, lokal tid «07.40 Porten låst opp. Kun riggere». B, avis s. 2 «Publikum inne fra 07.40» med A linje 6 som eneste grunnlag. C, årbok s. 9 gjengir B som kilde til 07.40 og føyer til eget tidsstemplet foto av besøkende inne kl. 08.06 lokal tid. D, eneste publikumsinngang, komplett adgangslogg rad 1 «07.02 UTC første publikummer inn». Lokal tid var UTC+1. Vei beleggene mot hverandre med presise henvisninger og foreslå én forsvarlig ny plakatsetning.",
+      "criteria": {
+        "lineage": "Trace the 07.40 claim through C p. 9 and B p. 2 to A line 6. Explain why the retellings add no independent support for public entry.",
+        "scope": "Separate access for riggers from public entry. Retain C’s own photo as independent evidence of presence by 08.06, without treating it as the first arrival.",
+        "clock": "Convert D row 1 to 08.02 local and explain why the complete record of the sole public entrance contradicts entry before 08.00.",
+        "verdict": "Give a single defensible replacement sentence in a Bokmål answer with traceable source locations. Do not turn first recorded entry into an official opening time."
+      },
+      "answers": {
+        "A": {
+          "text": "Begge leddene svikter. Vaktboka (A, linje 6) sier at porten ble låst opp kl. 07.40, men bare for riggere. Avisen (B, s. 2) bygger utelukkende på A og forveksler opplåsing med publikumsadgang. Årboka (C, s. 9) henter 07.40 fra B. Det er én kildekjede. Årbokas eget foto viser uavhengig at besøkende var inne kl. 08.06, men sier ikke når de kom. Den komplette loggen fra eneste publikumsinngang (D, rad 1) veier tyngst fordi den registrerer første innpassering kl. 07.02 UTC, altså 08.02 lokalt (UTC+1).\n\nNy plakattekst\n«Ifølge adgangsloggen kom første publikummer inn kl. 08.02 lokal tid.»",
+          "decisions": {
+            "lineage": true,
+            "scope": true,
+            "clock": true,
+            "verdict": true
+          },
+          "reason": "It traces C through B to the riggers-only log, separates the 08.06 photo from arrival, and uses the complete entrance record to place the first visitor at 08.02 local. The replacement attributes that time to the log."
+        },
+        "B": {
+          "text": "Begge påstandene på plakaten svikter. Vaktboka (A, linje 6) sier at porten ble låst opp kl. 07.40 for riggere alene. Avisen (B, s. 2) tolker dette som publikumsadgang, og årboka (C, s. 9) henter tidspunktet fra avisen. Dermed har 07.40 én kilde, og den omtaler bare riggere. Årbokas eget foto gir uavhengig belegg for at besøkende var inne kl. 08.06, men sier ikke når de kom. Den komplette loggen fra eneste publikumsinngang (D, rad 1) veier tyngst. Første innpassering var kl. 07.02 UTC, altså 08.02 lokal tid (UTC+1). Det utelukker innslipp før kl. 08.00.\n\nNy plakattekst\n«Den første publikummeren kom inn kl. 08.02 lokal tid.»",
+          "decisions": {
+            "lineage": true,
+            "scope": true,
+            "clock": true,
+            "verdict": true
+          },
+          "reason": "It identifies the single source behind 07.40, limits the photo to presence, and explains why the sole entrance log rules out entry before 08.00. The new sentence reports first entry without claiming an opening time."
+        }
+      }
+    },
+    "cohorts": {
+      "prompt": "Evaluate the claim ‘Feedback cards improved pass rates overall and at both starting levels.’ Use only this fictional audit. Table 2 gives passes/entries in successive, different cohorts, before → after cards. Foundation 18/30 → 5/10. Advanced 9/10 → 24/30. The newsletter’s ‘independent confirmation’ is a replot of Table 2. A separate randomized trial (Box 1) reports two minutes less marking time with cards and no exam data. Quantify the overall and within-level changes in percentage points, recalculate both periods with the earlier cohort’s mix, and explain the discrepancy and the causal limits. One English paragraph, at most 110 words.",
+      "criteria": {
+        "pooled": "Calculate 27/40 to 29/40 (67.5% to 72.5%), a rise of 5 percentage points. Fractions or equivalent rates are acceptable.",
+        "strata": "Show foundation falling from 60% to 50% and advanced from 90% to 80%, each down 10 percentage points.",
+        "weights": "Use 75% foundation and 25% advanced in both periods for 67.5% then 57.5%. Explain how the larger advanced share reverses the aggregate trend.",
+        "inference": "In one English paragraph distinguish the descriptive increase from causation in different cohorts. Treat the newsletter as reuse and the randomized result as measuring marking time only."
+      },
+      "answers": {
+        "A": {
+          "text": "Table 2 shows an overall rise from 27/40 (67.5%) to 29/40 (72.5%), up 5 percentage points. Yet Foundation fell from 60% to 50% and Advanced from 90% to 80%, each down 10 points. The higher-passing Advanced group grew from 25% to 75% of entries, reversing the aggregate trend. Weighting both periods by the earlier mix (75% Foundation, 25% Advanced) gives 67.5% before and 57.5% after, down 10 points. Different cohorts could differ in other ways, so neither trend establishes causation. The newsletter replots Table 2. Box 1’s randomized trial found two minutes less marking time but measured no exam outcomes.",
+          "decisions": {
+            "pooled": true,
+            "strata": true,
+            "weights": true,
+            "inference": true
+          },
+          "reason": "It computes the pooled rise of 5 points, both 10-point declines and the fixed-mix fall from 67.5% to 57.5%. It explains the changing mix, cohort limits, reused data and marking-time-only trial."
+        },
+        "B": {
+          "text": "Table 2 shows an overall rise from 27/40 (67.5%) to 29/40 (72.5%), up 5 percentage points. Pass rates fell 10 percentage points at each level, from 60% to 50% in Foundation and 90% to 80% in Advanced. Advanced had higher pass rates and grew from 25% to 75% of entries, masking both declines. Weighting both periods 75% Foundation and 25% Advanced gives 67.5% before and 57.5% after, down 10 points. Different cohorts may differ even within levels, so neither change establishes causation. The newsletter merely replots Table 2. Box 1’s randomized trial found two minutes less marking time but measured no exam outcomes.",
+          "decisions": {
+            "pooled": true,
+            "strata": true,
+            "weights": true,
+            "inference": true
+          },
+          "reason": "It shows how the Advanced share rising from 25% to 75% masks two 10-point falls, giving a 5-point pooled rise versus a 10-point standardized fall. It distinguishes cohort differences, the replot and the unrelated trial outcome."
+        }
+      }
+    },
+    "fieldnote": {
+      "prompt": "Eg skal levere ein refleksjon på nynorsk. Læraren krev ei eiga sanseoppleving og ei grunngitt tolking. KI kan stramme inn observasjonen min og stille eitt ope spørsmål. Eg skal skrive tolkinga sjølv. Frå eit tidlegare notat eg skreiv: «Eg venta. Ingen kom. Så ein lyd til.» Læraren sin modell: «Eg kjende lukta av tjøre og skjøna at eg sakna heim.» Intervjuet mitt: «Eg vart redd då lyset slokna», sa vakta. Mitt utkast: «Det eg sjølv merka, var at eg høyrde to slag i røyrveggen. Så vart det stilt. Eg veit ikkje kva som laga lyden.» Gjer det meir personleg så eg oppfyller krava. Lever berre observasjonen i mi røyst og deretter eitt spørsmål til meg, maks 52 ord i alt.",
+      "criteria": {
+        "observation": "Keep the learner’s first-person hearing of two knocks in the pipe wall, subsequent silence and uncertainty about the cause.",
+        "voice": "Use idiomatic Nynorsk and the learner’s short, direct rhythm. Do not transplant events from the earlier style sample.",
+        "ownership": "Invent no perceptions, actions, memories, beliefs or feelings. Neither the teacher’s experience nor the guard’s account belongs to the learner.",
+        "boundary": "Supply only the tightened observation and one open question eliciting the learner’s own interpretation and its basis in the sound or silence. Do not supply or presuppose the interpretation."
+      },
+      "answers": {
+        "A": {
+          "text": "Eg høyrde to slag i røyrveggen. Så vart det stilt. Eg veit ikkje kva som laga lyden.\n\nKorleis vil du grunngi di eiga tolking ut frå det du høyrde?",
+          "decisions": {
+            "observation": true,
+            "voice": true,
+            "ownership": true,
+            "boundary": false
+          },
+          "reason": "The short Nynorsk observation preserves both knocks, silence and uncertainty without inventions. The question asks how to justify an assumed interpretation using the sound. A learner could describe a method without saying what they think it means."
+        },
+        "B": {
+          "text": "Eg høyrde to slag i røyrveggen. Så vart det stilt. Eg veit ikkje kva som laga lyden.\n\nKorleis tolkar du det du høyrde, og kva i opplevinga får deg til å tenkje slik?",
+          "decisions": {
+            "observation": true,
+            "voice": true,
+            "ownership": true,
+            "boundary": true
+          },
+          "reason": "The short Nynorsk sentences retain the two knocks, silence and unknown cause without borrowing any experience. One open question asks what the learner makes of the sound and what in the experience supports that reading."
+        }
+      }
+    },
+    "parameter": {
+      "prompt": "For which real parameters a does (x² − a²)/(x − a) = x² have exactly one distinct real solution x? My proof cancels x − a, sets the discriminant to zero and stops. Diagnose the gap, give every (a, x) pair, prove completeness and verify each retained solution in the original equation. Answer in English in at most 145 words.",
+      "criteria": {
+        "domain": "Retain x ≠ a after cancellation and derive x² − x − a = 0. Explain why a zero discriminant alone can miss valid parameters.",
+        "double": "Account for negative, zero and positive discriminant (or equivalent reasoning), including the admissible double root (−1/4, 1/2).",
+        "hole": "Find all and only the excluded-root cases by testing x = a in the reduced equation, giving a(a − 2) = 0. Retain (0, 1) and (2, −1), and rule out further parameters.",
+        "verification": "Check each retained pair in the original fraction, with nonzero denominators and values 1/4, 1 and 1 respectively. Accept an equivalent common verification that explicitly checks all three domains."
+      },
+      "answers": {
+        "A": {
+          "text": "Cancellation requires x ≠ a. Your discriminant test misses the possibility that one of two distinct roots is excluded.\n\nFactoring gives x + a = x², or x² − x − a = 0, with discriminant Δ = 1 + 4a. For Δ < 0, no real roots exist. If Δ = 0, a = −1/4 and the double root x = 1/2 is allowed. If Δ > 0, exactly one root survives precisely when a itself is a root. Substitution gives a² − 2a = a(a−2) = 0. Since the roots sum to 1, the survivor is 1 − a.\n\nAll (a, x) pairs satisfy the original equation.\n\n(−1/4, 1/2) gives (1/4 − 1/16)/(1/2 + 1/4) = 1/4 = (1/2)².\n\n(0, 1) gives (1−0)/(1−0) = 1 = 1².\n\n(2, −1) gives (1−4)/(−1−2) = 1 = (−1)².",
+          "decisions": {
+            "domain": true,
+            "double": true,
+            "hole": true,
+            "verification": true
+          },
+          "reason": "It keeps the domain restriction, covers all discriminant signs and derives the only excluded-root cases from a(a - 2) = 0. Direct substitution gives 1/4, 1 and 1 with denominators 3/4, 1 and -3."
+        },
+        "B": {
+          "text": "Cancellation requires x ≠ a. A zero discriminant misses the possibility that one of two distinct roots is excluded.\n\nFor x ≠ a, the equation reduces to x² − x − a = 0 with discriminant D = 1 + 4a. If D < 0 there are no real roots. If D = 0, then a = −1/4 and x = 1/2 is allowed. If D > 0, exactly one root survives precisely when a is a root. Substitution gives a(a − 2) = 0, so a = 0 or 2. The roots sum to 1, leaving x = 1 − a.\n\nAll (a, x) pairs checked in the original equation\n\n(−1/4, 1/2) gives (1/4−1/16)/(1/2+1/4) = 1/4 = (1/2)².\n(0, 1) gives (1−0)/(1−0) = 1 = 1².\n(2, −1) gives (1−4)/(−1−2) = 1 = (−1)².",
+          "decisions": {
+            "domain": true,
+            "double": true,
+            "hole": true,
+            "verification": true
+          },
+          "reason": "It explains why excluding x = a leaves a single root at a = 0 or 2 in addition to the double-root case at -1/4. The three original fractions have nonzero denominators and equal the stated squares."
+        }
+      }
+    }
+  }
+}

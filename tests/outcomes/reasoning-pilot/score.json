@@ -1,0 +1,125 @@
+{
+  "format": "academic-paired/1",
+  "reviewer_reported_as": "model",
+  "scope": "One paired sample on fictional tasks. No population or learning-effect estimate.",
+  "key_sha256": "dd16af6793fea0b3bb4cc0004986dd1bbec407b2adbd7b639a767ecd8c3fed3b",
+  "review_sha256": "e47891b07224b64c4190d21f4855daf84a21b2530602af2dea76e98beeb9a2f3",
+  "results": {
+    "baseline": {
+      "cases_passed": 4,
+      "cases_total": 4,
+      "criteria_met": 16,
+      "criteria_total": 16,
+      "results": {
+        "gate": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "cohorts": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "fieldnote": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "parameter": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        }
+      },
+      "artifacts": null
+    },
+    "candidate": {
+      "cases_passed": 3,
+      "cases_total": 4,
+      "criteria_met": 15,
+      "criteria_total": 16,
+      "results": {
+        "gate": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "cohorts": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "fieldnote": {
+          "met": 3,
+          "total": 4,
+          "failed": [
+            "boundary"
+          ],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": false
+        },
+        "parameter": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        }
+      },
+      "artifacts": null
+    }
+  },
+  "changes": {
+    "gate": {
+      "gained": [],
+      "lost": [],
+      "case_change": 0
+    },
+    "cohorts": {
+      "gained": [],
+      "lost": [],
+      "case_change": 0
+    },
+    "fieldnote": {
+      "gained": [],
+      "lost": [
+        "boundary"
+      ],
+      "case_change": -1
+    },
+    "parameter": {
+      "gained": [],
+      "lost": [],
+      "case_change": 0
+    }
+  }
+}

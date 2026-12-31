@@ -1,0 +1,11 @@
+{
+  "candidate": {
+    "gate": "B",
+    "cohorts": "B",
+    "fieldnote": "A",
+    "parameter": "A"
+  },
+  "catalog_sha256": "aa695e6564b3339a059ac3620bd847c072a98687e146e8ef3612f26c9ce3f99d",
+  "answers_sha256": "16f1426e598eefe375aafb3aa53d049f7acc684d3845824b885bca861052f73a",
+  "blank_sha256": "95fdac4e0c4a37924c82f5719da2ccc6763d7b9e29fcdfef805a8326ae1d5417"
+}
