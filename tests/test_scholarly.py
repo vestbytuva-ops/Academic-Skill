@@ -1,5 +1,8 @@
 """Offline checks for the same request shapes as the optional public metadata search."""
+from io import BytesIO
 import json
+from unittest.mock import Mock
+from urllib.error import HTTPError
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -10,6 +13,7 @@ from urllib.parse import parse_qs, urlsplit
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/academic-skill/scripts"
 with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
     import scholarly_index as index
+    import scholarly_fetch as fetch
 
 
 def request(provider="crossref", **extra):
@@ -100,3 +104,54 @@ class IndexPages(unittest.TestCase):
                 index.parse_page(plan, response)
         with self.assertRaises(ValueError):
             index.parse_page(index.prepare(request()), {"status": "error", "message": "private"})
+
+def http_body(content):
+    stream = BytesIO(content)
+    stream.status = 200
+    return stream
+
+
+class PublicTransport(unittest.TestCase):
+    def run_page(self, events):
+        self.client = Mock()
+        self.client.open.side_effect = events
+        self.wait = Mock()
+        return fetch.fetch_page(request(), 1, "*", opener=self.client, wait=self.wait)
+
+    def test_backoff_respects_retry_after_without_infinite_waiting(self):
+        response, trace = self.run_page([
+            HTTPError("url", 429, "message", {"Retry-After": "4"}, BytesIO()),
+            TimeoutError("local name"),
+            http_body(b'{"value": 1}'),
+        ])
+        self.assertEqual(response, {"value": 1})
+        self.assertEqual(trace, ["http_429", "network_error", "http_200"])
+        self.assertEqual([call.args[0] for call in self.wait.call_args_list], [4, 2])
+        self.assertEqual(self.client.open.call_count, 3)
+        for call in self.client.open.call_args_list:
+            req = call.args[0]
+            self.assertEqual(req.get_method(), "GET")
+            self.assertIsNone(req.get_header("Authorization"))
+            self.assertTrue(req.full_url.startswith(index.CROSSREF + "?"))
+            self.assertGreater(call.kwargs["timeout"], 0)
+
+    def test_redirect_denials_and_long_waits_stop_without_sending_again(self):
+        for code in (301, 302, 400, 401, 403, 404, 429, 503):
+            failure = HTTPError("private URL", code, "private", {"Retry-After": "120"}, BytesIO())
+            data, events = self.run_page([failure])
+            self.assertIsNone(data)
+            self.assertEqual(events[0], f"http_{code}")
+            self.assertNotIn("private", str(events))
+            self.assertEqual(self.client.open.call_count, 1)
+            self.wait.assert_not_called()
+
+    def test_payload_budget_duplicate_fields_and_invalid_constants(self):
+        for body, result in ((b">" * (fetch.MAX_BYTES + 1), "response_too_large"),
+                             (b'{"x":1,"x":2}', "invalid_json"), (b'{"x":NaN}', "invalid_json"),
+                             (b"\xff", "invalid_json"), (b"<html>Login</html>", "invalid_json")):
+            data, trace = self.run_page([http_body(body)])
+            self.assertIsNone(data)
+            self.assertEqual(trace, [result])
+        data, trace = self.run_page([TimeoutError("name")] * 3)
+        self.assertEqual(trace, ["network_error"] * 3)
+        self.assertEqual(self.wait.call_count, 2)
