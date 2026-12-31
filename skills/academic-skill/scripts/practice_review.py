@@ -90,6 +90,51 @@ def interval(last, streak, today):
     return due, "due" if due <= today else "later"
 
 
+def next_question(plan, history, as_of):
+    """Recommend one question without disclosing solutions, hints or the learner's notes."""
+    today = day(as_of)
+    by_item = {item["id"]: [] for item in plan["items"]}
+    for attempt in read_attempts(plan, history, today):
+        by_item[attempt["item"]].append(attempt)
+    by_goal = {goal["id"]: [] for goal in plan["objectives"]}
+    for item in plan["items"]:
+        if item["status"] == "checked":
+            by_goal[item["objective"]].append(item)
+
+    ready, choices, deferred = set(), [], []
+    for goal in plan["objectives"]:
+        items = by_goal[goal["id"]]
+        if not items or not ready.issuperset(goal["requires"]):
+            continue
+        complete = True
+        for item in items:
+            records = by_item[item["id"]]
+            last = records[-1] if records else None
+            if not last:
+                priority, reason = 2, "first_try"
+            elif last["outcome"] != "correct":
+                priority, reason = 0, "retry"
+            elif last["mode"] == "helped":
+                priority, reason = 1, "try_independently"
+            else:
+                due, status = interval(last, independent_days(records), today)
+                if status == "later":
+                    deferred.append(due)
+                    continue
+                priority, reason = 3, "spaced_review"
+            if reason != "spaced_review":
+                complete = False
+            choices.append((priority, reason, item))
+        if complete:
+            ready.add(goal["id"])
+    if choices:
+        _, reason, item = min(choices, key=lambda row: row[0])
+        return {"status": "ask", "reason": reason, "item": item["id"], "prompt": item["prompt"]}
+    if any(items and key not in ready for key, items in by_goal.items()) or not ready:
+        return {"status": "check_prerequisites"}
+    return {"status": "pause", "suggested_date": min(deferred).isoformat()}
+
+
 def review(plan, history, as_of, spaced=False):
     today = day(as_of)
     grouped = {item["id"]: [] for item in plan["items"]}

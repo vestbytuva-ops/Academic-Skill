@@ -1,0 +1,15 @@
+{
+  "candidate": {
+    "stemme": "A",
+    "revisjon": "B",
+    "sprak": "B",
+    "muntlig": "B",
+    "laereplan": "B",
+    "kode": "A",
+    "analyse": "A",
+    "lysbildet": "A"
+  },
+  "catalog_sha256": "cc512be90ef57c6f1f64165808adaae0b0d3e4605d6c125c15587558df692430",
+  "answers_sha256": "ed0af32685219231dd65cdd1b7fe854255cc5135c925c5e23ffe327a198b4cbb",
+  "blank_sha256": "cce587b8250f43df2d889657458b7809e8de762543cc5e4ab41abaacbe6414d2"
+}

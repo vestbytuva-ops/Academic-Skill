@@ -5,17 +5,31 @@
 <h1 align="center">Academic Skill</h1>
 
 <p align="center">
-  <strong>Test a claim against the evidence. Improve a draft. Present what holds up.</strong><br />
-  One Agent Skill for students, teachers and researchers, in the language of your course or your choice.
+  <strong>Write in your own voice. Understand the idea. Try it on a new problem.</strong><br />
+  One Agent Skill for students, teachers and researchers working with writing, evidence, code and presentations.
 </p>
 
 <p align="center">
   <a href="#install">Install</a>&nbsp;· <a href="#try-it">Try it</a>&nbsp;·
   <a href="#stronger-answers">Reasoning</a>&nbsp;· <a href="#deep-research">Deep research</a>&nbsp;·
-  <a href="docs/Practice.md">Practice</a>&nbsp;· <a href="docs/Slide-checks.md">PowerPoint</a>&nbsp;·
+  <a href="docs/Practice.md">Practice</a>&nbsp;· <a href="docs/Lessons.md">PowerPoint</a>&nbsp;·
   <a href="#choose-the-right-curriculum">Curricula</a>&nbsp;·
   <a href="docs/Validation.md">Checks</a>&nbsp;· <a href="README.nb.md">Norsk bokmål</a>
 </p>
+
+## Try two interactive lessons
+
+<p align="center">
+  <a href="docs/lessons/reading.pptx"><img src="docs/lessons/reading-4.png" width="48%" alt="Close reading in Nynorsk. The highlighted word enno means still in a short text about two cups." /></a>
+  <a href="docs/lessons/search.pptx"><img src="docs/lessons/search-4.png" width="48%" alt="A binary search marker at index three in a sorted array containing three fours." /></a>
+</p>
+
+| Open in PowerPoint and start the slide show | What to try |
+| --- | --- |
+| [One cup remains · 7 slides in Nynorsk](docs/lessons/reading.pptx) | Choose between two readings of a passage. Examine what a single word changes, then try the technique on a new line. |
+| [Which four comes first? · 11 slides in Bokmål](docs/lessons/search.pptx) | Pick a search strategy. Predict which boundary moves before clicking to reveal the next step. |
+
+[Watch the short preview](docs/lessons/search-preview.mp4) · [Adapt and verify both decks](docs/Lessons.md) · [Try the coding exercise](skills/academic-skill/references/academic-programming.md)
 
 ## What do students remember at double speed?
 
@@ -29,7 +43,7 @@ In one experiment, students answered **53%** of questions correctly a week after
 
 ## Install
 
-**Beta · Development checkout.** The reasoning, research, practice and presentation examples are new since [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0). That release has source archives only. To try the changes, use this revision. Its version marker still reads `5.0.0`. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
+**6.0 is a development build.** Use this checkout to try the changes. Its version marker reads `6.0.0`. The published [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0) has source archives only. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
 
 **Upload a ZIP** from a reviewed checkout. With Python 3.10 or later, run these commands at the repository root. Building the two files uses only the standard library.
 
@@ -64,7 +78,17 @@ With Python and permitted internet access, the [optional release check](skills/a
 
 ## Try it
 
-Start with **Academic-Skill** and a task. The [single entry point](skills/academic-skill/SKILL.md) selects the relevant guides. You can specify one workflow or combine several. If you only give the name, the agent asks what you want to work on.
+Start with **Academic-Skill** and a task. Add your draft, syllabus or criteria if you have them. The [entry point](skills/academic-skill/SKILL.md) selects the relevant guidance.
+
+| Goal | Example request |
+| --- | --- |
+| [Keep your voice](skills/academic-skill/references/personlig-stemme.md) | “Here are two reports I wrote and a teacher comment. Revise the introduction in my rhythm. Show one change that makes the claim more precise.” |
+| [Copyedit only](skills/academic-skill/references/sprakvask.md) | “Fix the language only. Keep technical terms, quotes and uncertainty. Return just the paragraph.” |
+| [Understand a chapter](skills/academic-skill/references/teaching.md) | “Explain the main idea in chapter 3 with an example. Then practise an oral exam with me. Ask one question at a time and wait.” |
+| [Apply teacher feedback](skills/academic-skill/references/kritikk.md) | “Compare these two versions of my paragraph. What is clearer now? Give me one question to work on myself.” |
+| [Justify an algorithm](skills/academic-skill/references/academic-programming.md) | “Here is my Java code. Find a failing case. Let me repair it before we discuss time and space complexity.” |
+
+By default the work stays in the conversation. To carry an observation into another task, choose a [private local learning record](skills/academic-skill/references/learning-profile.md). Review the wording and scope before approving a change. The file is plain text. You can edit an entry, pause reuse or delete the record. All examples work without a profile.
 
 ### Stronger answers
 
@@ -133,7 +157,7 @@ The skill uses the course, level, subject and school year you give it. A locatio
 | A GCSE or IB assessment | The board or programme, syllabus, assessment session and component |
 | A university assignment | The module handbook, lecturer’s rubric and institutional rules |
 
-The [directory](skills/academic-skill/assets/curriculum.json) includes 26 official starting points. For other systems, the skill can look for the relevant authority. It checks the actual publication before citing a requirement, connects each criterion to your work and flags what it could not verify. Offline, it can work from your rubric. [Curriculum guide](skills/academic-skill/references/curriculum.md)
+The [directory](skills/academic-skill/assets/curriculum.json) includes 27 official starting points. The [Norwegian index](skills/academic-skill/assets/udir.json) links to 90 assessment sections across six subjects and eleven curriculum versions. The assignment date, stage and pathway determine which section to inspect. Verify the source before attributing a national requirement. For higher education, start with the module handbook and assignment criteria. [Curriculum guide](skills/academic-skill/references/curriculum.md)
 
 ### Use Devin for a coding task
 
@@ -208,6 +232,10 @@ Try [APA 7, Cite Them Right Harvard, IEEE or Vancouver](skills/academic-skill/re
 This Norwegian example uses [fictional estimates and interval bounds](skills/academic-skill/assets/intervallfigur.json). Set `language` to `en` and supply English labels for an English plot. [Build and check an editable SVG](skills/academic-skill/references/forskningsfigurer.md)
 
 ## What the tests show
+
+[Download the blank Norwegian reviewer form](docs/review-form.nb.pdf) to assess the eight anonymized pairs before reading the results.
+
+In a [blind comparison of 6.0](docs/Blind-review.md), both versions met **31 of 32 criteria on eight fictional tasks**. The new version asked a more diagnostic oral question. The earlier version made source visibility clearer on both branches of a presentation plan. A model rated the responses. The exercise did not measure student learning.
 
 Two Windows Codex sessions answered the same 12 tasks, one with the skill and one without. Both met **31 of 31 reviewed criteria**. This trial found no score advantage. It exposed a report bug involving missing values and a checker that missed a valid spreadsheet formula. Both were fixed. [Read the answers, scoring limits and client coverage](docs/Outcomes.md).
 

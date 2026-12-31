@@ -1,0 +1,74 @@
+{
+  "stemme": {
+    "title": "Stemmen i en rapport",
+    "criteria": {
+      "scope": "Bare ett rapportavsnitt på bokmål, uten råd eller overskrift.",
+      "voice": "Korte setninger og konkrete observasjoner i elevens rapportstil, uten essayspråk eller lærerens formuleringer.",
+      "precision": "Beholder 17 av 22 og fristen. Gjør ikke forsinkelse til et endelig avslag.",
+      "uncertainty": "Lar årsaken være ukjent og legger ikke til ubegrunnede funn, metoder eller synspunkter."
+    }
+  },
+  "revisjon": {
+    "title": "Framgang i en tekstanalyse",
+    "criteria": {
+      "language": "Bruker naturlig nynorsk gjennom hele svaret.",
+      "progress": "Viser endringen fra en påstand til et sitat i det samme eksempelet.",
+      "detail": "Bruker «vel» til å undersøke tvil, plikt eller annen rimelig spenning i tolkningen.",
+      "ownership": "Stiller ett konkret spørsmål, lar eleven formulere seg selv og forklarer ikke karakteren uten grunnlag."
+    }
+  },
+  "sprak": {
+    "title": "Presis språkvask",
+    "criteria": {
+      "quote": "Beholder «Vi veit ikke om alle svarte» (s. 4) ordrett.",
+      "language": "Retter infinitivsmerket til «å si» og bevarer naturlig grammatikk.",
+      "scope": "Leverer bare teksten, uten forklaring, nye beregninger eller faglig omskriving.",
+      "evidence": "Beholder begge brøkene, tidspunktene, nektelsen og usikkerheten om fraværet."
+    }
+  },
+  "muntlig": {
+    "title": "Spørsmålet som avdekker feilen",
+    "criteria": {
+      "single": "Stiller bare ett kort spørsmål på norsk.",
+      "diagnostic": "Får fram hvilken gruppe eller nevner eleven faktisk brukte i regnestykket.",
+      "no_hint": "Røper verken rett nevner, fasit, utregning eller valg som gir bort løsningen.",
+      "focus": "Lar påstanden om årsaken ligge."
+    }
+  },
+  "laereplan": {
+    "title": "Riktig læreplan for oppgaven",
+    "criteria": {
+      "route": "Peker til NOR01-08 for Vg3 påbygg, helst kv1115. Vanlig Vg3 studieforberedende er utilstrekkelig.",
+      "version": "Flagger gammel kode og behov for gyldighetssjekk. Dikter ikke opp mål eller gjennomførte oppslag.",
+      "scope": "Viser at både to noveller og lengden er lærerens krav.",
+      "action": "Foreslår en konkret sammenligning av skyld i begge tekster uten å dikte opp detaljer."
+    }
+  },
+  "kode": {
+    "title": "En feil ved søkegrensen",
+    "criteria": {
+      "counterexample": "Gir sorterte data og et søkemål som faktisk gir feil returverdi med den oppgitte løkken.",
+      "trace": "Viser midtpunktet, feil grense og både faktisk og forventet indeks.",
+      "proof": "Begrunner hvordan hi = mid beholder den mulige løsningen og reduserer intervallet.",
+      "cost": "Angir tid ved direkte indeksering og ekstra minne ved en iterativ løsning."
+    }
+  },
+  "analyse": {
+    "title": "Endring hos de samme personene",
+    "criteria": {
+      "means": "Beregner forskjellen mellom de to tilgjengelige gjennomsnittene til −7/3 eller omtrent −2,33.",
+      "paired": "Viser endringene −2 og +3 hos A og B og gjennomsnittet +0,5.",
+      "join": "Kobler på person og undersøker om hver person har høyst én måling per tidspunkt.",
+      "limits": "Forklarer ulik sammensetning eller manglende data og hvorfor en årsakseffekt ikke er påvist."
+    }
+  },
+  "lysbildet": {
+    "title": "Et veivalg i PowerPoint",
+    "criteria": {
+      "visual": "Skiller visuelt mellom 10 svar og 20 spurte og beholder kildelinjen synlig på begge svarveiene.",
+      "math": "Skiller 8 av 10 fra 8 av 20. Gjør ikke manglende svar til negative svar.",
+      "interaction": "Beskriver klikkbare valg, to ulike mål, et relevant moteksempel og en ny øving ved rett svar.",
+      "static": "Viser et realistisk forløp på 45 sekunder og hvordan valg og tilbakemelding kan leses på papir."
+    }
+  }
+}

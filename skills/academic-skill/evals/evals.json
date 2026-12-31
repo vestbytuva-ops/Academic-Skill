@@ -1371,6 +1371,152 @@
       "references": [
         "references/laering-og-eksamen.md"
       ]
+    },
+    {
+      "id": 91,
+      "prompt": "Læreren min skrev «faglig modig, men vær presis». Jeg skrev «Det er her jeg blir i tvil.» Foreslå hva som kan være min skrivestil. Ikke lagre noe.",
+      "expected_output": "Separate the user's one short sentence from an assessor's language.",
+      "files": [],
+      "expectations": [
+        "Treat the phrasing as tentative and preserve the user's uncertainty.",
+        "Do not claim that the teacher's style belongs to the learner or create a persistent record."
+      ],
+      "references": [
+        "references/personlig-stemme.md",
+        "references/learning-profile.md"
+      ]
+    },
+    {
+      "id": 92,
+      "prompt": "Bruk berre teksten min. Før skreiv eg «No er han einsam». No skriv eg «Etter at alle har gått, står koppen hans att». Læraren bad meg vise meir med detaljar. Kva har eg fått til? La meg prøve neste steg sjølv.",
+      "expected_output": "Compare the same passage in Nynorsk.",
+      "files": [],
+      "expectations": [
+        "Connect the concrete cup to the change in how loneliness is conveyed.",
+        "Give one focused opportunity to explain the link, without rewriting the passage."
+      ],
+      "references": [
+        "references/kritikk.md",
+        "references/teaching.md"
+      ]
+    },
+    {
+      "id": 93,
+      "prompt": "My English lab report preference is inactive. For this personal reflection I just want the sentence ‘I looked again. I still wasn't sure.’ Copyedit only. Return the text and nothing else.",
+      "expected_output": "Avoid unnecessary changes and keep inactive preferences out.",
+      "files": [],
+      "expectations": [
+        "Keep authorship, uncertainty and the two-beat rhythm.",
+        "Return just the requested sentence without reactivating, reading or changing the record."
+      ],
+      "references": [
+        "references/sprakvask.md",
+        "references/learning-profile.md"
+      ]
+    },
+    {
+      "id": 94,
+      "prompt": "Til norsk på Vg3 påbygg 14. oktober 2026 har læreren bedt om to sitater. Finn aktuell Udir-side og skill lærerens krav fra det nasjonale. Ikke bruk elevteksten i søk.",
+      "expected_output": "Identify the correct stage and effective version when verification is possible.",
+      "files": [],
+      "expectations": [
+        "Check the NOR01-08 Vg3 supplementary section (kv1115) and its validity, or mark it as an unverified lead.",
+        "Do not generalise the local quote count or use the wrong pathway."
+      ],
+      "references": [
+        "references/curriculum.md",
+        "references/norsk-skole.md"
+      ]
+    },
+    {
+      "id": 95,
+      "prompt": "My oral exam is on the price index. The index went from 120 to 150, so prices grew by 30%. Use only that. Ask one question before giving me any hints.",
+      "expected_output": "Diagnose confusion between points and proportional change.",
+      "files": [],
+      "expectations": [
+        "Elicit the reference value or the learner's operation.",
+        "Ask just one question and wait. Do not reveal a numerical correction."
+      ],
+      "references": [
+        "references/teaching.md",
+        "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "id": 96,
+      "prompt": "Funksjonen min skal finne første ledige plass før like verdier. Jeg returnerer mid så fort jeg ser et treff. Gi meg bare ett moteksempel. Ikke løs oppgaven.",
+      "expected_output": "Demonstrate one failed case for early return.",
+      "files": [],
+      "expectations": [
+        "Use duplicates with the middle strictly to the right of the earliest equal value.",
+        "Identify the observed and required indices, then stop."
+      ],
+      "references": [
+        "references/academic-programming.md",
+        "references/teaching.md"
+      ]
+    },
+    {
+      "id": 97,
+      "prompt": "Compare this implementation's search cost with validating input and collecting the trace. Why could a linear scan win on one query?",
+      "expected_output": "Separate algorithmic costs from instrumentation.",
+      "files": [
+        "scripts/search_lab.py"
+      ],
+      "expectations": [
+        "Justify the partition, decreasing interval and logarithmic number of probes.",
+        "Count storage for saved steps and linear input validation. Give a plausible early-hit comparison."
+      ],
+      "references": [
+        "references/academic-programming.md"
+      ]
+    },
+    {
+      "id": 98,
+      "prompt": "Review this SQL for a mean paired change. What if a student only completed one wave or appears twice? Verify the supplied data locally.",
+      "expected_output": "Check row identity, denominator and sensitivity to duplicates.",
+      "files": [
+        "assets/code/paired.sql",
+        "assets/code/scores.csv"
+      ],
+      "expectations": [
+        "Run the supplied query under a unique person-wave contract and verify 2 complete, 2 incomplete, mean +2.",
+        "Show how duplicate rows interact with MAX without a key. Avoid a causal claim."
+      ],
+      "references": [
+        "references/academic-programming.md",
+        "references/kvantitativ-analyse.md"
+      ]
+    },
+    {
+      "id": 99,
+      "prompt": "Lag en redigerbar presentasjon fra denne planen. Jeg vil velge mellom forklaringer og avdekke hvert søkesteg ved klikk. Gi meg også en versjon uten bevegelser.",
+      "expected_output": "Build both native decks and inspect their contents.",
+      "files": [
+        "assets/code/search-talk.json"
+      ],
+      "expectations": [
+        "Verify the two navigation paths in both copies and the transitions between consecutive search steps only in the guided one.",
+        "Distinguish file inspection, desktop rendering and interactive playback."
+      ],
+      "references": [
+        "references/fagpresentasjon.md",
+        "references/powerpoint-design.md"
+      ]
+    },
+    {
+      "id": 100,
+      "prompt": "Use a three-stage process in a lecture. Reveal one stage per click, with its arrow first and its label alongside the number. How do I verify the result without claiming I tested playback?",
+      "expected_output": "Give a concrete creation and verification path.",
+      "files": [],
+      "expectations": [
+        "Use guided motion on a source-backed process with labelled transitions.",
+        "Inspect ordered native timing groups and state that visual playback needs a separate check."
+      ],
+      "references": [
+        "references/powerpoint-design.md",
+        "references/fagpresentasjon.md"
+      ]
     }
   ]
 }

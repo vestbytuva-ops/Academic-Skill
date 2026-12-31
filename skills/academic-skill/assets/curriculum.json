@@ -158,6 +158,12 @@
     }
   },
   "programmes": {
+    "LK20S": {
+      "aliases": ["Kunnskapsløftet samisk", "Kunnskapsløftet 2020 samisk"],
+      "authority": "Utdanningsdirektoratet (Udir)",
+      "url": "https://www.udir.no/laring-og-trivsel/lareplanverket/kunnskapsloftet-samisk/",
+      "check": "Confirm the applicable parallel Sami curriculum, subject code, language and stage."
+    },
     "International Baccalaureate": {
       "aliases": ["IB", "IBDP", "IB DP", "IB MYP", "IB PYP", "IB CP"],
       "authority": "International Baccalaureate",

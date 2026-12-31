@@ -8,6 +8,7 @@ Bruk denne arbeidsflyten for PowerPoint-filer, visuell revisjon av en presentasj
 2. Velg typografi, farger, marger og bildestil som passer emnet. Bruk en tydelig komposisjon med et hovedmotiv, en figur eller et hierarki i teksten. Varier layout etter innholdet, for eksempel en typografisk åpning, et bredt kildebilde eller en graf med plass til å lese aksene.
 3. Hold tekster, diagrammer og tabeller redigerbare når verktøyet støtter det. Bruk motiver som forklarer innholdet eller gir det en sammenheng. Bruk tilgjengelige bilder med kjent opphav når de trengs. Behold kilde, enhet og forbehold der publikum trenger dem.
 4. Planlegg bevegelsen sammen med talepunktene. Bestem hva publikum ser ved start, hva hvert klikk tilfører og hva som er synlig etterpå. Skriv navn på konkrete objekter og velg effekter før eksport.
+5. Følg hver vei fra et elevvalg til en forklaring. Når et svar fortsatt tolker den samme figuren eller teksten, skal kilde og nødvendig kontekst være synlige på svarlysbildet. Ta med dette i en plan også når brukeren ikke ber om fil.
 
 | Innhold | Visuell utforming |
 | --- | --- |
@@ -24,6 +25,7 @@ Skisser to mulige forløp med samme kildemateriale. Prøv gjerne en av disse kom
 - **Spørsmål og avsløring.** Vis én verdi med enhet, gruppe og tidspunkt. La publikum foreslå et sammenligningsgrunnlag. Flytt verdien til siden, legg til sammenligningen og forklar usikkerheten. Bruk [den redigerbare eksempelplanen](../assets/research/evidence-talk.json) når ett tall skal følge resonnementet.
 - **Påstand og moteksempel.** La tittelen si hva materialet viser. Bruk et diagram i full bredde. Vis deretter den viktigste innvendingen med samme akser og enheter. Gjør datagrunnlag og usikkerhet synlig før du trekker en smalere konklusjon.
 - **Nærlesing.** Sett et kort, kontrollert sitat eller et tillatt utsnitt i sentrum. Skill kildens ord fra egen tekst med plassering og skriftstørrelse. Oppgi side eller [tidsintervall og versjon](video-research.md). La publikum se konteksten før du tolker. Tilby en tekstbeskrivelse når bildet bærer informasjon.
+- **Valg og ny prøve.** La publikum begrunne ett av to eller tre forslag, og koble hvert forslag til et eget lysbilde i PowerPoint. Gi en vei tilbake etter et moteksempel. I [søkeøvelsen](../assets/code/search-talk.json) følger markøren beregningen, og klassen får prøve en ny verdi etterpå. Se [veiledningen for klikk og overganger](fagpresentasjon.md#let-the-audience-choose-and-predict).
 
 Vurder forslagene etter lesbarhet, hvor tydelig de viser belegget, og hva publikum kan gjenfortelle etterpå. Velg det enkleste som oppfyller formålet. Behold meningen også i utskrift. Marker et viktig datapunkt både med kontur og farge. Unngå at et diagram eller et sitat framstår sikrere enn kilden gir grunnlag for. Se [planfelter og kommandoer](fagpresentasjon.md) for tema, sitat, alternativ tekst, kildelenker og valg av bevegelse.
 

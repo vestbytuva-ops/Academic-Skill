@@ -14,6 +14,7 @@ from animate_powerpoint import TRANSITIONS, Transition, write_plan
 from figure_labels import Labels, labels_for
 from forskningsdata import KEY, read_json
 from rens_kildelenker import clean_url
+import lesson_slides
 import slide_layouts
 
 
@@ -127,6 +128,12 @@ def validate_exhibit(slide, context):
         excerpt = mapping(slide["quote"], f"{context}.quote")
         for name in ("text", "location"):
             text(excerpt.get(name), f"{context}.quote.{name}")
+        if "emphasis" in excerpt:
+            part = excerpt["emphasis"]
+            text(part, f"{context}.quote.emphasis")
+            if (len(excerpt["text"].splitlines()) != 1 or excerpt["text"].find(part) == -1
+                    or excerpt["text"].find(part) != excerpt["text"].rfind(part)):
+                raise ValueError(f"{context}: highlight a single exact match in a one-line quotation")
         if "prompt" in excerpt:
             text(excerpt["prompt"], f"{context}.quote.prompt")
             if len(point_lines(excerpt["prompt"], 11.55)) > 2:
@@ -161,8 +168,13 @@ def validate(plan):
     deck_labels(plan)
     if plan.get("direction", "ltr") not in ("ltr", "rtl"):
         raise ValueError("Use ltr or rtl for the paragraph direction")
-    if plan.get("theme", "classic") not in ("classic", "editorial"):
-        raise ValueError("Choose the classic or editorial theme")
+    if plan.get("theme", "classic") not in ("classic", "editorial", "studio", "journal"):
+        raise ValueError("Choose classic, editorial, studio or journal")
+    for name, limit in (("cover_mark", 3), ("series", 44)):
+        if name in plan:
+            if plan.get("theme") not in ("studio", "journal"):
+                raise ValueError(f"Choose studio or journal to use {name}")
+            slide_layouts.limited(plan, name, "Cover", limit)
     sources = mapping(plan.get("sources", {}), "sources")
     for key, value in sources.items():
         text(key, "source ID")
@@ -215,6 +227,7 @@ def validate(plan):
         for key in citation_keys(slide):
             if not isinstance(key, str) or key not in sources:
                 raise ValueError(f"{context}: unknown source {key!r}")
+    lesson_slides.validate_paths(plan, slide_layouts.limited)
     return plan
 
 
@@ -282,7 +295,7 @@ def chart_data_with_source(figure, citation):
     return data
 
 
-def build(plan):
+def compose(plan):
     from pptx import Presentation
     from pptx.dml.color import RGBColor
     from pptx.enum.chart import XL_CHART_TYPE, XL_LABEL_POSITION
@@ -291,16 +304,23 @@ def build(plan):
 
     deck = Presentation()
     deck.slide_width, deck.slide_height = Inches(40 / 3), Inches(7.5)
-    deck.core_properties.title = plan["title"]
+    deck.core_properties.title = " ".join(plan["title"].splitlines())
     language = plan.get("language", "nb")
     wording = deck_labels(plan)
     deck.core_properties.language = language
     titled = deck.slide_layouts[5]
     ink, muted, accent = RGBColor.from_string("202B38"), RGBColor.from_string("495865"), RGBColor.from_string("17675E")
-    editorial = plan.get("theme") == "editorial"
+    theme = plan.get("theme", "classic")
+    editorial = theme != "classic"
     if editorial:
         ink, muted, accent = map(RGBColor.from_string, ("112E3D", "465D67", "006657"))
     paper, highlight = map(RGBColor.from_string, ("FCFAF4", "B3EBDD"))
+    if theme == "studio":
+        ink, muted, accent, paper, highlight = map(
+            RGBColor.from_string, ("101831", "425372", "304ACB", "F7F8FF", "DEFF65"))
+    elif theme == "journal":
+        ink, muted, accent, paper, highlight = map(
+            RGBColor.from_string, ("351C21", "694D4F", "9F3020", "FFFAEE", "FFD28D"))
     sources = plan.get("sources", {})
 
     def new_slide(*, dark=False):
@@ -337,6 +357,10 @@ def build(plan):
             if line_height is not None:
                 paragraph.line_spacing = Pt(line_height)
             paragraph.font.name = "Aptos"
+            if theme == "journal" and name in ("Title", "Excerpt", "Question", "Cover mark"):
+                paragraph.font.name = "Georgia"
+            elif theme == "studio" and name in ("Title", "Cover mark", "Question"):
+                paragraph.font.name = "Aptos Display"
             paragraph._p.get_or_add_pPr().get_or_add_defRPr().set("lang", language)
             if plan.get("direction") == "rtl":
                 paragraph._p.get_or_add_pPr().set("rtl", "1")
@@ -353,10 +377,10 @@ def build(plan):
             box(slide, "Main points", points, x, 1.92, width, height, POINT_SIZE,
                 line_height=POINT_LINE_HEIGHT)
 
-    def add_citations(slide, keys, *, color=muted):
+    def add_citations(slide, keys, *, color=muted, width=11.8):
         short_refs = [sources[key]["short"] for key in keys]
         if short_refs:
-            box(slide, "Citations", [wording.attribution(short_refs)], 0.75, 6.72, 11.8, 0.55, 13, color=color)
+            box(slide, "Citations", [wording.attribution(short_refs)], 0.75, 6.72, width, 0.55, 13, color=color)
 
     def add_focus(slide, focus, points):
         compact = bool(points)
@@ -367,7 +391,11 @@ def build(plan):
         label = box(slide, "Measure", [focus["label"]], left, 3.6 if compact else 4.35, width,
                     1.8, 22, color=muted)
         if compact:
-            box(slide, "Main points", points, 6.4, 2.08, 6.15, 4.15, POINT_SIZE, line_height=POINT_LINE_HEIGHT)
+            detail = box(slide, "Main points", points, 6.4, 2.08, 6.15, 4.15, POINT_SIZE, line_height=POINT_LINE_HEIGHT)
+            if theme in ("studio", "journal"):
+                detail.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
+                for item in (value, label):
+                    item.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
         else:
             for item in (value, label):
                 item.text_frame.paragraphs[0].alignment = PP_ALIGN.CENTER
@@ -375,20 +403,41 @@ def build(plan):
     cover = new_slide(dark=True)
     if "opening_notes" in plan:
         cover.notes_slide.notes_text_frame.text = plan["opening_notes"]
-    if editorial:
+    if theme in ("studio", "journal"):
+        marked = "cover_mark" in plan
+        rtl = plan.get("direction") == "rtl"
+        left = 5.26 if marked and rtl else 0.75
+        width = 7.29 if marked else 11.8
+        size = 50 if theme == "studio" else 43
+        title = box(cover, "Title", plan["title"].splitlines(), left, 1.45, width, 3.56,
+                    size if marked else size + 6, bold=theme == "studio", color=paper)
+        lesson_slides.middle(title, centre=False)
+        if "series" in plan:
+            box(cover, "Series", [plan["series"]], left, 0.69, width, 0.64, 16, bold=True, color=highlight)
+        if marked:
+            mark = plan["cover_mark"].strip()
+            size = min(235, int(280 / len(mark)))
+            tile = box(cover, "Cover mark", [mark], 0.75 if rtl else 8.43, 0.66, 4.12, 6.17,
+                       size, bold=True, color=ink)
+            lesson_slides.middle(tile, highlight)
+    elif editorial:
         box(cover, "Title", [plan["title"]], 0.85, 1.18, 11.6, 3.55, 48, bold=True, color=paper)
     else:
         box(cover, "Title", [plan["title"]], 0.75, 2.1, 11.8, 1.75, 42, bold=True)
     if "subtitle" in plan:
-        if editorial:
+        if theme in ("studio", "journal"):
+            box(cover, "Subtitle", [plan["subtitle"]], left, 5.37, width, 1.36, 21, color=paper)
+        elif editorial:
             box(cover, "Subtitle", [plan["subtitle"]], 0.85, 5.15, 11.6, 1.4, 22, color=highlight)
         else:
             box(cover, "Subtitle", [plan["subtitle"]], 0.75, 4.05, 11.8, 1.35, 22, color=muted)
 
     cited = {}
+    numbered = {}
     for entry in plan["slides"]:
-        dark = editorial and ("quote" in entry or entry.get("layout", {}).get("kind") == "case")
+        dark = editorial and ("quote" in entry or entry.get("layout", {}).get("kind") in ("case", "choice"))
         slide = new_slide(dark=dark)
+        numbered[len(deck.slides)] = entry
         box(slide, "Title", [entry["title"]], 0.75, 0.45, 11.8, 1.12, 29,
             bold=True, color=paper if dark else ink)
         has_chart = "chart" in entry
@@ -452,8 +501,19 @@ def build(plan):
             add_focus(slide, entry["focus"], points)
         elif "quote" in entry:
             quote = entry["quote"]
-            box(slide, "Excerpt", [quote["text"]], 0.85, 1.97, 11.55, 2.3 if "prompt" in quote else 3.8,
-                35, color=highlight if dark else accent)
+            passage = box(slide, "Excerpt", [quote["text"]], 0.85, 1.97, 11.55, 2.3 if "prompt" in quote else 3.8,
+                          35, color=highlight if dark else accent)
+            if "emphasis" in quote:
+                line = passage.text_frame.paragraphs[0]
+                line.clear()
+                line.font.color.rgb = paper if dark else ink
+                for i, piece in enumerate(quote["text"].partition(quote["emphasis"])):
+                    if piece:
+                        run = line.add_run()
+                        run.text = piece
+                        if i == 1:
+                            run.font.bold = run.font.underline = True
+                            run.font.color.rgb = highlight if dark else accent
             if "prompt" in quote:
                 box(slide, "Prompt", [quote["prompt"]], 0.85, 4.38, 11.55, 1.2, 22, color=paper if dark else ink)
         else:
@@ -462,6 +522,12 @@ def build(plan):
         keys = list(dict.fromkeys(citation_keys(entry)))
         cited.update(dict.fromkeys(keys))
         others = [key for key in keys if not exhibit or key not in {exhibit["source"], exhibit.get("right_source")}]
+        footer_width = 11.8
+        if "jump" in entry:
+            footer_width = 8.52
+            jump = box(slide, "Jump", [entry["jump"]["label"]], 9.48, 6.38, 3.07, 0.72,
+                       16, bold=True, color=ink if dark else paper)
+            lesson_slides.middle(jump, highlight if dark else accent)
         if exhibit:
             short = sources[exhibit["source"]]["short"]
             primary = f'{short}, {exhibit["location"]}'
@@ -472,9 +538,9 @@ def build(plan):
                 citation = wording.attribution([primary, secondary])
             else:
                 citation = wording.attribution([primary])
-            box(slide, "Exhibit source", [citation], 0.75, 6.24 if others else 6.72, 11.8, 0.46, 13,
+            box(slide, "Exhibit source", [citation], 0.75, 6.24 if others else 6.72, footer_width, 0.46, 13,
                 color=paper if dark else muted)
-        add_citations(slide, others, color=paper if dark else muted)
+        add_citations(slide, others, color=paper if dark else muted, width=footer_width)
         notes = [entry["notes"]] if "notes" in entry else []
         if "seconds" in entry:
             notes.append(f'{wording.duration} {entry["seconds"]} s')
@@ -510,8 +576,13 @@ def build(plan):
                 link = paragraph.add_run()
                 link.text = url if len(url) <= 60 else sources[key]["short"] + " · " + urlsplit(url).hostname
                 link.hyperlink.address = url
+    lesson_slides.connect(deck, numbered)
     set_new_deck_properties(deck)
-    return deck
+    return deck, numbered
+
+
+def build(plan):
+    return compose(plan)[0]
 
 
 def focus_motion(deck, plan, effect):
@@ -522,7 +593,8 @@ def focus_motion(deck, plan, effect):
     previous = None
     transitions = {}
     for number, slide in enumerate(deck.slides, 1):
-        shape = next((shape for shape in slide.shapes if shape.name.startswith("!!")), None)
+        shape = (next((shape for shape in slide.shapes if shape.name.startswith("!!")), None)
+                 if any(shape.name == "Measure" for shape in slide.shapes) else None)
         if shape is None:
             previous = None
             continue
@@ -542,12 +614,14 @@ def focus_motion(deck, plan, effect):
 
 
 def render(plan, motion="none"):
-    deck = build(plan)
+    deck, numbered = compose(plan)
     result = BytesIO()
     deck.save(result)
     if motion != "none":
         source, result = result, BytesIO()
-        write_plan(source, result, focus_motion(deck, plan, motion))
+        effects = (lesson_slides.guiding_motion(numbered, plan.get("direction") == "rtl")
+                   if motion == "guided" else focus_motion(deck, plan, motion))
+        write_plan(source, result, effects)
     return result, len(deck.slides)
 
 
@@ -555,8 +629,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("plan", type=Path)
     parser.add_argument("output", type=Path)
-    parser.add_argument("--motion", choices=("none", *TRANSITIONS), default="none",
-                        help="Add transitions to adjacent focus pairs only (default: none).")
+    parser.add_argument("--motion", choices=("none", "guided", *TRANSITIONS), default="none",
+                        help="Use guided reveals or fade/morph for adjacent focus pairs. Default is static.")
     args = parser.parse_args()
     if args.output.suffix.lower() != ".pptx":
         parser.error("choose a new .pptx output file")

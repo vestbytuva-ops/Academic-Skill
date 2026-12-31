@@ -1,0 +1,103 @@
+{
+  "title": "Ein kopp\nstår att",
+  "subtitle": "Kor mykje kan eitt ord fortelje oss?",
+  "series": "NORSK    /    NÆRLESING",
+  "cover_mark": "«»",
+  "language": "nn",
+  "theme": "journal",
+  "opening_notes": "Etter økta skal du kunne knyte eit ord i teksten til ei tolking og prøve den mot ei anna lesing. Teksten er skriven for denne øvinga.",
+  "sources": {
+    "tekst": {
+      "short": "Ein kopp står att",
+      "reference": "«Eg sette fram to koppar. Den eine står der enno.» Øvingstekst skriven for Academic Skill. Uthevingane er lagde til i presentasjonen."
+    },
+    "ny": {
+      "short": "Ved døra",
+      "reference": "«Ho let lyset stå på litt til.» Ny øvingstekst skriven for Academic Skill. Uthevinga er lagd til i presentasjonen."
+    }
+  },
+  "slides": [
+    {
+      "id": "les",
+      "title": "Kva legg du merke til?",
+      "quote": {
+        "source": "tekst",
+        "location": "setning 1–2",
+        "text": "«Eg sette fram to koppar. Den eine står der enno.»",
+        "prompt": "Kva endrar seg dersom vi stryk det siste ordet?"
+      },
+      "notes": "Les høgt ein gong. Vent, og klikk for å vise spørsmålet. La nokon lese utan «enno». Be om ei endring dei faktisk kan høyre.",
+      "seconds": 30
+    },
+    {
+      "id": "val",
+      "title": "Kva lesing vil du prøve først?",
+      "layout": {
+        "kind": "choice",
+        "source": "tekst",
+        "location": "setning 2",
+        "example": "«Den eine står der enno.»",
+        "prompt": "Vel ei tolking og finn eitt ord som kan støtte henne.",
+        "options": [
+          {
+            "label": "Nokon er venta",
+            "target": "venting"
+          },
+          {
+            "label": "Nokon er sakna",
+            "target": "sakn"
+          }
+        ]
+      },
+      "notes": "Begge forslaga treng belegg. Vel den tolkinga eleven vil grunngi. Samanlikn gjerne etterpå. På papir les de dei to forslaga på kvar si side.",
+      "seconds": 20
+    },
+    {
+      "id": "venting",
+      "title": "Kor lenge varer ventinga?",
+      "quote": {
+        "source": "tekst",
+        "location": "setning 1–2 · mi utheving",
+        "text": "«Eg sette fram to koppar. Den eine står der enno.»",
+        "emphasis": "enno",
+        "prompt": "Korleis opnar «enno» for at noko kan skje seinare?"
+      },
+      "jump": {
+        "label": "Prøv den andre",
+        "target": "val"
+      },
+      "notes": "La eleven prøve før du gir eit døme. «Enno» forlengjer augneblinken. Det kan verke som om koppen står klar til nokon som skal kome. Be eleven peike på kva som er usikkert.",
+      "seconds": 30
+    },
+    {
+      "id": "sakn",
+      "title": "Kva manglar ved bordet?",
+      "quote": {
+        "source": "tekst",
+        "location": "setning 1–2 · mi utheving",
+        "text": "«Eg sette fram to koppar. Den eine står der enno.»",
+        "emphasis": "Den eine",
+        "prompt": "Kva gjer skiftet frå «to» til «den eine» med stemninga?"
+      },
+      "jump": {
+        "label": "Prøv den andre",
+        "target": "val"
+      },
+      "notes": "Skiftet kan få lesaren til å sjå for seg ein tom plass. Det seier ingenting sikkert om kvifor nokon er borte. Kva anna kan forklare at koppen står att?",
+      "seconds": 30
+    },
+    {
+      "id": "prove",
+      "title": "Prøv med ei ny linje",
+      "quote": {
+        "source": "ny",
+        "location": "setning 1 · mi utheving",
+        "text": "«Ho let lyset stå på litt til.»",
+        "emphasis": "litt til",
+        "prompt": "Kva får «litt til» deg til å tru, og kva er du usikker på?"
+      },
+      "notes": "La eleven skrive to eigne setningar. Den første skal vise kva orda gjer med tida i teksten. Den andre kan opne for ei anna tolking. Lytt etter grunngivinga og gi eitt konkret råd.",
+      "seconds": 45
+    }
+  ]
+}

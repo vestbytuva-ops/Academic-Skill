@@ -1,7 +1,7 @@
 {
   "name": "academic-skill",
-  "version": "5.0.0",
-  "description": "Multilingual academic guidance for local curricula, research, study, editable documents, code and games.",
+  "version": "6.0.0",
+  "description": "Academic writing in your voice, curriculum-based tutoring, research, programming and interactive PowerPoint lessons.",
   "author": {
     "name": "vestbytuva-ops",
     "url": "https://github.com/vestbytuva-ops"

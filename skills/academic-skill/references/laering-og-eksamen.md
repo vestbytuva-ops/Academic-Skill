@@ -22,7 +22,7 @@ If the learner reads “9 of 14 preferred the glossary” as evidence of higher 
 
 When a learner disputes a correction, return to the original task and evidence. Recalculate or test the alternative reasoning. Correct the key and feedback, remove false errors from the practice list and explain any conditions under which multiple answers work.
 
-On request, summarise the goal, last attempt, help used and next exercise. Use this conversation only. In another conversation, continue from the learner's own summary. For teaching plans, choose one objective, an exercise and a question testing independent use.
+On request, summarise the goal, last attempt, help used and next exercise. Continue from a learner-supplied summary or [explicitly selected record](learning-profile.md). For teaching plans, choose one objective, an exercise and a question testing independent use. For a misconception, oral exam or unfamiliar passage use [diagnostic teaching](teaching.md).
 
 ## Turn notes into a practice pack
 
@@ -55,6 +55,9 @@ Offer a saved log only on request. `--template` adds an empty `attempts.json` bo
 
 ```sh
 python -B scripts/practice.py assets/research/practice.json --review assets/research/attempts.json --as-of 2026-09-15 --output review --spaced
+python -B scripts/practice.py assets/research/practice.json --next assets/research/attempts.json --as-of 2026-09-15
 ```
+
+`--next` uses the same log without writing anything. It proposes one checked item and a reason. Show the learner just the question. It prioritises retries, an independent attempt after help, fresh practice, then scheduled review. A dependent objective opens when each checked prerequisite item has a latest independent success. A blocked path needs a checked prerequisite. A pause is an opportunity for rest or a new transfer task on request. This is a sequencing suggestion, never a grade or proof of lasting mastery.
 
 `progress.json` distinguishes the latest mode, result and unattempted or unresolved items. `errors.csv` keeps historical error notes. The learner controls edits and deletion. `--spaced` adds suggested dates in `review.csv`. Adjust to the learner's time and goals. Confirm independent recall after a delay and test transfer before describing a gain.

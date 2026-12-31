@@ -1,0 +1,184 @@
+{
+  "checked": "2026-12-31",
+  "url": "https://www.udir.no/lk20/",
+  "plans": [
+    {
+      "subject": "norsk",
+      "code": "NOR01-08",
+      "from": "2026-08-01",
+      "through": null,
+      "stages": {
+        "2": "kv1107",
+        "4": "kv1108",
+        "7": "kv1109",
+        "10": "kv1110",
+        "vg2-yf": "kv1111",
+        "vg1-sf": "kv1113",
+        "vg2-sf": "kv1112",
+        "vg3-sf": "kv1114",
+        "vg3-pb": "kv1115"
+      }
+    },
+    {
+      "subject": "norsk",
+      "code": "NOR01-07",
+      "from": "2025-01-01",
+      "through": "2026-07-31",
+      "stages": {
+        "2": "kv917",
+        "4": "kv918",
+        "7": "kv919",
+        "10": "kv920",
+        "vg2-yf": "kv921",
+        "vg1-sf": "kv923",
+        "vg2-sf": "kv922",
+        "vg3-sf": "kv924",
+        "vg3-pb": "kv925"
+      }
+    },
+    {
+      "subject": "matematikk",
+      "code": "MAT01-06",
+      "from": "2026-08-01",
+      "through": null,
+      "stages": {
+        "2": "kv1021",
+        "3": "kv1022",
+        "4": "kv1023",
+        "5": "kv1024",
+        "6": "kv1025",
+        "7": "kv1026",
+        "8": "kv1027",
+        "9": "kv1028",
+        "10": "kv1029"
+      }
+    },
+    {
+      "subject": "matematikk",
+      "code": "MAT01-05",
+      "from": "2020-08-01",
+      "through": "2026-07-31",
+      "stages": {
+        "2": "kv20",
+        "3": "kv22",
+        "4": "kv18",
+        "5": "kv19",
+        "6": "kv21",
+        "7": "kv17",
+        "8": "kv16",
+        "9": "kv15",
+        "10": "kv14"
+      }
+    },
+    {
+      "subject": "engelsk",
+      "code": "ENG01-06",
+      "from": "2026-08-01",
+      "through": null,
+      "stages": {
+        "2": "kv1030",
+        "4": "kv1031",
+        "7": "kv1032",
+        "10": "kv1033",
+        "vg1-yf": "kv1034",
+        "vg1-sf": "kv1035"
+      }
+    },
+    {
+      "subject": "engelsk",
+      "code": "ENG01-05",
+      "from": "2025-01-01",
+      "through": "2026-07-30",
+      "stages": {
+        "2": "kv900",
+        "4": "kv901",
+        "7": "kv902",
+        "10": "kv903",
+        "vg1-yf": "kv904",
+        "vg1-sf": "kv905"
+      }
+    },
+    {
+      "subject": "informasjonsteknologi",
+      "code": "INF01-03",
+      "from": "2025-01-01",
+      "through": null,
+      "stages": {
+        "it1": "kv977",
+        "it2": "kv978"
+      }
+    },
+    {
+      "subject": "naturfag",
+      "code": "NAT01-05",
+      "from": "2026-08-01",
+      "through": null,
+      "stages": {
+        "2": "kv1075",
+        "4": "kv1076",
+        "7": "kv1077",
+        "10": "kv1078",
+        "vg1-sf": "kv1079",
+        "vg1-ba": "kv1080",
+        "vg1-el": "kv1081",
+        "vg1-fd": "kv1089",
+        "vg1-hs": "kv1082",
+        "vg1-dt": "kv1086",
+        "vg1-im": "kv1087",
+        "vg1-na": "kv1083",
+        "vg1-rm": "kv1084",
+        "vg1-sr": "kv1088",
+        "vg1-tp": "kv1085",
+        "vg3-pb": "kv1090"
+      }
+    },
+    {
+      "subject": "naturfag",
+      "code": "NAT01-04",
+      "from": "2020-08-01",
+      "through": "2026-07-31",
+      "stages": {
+        "2": "kv81",
+        "4": "kv80",
+        "7": "kv79",
+        "10": "kv78",
+        "vg1-sf": "kv77",
+        "vg1-ba": "kv76",
+        "vg1-el": "kv83",
+        "vg1-fd": "kv69",
+        "vg1-hs": "kv75",
+        "vg1-dt": "kv72",
+        "vg1-im": "kv71",
+        "vg1-na": "kv82",
+        "vg1-rm": "kv74",
+        "vg1-sr": "kv70",
+        "vg1-tp": "kv73",
+        "vg3-pb": "kv68"
+      }
+    },
+    {
+      "subject": "samfunnsfag",
+      "code": "SAF01-05",
+      "from": "2026-08-01",
+      "through": null,
+      "stages": {
+        "2": "kv1152",
+        "4": "kv1149",
+        "7": "kv1150",
+        "10": "kv1151"
+      }
+    },
+    {
+      "subject": "samfunnsfag",
+      "code": "SAF01-04",
+      "from": "2020-08-01",
+      "through": "2026-07-31",
+      "stages": {
+        "2": "kv148",
+        "4": "kv145",
+        "7": "kv146",
+        "10": "kv147"
+      }
+    }
+  ]
+}

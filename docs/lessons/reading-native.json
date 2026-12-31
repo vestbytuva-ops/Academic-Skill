@@ -1,0 +1,62 @@
+{
+  "build": "20625",
+  "version": "16.0",
+  "effects": [
+    {
+      "trigger": 1,
+      "shape": "Prompt",
+      "duration": 0.3199999928474426,
+      "page": 2,
+      "order": 1,
+      "effect": 10
+    },
+    {
+      "trigger": 1,
+      "shape": "Prompt",
+      "duration": 0.3199999928474426,
+      "page": 4,
+      "order": 1,
+      "effect": 10
+    },
+    {
+      "trigger": 1,
+      "shape": "Prompt",
+      "duration": 0.3199999928474426,
+      "page": 5,
+      "order": 1,
+      "effect": 10
+    },
+    {
+      "trigger": 1,
+      "shape": "Prompt",
+      "duration": 0.3199999928474426,
+      "page": 6,
+      "order": 1,
+      "effect": 10
+    }
+  ],
+  "sha256": "179c476c24fcc2f4a8aa93be0e826cd7369504e86d9be8bbfe982a0d99652a41",
+  "transitions": [],
+  "links": [
+    {
+      "target": 4,
+      "name": "Choice 1",
+      "page": 3
+    },
+    {
+      "target": 5,
+      "name": "Choice 2",
+      "page": 3
+    },
+    {
+      "target": 3,
+      "name": "Jump",
+      "page": 4
+    },
+    {
+      "target": 3,
+      "name": "Jump",
+      "page": 5
+    }
+  ]
+}

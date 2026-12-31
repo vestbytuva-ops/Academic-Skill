@@ -7,7 +7,7 @@ import unicodedata
 
 from forskningsdata import KEY, entries, read_json, record, text
 from practice_files import LABEL_NAMES, export, write_new
-from practice_review import review
+from practice_review import next_question, review
 from practice_print import PrintUnavailable
 from rens_kildelenker import clean_url
 
@@ -145,6 +145,7 @@ def main():
     action.add_argument("--answer", metavar="ID", help="Reveal this item after an attempt or explicit request")
     action.add_argument("--export", type=Path, metavar="DIR", help="Write questions to a new local folder")
     action.add_argument("--review", type=Path, metavar="LOG", help="Summarise an explicit local attempt file")
+    action.add_argument("--next", type=Path, metavar="LOG", help="Choose one eligible question from an attempt file")
     parser.add_argument("--as-of", metavar="YYYY-MM-DD", help="Last date included in the supplied log")
     parser.add_argument("--output", type=Path, metavar="DIR", help="New local directory for the summary and errors")
     parser.add_argument("--spaced", action="store_true", help="Include illustrative next practice dates")
@@ -158,10 +159,16 @@ def main():
     if args.review:
         if not (args.as_of and args.output):
             parser.error("--review requires --as-of and --output")
+    elif args.next:
+        if not args.as_of or args.output or args.spaced:
+            parser.error("--next needs --as-of and produces no files")
     elif args.as_of is not None or args.output or args.spaced:
-        parser.error("--as-of, --output and --spaced require --review")
+        parser.error("Use date options with --review or --next")
     try:
         plan = validate(read_json(args.plan))
+        if args.next:
+            print(json.dumps(next_question(plan, read_json(args.next), args.as_of), ensure_ascii=True))
+            return
         if args.review:
             outputs = review(plan, read_json(args.review), args.as_of, args.spaced)
             write_new(args.output, outputs)

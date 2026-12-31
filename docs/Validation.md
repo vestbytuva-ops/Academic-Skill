@@ -1,6 +1,14 @@
 # Academic Skill validation
 
-## Development verification, 31 December 2026
+## 6.0 development build, 31 December 2026
+
+- On Windows with Python 3.14.3 and Pandoc 3.9, the full suite ran 607 tests, with 605 passing and two skipped because this environment lacked a JDK and R. Three additional [fillable form tests](../tests/test_review_sheet.py) passed separately. The JavaScript, Python and SQL exercises ran locally. Optional Java and R tests run when those runtimes are available.
+- The standalone and Claude uploads passed the integrity and packaging checks. Each contains the same 187 skill files. The plugin adds one manifest. The local skill validator accepted the entry point. A disposable project and a temporary user home both passed the pinned seven-client installer check. This verifies installation layout and resources. It does not sign into client accounts.
+- The [search lab tests](../tests/test_search_lab.py) compare 9,009 sorted examples with the reference insertion index and check each step's invariant. The [writing tests](../tests/test_voice_review.py) separate author, teacher, genre and language. The [private record tests](../tests/test_learning_profile.py) cover preview, stale updates, editing, pausing and deletion using temporary fictional records.
+- [Study paths](../tests/test_study_paths.py) exercise the date and programme rules for 90 Norwegian assessment links, and the choice of an answer-free prompt from a practice history. Directory checks cannot replace consulting the applicable official document.
+- For desktop PowerPoint checks, see the [two editable lessons](Lessons.md). The [eight-task paired review](Blind-review.md) includes both sets of answers, a separate key, the model review, scoring limits and a blank Norwegian form. No independent human ratings have been collected.
+
+## Earlier development verification, 31 December 2026
 
 The Windows suite passed **562 tests with no skips** on Python 3.14.3 with Pandoc 3.9. Skill Creator's local validator accepted the skill. Both upload archives passed the build check and CRC checks. The extracted skill trees contained the same **171 files**. The plugin ZIP has one additional manifest. See [release safeguards](Release.md) for the separate checks on a future approved tag.
 
@@ -141,7 +149,7 @@ GitHub runs the [validation workflow](../.github/workflows/validate.yml) on Ubun
 
 ## Check behavior separately
 
-The [workflow cases](../tests/workflows.json) contain 61 explicit requests, 49 selection prompts including four unrelated requests, and a missing-source case. The [90 evaluation prompts](../skills/academic-skill/evals/evals.json) include expected outputs, assessment criteria and any required input files. The automated checks validate fixture structure, coverage and resource links. For the subset with actual responses and reviewer judgments, see the [paired trial](Outcomes.md).
+The [workflow cases](../tests/workflows.json) contain 67 explicit requests, 55 selection prompts including four unrelated requests, and a missing-source case. The [100 evaluation prompts](../skills/academic-skill/evals/evals.json) include expected outputs, assessment criteria and any required input files. The automated checks validate fixture structure, coverage and resource links. For actual responses and reviewer judgments, see the [earlier paired trial](Outcomes.md) and the [blind comparison](Blind-review.md).
 
 To check behavior in a client, open a fresh conversation, supply only the prompt and its listed files, then compare the answer with the expectations. Record the revision, client, tools available and any unmet criterion. For example, try the selection counts, paired measurements and disputed exam answer. Check whether the answer preserves the denominator, acknowledges missing information and follows the requested interaction format.
 

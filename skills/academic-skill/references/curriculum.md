@@ -25,9 +25,12 @@ python scripts/curriculum.py --system Norway
 python scripts/curriculum.py --system UK --region Scotland
 python scripts/curriculum.py --system Canada --region Ontario
 python scripts/curriculum.py --system Norway --programme "IB DP"
+python scripts/curriculum.py --system Norge --subject norsk --date 2026-10-14 --stage vg3-pb
 ```
 
 A named programme takes priority. `starting_point` identifies a portal to investigate. `clarify` suggests the distinction to resolve. For `unlisted` or a moved page, search in the authority's language for the responsible ministry, regional authority or awarding body, subject, level and syllabus year. The same method works outside the directory. Keep student names, grades, work samples and private school documents out of queries.
+
+For Norway, `candidate` supplies an indexed subject section to inspect. `verify_version` means that the subject and date could not be resolved together. Check [the Norwegian course and pathway](norsk-skole.md) before relying on any link. For a university module, match each task verb to the supplied learning outcome and local grading criteria. Avoid importing a school grading scale.
 
 When online research is allowed and needed, open the official document and check the publisher, scope, dates and section before applying a criterion. Cite the precise page or section you used with its code and version where available. Check archived editions for past assessments. If you cannot verify the document, say which parts remain uncertain and work from the supplied criteria. Never report a directory result or search snippet as a verified requirement.
 

@@ -4,6 +4,7 @@ import re
 from unicodedata import east_asian_width, combining
 
 from forskningsdata import entries, record, text
+import lesson_slides
 
 
 def limited(node, key, where, units):
@@ -20,7 +21,9 @@ def validate(layout, context):
     for name in ("source", "location"):
         text(layout, name, context)
     common = {"kind", "source", "location"}
-    if kind == "process":
+    if kind in ("choice", "search"):
+        expected = common | lesson_slides.validate_layout(layout, context, limited)
+    elif kind == "process":
         expected = common | {"stages"}
         stages = entries(layout, "stages", context)
         if not 2 <= len(stages) <= 4:
@@ -199,7 +202,11 @@ def draw_case(slide, spec, box, ink, accent, paper, rtl):
 
 
 def draw(slide, layout, box, ink, accent, paper, rtl):
-    if layout["kind"] == "process":
+    if layout["kind"] == "choice":
+        lesson_slides.draw_choice(slide, layout, box, ink, accent, paper, rtl)
+    elif layout["kind"] == "search":
+        lesson_slides.draw_search(slide, layout, box, ink, accent, paper, rtl)
+    elif layout["kind"] == "process":
         draw_process(slide, layout, box, ink, accent, rtl)
     elif layout["kind"] == "comparison":
         draw_comparison(slide, layout, box, ink, accent, paper, rtl)

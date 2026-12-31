@@ -1,9 +1,13 @@
 #Requires -Version 5.1
-# Internal renderer for verify_morph.py. Use only on its three freshly generated decks.
-param([string]$Folder, [string]$Times, [string]$Edit, [switch]$DecodeOnly, [switch]$Route)
+# Renderer for verify_morph.py and decoder for the synthetic video from inspect_lesson.ps1.
+param([string]$Folder, [string]$Times, [string]$Edit, [switch]$DecodeOnly, [switch]$Route, [switch]$Lesson)
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSEdition -ne 'Desktop') { throw 'Run with Windows PowerShell 5.1' }
 $modes = @('none', 'fade', 'morph')
+if ($Lesson) {
+    if (-not $DecodeOnly) { throw 'Create the lesson video with inspect_lesson.ps1 first.' }
+    $modes = @('lesson')
+}
 if (-not $DecodeOnly) {
     $running = [bool](Get-Process -Name POWERPNT -ErrorAction SilentlyContinue)
     $app = New-Object -ComObject PowerPoint.Application

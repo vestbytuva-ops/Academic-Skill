@@ -1,6 +1,6 @@
 {
   "name": "academic-tools",
-  "description": "Multilingual academic guidance for local curricula, research, study, editable documents, code and games.",
+  "description": "Academic writing in your voice, curriculum-based tutoring, research, programming and interactive PowerPoint lessons.",
   "owner": {
     "name": "vestbytuva-ops"
   },
@@ -8,7 +8,7 @@
     {
       "name": "academic-skill",
       "source": "./",
-      "description": "Multilingual academic guidance for local curricula, research, study, editable documents, code and games."
+      "description": "Academic writing in your voice, curriculum-based tutoring, research, programming and interactive PowerPoint lessons."
     }
   ]
 }

@@ -111,10 +111,17 @@ def order_checks(page, slide):
             continue
         if footer:
             yield finding(page, "content_after_source", shape.shape_id)
-        if name != "Title":
+        if name == "Jump" or name.startswith("Choice "):
+            try:
+                target = shape.click_action.target_slide
+            except (KeyError, ValueError, AttributeError):
+                target = None
+            if target is None or target.slide_id == slide.slide_id:
+                yield finding(page, "invalid_lesson_link", shape.shape_id)
+        if name != "Title" and name != "Jump":
             body.append(name)
         graphic = shape.has_chart or shape.has_table or shape.shape_type == MSO_SHAPE_TYPE.PICTURE
-        if graphic or name.startswith(("Link ", "!!", "Stage ", "When ")) or name in ("Situation", "Excerpt"):
+        if graphic or name.startswith(("Link ", "!!", "Stage ", "When ")) or name in ("Situation", "Excerpt", "Question"):
             evidence = True
         if graphic or name.startswith("Link "):
             properties = shape._element.find(".//{*}cNvPr")
@@ -136,6 +143,16 @@ def order_checks(page, slide):
             expected += [f"When {i}", f"Event {i}"]
     elif "Situation" in body:
         expected = ["Situation", "Explanation 1", "Test 1", "Explanation 2", "Test 2"]
+    elif "Search interval" in body:
+        expected = ["Search interval", "Search target", "!!Probe"]
+        for i in range(sum(name.startswith("Value ") for name in body)):
+            expected.extend((f"Value {i}", f"Index {i}"))
+        expected += ["Search test", "Search update", "Reason"]
+    elif "Question" in body:
+        expected = ["Example"] if "Example" in body else []
+        expected += ["Question", "Choice 1", "Choice 2"]
+        if "Choice 3" in body:
+            expected.append("Choice 3")
     elif any(name.startswith("!!") for name in body):
         expected = [next(name for name in body if name.startswith("!!")), "Measure"]
         if "Main points" in body:

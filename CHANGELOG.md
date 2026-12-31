@@ -4,6 +4,15 @@
 
 ## Unreleased
 
+### 6.0 development build
+
+- Compare sentence rhythm, preferred openings and protected wording against a writer's [own genre samples](skills/academic-skill/references/personlig-stemme.md). Carry only reviewed preferences, feedback and goals in an optional [local record](skills/academic-skill/references/learning-profile.md).
+- Teach from a given chapter, ask a diagnostic question and rehearse an oral exam. The [practice selector](skills/academic-skill/references/laering-og-eksamen.md) checks prerequisite objectives and distinguishes a helped response from an independent attempt.
+- Find candidate assessment sections by date, level and pathway across six subjects in [Norway](skills/academic-skill/references/norsk-skole.md). Verify the actual subject plan before treating any goal as applicable.
+- Trace a search, test a learner's outputs without executing their code and compare paired data in [programming exercises](skills/academic-skill/references/academic-programming.md) for Python, JavaScript, Java, SQL and R.
+- Build [interactive PowerPoint lessons](docs/Lessons.md) with native links, guided reveals, an animated search marker and verbatim quotation highlights. Download the editable examples or generate a version without motion.
+- Run a [blinded paired review](docs/Blind-review.md) with a separate answer key and an explicit reviewer type. The two pilot conditions each met 31 of 32 criteria.
+
 ### Reason from the criteria and check the revision
 
 - Turn a supplied rubric into [observable evidence](skills/academic-skill/references/high-achievement.md). Follow worked revisions in literature, social science, mathematics and an international classroom. Compare drafts and flag missing support separately from changed requirements.

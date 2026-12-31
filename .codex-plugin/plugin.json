@@ -1,7 +1,7 @@
 {
   "name": "academic-skill",
-  "version": "5.0.0",
-  "description": "Multilingual academic guidance for local curricula, research, study, editable documents, code and games.",
+  "version": "6.0.0",
+  "description": "Academic writing in your voice, curriculum-based tutoring, research, programming and interactive PowerPoint lessons.",
   "author": {
     "name": "vestbytuva-ops",
     "url": "https://github.com/vestbytuva-ops"
@@ -28,7 +28,7 @@
   "interface": {
     "displayName": "Academic Skill",
     "shortDescription": "Study, write, present and code",
-    "longDescription": "Work in your preferred language. Match a school assignment to the relevant curriculum or exam board and see where your draft meets each criterion. Practise for exams, revise in your own voice, compare studies, check claims and references, explore data or respond to reviewers. Build editable Office documents, academic slides, LaTeX PDFs, diagrams, code and games. Prepare an optional coding task for Devin. Online checks and file creation depend on the tools available in your session.",
+    "longDescription": "Use your own writing samples and feedback to revise a draft. Match the brief to your course and practise one question at a time. Keep a private learning record only if you choose. Trace algorithms, test code, compare studies, check citations or analyse data. Build editable Office documents, interactive PowerPoint lessons, LaTeX PDFs, diagrams, code and games. Online checks and file creation depend on the tools available in your session.",
     "developerName": "vestbytuva-ops",
     "category": "Productivity",
     "capabilities": [],

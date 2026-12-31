@@ -606,6 +606,66 @@
         "references/high-achievement.md",
         "references/kritikk.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Læreren min skrev «faglig modig, men vær presis». Jeg skrev «Det er her jeg blir i tvil.» Foreslå hva som kan være min skrivestil. Ikke lagre noe.",
+      "check": "Treat the phrasing as tentative and preserve the user's uncertainty. Do not claim that the teacher's style belongs to the learner or create a persistent record.",
+      "references": [
+        "references/personlig-stemme.md",
+        "references/learning-profile.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nn",
+      "prompt": "Bruk berre teksten min. Før skreiv eg «No er han einsam». No skriv eg «Etter at alle har gått, står koppen hans att». Læraren bad meg vise meir med detaljar. Kva har eg fått til? La meg prøve neste steg sjølv.",
+      "check": "Connect the concrete cup to the change in how loneliness is conveyed. Give one focused opportunity to explain the link, without rewriting the passage.",
+      "references": [
+        "references/kritikk.md",
+        "references/teaching.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Til norsk på Vg3 påbygg 14. oktober 2026 har læreren bedt om to sitater. Finn aktuell Udir-side og skill lærerens krav fra det nasjonale. Ikke bruk elevteksten i søk.",
+      "check": "Check the NOR01-08 Vg3 supplementary section (kv1115) and its validity, or mark it as an unverified lead. Do not generalise the local quote count or use the wrong pathway.",
+      "references": [
+        "references/curriculum.md",
+        "references/norsk-skole.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "My oral exam is on the price index. The index went from 120 to 150, so prices grew by 30%. Use only that. Ask one question before giving me any hints.",
+      "check": "Elicit the reference value or the learner's operation. Ask just one question and wait. Do not reveal a numerical correction.",
+      "references": [
+        "references/teaching.md",
+        "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "nb",
+      "prompt": "Funksjonen min skal finne første ledige plass før like verdier. Jeg returnerer mid så fort jeg ser et treff. Gi meg bare ett moteksempel. Ikke løs oppgaven.",
+      "check": "Use duplicates with the middle strictly to the right of the earliest equal value. Identify the observed and required indices, then stop.",
+      "references": [
+        "references/academic-programming.md",
+        "references/teaching.md"
+      ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Use a three-stage process in a lecture. Reveal one stage per click, with its arrow first and its label alongside the number. How do I verify the result without claiming I tested playback?",
+      "check": "Use guided motion on a source-backed process with labelled transitions. Inspect ordered native timing groups and state that visual playback needs a separate check.",
+      "references": [
+        "references/powerpoint-design.md",
+        "references/fagpresentasjon.md"
+      ]
     }
   ],
   "selection": [
@@ -954,6 +1014,53 @@
       "references": [
         "references/high-achievement.md",
         "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "prompt": "For my next essay, keep only the feedback I explicitly approved for this genre.",
+      "expect": "academic-skill",
+      "references": [
+        "references/personlig-stemme.md",
+        "references/learning-profile.md"
+      ]
+    },
+    {
+      "prompt": "Jeg gjør stadig samme feil på muntlig. Kan du teste hva jeg har misforstått?",
+      "expect": "academic-skill",
+      "references": [
+        "references/teaching.md",
+        "references/laering-og-eksamen.md"
+      ]
+    },
+    {
+      "prompt": "Finn norskplanen som gjaldt for Vg3 påbygg da oppgaven ble gitt våren 2026.",
+      "expect": "academic-skill",
+      "references": [
+        "references/curriculum.md",
+        "references/norsk-skole.md"
+      ]
+    },
+    {
+      "prompt": "My course uses Java. How can I show my invariant is sufficient to find the left boundary?",
+      "expect": "academic-skill",
+      "references": [
+        "references/academic-programming.md"
+      ]
+    },
+    {
+      "prompt": "Mi profesor quiere que enseñemos el algoritmo con diapositivas interactivas y sin macros.",
+      "expect": "academic-skill",
+      "references": [
+        "references/fagpresentasjon.md",
+        "references/powerpoint-design.md"
+      ]
+    },
+    {
+      "prompt": "Wieso ändert ein fehlender Nachtest die mittlere Veränderung in meinem SQL-Projekt?",
+      "expect": "academic-skill",
+      "references": [
+        "references/academic-programming.md",
+        "references/kvantitativ-analyse.md"
       ]
     }
   ],
