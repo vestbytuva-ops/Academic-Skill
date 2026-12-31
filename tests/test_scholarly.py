@@ -413,3 +413,30 @@ class PublishedComparisons(unittest.TestCase):
             self.assertIn("−0.46", text)
             self.assertIn("−0.15 to 0.84", text)
         self.assertIn("Figure 2", locators)
+
+class IndexCoverageReview(unittest.TestCase):
+    def setUp(self):
+        book = {"question": "Review", "claims": [{"id": "A", "text": "Claim"}]}
+        plan = request(page_size=1, targets=["A"], purpose="challenge")
+        response = mock_page(cross_response([{"title": ["Unidentified"]}], 9))
+        self.log = ledger.integrate(book, fetch.collect(plan, live=True, fetch=Mock(return_value=response)))
+
+    def test_unresolved_identifiers_do_not_mean_zero_hits_or_no_opposing_studies(self):
+        result = dybdesok.investigate(self.log)
+        claim = result["claims"][0]
+        self.assertEqual(result["rounds"][0]["empty"], [])
+        self.assertEqual(claim["empty_challenges"], [])
+        self.assertEqual(claim["limited_searches"], ["Q1"])
+        self.assertIn("review_coverage", claim["actions"])
+        stats = ledger.report(self.log)["search_trace"]["indexed_coverage"]["Q1"]
+        self.assertEqual((stats["returned"], stats["leads"], stats["unmatched"]), (1, 0, 1))
+        self.assertNotIn("Unidentified", str(stats))
+
+    def test_inflated_coverage_or_claimed_completion_fails_existing_ledger_checks(self):
+        row = self.log["searches"][0]
+        saved = row["retrieval"]
+        for fields in ({"unidentified": 0}, {"repeated": 1}, {"returned": 9},
+                       {"stop": "reported_total"}, {"conflicts": [9]}, {"stop": "blocked"}):
+            row["retrieval"] = {**saved, **fields}
+            with self.subTest(fields=fields), self.assertRaises(ValueError):
+                ledger.report(self.log)
