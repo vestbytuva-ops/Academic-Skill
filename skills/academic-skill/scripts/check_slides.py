@@ -1,7 +1,9 @@
 """Check generated academic decks locally. Geometry cannot establish rendered fit or accessibility."""
 import argparse
 from itertools import combinations
+import hashlib
 import json
+import math
 from pathlib import Path
 import sys
 from zipfile import BadZipFile
@@ -221,10 +223,72 @@ def audit(deck, intent=None):
     return report
 
 
+def text_boxes(deck):
+    """Return the expected area of every populated text box or unmerged comparison cell, in points."""
+    for page, slide in enumerate(deck.slides, 1):
+        for shape in slide.shapes:
+            if shape.has_text_frame and shape.text.strip():
+                yield (page, shape.shape_id, 0, 0), rectangle(shape)
+            elif shape.has_table:
+                table = shape.table
+                top = shape.top
+                rtl = table._tbl.tblPr.get("rtl") in ("1", "true")
+                for r, row in enumerate(table.rows, 1):
+                    edge = shape.left
+                    for c, cell in enumerate(row.cells, 1):
+                        width = table.columns[c - 1].width
+                        left = shape.left + shape.width - (edge - shape.left) - width if rtl else edge
+                        if cell.text.strip():
+                            yield (page, shape.shape_id, r, c), (left / EMU, top / EMU, width / EMU, row.height / EMU)
+                        edge += width
+                    top += row.height
+
+
+def include_measurements(report, deck, receipt, digest):
+    """Compare native text bounds to the saved frames. Reject stale or incomplete measurements."""
+    record(receipt, "Measurements")
+    if (receipt.get("format") != "academic-powerpoint-bounds/1" or receipt.get("sha256") != digest
+            or receipt.get("slides") != len(deck.slides)):
+        raise ValueError("Measurements must refer to this exact presentation")
+    expected = dict(text_boxes(deck))
+    total = len(expected)
+    cells = sum(1 for key in expected if key[2])
+    for raw in entries(receipt, "readings", "Measurements"):
+        row = record(raw, "Text position")
+        key = tuple(row[name] for name in ("page", "shape", "row", "column"))
+        if not all(type(n) is int for n in key) or key not in expected:
+            raise ValueError("Unknown or duplicate text measurement")
+        x, y, width, height = expected.pop(key)
+        ink = entries(row, "ink", "Text position")
+        if (len(ink) != 4 or any(type(n) not in (int, float) or not math.isfinite(n) for n in ink)
+                or min(ink[2:]) <= 0):
+            raise ValueError("Missing or invalid text bounds")
+        left, top, w, h = ink
+        if key[2]:
+            # PowerPoint reports cell text relative to its anchor, unlike slide coordinates.
+            # Compare dimensions only. In-cell alignment still needs a visual check.
+            overflow = max(w - width, h - height)
+        else:
+            overflow = max(x - left, y - top, left + w - x - width, top + h - y - height)
+        if overflow > 1.5:
+            issue = finding(key[0], "text_overflow", key[1])
+            if key[2]:
+                issue["cell"] = list(key[2:])
+            report["issues"].append({**issue, "points": round(overflow, 2)})
+    if expected:
+        raise ValueError("Incomplete text coverage")
+    report["rendered"] = True
+    report["scope"] += "_with_powerpoint_text_bounds"
+    report["powerpoint"] = {"version": text(receipt, "version", "PowerPoint"),
+                            "build": text(receipt, "build", "PowerPoint"), "readings": total,
+                            "cell_dimensions_only": cells}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument("deck", type=Path, help="Generated .pptx file to check")
     parser.add_argument("--intent", type=Path, help="Local JSON with individually justified overlaps")
+    parser.add_argument("--measurements", type=Path, help="Local bounds.json from the matching PowerPoint export")
     args = parser.parse_args()
     try:
         from pptx import Presentation
@@ -234,7 +298,16 @@ def main():
     try:
         if args.deck.suffix.lower() != ".pptx" or not args.deck.is_file():
             raise ValueError("Expected a local PPTX")
-        report = audit(Presentation(args.deck), read_json(args.intent) if args.intent else None)
+        with args.deck.open("rb") as source:
+            digest = hashlib.sha256()
+            if args.measurements:
+                for chunk in iter(lambda: source.read(1 << 20), b""):
+                    digest.update(chunk)
+                source.seek(0)
+            deck = Presentation(source)
+            report = audit(deck, read_json(args.intent) if args.intent else None)
+            if args.measurements:
+                include_measurements(report, deck, read_json(args.measurements), digest.hexdigest())
     except (ValueError, OSError, TypeError, KeyError, AttributeError, BadZipFile, PackageNotFoundError) as exc:
         parser.error("Check the deck and optional review files. " + type(exc).__name__)
     print(json.dumps(report, ensure_ascii=True, allow_nan=False, indent=2))

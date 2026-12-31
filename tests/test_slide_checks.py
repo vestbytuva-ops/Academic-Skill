@@ -150,3 +150,42 @@ class DeclaredContrast(unittest.TestCase):
         run = deck.slides[-1].shapes[-1].text_frame.paragraphs[0].runs[0]
         run.hyperlink.address = "https://example.org"
         self.assertEqual(checks.audit(deck)["contrast"]["linked_runs"], 1)
+
+class NativeBounds(unittest.TestCase):
+    def setUp(self):
+        self.deck = example()
+        self.rows = [{"page": page, "shape": key, "row": r, "column": c, "ink": list(box)}
+                     for (page, key, r, c), box in checks.text_boxes(self.deck)]
+        self.receipt = {"format": "academic-powerpoint-bounds/1", "sha256": "a" * 64,
+                        "version": "16.0", "build": "test", "slides": 9, "readings": self.rows}
+
+    def measure(self, **changes):
+        result = checks.audit(self.deck)
+        checks.include_measurements(result, self.deck, {**self.receipt, **changes}, "a" * 64)
+        return result
+
+    def test_clipping_a_cell_and_an_ordinary_text_box_keeps_both_locations(self):
+        result = self.measure()
+        self.assertTrue(result["rendered"])
+        self.assertFalse(result["issues"])
+        self.rows[0]["ink"][0] -= 7
+        cell = next(row for row in self.rows if row["row"] == 4 and row["column"] == 3)
+        cell["ink"][3] += 12
+        issues = self.measure()["issues"]
+        self.assertEqual([row["points"] for row in issues], [7.0, 12.0])
+        self.assertEqual(issues[1]["cell"], [4, 3])
+
+    def test_native_table_text_is_measured_from_its_own_anchor(self):
+        for row in self.rows:
+            if row["row"]:
+                row["ink"] = [7.2, -10.2, 90.0, 20.4]
+        report = self.measure()
+        self.assertEqual(report["powerpoint"]["cell_dimensions_only"], 12)
+        self.assertFalse(report["issues"])
+
+    def test_stale_partial_empty_or_invalid_readings_cannot_claim_rendered_coverage(self):
+        for edit in [{"sha256": "b" * 64}, {"slides": 8}, {"readings": self.rows[1:]},
+                     {"readings": self.rows + self.rows}, {"readings": []},
+                     {"readings": [{**self.rows[0], "ink": [1, 2, 3, float("inf")]}]}]:
+            with self.assertRaises(ValueError):
+                self.measure(**edit)

@@ -163,6 +163,7 @@ def draw_comparison(slide, spec, box, ink, accent, paper, rtl):
 
 def draw_timeline(slide, spec, box, ink, accent, paper, rtl):
     from pptx.enum.text import MSO_ANCHOR, PP_ALIGN
+    from pptx.util import Pt
 
     events = spec["events"]
     step = 4.25 / len(events)
@@ -174,6 +175,7 @@ def draw_timeline(slide, spec, box, ink, accent, paper, rtl):
                     3.20, step - 0.09, 23, color=accent, bold=True)
         detail = box(slide, f"Event {index + 1}", [event["event"]], text_x, top,
                      8.15, step - 0.09, 21, color=ink)
+        stamp.text_frame.margin_left = stamp.text_frame.margin_right = Pt(6)
         stamp.text_frame.paragraphs[0].alignment = PP_ALIGN.LEFT if rtl else PP_ALIGN.RIGHT
         for item in (stamp, detail):
             item.text_frame.vertical_anchor = MSO_ANCHOR.MIDDLE
