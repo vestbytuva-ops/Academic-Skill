@@ -36,7 +36,8 @@ def locate(documents, source, quote, page, interval=None, region=None):
 
 def compare_claim(key, statement, passages, review, comparisons, quotations):
     """Compare only passages that passed the selected access and location checks."""
-    for cue in wording_cues(statement, passages):
+    cues = wording_cues(statement, passages)
+    for cue in cues:
         review.append(f"{key}: compare wording in context ({cue})")
     result = tallbelegg.compare(statement, passages)
     comparisons.append({"claim": key, **result})
@@ -51,6 +52,11 @@ def compare_claim(key, statement, passages, review, comparisons, quotations):
         quotations.append({"claim": key, **cited})
         for position in cited["unmatched"]:
             review.append(f"{key}: direct quotation {position} not found in a supporting passage")
+
+    # Keep indices and labels separate from private claim text, passages and human-facing messages.
+    checks = {"wording": cues, "quantities": result["unmatched"], "quotations": cited["unmatched"],
+              "order": result.get("check_order"), "format": result.get("check_format")}
+    return {name: value for name, value in checks.items() if value}
 
 
 def report(data, selection=None, *, bindings=()):
@@ -118,6 +124,7 @@ def report(data, selection=None, *, bindings=()):
     used = set()
     comparisons = []
     quotations = []
+    claim_checks = {}
     quote_count = 0
     missing_quotes = []
     for raw in entries(log, "claims", "Ledger"):
@@ -184,7 +191,9 @@ def report(data, selection=None, *, bindings=()):
         if not supported:
             review.append(f"{key}: no recorded support from a full text or excerpt")
         if passages:
-            compare_claim(key, statement, passages, review, comparisons, quotations)
+            flags = compare_claim(key, statement, passages, review, comparisons, quotations)
+            if flags:
+                claim_checks[key] = flags
     if quote_count and not documents:
         review.extend(missing_quotes)
     for key in sorted(documents.keys() - used):
@@ -201,7 +210,7 @@ def report(data, selection=None, *, bindings=()):
         review.extend(findings)
     return {**extra, "scope": "source_files" if documents else scope, "sources": len(sources), "coverage": coverage,
             "claims": len(claims), "quotes_recorded": quote_count, "matches": matches,
-            "quantities": comparisons, "direct_quotes": quotations, "review": review}
+            "quantities": comparisons, "direct_quotes": quotations, "claim_checks": claim_checks, "review": review}
 
 
 def audit(data, selection=None):

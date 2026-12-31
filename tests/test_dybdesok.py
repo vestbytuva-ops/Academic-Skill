@@ -295,6 +295,36 @@ class Investigation(unittest.TestCase):
         self.assertEqual(result["missing_basis"], {"R": ["outcome"]})
         self.assertNotIn("private", json.dumps(result))
 
+    def test_an_exact_passage_does_not_clear_an_altered_statement_or_its_comparison(self):
+        evidence = self.comparison()
+        evidence["quote"] = "Private report recorded 9 respondents."
+        claim = self.data["claims"][-1]
+        claim["text"] = "The study reported “14 respondents”."
+        with TemporaryDirectory() as tmp:
+            source = Path(tmp) / "page.txt"
+            source.write_text(evidence["quote"], encoding="utf-8")
+            result = investigate(self.data, bindings=[("D", source)], queries="en")
+            side = result["claims"][-1]
+            self.assertEqual(side["direct"], [1])
+            self.assertEqual(side["claim_checks"], {"quantities": [1], "quotations": [1]})
+            self.assertIn({"action": "check_claim", "targets": ["R"]}, result["next"])
+            self.assertEqual(result["comparisons"][0]["check_claims"], ["R"])
+            self.assertNotIn("private", json.dumps(result).lower())
+            self.assertNotIn("respondents", json.dumps(result))
+            claim["text"] = "The study reported “9 respondents”."
+            revised = investigate(self.data, bindings=[("D", source)])
+            self.assertNotIn("check_claim", revised["claims"][-1]["actions"])
+            self.assertFalse(revised["comparisons"][0]["check_claims"])
+
+    def test_negation_and_time_order_need_a_reader_even_with_identical_numbers(self):
+        claim = self.data["claims"][0]
+        claim["text"] = "From 9 to 14 the number increased."
+        claim["evidence"][0]["quote"] = "From 14 to 9 the number did not increase."
+        result = investigate(self.data, queries="en")
+        self.assertEqual(result["next"][0], {"action": "check_claim", "targets": ["C"]})
+        self.assertEqual(result["claims"][0]["claim_checks"], {"wording": ["negation"], "order": True})
+        self.assertEqual(result["drafts"], [])
+
     def test_abstract_or_context_only_cannot_complete_a_comparison(self):
         e = self.comparison()
         self.data["sources"][-1]["access"] = "abstract"

@@ -15,7 +15,7 @@ from sokespor import DIMENSIONS, identifiers
 # Search prompts are hints for an agent with authorized tools. Some tasks need
 # re-reading or a private check, so they deliberately have no search template.
 PRIORITIES = (
-    "check_direction", "reconcile", "review_coverage", "review_challenge", "check_passage", "check_identity", "outside_selection", "missing_route",
+    "check_direction", "check_claim", "reconcile", "review_coverage", "review_challenge", "check_passage", "check_identity", "outside_selection", "missing_route",
     "check_access",
     "follow_lead", "trace_primary", "discover", "align_basis", "check_origins", "challenge", "revise_claim",
 )
@@ -363,6 +363,7 @@ def compare(data, claims, findings, sources):
             "shared_sources": sorted(cited[left] & cited[right]),
             "shared_origins": sorted(origins[left] & origins[right]),
             "conflicts": [side for side in sides if findings[side]["state"] == "conflict"],
+            "check_claims": [side for side in sides if findings[side].get("claim_checks")],
             "status": "one_sided" if absent else "review_basis" if missing or different else "labels_match",
         }
     return list(comparisons.values())
@@ -438,7 +439,11 @@ def investigate(data, *, bindings=(), selection=None, previous=None, queries=Non
     findings = []
     for key, claim in claims.items():
         attempts = {s: searches[s] for s in targeted[key]}
-        findings.append(assess(claim, sources, seen, attempts, matches[key], screening, checked["coverage"]))
+        finding = assess(claim, sources, seen, attempts, matches[key], screening, checked["coverage"])
+        if key in checked["claim_checks"]:
+            finding["claim_checks"] = checked["claim_checks"][key]
+            finding["actions"].insert(0, "check_claim")
+        findings.append(finding)
 
     by_claim = {row["claim"]: row for row in findings}
     comparisons = compare(data, claims, by_claim, sources)
