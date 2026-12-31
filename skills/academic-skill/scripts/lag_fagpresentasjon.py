@@ -5,12 +5,13 @@ from collections import deque
 from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
+import re
 from textwrap import TextWrapper
 from unicodedata import east_asian_width
 from urllib.parse import urlsplit
 
 from animate_powerpoint import TRANSITIONS, Transition, write_plan
-from figure_labels import labels_for
+from figure_labels import Labels, labels_for
 from forskningsdata import KEY, read_json
 from rens_kildelenker import clean_url
 
@@ -127,12 +128,31 @@ def validate_exhibit(slide, context):
             raise ValueError(f"{context}: use a short excerpt and keep commentary in notes")
 
 
+def deck_labels(plan):
+    """Accept a compact translation for languages outside the built-in menu."""
+    language = plan.get("language", "nb")
+    if "labels" not in plan:
+        return labels_for(language)
+    if not isinstance(language, str) or not re.fullmatch(r"[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*", language):
+        raise ValueError("Set a language tag for the supplied labels")
+    names = ("references", "duration", "continued", "source", "sources")
+    labels = mapping(plan["labels"], "labels")
+    if set(labels) != set(names):
+        raise ValueError("Supply exactly these labels: " + ", ".join(names))
+    for name in names:
+        text(labels[name], name)
+    return Labels(labels["references"], labels["duration"], labels["continued"], "", "", ".",
+                  labels["source"], labels["sources"])
+
+
 def validate(plan):
     plan = mapping(plan, "Plan")
     text(plan.get("title"), "title")
     if "subtitle" in plan:
         text(plan["subtitle"], "subtitle")
-    labels_for(plan.get("language", "nb"))
+    deck_labels(plan)
+    if plan.get("direction", "ltr") not in ("ltr", "rtl"):
+        raise ValueError("Use ltr or rtl for the paragraph direction")
     if plan.get("theme", "classic") not in ("classic", "editorial"):
         raise ValueError("Choose the classic or editorial theme")
     sources = mapping(plan.get("sources", {}), "sources")
@@ -230,7 +250,7 @@ def build(plan):
     deck.slide_width, deck.slide_height = Inches(40 / 3), Inches(7.5)
     deck.core_properties.title = plan["title"]
     language = plan.get("language", "nb")
-    wording = labels_for(language)
+    wording = deck_labels(plan)
     deck.core_properties.language = language
     blank = deck.slide_layouts[6]
     ink, muted, accent = RGBColor.from_string("202B38"), RGBColor.from_string("495865"), RGBColor.from_string("17675E")
@@ -261,6 +281,10 @@ def build(plan):
             if line_height is not None:
                 paragraph.line_spacing = Pt(line_height)
             paragraph.font.name = "Aptos"
+            paragraph._p.get_or_add_pPr().get_or_add_defRPr().set("lang", language)
+            if plan.get("direction") == "rtl":
+                paragraph._p.get_or_add_pPr().set("rtl", "1")
+                paragraph.alignment = PP_ALIGN.RIGHT
             paragraph.font.size = Pt(size)
             paragraph.font.bold = bold
             paragraph.font.color.rgb = color
