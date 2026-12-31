@@ -14,6 +14,7 @@ SCRIPTS = Path(__file__).resolve().parents[1] / "skills/academic-skill/scripts"
 with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
     import scholarly_index as index
     import scholarly_fetch as fetch
+    import scholarly_ledger as ledger
 
 
 def request(provider="crossref", **extra):
@@ -208,3 +209,35 @@ class Coverage(unittest.TestCase):
             result = fetch.collect(item, live=True, fetch=client)
             self.assertIn("invalid_page", result["failure"]["events"])
             self.assertEqual(result["pages"], [])
+
+class IndexMatching(unittest.TestCase):
+    def test_doi_case_and_multiple_index_routes_reuse_the_read_source(self):
+        existing = [{"id": "Original", "locator": "https://doi.org/10.1234/Study", "role": "primary",
+                     "origins": ["TrialA"], "access": "full-text", "title": "Published name"}]
+        results = [{"title": "Index title", "doi": "10.1234/study", "europepmc": "MED:1", "relations": []},
+                   {"europepmc": "MED:1", "relations": []}]
+        updated, found, conflicts = ledger.merge_candidates(existing, results, "Q")
+        self.assertEqual((len(updated), found, conflicts), (1, ["Original"], []))
+        self.assertNotIn("europepmc", existing[0])
+        self.assertEqual(updated[0]["title"], "Published name")
+        self.assertEqual(updated[0]["origins"], ["TrialA"])
+        self.assertEqual(updated[0]["access"], "full-text")
+
+    def test_equal_titles_are_not_identity_and_conflicting_accessions_are_flagged(self):
+        data = [{"title": "Trial", "doi": "10.1234/a", "europepmc": "MED:1", "relations": []},
+                {"title": "Trial", "doi": "10.1234/b", "relations": []},
+                {"doi": "10.1234/b", "europepmc": "MED:1", "relations": []},
+                {"doi": "10.1234/c", "europepmc": "MED:1", "relations": []}]
+        rows, found, conflicts = ledger.merge_candidates([], data, "Q")
+        self.assertEqual((found, conflicts), (["Q.1", "Q.2"], [3, 4]))
+        self.assertTrue(all((s["role"], s["access"], s["origins"]) == ("lead", "metadata", []) for s in rows))
+        self.assertEqual(rows[0]["locator"], "https://doi.org/10.1234/a")
+
+    def test_a_version_chain_is_a_review_group_not_three_confirmations(self):
+        results = [{"doi": "10.1234/" + key, "relations": [{"kind": relation, "doi": "10.1234/" + related}]}
+                   for key, related, relation in [("a", "b", "is-preprint-of"), ("b", "c", "has-version"),
+                                                   ("c", "b", "is-version-of"), ("d", "c", "correction")]]
+        rows, found, _ = ledger.merge_candidates([], results, "S")
+        self.assertEqual(ledger.version_groups(rows), [["S.1", "S.2", "S.3"]])
+        self.assertEqual(len(found), 4)
+        self.assertTrue(all(not row["origins"] for row in rows))
