@@ -50,3 +50,56 @@ class RegionPlans(unittest.TestCase):
             with patch.dict(sys.modules, {"pypdf": None}):
                 self.assertEqual(scans.classify(path, [2]), {2: ["pdf_reader_unavailable"]})
             self.assertEqual(scans.fingerprint(path), digest)
+
+class VisualRegions(unittest.TestCase):
+    def setUp(self):
+        from PIL import Image, PngImagePlugin
+        area = TemporaryDirectory()
+        self.addCleanup(area.cleanup)
+        self.root = Path(area.name)
+        self.source = self.root / "private-name.png"
+        metadata = PngImagePlugin.PngInfo()
+        metadata.add_text("Author", "private identity")
+        with Image.new("RGB", (100, 200), "white") as image:
+            image.putpixel((10, 10), (20, 17, 66))
+            image.save(self.source, pnginfo=metadata)
+
+    def test_crop_bounds_pixel_values_and_metadata_are_independent_of_source_name(self):
+        from PIL import Image
+        digest = scans.fingerprint(self.source)
+        result = scans.extract_regions(self.source, PLAN, self.root)
+        page = result["pages"][0]
+        region = page["regions"][0]
+        self.assertEqual(region["pixels"], [10, 10, 90, 160])
+        self.assertEqual(result["source_sha256"], digest)
+        self.assertEqual(scans.fingerprint(self.source), digest)
+        with Image.open(self.root / region["crop"]) as crop:
+            self.assertEqual(crop.size, (80, 150))
+            self.assertEqual(crop.getpixel((0, 0)), (20, 17, 66))
+            self.assertNotIn("Author", crop.info)
+        self.assertNotIn("private", str(result))
+        with self.assertRaises(FileExistsError):
+            scans.extract_regions(self.source, PLAN, self.root)
+
+    def test_missing_pdf_renderer_leaves_a_manual_check_without_a_fabricated_crop(self):
+        from reportlab.pdfgen.canvas import Canvas
+        pdf = self.root / "lab.pdf"
+        canvas = Canvas(str(pdf))
+        canvas.showPage()
+        canvas.save()
+        page = scans.extract_regions(pdf, PLAN, self.root)["pages"][0]
+        self.assertIn("renderer_unavailable", page["text_layer_warnings"])
+        self.assertEqual(page["regions"][0]["method"], "manual")
+        self.assertNotIn("crop", page["regions"][0])
+        with self.assertRaises(ValueError):
+            scans.extract_regions(pdf, PLAN, self.root, renderer=self.source)
+        with self.assertRaises(ValueError):
+            scans.program("pdftoppm", "pdftoppm")
+
+    def test_multiframe_images_cannot_silently_drop_pages(self):
+        from PIL import Image
+        path = self.root / "book.tif"
+        with Image.new("RGB", (8, 10)) as first:
+            first.save(path, save_all=True, append_images=[first.copy()])
+        with self.assertRaises(ValueError):
+            scans.extract_regions(path, PLAN, self.root)

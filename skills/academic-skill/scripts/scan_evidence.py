@@ -3,6 +3,8 @@ from collections import defaultdict
 import hashlib
 from pathlib import Path
 import re
+import subprocess
+from tempfile import TemporaryDirectory
 
 from forskningsdata import KEY, entries, record, text, unique_id
 from kildetekst import text_layer_warnings
@@ -98,3 +100,80 @@ def classify(source, pages):
             return flags
         except (PyPdfError, KeyError, IndexError, TypeError):
             raise ValueError("Unreadable PDF structure") from None
+
+def program(path, name):
+    """Only run an explicitly selected, absolute tool. No lookup in the source folder."""
+    if path is None:
+        return None
+    path = Path(path)
+    if not path.is_absolute() or not path.is_file() or path.name.lower() not in (name, name + ".exe"):
+        raise ValueError(f"Provide the absolute path to an installed {name}")
+    return path
+
+
+def read_image(path):
+    from PIL import Image, ImageOps
+    with Image.open(path, formats=["PNG", "JPEG", "TIFF"]) as image:
+        if getattr(image, "n_frames", 1) != 1 or image.width * image.height > 24_000_000:
+            raise ValueError("Use a single image up to 24 megapixels")
+        # Honor the displayed orientation, without copying source metadata or embedded thumbnails.
+        visible = ImageOps.exif_transpose(image)
+        mode = "RGBA" if "A" in visible.getbands() or "transparency" in visible.info else "RGB"
+        raster = visible.convert(mode)
+        raster.info.clear()
+        return raster
+
+
+def render(source, page, renderer):
+    if source.suffix.lower() != ".pdf":
+        return read_image(source), None
+    if not renderer:
+        return None, "renderer_unavailable"
+    with TemporaryDirectory() as scratch:
+        prefix = Path(scratch) / "page"
+        command = [str(renderer), "-png", "-singlefile", "-cropbox", "-scale-to", "2400",
+                   "-f", str(page), "-l", str(page), str(source.resolve()), str(prefix)]
+        try:
+            result = subprocess.run(command, cwd=scratch, timeout=40, stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        except (OSError, subprocess.TimeoutExpired):
+            return None, "render_failed"
+        if result.returncode or not prefix.with_suffix(".png").is_file():
+            return None, "render_failed"
+        return read_image(prefix.with_suffix(".png")), None
+
+
+def extract_regions(source, plan, directory, *, renderer=None):
+    """Save lossless crops of requested regions only. Physical pages remain one-based."""
+    key, lang, pages = plan_regions(plan)
+    renderer = program(renderer, "pdftoppm")
+    flags = classify(source, pages)
+    original = fingerprint(source)
+    result = {"format": SCHEMA, "source": key, "language": lang, "source_sha256": original, "pages": []}
+    sequence = 0
+    for number, regions in pages.items():
+        page = {"page": number, "text_layer_warnings": flags[number], "regions": []}
+        result["pages"].append(page)
+        try:
+            image, warning = render(source, number, renderer)
+        except ImportError:
+            image, warning = None, "image_library_unavailable"
+        if warning:
+            page["text_layer_warnings"].append(warning)
+        if image is not None:
+            page["size"] = list(image.size)
+        for data in regions:
+            sequence += 1
+            item = dict(data, checks=list(KINDS[data["kind"]]), method="manual", confidence=None)
+            if image is not None:
+                rect = pixels(item["box"], *image.size)
+                target = directory / f"region-{sequence:03d}.png"
+                with image.crop(rect) as crop, target.open("xb") as output:
+                    crop.save(output, format="PNG")
+                item.update(pixels=rect, crop=target.name, crop_sha256=fingerprint(target))
+            page["regions"].append(item)
+        if image is not None:
+            image.close()
+    if original != fingerprint(source):
+        raise ValueError("Source changed during extraction")
+    return result
