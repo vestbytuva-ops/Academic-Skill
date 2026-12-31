@@ -241,3 +241,12 @@ class PracticeFiles(unittest.TestCase):
         rows = " ".join(" ".join(p.extract_text() for p in pdf.pages).split())
         self.assertIn("Last worked step.", rows)
         self.assertIn("Table 1 and note", rows)
+
+    def test_sample_fits_one_question_page_and_keeps_each_short_solution_with_its_sources(self):
+        from pypdf import PdfReader
+        run = self.export("--pdf", "--key", libraries=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertEqual(len(PdfReader(self.dest / "questions.pdf").pages), 1)
+        pages = [" ".join(page.extract_text().split()) for page in PdfReader(self.dest / "answers.pdf").pages]
+        self.assertEqual(len(pages), 2)
+        self.assertTrue(any("A2 Application" in s and "90 seconds" in s and "Table 1" in s for s in pages))

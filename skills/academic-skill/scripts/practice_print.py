@@ -17,7 +17,7 @@ def print_sheet(data):
         from reportlab.lib.styles import ParagraphStyle
         from reportlab.pdfbase import pdfmetrics
         from reportlab.pdfbase.ttfonts import TTFont
-        from reportlab.platypus import CondPageBreak, Flowable, Paragraph, SimpleDocTemplate
+        from reportlab.platypus import Flowable, KeepTogether, Paragraph, SimpleDocTemplate
         from reportlab.platypus.doctemplate import LayoutError
     except ImportError as exc:
         raise PrintUnavailable("PDF needs ReportLab. Omit --pdf for editable Markdown.") from exc
@@ -48,13 +48,13 @@ def print_sheet(data):
 
     class WritingLines(Flowable):
         def wrap(self, available, height):
-            self.width, self.height = available, 72
+            self.width, self.height = available, 66
             return self.width, self.height
 
         def draw(self):
             self.canv.setStrokeColor(rule)
             self.canv.setLineWidth(0.5)
-            for offset in (6, 28, 50):
+            for offset in (6, 26, 46):
                 self.canv.line(0, offset, self.width, offset)
 
     def page(canvas, doc):
@@ -71,15 +71,18 @@ def print_sheet(data):
     story = [Paragraph(safe(label, bold), kind), Paragraph(safe(title, bold), heading)]
     for section, blocks in sections:
         questions_only = len(blocks) == 1
-        story += [CondPageBreak(162 if questions_only else 110), Paragraph(safe(section, bold), kind)]
+        group = [Paragraph(safe(section, bold), kind)]
         for role, text in blocks:
             if role:
                 prefix = f'<font name="{bold}" color="#095F63">{safe(role, bold)}</font>'
-                story.append(Paragraph(f"{prefix} &#160; {safe(text)}", detail))
+                group.append(Paragraph(f"{prefix} &#160; {safe(text)}", detail))
             else:
-                story.append(Paragraph(safe(text), prompt))
+                group.append(Paragraph(safe(text), prompt))
         if questions_only:
-            story.append(WritingLines())
+            group.append(WritingLines())
+        # Keep a prompt with its writing space or complete solution if it fits on a fresh page.
+        # ReportLab still permits an unusually long solution to span multiple pages.
+        story.append(KeepTogether(group))
 
     stream = BytesIO()
     doc = SimpleDocTemplate(stream, pagesize=A4, leftMargin=42, rightMargin=42, topMargin=40,
