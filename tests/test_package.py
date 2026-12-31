@@ -208,6 +208,23 @@ class AcademicPackages(unittest.TestCase):
                 programme = run("curriculum.py", "--system", "Norway", "--programme", "IB")
                 self.assertEqual(urlsplit(programme["url"]).hostname, "www.ibo.org")
 
+                result = run("curriculum.py", "--system", "Norway", "--subject", "norsk", "--stage", "vg3-pb",
+                             "--date", "2026-10-12")
+                self.assertEqual((result["code"], result["stage"]), ("NOR01-08", "vg3-pb"))
+                self.assertTrue(result["url"].endswith("/kv1115"))
+                sample = run("voice_review.py", skill / "assets/voice-example.json")
+                self.assertEqual(sample["samples_using_opening"], [2, 1])
+                self.assertFalse(sample["protected_changes"])
+                self.assertEqual(run("search_lab.py", "trace", "4", "2", "4", "4", "4", "9")["index"], 1)
+                task = run("practice.py", skill / "assets/research/practice.json", "--next",
+                           skill / "assets/research/attempts.json", "--as-of", "2026-09-15")
+                self.assertEqual(task["item"], "A1")
+                self.assertNotIn("answer", task)
+                file = root.resolve() / "unsaved.json"
+                self.assertEqual(run("learning_profile.py", "progress", file, "--genre", "rapport",
+                                     "--language", "nb", "--subject", "norsk")["status"], "inactive")
+                self.assertFalse(file.exists())
+
                 self.assertEqual(run("check_updates.py")["status"], "disabled")
                 release = root / "release.json"
                 release.write_text(json.dumps({"tag_name": "v" + newer, "prerelease": False,
@@ -806,7 +823,7 @@ class AcademicPackages(unittest.TestCase):
         available = {p.relative_to(MAIN).as_posix() for p in (MAIN / "references").rglob("*.md")}
         suite = document(MAIN / "evals/evals.json")
         self.assertEqual(suite["skill_name"], NAME)
-        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 91)))
+        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 101)))
         for case in suite["evals"]:
             self.assertTrue(case["prompt"] and case["expected_output"] and case["expectations"])
             self.assertEqual(bool(case["references"]), case.get("expect_skill", NAME) == NAME)
@@ -815,8 +832,8 @@ class AcademicPackages(unittest.TestCase):
                 resource = (MAIN / path).resolve()
                 self.assertTrue(resource.is_relative_to(MAIN) and resource.is_file(), path)
         trials = document(ROOT / "tests/workflows.json")
-        self.assertEqual(len(trials["explicit"]), 61)
-        self.assertEqual(len(trials["selection"]), 49)
+        self.assertEqual(len(trials["explicit"]), 67)
+        self.assertEqual(len(trials["selection"]), 55)
         self.assertEqual(sum(row["expect"] is None for row in trials["selection"]), 4)
         self.assertEqual({row["language"] for row in trials["explicit"]},
                          {"nb", "nn", "en", "fr", "de", "pt", "es"})

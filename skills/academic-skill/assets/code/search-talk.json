@@ -1,0 +1,229 @@
+{
+  "title": "Hvilken firer\nkommer først?",
+  "subtitle": "Binærsøk i en sortert liste der flere tall er like.",
+  "cover_mark": "4",
+  "series": "INFORMASJONSTEKNOLOGI     /     ALGORITMER",
+  "language": "nb",
+  "theme": "studio",
+  "opening_notes": "Målet er å kunne forklare hvorfor et treff ikke alltid er nok. Vi teller plasser fra null. På neste lysbilde kan klassen velge en vei.",
+  "sources": {
+    "lab": {
+      "short": "Søkeøvelsen",
+      "reference": "Academic Skill. Søkeøvelsen i scripts/search_lab.py. Konstruert tallrekke med sju verdier. Indeksene starter på 0."
+    }
+  },
+  "slides": [
+    {
+      "id": "valg",
+      "title": "Kan vi stoppe ved første treff?",
+      "layout": {
+        "kind": "choice",
+        "source": "lab",
+        "location": "tilfellet «interior»",
+        "example": "[2, 4, 4, 4, 7, 9, 12]",
+        "prompt": "Vi leter etter første firer. Midten gir 4. Hva gjør du?",
+        "options": [
+          {
+            "label": "Stopp ved indeks 3",
+            "target": "treff"
+          },
+          {
+            "label": "Søk videre mot venstre",
+            "target": "steg1"
+          }
+        ]
+      },
+      "notes": "Vent på et begrunnet svar. Klikk på forslaget fra klassen. I en statisk kopi følger først moteksempelet, deretter de tre sammenligningene.",
+      "seconds": 30
+    },
+    {
+      "id": "treff",
+      "title": "Indeks 3 gir et treff",
+      "focus": {
+        "id": "treff",
+        "source": "lab",
+        "location": "indeks 1 og 3",
+        "value": "4",
+        "label": "Tallet på indeks 3"
+      },
+      "points": [
+        "På indeks 1 står det også en firer.",
+        "Hva må vi undersøke før vi kan stoppe?"
+      ],
+      "jump": {
+        "label": "Prøv igjen",
+        "target": "valg"
+      },
+      "notes": "Det var riktig å lese av verdien i midten. Be eleven vise hvorfor det likevel ikke er nok for å vite om fireren er den første.",
+      "seconds": 20
+    },
+    {
+      "id": "steg1",
+      "title": "Kan det ligge en firer tidligere?",
+      "layout": {
+        "kind": "search",
+        "source": "lab",
+        "location": "sammenligning 1 av 3",
+        "values": [
+          2,
+          4,
+          4,
+          4,
+          7,
+          9,
+          12
+        ],
+        "target": 4,
+        "step": 1,
+        "reason": "Indeks 3 er en mulig grense. Vi sjekker plassene før den."
+      },
+      "notes": "Vis at midtpunktet er indeks 3. Mørke ruter er plasser som fortsatt må undersøkes. Blått markerer midten. Spør hvilken grense eleven vil flytte før du klikker. hi selv er ikke med i det åpne søkeområdet.",
+      "seconds": 25
+    },
+    {
+      "id": "steg2",
+      "title": "Er indeks 1 tidlig nok?",
+      "layout": {
+        "kind": "search",
+        "source": "lab",
+        "location": "sammenligning 2 av 3",
+        "values": [
+          2,
+          4,
+          4,
+          4,
+          7,
+          9,
+          12
+        ],
+        "target": 4,
+        "step": 2,
+        "reason": "Vi beholder 1 som mulig svar og undersøker indeks 0."
+      },
+      "notes": "Tallene uten fyll ligger utenfor området vi nå søker i. Indeks 1 kan fremdeles være svaret selv om hi blir 1. Be om en begrunnelse før du klikker.",
+      "seconds": 25
+    },
+    {
+      "id": "steg3",
+      "title": "Hva forteller den første verdien?",
+      "layout": {
+        "kind": "search",
+        "source": "lab",
+        "location": "sammenligning 3 av 3",
+        "values": [
+          2,
+          4,
+          4,
+          4,
+          7,
+          9,
+          12
+        ],
+        "target": 4,
+        "step": 3,
+        "reason": "To er mindre enn fire. Grensen må ligge etter indeks 0."
+      },
+      "notes": "La klassen forutsi neste lo. Etter klikket er lo og hi begge 1. Ingen ukjente plasser gjenstår.",
+      "seconds": 25
+    },
+    {
+      "id": "svar",
+      "title": "Den første fireren står på indeks 1",
+      "focus": {
+        "id": "resultat",
+        "source": "lab",
+        "location": "sluttverdien til lo",
+        "value": "1",
+        "label": "Her møtes lo og hi."
+      },
+      "points": [
+        "Alt før grensen er mindre enn 4.",
+        "På selve grensen finner vi 4."
+      ],
+      "jump": {
+        "label": "Vis søket igjen",
+        "target": "steg1"
+      },
+      "notes": "Be eleven forklare hvorfor 0 er utelukket, og hva det betyr at vi fant den første verdien som er minst 4.",
+      "seconds": 20
+    },
+    {
+      "id": "ny",
+      "title": "Hvor ville du satt inn 5?",
+      "layout": {
+        "kind": "choice",
+        "source": "lab",
+        "location": "samme tallrekke, nytt søkemål",
+        "example": "[2, 4, 4, 4, 7, 9, 12]",
+        "prompt": "Hvilken plass får 5 hvis listen skal være sortert?",
+        "options": [
+          {
+            "label": "Indeks 3",
+            "target": "tidlig"
+          },
+          {
+            "label": "Indeks 4",
+            "target": "grense"
+          }
+        ]
+      },
+      "notes": "Be eleven begrunne valget uten å gå tilbake til det første eksempelet. Må vi finne en femmer i listen for å kunne svare?",
+      "seconds": 25
+    },
+    {
+      "id": "tidlig",
+      "title": "Hva skjer med rekkefølgen her?",
+      "quote": {
+        "source": "lab",
+        "location": "forsøk med 5 på indeks 3",
+        "text": "2   4   4   5   4   7   9   12",
+        "prompt": "Hvilke to nabotall står i feil rekkefølge?"
+      },
+      "notes": "La eleven lese listen fra venstre. Klikk for å vise spørsmålet. Be eleven flytte 5 én plass til høyre og prøve igjen.",
+      "jump": {
+        "label": "Tilbake til valget",
+        "target": "ny"
+      },
+      "seconds": 15
+    },
+    {
+      "id": "grense",
+      "title": "Indeks 4 bevarer rekkefølgen",
+      "layout": {
+        "kind": "comparison",
+        "source": "lab",
+        "location": "før og etter innsetting",
+        "headers": [
+          "Plass",
+          "Før",
+          "Etter"
+        ],
+        "rows": [
+          [
+            "Indeks 3",
+            "4",
+            "4"
+          ],
+          [
+            "Indeks 4",
+            "7",
+            "5"
+          ],
+          [
+            "Indeks 5",
+            "9",
+            "7"
+          ]
+        ],
+        "alt": "Etter innsetting står 5 mellom 4 og 7. Alle tall fra den gamle indeks 4 flyttes én plass.",
+        "align": "numbers"
+      },
+      "notes": "Be eleven beskrive samme regel for en verdi som er større enn hele listen. Her er det plasseringen som er resultatet. Selve innsettingen kan kreve langt flere flyttinger enn søket.",
+      "jump": {
+        "label": "Ny runde",
+        "target": "valg"
+      },
+      "seconds": 20
+    }
+  ]
+}

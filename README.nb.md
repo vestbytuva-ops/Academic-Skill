@@ -5,17 +5,31 @@
 <h1 align="center">Academic Skill</h1>
 
 <p align="center">
-  <strong>Sjekk en påstand mot kildene. Forbedre argumentet. Presenter det du har dekning for.</strong><br />
-  Én ferdighet for elever, studenter, lærere og forskere. Velg faget, læreplanen og språket du vil bruke.
+  <strong>Skriv med din egen stemme. Forstå faget. Prøv det du har lært på en ny oppgave.</strong><br />
+  For elever, studenter, lærere og forskere som vil arbeide med tekst, kilder, kode og presentasjoner.
 </p>
 
 <p align="center">
   <a href="#installer">Installer</a>&nbsp;· <a href="#prøv-den">Prøv den</a>&nbsp;·
   <a href="#bedre-faglige-svar">Faglige svar</a>&nbsp;· <a href="#dybdesøk">Dybdesøk</a>&nbsp;·
-  <a href="docs/Practice.md">Øving</a>&nbsp;· <a href="docs/Slide-checks.md">PowerPoint</a>&nbsp;·
+  <a href="docs/Practice.md">Øving</a>&nbsp;· <a href="docs/Lessons.md">PowerPoint</a>&nbsp;·
   <a href="#finn-riktig-læreplan">Læreplaner</a>&nbsp;·
   <a href="docs/Validation.md">Testresultater</a>&nbsp;· <a href="README.md">English</a>
 </p>
+
+## Prøv to interaktive undervisningsopplegg
+
+<p align="center">
+  <a href="docs/lessons/reading.pptx"><img src="docs/lessons/reading-4.png" width="48%" alt="Nynorsk nærlesing. Ordet enno er uthevet i en kort tekst om to kopper." /></a>
+  <a href="docs/lessons/search.pptx"><img src="docs/lessons/search-4.png" width="48%" alt="Binærsøk. Markøren står på indeks 3 i en rekke med tre firere." /></a>
+</p>
+
+| Åpne i PowerPoint og start lysbildefremvisning | Dette kan du prøve |
+| --- | --- |
+| [Ein kopp står att · 7 lysbilder](docs/lessons/reading.pptx) | Velg mellom to tolkninger av samme tekst. Se hva ordet «enno» tilfører, og prøv grepet på ei ny linje. |
+| [Hvilken firer kommer først? · 11 lysbilder](docs/lessons/search.pptx) | Velg en søkestrategi og følg markøren. Forutsi hvilken grense som flyttes før du klikker. |
+
+[Se en kort video](docs/lessons/search-preview.mp4) · [Tilpass oppleggene og kontroller filene](docs/Lessons.md) · [Prøv kodeøvelsen](skills/academic-skill/references/academic-programming.md)
 
 ## Hva husker studenter etter å ha sett en forelesning i dobbel hastighet?
 
@@ -29,7 +43,7 @@ En uke senere svarte gruppen som så forelesningene i dobbel hastighet, riktig p
 
 ## Installer
 
-**Beta · Utviklingsutgave.** Eksemplene på faglige svar, søk, øving og presentasjoner er nye siden [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0). Den utgivelsen har bare kildekodearkiver. Bruk denne revisjonen for å prøve endringene. Versjonsfilen viser fortsatt `5.0.0`. [Endringslogg](CHANGELOG.md) · [Nettside](https://academic-skill.netlify.app)
+**6.0 er en utviklingsutgave.** Bygg fra denne prosjektkopien for å prøve endringene. Versjonsfilen viser `6.0.0`. Den publiserte [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0) har bare kildekodearkiver. [Endringslogg](CHANGELOG.md) · [Nettside](https://academic-skill.netlify.app)
 
 **For opplasting** kan du bygge begge pakkene med standardbiblioteket i Python 3.10 eller nyere. Kjør fra roten av en gjennomgått prosjektkopi.
 
@@ -64,7 +78,17 @@ Med Python og tillatt nettilgang kan [versjonskontrollen](skills/academic-skill/
 
 ## Prøv den
 
-Skriv **Academic-Skill** og beskriv oppgaven. Den samme [inngangen](skills/academic-skill/SKILL.md) finner veiledningene som passer. Du kan velge én arbeidsmåte eller kombinere flere. Skriver du bare navnet, spør agenten hva du vil jobbe med.
+Skriv **Academic-Skill** og beskriv oppgaven. Legg ved utkast, pensum eller kriterier når du har dem. [Veilederen](skills/academic-skill/SKILL.md) velger arbeidsmåte ut fra det du ber om.
+
+| Du vil | Prøv å skrive |
+| --- | --- |
+| [Beholde stemmen din](skills/academic-skill/references/personlig-stemme.md) | «Her er to rapporter jeg har skrevet og én lærerkommentar. Hjelp meg med innledningen. Behold rytmen min og vis én endring som gjør påstanden mer presis.» |
+| [Få ren språkvask](skills/academic-skill/references/sprakvask.md) | «Rett bare språket. Behold faguttrykk, sitater og forbehold. Gi meg kun avsnittet.» |
+| [Forstå pensum](skills/academic-skill/references/teaching.md) | «Forklar hovedideen i kapittel 3 med et eksempel. Hør meg muntlig etterpå. Still ett spørsmål om gangen og vent på svaret.» |
+| [Bruke lærerens råd](skills/academic-skill/references/kritikk.md) | «Sammenlign disse to utgavene av samme avsnitt. Hva har blitt tydeligere? Gi meg ett spørsmål jeg kan jobbe videre med selv.» |
+| [Begrunne kode](skills/academic-skill/references/academic-programming.md) | «Her er Java-koden min. Finn en test som avdekker en feil. La meg rette den før vi går gjennom kjøretid og minnebruk.» |
+
+Arbeidet skjer i samtalen som standard. Hvis du vil ta med deg et råd til neste oppgave, kan du velge en [privat, lokal læringslogg](skills/academic-skill/references/learning-profile.md). Du ser både tekst og bruksområde før lagring. Filen lagres i klartekst. Du kan rette en oppføring, pause bruken eller slette loggen. Ingen av eksemplene krever en profil.
 
 ### Bedre faglige svar
 
@@ -126,7 +150,7 @@ I en **fiktiv studie** brukte 24 personer i snitt 1,5 minutter kortere tid på o
 
 Skillen bruker fag, trinn, utdanningsprogram og skoleår fra oppgaven. Oppgitt bosted kan hjelpe, men en IB-elev i Oslo kan følge IBs vurderingskriterier. For norsk skole finner skillen [riktig læreplan hos Udir](skills/academic-skill/references/norsk-skole.md) uansett svarspråk. På universitetet er emnebeskrivelsen og de lokale kriteriene utgangspunktet.
 
-[Oppslagslisten](skills/academic-skill/assets/curriculum.json) har 26 offisielle innganger. For andre systemer finner skillen ansvarlig myndighet eller eksamensorgan når den har nettilgang. Mangler en viktig detalj, kan den spørre om for eksempel provins eller program. Den trenger ingen adresse. Uten nett kan den vurdere arbeidet mot kravene du har delt. [Slik brukes kriteriene](skills/academic-skill/references/curriculum.md)
+[Oppslagslisten](skills/academic-skill/assets/curriculum.json) har 27 offisielle innganger. [Norgesoversikten](skills/academic-skill/assets/udir.json) har 90 lenker til kompetansemål og vurdering i seks fag, fordelt på elleve læreplanversjoner. Oppgavedato, trinn og utdanningsløp styrer oppslaget. Kilden må åpnes før et konkret nasjonalt krav kan bekreftes. Ved høyskole og universitet er emneplanen og oppgavekriteriene utgangspunktet. [Slik brukes kriteriene](skills/academic-skill/references/curriculum.md)
 
 ### Bruk Devin til en kodeoppgave
 
@@ -201,6 +225,10 @@ Prøv [APA 7, Cite Them Right Harvard, IEEE eller Vancouver](skills/academic-ski
 Figuren bruker [fiktive estimater og intervallgrenser](skills/academic-skill/assets/intervallfigur.json). Du kan redigere tekst og grafikk i SVG-filen. [Slik lager og kontrollerer du figuren](skills/academic-skill/references/forskningsfigurer.md)
 
 ## Hva viser testene?
+
+[Last ned et utfyllbart vurderingsskjema](docs/review-form.nb.pdf) hvis du vil vurdere de åtte svarparene før du leser resultatene. Skjemaet viser oppgaven og begge svarene på samme side. Du trenger ikke oppgi navn.
+
+I [den blinde prøven av 6.0](docs/Blind-review.md) oppfylte begge utgavene **31 av 32 kriterier på åtte fiktive oppgaver**. 6.0 stilte et mer presist oppfølgingsspørsmål i en muntligøvelse. Den tidligere utgaven viste tydeligere at kilden skulle følge begge veiene i en presentasjonsplan. En KI vurderte svarene. Vi har ingen måling av elevenes læringsutbytte.
 
 To Codex-økter på Windows løste de samme 12 oppgavene, én med skillen og én uten. Begge oppfylte **31 av 31 vurderte kriterier**. Denne testen viste ingen poengfordel. Vi fant og rettet en rapportfeil ved manglende verdier og en kontroll som overså en gyldig regnearkformel. [Les svarene, vurderingsgrunnlaget og klientoversikten](docs/Outcomes.md).
 

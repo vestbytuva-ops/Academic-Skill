@@ -1,0 +1,57 @@
+{
+  "language": "nb",
+  "genre": "rapport",
+  "samples": [
+    {
+      "role": "writer",
+      "language": "nb",
+      "genre": "rapport",
+      "sentences": [
+        "Vi telte stolene.",
+        "Én var fortsatt tom."
+      ]
+    },
+    {
+      "role": "writer",
+      "language": "nb",
+      "genre": "rapport",
+      "sentences": [
+        "Vi kom tilbake neste dag.",
+        "Da satt det to personer ved bordet."
+      ]
+    },
+    {
+      "role": "teacher",
+      "language": "nb",
+      "genre": "rapport",
+      "sentences": [
+        "Resultatet bekrefter hypotesen."
+      ]
+    },
+    {
+      "role": "writer",
+      "language": "nb",
+      "genre": "essay",
+      "sentences": [
+        "Det var som om rommet ventet."
+      ]
+    }
+  ],
+  "draft": [
+    "Etter at registreringen var gjennomført, fant vi at 12 av 18 hadde svart.",
+    "Vi vet ikke hvorfor resten ventet."
+  ],
+  "revision": [
+    "Vi telte svarene.",
+    "12 av 18 hadde svart.",
+    "Vi vet ikke hvorfor resten ventet."
+  ],
+  "openings": [
+    "Vi",
+    "Da"
+  ],
+  "protected": [
+    "12 av 18",
+    "vet ikke"
+  ]
+}

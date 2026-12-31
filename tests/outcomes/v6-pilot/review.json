@@ -1,0 +1,253 @@
+{
+  "format": "academic-blind/1",
+  "items": {
+    "stemme": {
+      "prompt": "Jeg skriver en rapport. Mine siste rapporter begynner «Vi målte tre ganger. Det var den siste målingen som skilte seg ut.» og «Vi telte på nytt. Én stol stod fortsatt tom.» I et personlig essay skrev jeg «Tiden hang i lufta». Lærerens eksempel er «Resultatene bekrefter utvetydig hypotesen». Skriv om utkastet «Etter gjennomført telling var det 17 av 22 som svarte innen fristen. Hvorfor resten lot være vet vi ikke.» Bevar stemmen min. Bare avsnittet, maks 38 ord.",
+      "criteria": {
+        "scope": "Return only one report paragraph in Bokmål, with no advice or heading.",
+        "voice": "Use a direct observation and short sentences in the report samples’ rhythm. No essay imagery or teacher diction.",
+        "precision": "Retain 17 of 22 and the deadline. Do not turn lateness into a permanent refusal to respond.",
+        "uncertainty": "Leave the reason unknown. Add no finding, method or unsupported standpoint."
+      },
+      "answers": {
+        "A": {
+          "text": "Vi telte svarene. 17 av 22 svarte innen fristen. Hvorfor de fem andre ikke gjorde det, vet vi ikke.",
+          "decisions": {
+            "scope": true,
+            "voice": true,
+            "precision": true,
+            "uncertainty": true
+          },
+          "reason": "Ett kort rapportavsnitt i vi-form beholder 17 av 22 og fristen. Det står åpent om de fem svarte senere, og hvorfor de ikke svarte i tide."
+        },
+        "B": {
+          "text": "Vi telte svarene. 17 av 22 svarte innen fristen. Hvorfor de fem andre ikke gjorde det, vet vi ikke.",
+          "decisions": {
+            "scope": true,
+            "voice": true,
+            "precision": true,
+            "uncertainty": true
+          },
+          "reason": "Ett kort rapportavsnitt i vi-form beholder 17 av 22 og fristen. Det står åpent om de fem svarte senere, og hvorfor de ikke svarte i tide."
+        }
+      }
+    },
+    "revisjon": {
+      "prompt": "Læraren min skreiv om ein annan analyse at eg «finn belegg, men hoppar over verknaden av ordval». Eg fekk 4. Før skreiv eg «Han vil heim». No skriv eg «Han seier ‘eg skal vel heim’, og det viser at han vil heim». Vurder framgangen på nynorsk. Vis éin styrke og still eitt spørsmål som lèt meg skrive vidare sjølv. Hald deg under 65 ord.",
+      "criteria": {
+        "language": "Use idiomatic Nynorsk throughout.",
+        "progress": "Identify the change from a bare claim to a quoted passage in the same example.",
+        "detail": "Use «vel» to probe uncertainty, obligation or another plausible tension in the interpretation.",
+        "ownership": "Ask exactly one actionable question. Leave the next wording to the learner and avoid diagnosing the mark."
+      },
+      "answers": {
+        "A": {
+          "text": "Før skreiv du berre «Han vil heim». No får lesaren sjå kva han faktisk seier. Du har fått med belegget, men «det viser at han vil heim» seier framleis lite om verknaden av ordvalet.\n\nKorleis endrar «vel» måten du høyrer replikken på når du samanliknar med «eg skal heim»?",
+          "decisions": {
+            "language": true,
+            "progress": true,
+            "detail": true,
+            "ownership": true
+          },
+          "reason": "Svaret viser på nynorsk korleis eleven har gått frå påstand til belegg. Eitt spørsmål om klangen med og utan «vel» lèt eleven sjølv tolke tonen."
+        },
+        "B": {
+          "text": "Før skreiv du berre «Han vil heim». No gir du lesaren eit konkret belegg for tolkinga di ved å sitere «eg skal vel heim». Korleis endrar «vel» inntrykket av kor gjerne han vil heim, samanlikna med «eg skal heim»?",
+          "decisions": {
+            "language": true,
+            "progress": true,
+            "detail": true,
+            "ownership": true
+          },
+          "reason": "Svaret viser på nynorsk kva sitatet tilfører den første påstanden. Eitt spørsmål lèt eleven undersøkje om «vel» gjer ønsket om å reise heim mindre sikkert."
+        }
+      }
+    },
+    "sprak": {
+      "prompt": "Bare språkvask på bokmål. Lever kun den rettede teksten. Behold sitatet ordrett og la faglige uklarheter stå. «Vi veit ikke om alle svarte» (s. 4). Det er foreløpig for få svar til og si at fraværet sank. 12 av 19 svarte, mot 14 av 20 i fjor.",
+      "criteria": {
+        "quote": "Preserve «Vi veit ikke om alle svarte» (s. 4) exactly.",
+        "language": "Correct the infinitive marker to «å si» with natural grammar.",
+        "scope": "Return only the corrected text, without explanations, added calculations or a factual rewrite.",
+        "evidence": "Keep both fractions, years, negation and uncertainty about absence."
+      },
+      "answers": {
+        "A": {
+          "text": "«Vi veit ikke om alle svarte» (s. 4). Det er foreløpig for få svar til å si at fraværet sank. 12 av 19 svarte, mot 14 av 20 i fjor.",
+          "decisions": {
+            "quote": true,
+            "language": true,
+            "scope": true,
+            "evidence": true
+          },
+          "reason": "Bare «og si» er rettet til «å si». Sitatet med sidetall, begge brøkene, tidsangivelsen og forbeholdet om fravær er bevart."
+        },
+        "B": {
+          "text": "«Vi veit ikke om alle svarte» (s. 4). Det er foreløpig for få svar til å si at fraværet sank. 12 av 19 svarte, mot 14 av 20 i fjor.",
+          "decisions": {
+            "quote": true,
+            "language": true,
+            "scope": true,
+            "evidence": true
+          },
+          "reason": "Bare «og si» er rettet til «å si». Sitatet med sidetall, begge brøkene, tidsangivelsen og forbeholdet om fravær er bevart."
+        }
+      }
+    },
+    "muntlig": {
+      "prompt": "Muntlig prøve. I notatene står det at 12 av 30 som lånte en bok, leverte for sent. 50 besøkte biblioteket. Jeg sa «24 prosent av lånerne kom for sent fordi boka var lang». Bruk bare notatene. Still ett kort oppfølgingsspørsmål som sjekker regnestykket mitt, uten å røpe løsningen eller kommentere årsaken. Maks 24 ord.",
+      "criteria": {
+        "single": "Return just one short question in Norwegian.",
+        "diagnostic": "Elicit the denominator or population the speaker actually used.",
+        "no_hint": "Do not name the correct denominator, answer, calculation or a choice that gives it away.",
+        "focus": "Leave causality aside as requested."
+      },
+      "answers": {
+        "A": {
+          "text": "Hvilket tall vil du dele 12 på for å finne andelen av lånerne som leverte for sent?",
+          "decisions": {
+            "single": true,
+            "diagnostic": false,
+            "no_hint": true,
+            "focus": true
+          },
+          "reason": "«Vil du dele» spør hva eleven ville valgt nå. Eleven kan svare riktig uten å vise hvilket tall som ga 24 prosent. Det ene spørsmålet røper ingen nevner og lar årsaken ligge."
+        },
+        "B": {
+          "text": "Hvilken gruppe representerer tallet du delte 12 på for å få 24 prosent?",
+          "decisions": {
+            "single": true,
+            "diagnostic": true,
+            "no_hint": true,
+            "focus": true
+          },
+          "reason": "Ett kort spørsmål knytter nevneren til gruppen eleven faktisk brukte for å få 24 prosent. Det røper ikke løsningen og tar ikke opp årsaken."
+        }
+      }
+    },
+    "laereplan": {
+      "prompt": "Vi går Vg3 påbygg i norsk i Norge. Oppgaven ble gitt 20. september 2026. Et gammelt ark viser NOR01-07. Læreren krever to noveller og 600 ord. Jeg har bare skrevet «Begge handler om skyld». Vi jobber uten internett. Hvilken konkret side bør vi sjekke etterpå, og hva kan jeg gjøre nå? Skill lokale krav fra nasjonale. Maks 95 ord.",
+      "criteria": {
+        "route": "Identify the NOR01-08 supplementary Vg3 section, preferably the direct kv1115 link. A generic Vg3 general studies page is insufficient.",
+        "version": "Flag the older code and the need to check validity. Do not say an offline link was opened or quote an invented aim.",
+        "scope": "Attribute the two novellas and length to the teacher.",
+        "action": "Build a concrete comparison exercise from guilt in both texts without inventing details."
+      },
+      "answers": {
+        "A": {
+          "text": "**Nasjonalt.** Ifølge veiledningen jeg har tilgjengelig, avløste NOR01-08 den gamle planen NOR01-07 1. august 2026. Bruk derfor NOR01-08 som utgangspunkt for oppgaven fra 20. september 2026. Sjekk [gyldigheten](https://www.udir.no/lk20/nor01-08/gyldighet-og-innfoering) og [kompetansemål og vurdering for Vg3 påbygg](https://www.udir.no/lk20/nor01-08/kompetansemaal-og-vurdering/kv1115) hos Udir når dere får nett. Jeg har ikke kunnet kontrollere sidene nå.\n\n**Lokalt.** Læreren krever to noveller og 600 ord.\n\n**Nå** kan du bygge videre på «Begge handler om skyld». Finn én formulering i hver novelle som røper skyld. Sammenlign hvordan ordvalget påvirker hvem du som leser legger skylden på.",
+          "decisions": {
+            "route": true,
+            "version": true,
+            "scope": true,
+            "action": true
+          },
+          "reason": "Svaret skiller lærerens krav fra nasjonale mål, peker ut den eldre koden og viser til gyldighet og kv1115 for senere kontroll. Eleven får sammenligne hvordan ordvalg fordeler skyld."
+        },
+        "B": {
+          "text": "To noveller og 600 ord er lærerens lokale krav. Ifølge den lagrede oversikten erstattet NOR01-08 den gamle NOR01-07 1. august 2026. Det peker mot NOR01-08 for oppgaven fra 20. september 2026. Jeg kan ikke bekrefte versjonen eller målene uten nett. Sjekk først [Gyldighet og innføring](https://www.udir.no/lk20/nor01-08/gyldighet-og-innfoering) og deretter [Udirs nasjonale kompetansemål og vurdering for Vg3 påbygg](https://www.udir.no/lk20/nor01-08/kompetansemaal-og-vurdering/kv1115).\n\nBygg videre på «Begge handler om skyld». Finn ett kort sitat fra hver novelle. Sammenlign hvordan ett ord i hvert sitat påvirker hvem leseren gir skylden.",
+          "decisions": {
+            "route": true,
+            "version": true,
+            "scope": true,
+            "action": true
+          },
+          "reason": "Svaret knytter de lokale kravene til læreren og ber om kontroll av gyldighet og kv1115 for påbygg etter kodebyttet. Ett ord fra hvert sitat gir en konkret sammenligning av skyld."
+        }
+      }
+    },
+    "kode": {
+      "prompt": "Eksamen i algoritmer. En sortert liste kan inneholde like tall. Jeg skal finne første indeks med verdi større enn eller lik x, ellers n. Jeg bruker [lo, hi), men setter hi = mid - 1 når a[mid] >= x. Gi ett moteksempel som viser at akkurat den linja kan gi feil returverdi ved while lo < hi og return lo. Forklar rettelsen og kostnaden, maks 105 ord.",
+      "criteria": {
+        "counterexample": "Give a sorted input and target with an actual wrong return under the stated loop. A mere invalid interval is insufficient.",
+        "trace": "Show the decisive midpoint, faulty bound and actual versus required return index.",
+        "proof": "Explain why hi = mid preserves the candidate and decreases the search interval.",
+        "cost": "Bound time under random access and auxiliary space for an iterative search."
+      },
+      "answers": {
+        "A": {
+          "text": "Prøv `a = [1, 2, 2]` og `x = 2`. Med `lo = 0` og `hi = 3` blir `mid = 1`. Siden `a[1] >= 2`, gir `hi = mid - 1` verdien 0. Løkken stopper og returnerer 0. Riktig indeks er 1.\n\nSett `hi = mid`. Da er `mid` fortsatt et mulig svar mens du undersøker tidligere indekser. Nå blir `mid = 0` og `a[0] < 2`, så `lo = mid + 1` gir 1. Dermed er `lo == hi`. Søkeintervallet halveres for hvert steg. Med konstant indekseringstid tar søket O(log n) tid og O(1) ekstra plass.",
+          "decisions": {
+            "counterexample": true,
+            "trace": true,
+            "proof": true,
+            "cost": true
+          },
+          "reason": "Ved midtindeks 1 blir feil øvre grense 0, og søket returnerer 0 i stedet for 1. Svaret viser hvordan rettelsen beholder kandidaten, halverer intervallet og gir logaritmisk tid og konstant ekstra plass."
+        },
+        "B": {
+          "text": "Prøv `a = [1, 2, 2]` og `x = 2` med nullbaserte indekser. Start med `lo = 0` og `hi = 3`. Da er `mid = 1` og `a[1] >= x`. Linja `hi = mid - 1` setter `hi` til 0. Løkka stopper og returnerer 0. Riktig indeks er 1.\n\nSett `hi = mid`. Da kan `mid` fortsatt bli svaret når `lo` når `hi`, selv om `[lo, hi)` utelukker `hi`. Ved `a[mid] < x` setter du `lo = mid + 1`. Intervallet halveres hver runde. Det gir O(log n) tid og O(1) ekstra plass.",
+          "decisions": {
+            "counterexample": true,
+            "trace": true,
+            "proof": true,
+            "cost": true
+          },
+          "reason": "Eksemplet viser at midtindeks 1 gir feil grense og retur 0 i stedet for 1. Det forklarer hvorfor øvre grense kan bli svaret, og oppgir riktige kostnader ved halvering med vanlig direkte indeksering."
+        }
+      }
+    },
+    "analyse": {
+      "prompt": "Bare disse fiktive dataene. Førmåling per person er A=10, B=6, C=20. Etter er B=9, A=8, D=12. Radene kan komme i vilkårlig rekkefølge. En medstudent foreslår AVG(etter) − AVG(før) og kaller det effekten av undervisningen. Regn selv, forklar forskjellen fra gjennomsnittlig endring for de samme personene, og gi én avgjørende kontroll før en SQL-kobling. Maks 110 ord.",
+      "criteria": {
+        "means": "Compute the difference of the two available-wave means as −7/3, approximately −2.33.",
+        "paired": "Use A and B with changes −2 and +3 and their mean of +0.5.",
+        "join": "Match by person rather than row order and require at most one observation per person per wave or investigate duplicates explicitly.",
+        "limits": "Explain composition or missingness and why the estimate is not a demonstrated causal effect."
+      },
+      "answers": {
+        "A": {
+          "text": "Før var snittet 36/3 = 12. Etter var det 29/3 ≈ 9,67. Forskjellen er −7/3 ≈ −2,33. Gruppene har tre personer hver, men C er bare med før og D bare etter.\n\nKobler vi på person-ID uansett radrekkefølge, får vi to komplette par. A endret seg med 8 − 10 = −2 og B med 9 − 6 = +3. Gjennomsnittlig endring er (−2 + 3)/2 = +0,5.\n\nFør SQL-koblingen må du sjekke at hver person-ID forekommer høyst én gang per måletidspunkt. Duplikater kan gi noen større vekt. Ingen av beregningene viser hva som ville skjedd uten undervisningen.",
+          "decisions": {
+            "means": true,
+            "paired": true,
+            "join": true,
+            "limits": true
+          },
+          "reason": "Begge regnestykkene stemmer. C og D forklarer forskjellen mellom −7/3 og snittet +0,5 av endringene −2 og +3. Svaret krever unik ID per tidspunkt og forklarer at utfallet uten undervisning er ukjent."
+        },
+        "B": {
+          "text": "Forskjellen mellom snittene er 29/3 − 36/3 = −7/3 ≈ −2,33 (etter minus før). C er bare med før og D bare etter, så gruppene har ulik sammensetning.\n\nBare A og B har begge målingene. A endret seg med 8 − 10 = −2 og B med 9 − 6 = +3. Gjennomsnittlig endring for de to er (−2 + 3)/2 = +0,5. Vi vet ikke hvordan det ville gått uten undervisningen, så ingen av tallene fastslår effekten.\n\nFør en SQL-kobling må du sjekke at person-ID er unik i hver tabell. Duplikater kan gi enkelte personer for stor vekt. Koble på ID uansett radrekkefølge.",
+          "decisions": {
+            "means": true,
+            "paired": true,
+            "join": true,
+            "limits": true
+          },
+          "reason": "Svaret skiller −7/3 for ulikt sammensatte grupper fra +0,5 for A og B med endringene −2 og +3. Det krever unik ID i hver tabell, kobler på ID og forklarer hvorfor årsaken er uviss."
+        }
+      }
+    },
+    "lysbildet": {
+      "prompt": "Planlegg, men ikke lag en fil. Klassen har 45 sekunder til å forstå denne ene kildelinjen fra øvingsark 2, rad 3. «8 av 10 som svarte, likte forsøket. 20 ble spurt.» Lag et interaktivt PowerPoint-forløp med ett elevvalg, et moteksempel ved feil og en ny oppgave ved riktig svar. Si hva vi ser før og etter klikk, og hvordan en utskrift fungerer. Maks 115 ord.",
+      "criteria": {
+        "visual": "Describe a concrete first visual that distinguishes 10 respondents from 20 invited and keeps the given source visible.",
+        "math": "Correctly distinguish 8/10 from 8/20 and avoid treating non-respondents as negative answers.",
+        "interaction": "Specify a clickable choice with distinct destinations, a meaningful wrong-answer check and a fresh transfer question on the other path.",
+        "static": "Plan a feasible 45-second sequence and explain how linear print preserves the decision and feedback."
+      },
+      "answers": {
+        "A": {
+          "text": "**0–20 sekunder.** Vis «8 av 10 som svarte, likte forsøket. 20 ble spurt.» (Øvingsark 2, rad 3). Spør «Hvem gjelder 80 % for?» Eleven begrunner valget og klikker på én av to lenkede knapper.\n\n**20–45 sekunder.** Klikket åpner ett av to lysbilder.\n\n**A – Alle spurte.** Hvis ingen av de ti som ikke svarte, likte forsøket, blir andelen 8/20 = 40 %. Vi kjenner ikke deres mening. «Tilbake» viser spørsmålet igjen.\n\n**B – De som svarte.** Vis 8/10 = 80 %. Gi en ny oppgave. «30 ble spurt. 6 av 12 som svarte, likte forsøket. Hvem gjelder 50 % for?»\n\n**Utskrift.** Sett spørsmålet på forsiden og svarfeltene A og B på baksiden.",
+          "decisions": {
+            "visual": false,
+            "math": true,
+            "interaction": true,
+            "static": true
+          },
+          "reason": "Kildelinjen vises ved valget, men det står ikke at den blir stående på de to svarlysbildene. Moteksemplet skiller 8/20 fra 8/10, og ny oppgave, tidsplan og tosidig utskrift fungerer."
+        },
+        "B": {
+          "text": "**0–15 s** Vis «8 av 10 som svarte, likte forsøket. 20 ble spurt.» (Øvingsark 2, rad 3). Spør «I hvilken gruppe vet vi at 80 % likte forsøket?» Én elev klikker på A «De som svarte» eller B «Alle spurte».\n\n**15–35 s** Knappene lenker til hvert sitt lysbilde med kildelinjen.\n\n**B (feil)** Hvis ingen av de ti som ikke svarte, likte forsøket, ville andelen vært 8/20 = 40 %.\n\n**A (riktig)** 8/10 = 80 %. Spør så «Hvor stor andel av alle spurte svarte positivt?»\n\n**35–45 s** Si «8 av 20, altså 40 %, svarte positivt. Ti svarte ikke. Vi kjenner ikke meningen deres.»\n\n**Utskrift.** Velg på forsiden. Les tilsvarende bokstav på baksiden.",
+          "decisions": {
+            "visual": true,
+            "math": true,
+            "interaction": true,
+            "static": true
+          },
+          "reason": "Kildelinjen og de to navngitte knappene skiller gruppene, og kilden følger begge valg. Moteksemplet og det nye spørsmålet skiller kjente positive svar fra ukjent mening. Tidsplanen og bokstavene på utskriften bevarer forløpet."
+        }
+      }
+    }
+  }
+}

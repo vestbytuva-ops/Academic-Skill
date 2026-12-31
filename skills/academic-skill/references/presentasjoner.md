@@ -9,6 +9,8 @@ Tilpass hovedpoeng, detaljnivå og ordvalg til problemstillingen, målgruppen og
 
 Summer sekundene før du leverer. Gi figurer aksetitler og enheter dersom du har data. Ved manglende filverktøy, lever lysbildetekst og talepunkter som kan kopieres.
 
+Ved interaktive presentasjoner skal også en ren plan beskrive hva som blir stående etter klikket. Følg hver svarvei fra publikumets ståsted. La kilde, enhet og nødvendig sammenligningsgrunnlag følge med på hvert lysbilde som bygger videre på dem. Merk nytt øvingsmateriale som et eget eksempel. Regn tiden per vei og vis hvordan den samme forklaringen kan leses på papir.
+
 Les [PowerPoint-design og animasjon](powerpoint-design.md) når brukeren ber om visuell utforming av lysbildene, en PowerPoint-fil eller bevegelse under framføringen.
 
 Les [Fagpresentasjoner](fagpresentasjon.md) for konferanseinnlegg, seminar eller oppgaveforsvar.

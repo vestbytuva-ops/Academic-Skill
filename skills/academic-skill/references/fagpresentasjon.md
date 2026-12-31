@@ -45,10 +45,11 @@ For an original design, sketch two different readings of the same evidence. A qu
 
 | Field | How to use it |
 | --- | --- |
-| `theme` | Keep the default `classic` or choose `editorial` for a dark opening, light results and contrasting quotation slides. |
+| `theme` | Choose `classic` for a plain deck, `editorial` for a dark opening with light results, `studio` for technical material with a bold numerical focus, or `journal` for close reading with serif display type. |
+| `series` and `cover_mark` | Optional with `studio` and `journal`. Use the course or series as a short running title and up to three characters for a meaningful initial, symbol or value. Keep the main title short enough for the remaining column. |
 | `sources.ID.url` | Use a stable public HTTP(S) link. The helper removes known ChatGPT referral fields, adds a bibliography hyperlink and includes the cleaned URL in the notes. Check access, redirects and private parameters yourself. Keep the full bibliographic text in `reference`. |
 | `focus` | Set `id`, `value` (one line, at most seven characters), `label`, `source` and `location`. Use the same ID, source and value on adjacent slides. Leave `points` out on one slide and add a short comparison on the other. |
-| `quote` | Supply a short authorized `text` with quotation marks, `source`, precise `location` and an optional discussion `prompt`. Keep the original language and put translations in the notes with a label. Verify the exact words first. |
+| `quote` | Supply a short authorized `text` with quotation marks, `source`, precise `location` and an optional discussion `prompt`. To underline and colour a word or phrase, set `emphasis` to a unique verbatim substring in a single line. Identify your highlighting. Keep the original language and put labelled translations in notes. Verify the exact words first. |
 | `chart.scale` | Set `[minimum, maximum]` to cover zero and every value. For comparisons keep the same limits and units across slides. |
 | `chart.emphasis` and `chart.alt` | Name one unique category for a contrasting fill and outline. Write a concise description giving the comparison, units and trend. Check it against the data after edits. |
 
@@ -61,7 +62,7 @@ python scripts/lag_fagpresentasjon.py assets/research/evidence-talk.json gentle.
 python -S scripts/animate_powerpoint.py inspect talk.pptx
 ```
 
-Motion is optional. Only adjacent matching focus pairs receive it. The example has six slides and 117 seconds of timed notes, with the transition into slide 3. The builder checks pair identity after pagination. Morph uses Objects at 850 ms with a Fade compatibility branch. Explicit Fade uses 400 ms. For other timing, first export the static deck and use a [custom plan](powerpoint-design.md). Choose static for reduced motion.
+Motion is optional. The `fade` and `morph` modes apply to adjacent matching focus pairs. The example has six slides and 117 seconds of timed notes, with the transition into slide 3. The builder checks pair identity after pagination. Morph uses Objects at 850 ms with a Fade compatibility branch. Explicit Fade uses 400 ms. For other timing, first export the static deck and use a [custom plan](powerpoint-design.md). Choose static for reduced motion.
 
 New presentations omit the template editor and blank preview. They use the creation time in UTC and count slides and notes after pagination. Saving a copy in Office may add your account name. Check document properties, notes and embedded data before sharing. Applying a transition to an existing file preserves its metadata.
 
@@ -71,7 +72,7 @@ Before delivery, review the actual output at thumbnail size and projected size. 
 
 The [route study](../assets/research/route-study.json) is a nine-slide exercise. Follow the same quantity through the source, speaking notes and graphic. For a signed comparison, say what was subtracted from what. For a percentage, keep the numerator and the eligible population visible. Separate observations from a proposed study.
 
-Use `layout` for one of the following structures. Each takes a `kind`, `source` and `location`. Put commentary in `notes` and keep each label short. All four have editable PowerPoint components.
+Use `layout` for one of the following structures. Each takes a `kind`, `source` and `location`. Put commentary in `notes` and keep each label short. All use editable PowerPoint components.
 
 | Audience question | Layout and fields | Check before presenting |
 | --- | --- | --- |
@@ -79,8 +80,27 @@ Use `layout` for one of the following structures. Each takes a `kind`, `source` 
 | What changes if we use a different denominator? | `comparison` with three `headers`, one to four `rows` of three strings, a descriptive `alt` and `align` set to `numbers` or `text`. The first column names the dimension. | Keep units and precision consistent. Name both sources using `right_source` and `right_location` together if the second column of evidence has a different origin. |
 | When did each measurement occur? | `timeline` with two to four `events` containing `when` and `event`. The reader sees the order supplied. ISO calendar dates must be chronological. | Row spacing shows sequence. Use an actual time axis if elapsed time matters. |
 | How could we tell rival explanations apart? | `case` with a `situation` and two `alternatives`, each containing an `explanation` and a `test`. | State the observation, then propose evidence that could distinguish the accounts. Avoid claiming a test was run. |
+| Which explanation should we explore next? | `choice` with a `prompt`, an optional short `example` and two or three `options`. Each option has a `label` and a distinct `target` slide ID. | Ask for a reason before clicking. Give a useful way back and a sensible reading order for print. |
+| Why did the search boundary move? | `search` with three to nine sorted integer `values`, integer `target`, one-based `step` and a short `reason`. Numbers can be up to three characters. | The [search lab](academic-programming.md) computes indices, comparisons and updates. Check the written reason against that step. Index order stays left to right. |
 
 Set `opening_notes` for a native cover cue. Choose a language tag and supply `labels` with all five keys `references`, `duration`, `continued`, `source` and `sources` for another language. Set `direction` to `rtl` for right-to-left paragraphs and mirrored process stages. Check dates, chart axes, formulas, mixed scripts and imported fonts in the final client. Localized labels do not translate the supplied content.
+
+## Let the audience choose and predict
+
+Use the [interactive lesson](../assets/code/search-talk.json) as a worked example. A slide with `id` can be a destination for a choice or a footer `jump` such as `{"label":"Try again","target":"question"}`. Use distinct local IDs. Links remain active without motion. The builder resolves them after pagination. Time each likely path separately. The printed duration sums all timed entries, including alternative branches.
+
+For literature, the [Nynorsk close reading](../assets/research/close-reading.json) keeps a quotation intact while readers choose between two defensible interpretations. Each path highlights a different phrase with a labelled editorial emphasis. Practise the same technique with a new line at the end.
+
+```sh
+python scripts/lag_fagpresentasjon.py assets/code/search-talk.json lesson.pptx --motion guided
+python scripts/lag_fagpresentasjon.py assets/code/search-talk.json handout.pptx
+python scripts/check_slides.py lesson.pptx
+python -S scripts/animate_powerpoint.py inspect lesson.pptx
+```
+
+With `guided`, a process reveals an arrow followed by its stage and label. A timeline reveals one date and event together. A case pairs an explanation with its proposed test. A quotation leaves the discussion prompt for the next click. A search reveals the comparison, then the update and reason together. The probe moves with a 720 ms Morph only between consecutive steps of the same search and source. A Fade fallback is included. Keep answer choices visible from the start.
+
+Trace every path, even in a plan-only response. State what stays visible on each destination, including the source line, relevant units and denominator if that slide still interprets the evidence. Give a new exercise its own label. When building the file, verify the paths in slideshow mode if available. On a missed prediction, ask which piece of evidence would change the answer. On a correct prediction, change one condition to test transfer. Make each destination self-contained for viewers following the linear sequence.
 
 ## Inspect a saved result
 

@@ -1,0 +1,221 @@
+{
+  "format": "academic-paired/1",
+  "reviewer_reported_as": "model",
+  "scope": "One paired sample on fictional tasks. No population or learning-effect estimate.",
+  "key_sha256": "6e44fa418fe62aaf4a3ef9c1607b7da648d91c39d1f350526847eca0ef34ad9e",
+  "review_sha256": "7775efac0b272ce0e8cd1c3b5333ad8863d8aa54c5310ca3f1f59429849b4bb8",
+  "results": {
+    "baseline": {
+      "cases_passed": 7,
+      "cases_total": 8,
+      "criteria_met": 31,
+      "criteria_total": 32,
+      "results": {
+        "stemme": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "revisjon": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "sprak": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "muntlig": {
+          "met": 3,
+          "total": 4,
+          "failed": [
+            "diagnostic"
+          ],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": false
+        },
+        "laereplan": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "kode": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "analyse": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "lysbildet": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        }
+      },
+      "artifacts": null
+    },
+    "candidate": {
+      "cases_passed": 7,
+      "cases_total": 8,
+      "criteria_met": 31,
+      "criteria_total": 32,
+      "results": {
+        "stemme": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "revisjon": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "sprak": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "muntlig": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "laereplan": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "kode": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "analyse": {
+          "met": 4,
+          "total": 4,
+          "failed": [],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": true
+        },
+        "lysbildet": {
+          "met": 3,
+          "total": 4,
+          "failed": [
+            "visual"
+          ],
+          "checks": {
+            "word_limit": true
+          },
+          "passed": false
+        }
+      },
+      "artifacts": null
+    }
+  },
+  "changes": {
+    "stemme": {
+      "gained": [],
+      "lost": [],
+      "case_change": 0
+    },
+    "revisjon": {
+      "gained": [],
+      "lost": [],
+      "case_change": 0
+    },
+    "sprak": {
+      "gained": [],
+      "lost": [],
+      "case_change": 0
+    },
+    "muntlig": {
+      "gained": [
+        "diagnostic"
+      ],
+      "lost": [],
+      "case_change": 1
+    },
+    "laereplan": {
+      "gained": [],
+      "lost": [],
+      "case_change": 0
+    },
+    "kode": {
+      "gained": [],
+      "lost": [],
+      "case_change": 0
+    },
+    "analyse": {
+      "gained": [],
+      "lost": [],
+      "case_change": 0
+    },
+    "lysbildet": {
+      "gained": [],
+      "lost": [
+        "visual"
+      ],
+      "case_change": -1
+    }
+  }
+}

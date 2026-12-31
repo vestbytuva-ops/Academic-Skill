@@ -1,6 +1,6 @@
 interface:
   display_name: "Academic Skill"
-  short_description: "Study, check sources and apply your course criteria"
+  short_description: "Write in your own voice, practise, present and code"
   default_prompt: "Use $academic-skill. Choose the workflows that fit my task."
 policy:
   allow_implicit_invocation: true

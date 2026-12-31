@@ -1,7 +1,7 @@
 ---
 name: academic-skill
 description: >-
-  Multilingual study, curricula, rubrics, reasoning, writing, deep research, web, video, citations, exams, LaTeX, Office, PowerPoint Morph, PDF, diagrams, pixel art, UML, code, Devin and games.
+  Academic writing in your voice, feedback, tutoring, curricula, research, citations, exams, algorithms and code, animated PowerPoint, Office, LaTeX, diagrams, games and data analysis.
 ---
 
 # Academic Skill
@@ -30,7 +30,8 @@ For school assignments, exam preparation, teaching or assessment where local req
 | --- | --- |
 | Aim for top-level work, analyse in depth, justify a solution or improve a draft against criteria | [Reasoning against assessment criteria](references/high-achievement.md). Identify what the reader should see, check the decisive evidence and recheck the revision. |
 | Interpret the brief, constraints or command words | [Assignment](references/oppgaveforstaelse.md) |
-| Preserve a writing voice or review a temporary style profile | [Voice](references/personlig-stemme.md) |
+| Preserve a writing voice, compare samples or correct a preference | [Voice](references/personlig-stemme.md) |
+| Reuse approved preferences, teacher feedback or learning goals across tasks | [Private learning record](references/learning-profile.md). Stay in the current conversation by default. |
 | Outline, argue, synthesise or revise | [Academic writing](references/skriving.md) and [English conventions](references/english.md) when relevant |
 | Edit for clarity and flow | [Copyediting](references/sprakvask.md) |
 | Assess a draft or interpret teacher feedback | [Critique](references/kritikk.md) |
@@ -50,6 +51,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Respond to reviewers and track revisions | [Reviewer response](references/fagfellesvar.md) |
 | Edit, compile or debug a manuscript | [LaTeX](references/latex-manuskript.md) |
 | Explain a concept, quiz, check an answer key, export practice sheets or flashcards, or plan spaced review | [Learning and exams](references/laering-og-eksamen.md). Ask one question and wait in quiz mode. Save observations only on request. |
+| Diagnose a misunderstanding, teach from a syllabus or rehearse an oral defence | [Diagnostic teaching](references/teaching.md). Test a possible explanation of the error before choosing a hint. |
 | Plan slides, a talk or speaker notes | [Presentations](references/presentasjoner.md) |
 | Plan a conference talk, seminar or defence | [Academic talks](references/fagpresentasjon.md) |
 | Select a chart, plot intervals or write a caption | [Figures](references/forskningsfigurer.md) |
@@ -58,6 +60,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Create an editable draw.io file, flowchart or method map | [Visual tools](references/visuelle-arbeidsmater.md) |
 | Explain, check or draw class, sequence, state or activity diagrams | [UML](references/uml-notasjon.md) and [visual tools](references/visuelle-arbeidsmater.md) for file output |
 | Write readable code, refactor or remove hardcoded values | [Programming](references/enkel-programmering.md) |
+| Solve a programming assignment, explain algorithms or data structures, review object-oriented design, test code or reproduce an analysis | [Academic programming](references/academic-programming.md). Match the requested hint, proof, review or implementation. |
 | Explicitly prepare a coding task for Devin, start it or check a session | [Devin](references/devin.md). Preview locally. Sending a task requires explicit approval of its contents, destination and ACU limit. |
 | Plan, implement, debug, test or release a game | [Game development](references/spillutvikling/arbeidsflyt.md) |
 | Deliver Word, Excel or PowerPoint files | [Office](references/office-filer.md) |

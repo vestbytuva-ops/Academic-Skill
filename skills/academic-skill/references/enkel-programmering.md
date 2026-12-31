@@ -1,5 +1,7 @@
 # Readable code and small refactors
 
+For algorithms, complexity, scientific computing and coursework, see [academic programming](academic-programming.md).
+
 Establish what the code should do, what varies and what the assignment or project already fixes. In an existing project, follow the normal call path and see how neighbouring code obtains data, settings and state. Use the programming language and tools the course permits. Match the answer to the request for a hint, an example or a working change.
 
 ## Decide where each value belongs

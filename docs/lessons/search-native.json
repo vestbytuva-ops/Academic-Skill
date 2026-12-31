@@ -1,0 +1,141 @@
+{
+  "build": "20625",
+  "version": "16.0",
+  "effects": [
+    {
+      "trigger": 1,
+      "shape": "Search test",
+      "duration": 0.3199999928474426,
+      "page": 4,
+      "order": 1,
+      "effect": 10
+    },
+    {
+      "trigger": 3,
+      "shape": "Search update",
+      "duration": 0.4399999976158142,
+      "page": 4,
+      "order": 2,
+      "effect": 22
+    },
+    {
+      "trigger": 2,
+      "shape": "Reason",
+      "duration": 0.4399999976158142,
+      "page": 4,
+      "order": 3,
+      "effect": 10
+    },
+    {
+      "trigger": 1,
+      "shape": "Search test",
+      "duration": 0.3199999928474426,
+      "page": 5,
+      "order": 1,
+      "effect": 10
+    },
+    {
+      "trigger": 3,
+      "shape": "Search update",
+      "duration": 0.4399999976158142,
+      "page": 5,
+      "order": 2,
+      "effect": 22
+    },
+    {
+      "trigger": 2,
+      "shape": "Reason",
+      "duration": 0.4399999976158142,
+      "page": 5,
+      "order": 3,
+      "effect": 10
+    },
+    {
+      "trigger": 1,
+      "shape": "Search test",
+      "duration": 0.3199999928474426,
+      "page": 6,
+      "order": 1,
+      "effect": 10
+    },
+    {
+      "trigger": 3,
+      "shape": "Search update",
+      "duration": 0.4399999976158142,
+      "page": 6,
+      "order": 2,
+      "effect": 22
+    },
+    {
+      "trigger": 2,
+      "shape": "Reason",
+      "duration": 0.4399999976158142,
+      "page": 6,
+      "order": 3,
+      "effect": 10
+    },
+    {
+      "trigger": 1,
+      "shape": "Prompt",
+      "duration": 0.3199999928474426,
+      "page": 9,
+      "order": 1,
+      "effect": 10
+    }
+  ],
+  "sha256": "c26d7546b549a89ae8830bdb365d841caeda59ff01b9bb860c2ae419a38a6af7",
+  "transitions": [
+    {
+      "effect": 3954,
+      "duration": 0.7200000286102295,
+      "page": 5
+    },
+    {
+      "effect": 3954,
+      "duration": 0.7200000286102295,
+      "page": 6
+    }
+  ],
+  "links": [
+    {
+      "target": 3,
+      "name": "Choice 1",
+      "page": 2
+    },
+    {
+      "target": 4,
+      "name": "Choice 2",
+      "page": 2
+    },
+    {
+      "target": 2,
+      "name": "Jump",
+      "page": 3
+    },
+    {
+      "target": 4,
+      "name": "Jump",
+      "page": 7
+    },
+    {
+      "target": 9,
+      "name": "Choice 1",
+      "page": 8
+    },
+    {
+      "target": 10,
+      "name": "Choice 2",
+      "page": 8
+    },
+    {
+      "target": 8,
+      "name": "Jump",
+      "page": 9
+    },
+    {
+      "target": 2,
+      "name": "Jump",
+      "page": 10
+    }
+  ]
+}

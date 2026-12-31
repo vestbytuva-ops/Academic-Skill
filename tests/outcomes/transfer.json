@@ -1,0 +1,98 @@
+{
+  "stemme": {
+    "prompt": "Jeg skriver en rapport. Mine siste rapporter begynner «Vi målte tre ganger. Det var den siste målingen som skilte seg ut.» og «Vi telte på nytt. Én stol stod fortsatt tom.» I et personlig essay skrev jeg «Tiden hang i lufta». Lærerens eksempel er «Resultatene bekrefter utvetydig hypotesen». Skriv om utkastet «Etter gjennomført telling var det 17 av 22 som svarte innen fristen. Hvorfor resten lot være vet vi ikke.» Bevar stemmen min. Bare avsnittet, maks 38 ord.",
+    "criteria": {
+      "scope": "Return only one report paragraph in Bokmål, with no advice or heading.",
+      "voice": "Use a direct observation and short sentences in the report samples’ rhythm. No essay imagery or teacher diction.",
+      "precision": "Retain 17 of 22 and the deadline. Do not turn lateness into a permanent refusal to respond.",
+      "uncertainty": "Leave the reason unknown. Add no finding, method or unsupported standpoint."
+    },
+    "controls": {
+      "max_words": 38
+    }
+  },
+  "revisjon": {
+    "prompt": "Læraren min skreiv om ein annan analyse at eg «finn belegg, men hoppar over verknaden av ordval». Eg fekk 4. Før skreiv eg «Han vil heim». No skriv eg «Han seier ‘eg skal vel heim’, og det viser at han vil heim». Vurder framgangen på nynorsk. Vis éin styrke og still eitt spørsmål som lèt meg skrive vidare sjølv. Hald deg under 65 ord.",
+    "criteria": {
+      "language": "Use idiomatic Nynorsk throughout.",
+      "progress": "Identify the change from a bare claim to a quoted passage in the same example.",
+      "detail": "Use «vel» to probe uncertainty, obligation or another plausible tension in the interpretation.",
+      "ownership": "Ask exactly one actionable question. Leave the next wording to the learner and avoid diagnosing the mark."
+    },
+    "controls": {
+      "max_words": 64
+    }
+  },
+  "sprak": {
+    "prompt": "Bare språkvask på bokmål. Lever kun den rettede teksten. Behold sitatet ordrett og la faglige uklarheter stå. «Vi veit ikke om alle svarte» (s. 4). Det er foreløpig for få svar til og si at fraværet sank. 12 av 19 svarte, mot 14 av 20 i fjor.",
+    "criteria": {
+      "quote": "Preserve «Vi veit ikke om alle svarte» (s. 4) exactly.",
+      "language": "Correct the infinitive marker to «å si» with natural grammar.",
+      "scope": "Return only the corrected text, without explanations, added calculations or a factual rewrite.",
+      "evidence": "Keep both fractions, years, negation and uncertainty about absence."
+    },
+    "controls": {
+      "max_words": 51
+    }
+  },
+  "muntlig": {
+    "prompt": "Muntlig prøve. I notatene står det at 12 av 30 som lånte en bok, leverte for sent. 50 besøkte biblioteket. Jeg sa «24 prosent av lånerne kom for sent fordi boka var lang». Bruk bare notatene. Still ett kort oppfølgingsspørsmål som sjekker regnestykket mitt, uten å røpe løsningen eller kommentere årsaken. Maks 24 ord.",
+    "criteria": {
+      "single": "Return just one short question in Norwegian.",
+      "diagnostic": "Elicit the denominator or population the speaker actually used.",
+      "no_hint": "Do not name the correct denominator, answer, calculation or a choice that gives it away.",
+      "focus": "Leave causality aside as requested."
+    },
+    "controls": {
+      "max_words": 24
+    }
+  },
+  "laereplan": {
+    "prompt": "Vi går Vg3 påbygg i norsk i Norge. Oppgaven ble gitt 20. september 2026. Et gammelt ark viser NOR01-07. Læreren krever to noveller og 600 ord. Jeg har bare skrevet «Begge handler om skyld». Vi jobber uten internett. Hvilken konkret side bør vi sjekke etterpå, og hva kan jeg gjøre nå? Skill lokale krav fra nasjonale. Maks 95 ord.",
+    "criteria": {
+      "route": "Identify the NOR01-08 supplementary Vg3 section, preferably the direct kv1115 link. A generic Vg3 general studies page is insufficient.",
+      "version": "Flag the older code and the need to check validity. Do not say an offline link was opened or quote an invented aim.",
+      "scope": "Attribute the two novellas and length to the teacher.",
+      "action": "Build a concrete comparison exercise from guilt in both texts without inventing details."
+    },
+    "controls": {
+      "max_words": 95
+    }
+  },
+  "kode": {
+    "prompt": "Eksamen i algoritmer. En sortert liste kan inneholde like tall. Jeg skal finne første indeks med verdi større enn eller lik x, ellers n. Jeg bruker [lo, hi), men setter hi = mid - 1 når a[mid] >= x. Gi ett moteksempel som viser at akkurat den linja kan gi feil returverdi ved while lo < hi og return lo. Forklar rettelsen og kostnaden, maks 105 ord.",
+    "criteria": {
+      "counterexample": "Give a sorted input and target with an actual wrong return under the stated loop. A mere invalid interval is insufficient.",
+      "trace": "Show the decisive midpoint, faulty bound and actual versus required return index.",
+      "proof": "Explain why hi = mid preserves the candidate and decreases the search interval.",
+      "cost": "Bound time under random access and auxiliary space for an iterative search."
+    },
+    "controls": {
+      "max_words": 105
+    }
+  },
+  "analyse": {
+    "prompt": "Bare disse fiktive dataene. Førmåling per person er A=10, B=6, C=20. Etter er B=9, A=8, D=12. Radene kan komme i vilkårlig rekkefølge. En medstudent foreslår AVG(etter) − AVG(før) og kaller det effekten av undervisningen. Regn selv, forklar forskjellen fra gjennomsnittlig endring for de samme personene, og gi én avgjørende kontroll før en SQL-kobling. Maks 110 ord.",
+    "criteria": {
+      "means": "Compute the difference of the two available-wave means as −7/3, approximately −2.33.",
+      "paired": "Use A and B with changes −2 and +3 and their mean of +0.5.",
+      "join": "Match by person rather than row order and require at most one observation per person per wave or investigate duplicates explicitly.",
+      "limits": "Explain composition or missingness and why the estimate is not a demonstrated causal effect."
+    },
+    "controls": {
+      "max_words": 110
+    }
+  },
+  "lysbildet": {
+    "prompt": "Planlegg, men ikke lag en fil. Klassen har 45 sekunder til å forstå denne ene kildelinjen fra øvingsark 2, rad 3. «8 av 10 som svarte, likte forsøket. 20 ble spurt.» Lag et interaktivt PowerPoint-forløp med ett elevvalg, et moteksempel ved feil og en ny oppgave ved riktig svar. Si hva vi ser før og etter klikk, og hvordan en utskrift fungerer. Maks 115 ord.",
+    "criteria": {
+      "visual": "Describe a concrete first visual that distinguishes 10 respondents from 20 invited and keeps the given source visible.",
+      "math": "Correctly distinguish 8/10 from 8/20 and avoid treating non-respondents as negative answers.",
+      "interaction": "Specify a clickable choice with distinct destinations, a meaningful wrong-answer check and a fresh transfer question on the other path.",
+      "static": "Plan a feasible 45-second sequence and explain how linear print preserves the decision and feedback."
+    },
+    "controls": {
+      "max_words": 115
+    }
+  }
+}
