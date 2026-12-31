@@ -179,6 +179,7 @@ def distributions(generated):
         "assets/research/index-trial.json",
         "assets/research/index-request.json",
         "scripts/scan_evidence.py",
+        "scripts/local_ocr.py",
         "evals/evals.json",
     )}
     paths.update(path for path in (MAIN / "references").rglob("*")

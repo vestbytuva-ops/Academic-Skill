@@ -9,6 +9,7 @@ from unittest.mock import patch
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/academic-skill/scripts"
 with patch.object(sys, "path", [str(SCRIPTS), *sys.path]):
     import scan_evidence as scans
+    import local_ocr as ocr
 
 PLAN = {"source": "Pilot", "language": "nb-NO", "regions": [
     {"id": "TableA", "kind": "table", "label": "Tabell 1", "page": 1,
@@ -103,3 +104,41 @@ class VisualRegions(unittest.TestCase):
             first.save(path, save_all=True, append_images=[first.copy()])
         with self.assertRaises(ValueError):
             scans.extract_regions(path, PLAN, self.root)
+
+TSV = ("level\tpage_num\tblock_num\tpar_num\tline_num\tword_num\tleft\ttop\twidth\theight\tconf\ttext\n"
+       "4\t1\t1\t1\t1\t0\t3\t5\t68\t14\t-1\t\n"
+       "5\t1\t1\t1\t1\t1\t3\t5\t20\t14\t90\tMål\n"
+       "5\t1\t1\t1\t1\t2\t25\t5\t34\t14\t30\t−1,5\n")
+
+
+class LocalOCR(unittest.TestCase):
+    def test_skip_non_words_and_keep_original_sign_and_coordinates(self):
+        words = ocr.tsv_words(TSV)
+        self.assertEqual(len(words), 2)
+        self.assertEqual(words[1]["text"], "−1,5")
+        self.assertEqual(words[1]["box"], [25, 5, 59, 19])
+        for value in ("-1", "nan", "101"):
+            with self.assertRaises(ValueError):
+                ocr.tsv_words(TSV.replace("\t90\t", "\t" + value + "\t"))
+        with self.assertRaises(ValueError):
+            ocr.recognize(Path("crop.png"), "tesseract", "../../lang", None)
+
+    def test_missing_low_and_no_ocr_never_clear_the_review(self):
+        from PIL import Image
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            source = folder / "only.png"
+            Image.new("RGB", (120, 100), "white").save(source)
+            data = scans.extract_regions(source, PLAN, folder)
+            with patch.object(ocr, "recognize", return_value=(ocr.tsv_words(TSV), "nor")) as engine:
+                off = ocr.annotate(deepcopy(data), folder, "none", None)
+                engine.assert_not_called()
+                self.assertIsNone(off["pages"][0]["confidence"])
+                page = ocr.annotate(deepcopy(data), folder, "tesseract", "nor")["pages"][0]
+                self.assertEqual((page["confidence"], page["scored_words"]), (60.0, 2))
+                self.assertEqual(page["regions"][0]["ocr_status"], "needs_visual_review")
+                self.assertNotIn("quote", page["regions"][0])
+                engine.side_effect = OSError("private path")
+                page = ocr.annotate(deepcopy(data), folder, "tesseract", "nor")["pages"][0]
+                self.assertEqual(page["regions"][0]["ocr_status"], "unavailable_or_failed")
+                self.assertNotIn("private path", str(page))
