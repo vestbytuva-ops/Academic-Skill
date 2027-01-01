@@ -75,13 +75,15 @@ LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", 
 SOFT_WRAP = re.compile(r"(?<=[^\W\d_])\u00ad\s*(?=[^\W\d_])")
 
 
-def normalized(text, *, paragraphs=False):
+def normalized(text, *, markdown=False):
     """Fold layout artifacts only. Keep case, accents, punctuation and hard hyphens."""
     text = unicodedata.normalize("NFC", text).translate(LIGATURES)
     text = SOFT_WRAP.sub("", text)
-    if paragraphs:
-        # Numeric boundary guards see a space for a wrap and a newline for a paragraph.
-        return re.sub(r"\s+", lambda m: "\n" if m.group().count("\n") >= 2 else " ", text.strip())
+    if markdown:
+        # Blank lines can be layout spacing inside a number. Only a Markdown
+        # heading establishes a separate block for the numeric boundary guards.
+        blocks = re.split(r"(?m)^( {0,3}#{1,6}[ \t]+[^\n]*)$", text)
+        return "\n".join(" ".join(block.split()) for block in blocks if block.strip())
     return " ".join(text.split())
 
 
@@ -206,9 +208,9 @@ def page_hits(raw, searchable, pattern, needle, quote, lines):
 class Document:
     """Normalize each physical page once per document, never across page breaks."""
 
-    def __init__(self, pages):
+    def __init__(self, pages, *, markdown=False):
         self.pages = pages
-        self.searchable = tuple(normalized(page, paragraphs=True) for page in pages)
+        self.searchable = tuple(normalized(page, markdown=markdown) for page in pages)
         self.gaps = [i for i, page in enumerate(self.pages, 1) if text_layer_warnings(page)]
 
     def locate(self, quote, page_number=None, lines=None):

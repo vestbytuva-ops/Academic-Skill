@@ -105,7 +105,7 @@ def report(data, selection=None, *, bindings=(), historical=False):
             if captions.overlaps:
                 review.append(f"{key}: overlapping cues, check timing and speakers")
         else:
-            document = Document(read_pages(path))
+            document = Document(read_pages(path), markdown=path.suffix.lower() == ".md")
             documents[key] = document
             coverage[key] = {"pages": len(document.pages), "unreadable_pages": document.gaps}
     matches = []

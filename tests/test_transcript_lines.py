@@ -104,6 +104,20 @@ class TranscriptLines(unittest.TestCase):
         self.evidence["lines"] = [4, 4]
         self.assertEqual(self.report()["matches"][0]["status"], "wrong_lines")
 
+    def test_layout_spacing_does_not_split_grouped_or_signed_amounts(self):
+        for suffix in (".txt", ".md"):
+            self.path = self.path.with_suffix(suffix)
+            for prefix, amount in (("The total was 1", "500 kroner."), ("The total was −", "50 kroner.")):
+                with self.subTest(suffix=suffix, prefix=prefix):
+                    self.path.write_text(prefix + "\n\n" + amount, encoding="utf-8")
+                    self.evidence.update(quote=amount, lines=[3, 3])
+                    self.assertEqual(self.report()["matches"][0]["status"], "not_found")
+                    if prefix.endswith("1"):
+                        self.evidence.update(quote=prefix, lines=[1, 1])
+                        self.assertEqual(self.report()["matches"][0]["status"], "not_found")
+                    self.evidence.update(quote=prefix + " " + amount, lines=[1, 3])
+                    self.assertEqual(self.report()["matches"][0]["status"], "normalized")
+
     def test_numbered_heading_is_separate_from_markdown_paragraph(self):
         self.path = self.path.with_suffix(".md")
         self.path.write_text("500 people attended.\n\n## Participant 2\n  \n500 people attended.", encoding="utf-8")
