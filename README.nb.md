@@ -45,7 +45,7 @@ En uke senere svarte gruppen som så forelesningene i dobbel hastighet, riktig p
 
 **6.0 er en utviklingsutgave.** Bygg fra denne prosjektkopien for å prøve endringene. Versjonsfilen viser `6.0.0`. Den publiserte [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0) har bare kildekodearkiver. [Endringslogg](CHANGELOG.md) · [Nettside](https://academic-skill.netlify.app)
 
-**For opplasting** kan du bygge begge pakkene med standardbiblioteket i Python 3.10 eller nyere. Kjør fra roten av en gjennomgått prosjektkopi.
+**For opplasting** kan du bygge alle tre pakkene med standardbiblioteket i Python 3.10 eller nyere. Kjør fra roten av en gjennomgått prosjektkopi.
 
 ```sh
 python tools/build.py
@@ -55,9 +55,10 @@ python tools/build.py --check
 | I denne opplastingsdialogen | Velg denne filen |
 | --- | --- |
 | Upload a skill | `dist/academic-skill.zip` |
-| Plugins → Upload a plugin | `dist/academic-skill-claude-plugin.zip` |
+| ChatGPT → Ny plugin | `dist/academic-skill-chatgpt-plugin.zip` |
+| Claude → Plugins → Upload a plugin | `dist/academic-skill-claude-plugin.zip` |
 
-Kildekodearkivet fra GitHub inneholder hele prosjektet. Pakk det ut før du bygger. [Slik er opplastingspakkene satt sammen](docs/Release.md#build-the-uploads)
+Viser ChatGPT **Expected a single plugin archive**? Pakk ut `Academic-Skill-main.zip` fra GitHub, kjør kommandoene over og last opp ChatGPT-pakken direkte under **Ny plugin → Velg fil → Legg til plugin**. [Slik er opplastingspakkene satt sammen](docs/Release.md#build-the-uploads)
 
 **I Codex** kan du installere fra denne mappen med Node.js og npm. Se gjennom installasjonsverktøyet før du kjører det.
 
@@ -167,7 +168,7 @@ Du kan forhåndsvise oppdraget uten nett eller API-nøkkel. En økt kan koste pe
 
 > Disse to artiklene er fra samme kurs. Lag en litteraturmatrise som viser funnene, hvor de står og hva frafallet betyr for sammenligningen.
 
-> Bruk den medfølgende `maalinger.csv` og vis hvorfor gjennomsnittlig endring per deltaker skiller seg fra forskjellen mellom kolonnenes gjennomsnitt.
+> Bruk den medfølgende `maalinger.csv` og vis hvorfor gjennomsnittlig endring per deltaker skiller seg fra forskjellen mellom kolonnenes gjennomsnitt. Hvis skalaen går fra 0 til 10, kan hele gruppen ha gått tilbake i snitt?
 
 > Lag en PowerPoint på seks lysbilder med funnene mine, et redigerbart diagram, kilder og talernotater.
 

@@ -7,6 +7,7 @@ The standard installation registers one skill called `academic-skill`. Describe 
 | Client | Install or enable | Select it |
 | --- | --- | --- |
 | Codex | Install the directory for your project or user with the command below, or use the repository marketplace. | In a new chat, select `$academic-skill`. |
+| ChatGPT file upload | Build the [upload packages](Release.md#build-the-uploads) and select `academic-skill-chatgpt-plugin.zip` under **New plugin**. | Select **Add plugin**, then choose Academic Skill. |
 | ChatGPT Work | In a workspace offering GitHub plugin import, an administrator imports this repository through **Admin → Plugins**, then grants workspace access. Use the directory containing the root `plugin.json` as the plugin source. | Choose Academic Skill from the workspace's enabled plugins or skills. |
 | Claude Code | Install the standalone skill with `-a claude-code`, or add the Claude marketplace below. | Use `/academic-skill` for the standalone install or `/academic-skill:academic-skill` for the namespaced plugin command. |
 | Claude workspace | Build the release files and choose `academic-skill-claude-plugin.zip` in **Plugins → Upload a plugin**. | Enable the plugin for the intended workspace, then request Academic Skill. |

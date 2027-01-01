@@ -4,7 +4,7 @@ from pathlib import Path
 import re
 
 
-FILES = ("academic-skill-claude-plugin.zip", "academic-skill.zip", "SHA256SUMS")
+FILES = ("academic-skill-chatgpt-plugin.zip", "academic-skill-claude-plugin.zip", "academic-skill.zip", "SHA256SUMS")
 MAX_BYTES = 32 * 1024 * 1024
 
 
@@ -12,7 +12,7 @@ def validated_assets(folder, expected):
     """Only accept a manifest digest from the separate, read-only verification job."""
     folder = Path(folder)
     if folder.is_symlink() or {p.name for p in folder.iterdir()} != set(FILES):
-        raise ValueError("Expected exactly three verified assets")
+        raise ValueError("Expected exactly four verified assets")
     assets = {}
     for name in FILES:
         path = folder / name

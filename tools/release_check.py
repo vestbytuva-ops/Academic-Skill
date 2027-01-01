@@ -51,7 +51,11 @@ def verify_identity(tag, *, expected_commit=None):
     return commit
 
 
-ARCHIVES = ("academic-skill-claude-plugin.zip", "academic-skill.zip")
+PLUGIN_MANIFESTS = {
+    "academic-skill-chatgpt-plugin.zip": "plugin.json",
+    "academic-skill-claude-plugin.zip": ".claude-plugin/plugin.json",
+}
+ARCHIVES = (*PLUGIN_MANIFESTS, "academic-skill.zip")
 SUMS = "SHA256SUMS"
 
 
@@ -63,13 +67,13 @@ def expected_assets():
     generated = dict(build.generated_files())
     files = {path.name: data for path, data in build.distributions(generated)}
     if sorted(files) != list(ARCHIVES):
-        raise ValueError("Expected exactly the two upload archives")
+        raise ValueError("Expected exactly the three upload archives")
     return {**files, SUMS: checksums(files)}
 
 
 def verify_folder(folder, expected):
     if folder.is_symlink() or not folder.is_dir() or {p.name for p in folder.iterdir()} != set(expected):
-        raise ValueError("Expected exactly two archives and their SHA256SUMS")
+        raise ValueError("Expected exactly three archives and their SHA256SUMS")
     for name, content in expected.items():
         path = folder / name
         if (path.is_symlink() or not path.is_file() or path.stat().st_size != len(content)
@@ -100,16 +104,17 @@ def verify_extracted(files, version):
                 if package.testzip():
                     raise ValueError(f"Corrupt archive entry in {name}")
                 package.extractall(folder)
-            root = folder / ("skills/academic-skill" if index == 0 else "academic-skill")
+            manifest = PLUGIN_MANIFESTS.get(name)
+            root = folder / ("skills/academic-skill" if manifest else "academic-skill")
             if not (root / "SKILL.md").is_file() or (root / "VERSION").read_bytes() != (version + "\n").encode():
                 raise ValueError(f"Invalid upload root or VERSION in {name}")
-            if index == 0:
-                plugin = json.loads((folder / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+            if manifest:
+                plugin = json.loads((folder / manifest).read_text(encoding="utf-8"))
                 if plugin["version"] != version or plugin["name"] != root.name:
                     raise ValueError("Invalid embedded plugin identity")
             roots.append({p.relative_to(root): p.read_bytes() for p in root.rglob("*") if p.is_file()})
-        if roots[0] != roots[1]:
-            raise ValueError("The two installations would contain different skill files")
+        if any(root != roots[0] for root in roots[1:]):
+            raise ValueError("The installations would contain different skill files")
 
 
 def check_uploads(tag, *, stage=None, downloads=None):
@@ -136,8 +141,8 @@ def main():
     parser.add_argument("tag")
     parser.add_argument("--commit", help="Expected full commit SHA")
     action = parser.add_mutually_exclusive_group()
-    action.add_argument("--stage", type=Path, help="Verify and write three assets in a new external folder")
-    action.add_argument("--verify-downloads", type=Path, help="Compare the exact three downloaded files")
+    action.add_argument("--stage", type=Path, help="Verify and write four assets in a new external folder")
+    action.add_argument("--verify-downloads", type=Path, help="Compare the four downloaded files")
     args = parser.parse_args()
     try:
         commit = verify_identity(args.tag, expected_commit=args.commit)

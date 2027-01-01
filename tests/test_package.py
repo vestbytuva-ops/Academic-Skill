@@ -1,4 +1,4 @@
-"""Verify source discovery, reference routing and both installable archives."""
+"""Verify source discovery, reference routing and all installable archives."""
 import io
 import json
 import os
@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 NAME = "academic-skill"
 MAIN = ROOT / "skills" / NAME
 SKILL_ZIP = "academic-skill.zip"
+CHATGPT_ZIP = "academic-skill-chatgpt-plugin.zip"
 CLAUDE_ZIP = "academic-skill-claude-plugin.zip"
 MANIFEST = ".claude-plugin/plugin.json"
 ARCHIVES = {".zip", ".skill"}
@@ -164,15 +165,19 @@ class AcademicPackages(unittest.TestCase):
                      ".agents/plugins/marketplace.json", "skills/academic-skill/agents/openai.yaml"):
             self.assertEqual((self.built / path).read_bytes(), (ROOT / path).read_bytes(), path)
 
-    def test_both_archives_have_the_exact_upload_layout(self):
+    def test_all_archives_have_the_exact_upload_layout(self):
         dist = self.built / "dist"
-        self.assertEqual(set(inventory(dist)), {SKILL_ZIP, CLAUDE_ZIP})
+        self.assertEqual(set(inventory(dist)), {SKILL_ZIP, CLAUDE_ZIP, CHATGPT_ZIP})
         files = inventory(MAIN)
         self.assertIn("SKILL.md", files)
-        for archive, prefix in ((SKILL_ZIP, NAME + "/"), (CLAUDE_ZIP, "skills/" + NAME + "/")):
+        for archive in (SKILL_ZIP, CLAUDE_ZIP, CHATGPT_ZIP):
+            prefix = NAME + "/" if archive == SKILL_ZIP else "skills/" + NAME + "/"
             expected = {prefix + path: source for path, source in files.items()}
             if archive == CLAUDE_ZIP:
                 expected[MANIFEST] = ROOT / MANIFEST
+            elif archive == CHATGPT_ZIP:
+                expected["plugin.json"] = ROOT / "plugin.json"
+                expected["assets/icon.png"] = ROOT / "assets/icon.png"
             with self.subTest(archive=archive), ZipFile(dist / archive) as package:
                 self.assertIsNone(package.testzip())
                 self.assertCountEqual(package.namelist(), expected)

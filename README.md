@@ -45,7 +45,7 @@ In one experiment, students answered **53%** of questions correctly a week after
 
 **6.0 is a development build.** Use this checkout to try the changes. Its version marker reads `6.0.0`. The published [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0) has source archives only. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
 
-**Upload a ZIP** from a reviewed checkout. With Python 3.10 or later, run these commands at the repository root. Building the two files uses only the standard library.
+**Upload a ZIP** from a reviewed checkout. With Python 3.10 or later, run these commands at the repository root. Building the three files uses only the standard library.
 
 ```sh
 python tools/build.py
@@ -55,9 +55,10 @@ python tools/build.py --check
 | Your import screen | Choose this file |
 | --- | --- |
 | Upload a skill | `dist/academic-skill.zip` |
-| Plugins → Upload a plugin | `dist/academic-skill-claude-plugin.zip` |
+| ChatGPT → New plugin | `dist/academic-skill-chatgpt-plugin.zip` |
+| Claude → Plugins → Upload a plugin | `dist/academic-skill-claude-plugin.zip` |
 
-GitHub's source ZIP contains the whole repository. Extract it before building. [Package layouts](docs/Release.md#build-the-uploads)
+If ChatGPT reports **Expected a single plugin archive**, extract the GitHub source ZIP, run the commands above and upload the ChatGPT ZIP directly. [Package layouts](docs/Release.md#build-the-uploads)
 
 **Codex** users with Node.js and npm can install this checkout locally. Review the installer before running it.
 
@@ -174,7 +175,7 @@ Previewing a brief works offline without a token. To start a potentially billabl
 
 > Two papers report on the same cohort. Compare the findings in a matrix with source locations and explain what attrition means for the comparison.
 
-> Use the bundled `maalinger.csv` to show why the average change per participant differs from the difference between column means.
+> Use the bundled `maalinger.csv` to show why the average change per participant differs from the difference between column means. If scores range from 0 to 10, could the full group have declined?
 
 > Turn my findings into a six-slide PowerPoint with an editable chart, citations and speaker notes.
 

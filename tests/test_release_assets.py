@@ -70,9 +70,10 @@ class AttachmentPlan(unittest.TestCase):
         self.assertEqual(self.api.uploads, [])
         existing = assets.FILES[1]
         self.api.files[existing] = FILES[existing]
-        self.assertEqual(self.attach(), [assets.FILES[0], "SHA256SUMS"])
+        missing = [name for name in assets.FILES if name != existing]
+        self.assertEqual(self.attach(), missing)
         self.assertEqual(self.attach(), [])
-        self.assertEqual(self.api.uploads, [assets.FILES[0], "SHA256SUMS"])
+        self.assertEqual(self.api.uploads, missing)
 
     def test_conflict_is_detected_before_any_new_upload(self):
         self.api.files["SHA256SUMS"] = b"!" * len(FILES["SHA256SUMS"])
@@ -104,7 +105,7 @@ class AttachmentPlan(unittest.TestCase):
         self.assertEqual(len(self.api.uploads), 1)
         self.api.upload = upload
         self.api.release_data["draft"] = True
-        self.assertEqual(len(self.attach()), 2)
+        self.assertEqual(self.attach(), list(assets.FILES[1:]))
 
     def test_published_downloads_are_read_only_and_require_actual_link_bytes(self):
         self.api.release_data["draft"] = False

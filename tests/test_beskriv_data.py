@@ -145,3 +145,26 @@ class DescriptiveStatistics(unittest.TestCase):
     def test_groups_do_not_mask_a_duplicate_id(self):
         with self.assertRaisesRegex(ValueError, "duplicate row ID"):
             stats.describe(io.StringIO("id,g,x\n1,A,3\n1,B,1\n"), ["x"], by="g", id_column="id")
+
+    def test_known_scale_bounds_include_incomplete_rows(self):
+        result = run_cli(SKILL / "assets/maalinger.csv", "--delimiter", "semicolon", "--decimal", ",",
+                         "--paired", "før", "etter", "--id", "enhet", "--bounds", "0", "10,0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        pairs = json.loads(result.stdout)["pairs"]
+        self.assertEqual(pairs["after_minus_before"]["mean"], 0.5)
+        bounds = pairs["all_rows_mean_change_bounds"]
+        self.assertEqual(bounds, {"scale_min": 0, "scale_max": 10, "n": 6, "lower": -2.5, "upper": 5 / 6})
+
+    def test_bounds_by_group_with_complete_and_wholly_missing_pairs(self):
+        rows = io.StringIO("id,g,x,y\n1,A,0,-2\n2,B,NA,\n")
+        groups = stats.describe(rows, ["x", "y"], id_column="id", paired=True, by="g",
+                                missing=["NA"], bounds=(-2, 3))["groups"]
+        a, b = [group["pairs"]["all_rows_mean_change_bounds"] for group in groups]
+        self.assertEqual((a["lower"], a["upper"]), (-2, -2))
+        self.assertEqual((b["lower"], b["upper"]), (-5, 5))
+
+    def test_bounds_require_paired_measurements_on_the_declared_scale(self):
+        for paired, bounds in [(False, (0, 10)), (True, (1, 1)), (True, (2, 1)), (True, (0, 1))]:
+            with self.subTest(bounds=bounds), self.assertRaisesRegex(ValueError, "--bounds"):
+                stats.describe(io.StringIO("id,x,y\n1,2,\n"), ["x", "y"], id_column="id",
+                               paired=paired, bounds=bounds)

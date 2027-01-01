@@ -1,4 +1,4 @@
-"""Build or verify one academic skill and two reproducible upload archives."""
+"""Build or verify one academic skill and three reproducible upload archives."""
 import argparse
 import io
 import json
@@ -221,8 +221,14 @@ def distributions(generated):
                 raise ValueError(f"Missing packaged resource: {document.relative_to(ROOT)} -> {link}")
     standalone = {p.relative_to(SKILLS).as_posix(): data for p, data in content.items()}
     yield DIST / "academic-skill.zip", archive(standalone)
-    claude = {"skills/" + name: data for name, data in standalone.items()}
-    claude[".claude-plugin/plugin.json"] = generated[ROOT / ".claude-plugin/plugin.json"]
+    plugin_files = {"skills/" + name: data for name, data in standalone.items()}
+    chatgpt = {
+        **plugin_files,
+        "plugin.json": read_bytes(ROOT / "plugin.json"),
+        "assets/icon.png": read_bytes(ROOT / "assets/icon.png"),
+    }
+    yield DIST / "academic-skill-chatgpt-plugin.zip", archive(chatgpt)
+    claude = {**plugin_files, ".claude-plugin/plugin.json": generated[ROOT / ".claude-plugin/plugin.json"]}
     yield DIST / "academic-skill-claude-plugin.zip", archive(claude)
 
 
@@ -269,4 +275,4 @@ if __name__ == "__main__":
         sys.exit(str(exc))
     if issues:
         sys.exit("\n".join(issues))
-    print("Verified academic-skill and both upload archives.")
+    print("Verified academic-skill and all upload archives.")

@@ -138,7 +138,7 @@ def main():
     if args.mode == "plan":
         print("Missing from draft:", ", ".join(changes) or "none")
     else:
-        print("Verified all three remote assets for", args.tag)
+        print("Verified all remote assets for", args.tag)
 
 
 if __name__ == "__main__":
