@@ -1,47 +1,57 @@
-# Kvantitativ analyse
+# Quantitative analysis
 
-Bruk denne veiledningen for tall fra undersøkelser, forsøk og observasjoner. Ta utgangspunkt i spørsmålet og hva én rad betyr. Bruk [datarapporter](datarapporter.md) for ferdige tabeller i Office og [forskningsfigurer](forskningsfigurer.md) for å vise estimater med intervaller.
+Start with the question and the unit each row represents. For a before-and-after question, establish whether the user wants to describe everyone measured at each visit, people measured twice, or the entire enrolled group. Those answers can differ even in direction. Use [data reports](datarapporter.md) for Office tables and [figures](forskningsfigurer.md) for estimates with intervals.
 
-## Før du regner
+## Check the data
 
-- Definer størrelsen du vil si noe om, hvilken gruppe den gjelder og måleenheten. Skriv retningen på en forskjell, for eksempel «etter minus før» i poeng. Merk hva som var planlagt og hva som ble undersøkt etter at du så dataene.
-- Sjekk hvor mange uavhengige enheter du har. Flere svar fra én elev, elever i samme klasse eller to målinger av samme person kan henge sammen. Kontroller nøkler, måletidspunkt og koblinger før du teller. Behold opprinnelige data.
-- Les kodeboken. Tell manglende verdier og skill dem fra null, «vet ikke» og «ikke relevant». Vis nevner og hvor mange som faller bort ved hvert utvalg. Sammenlign grupper eller tidspunkt for å se om frafallet kan påvirke tolkningen.
-- Undersøk enheter, mulige tastefeil, fordeling og avvikende observasjoner. Sammenlign med originalen ved mistanke om feil. Begrunn utelatelser og vis hvor følsomt resultatet er for dem. Bruk bare avidentifiserte data som trengs for oppgaven, og vurder om små grupper kan gjenkjennes.
+- Define the target population, quantity, unit and direction of comparison, for example “after minus before in points”. Distinguish planned analyses from questions raised by the data.
+- Count independent units. Responses from one person, pupils in a class and repeated measurements can be related. Verify keys, dates and joins before counting. Keep the originals intact.
+- Use the codebook to distinguish missing values, zero, “unsure” and “inapplicable”. Show denominators and exclusions at each step. Compare missingness across groups and visits.
+- Inspect units, distributions and unusual observations. Check suspected errors against the original. Explain exclusions and show whether they affect the conclusion. Use only necessary de-identified fields and check whether small groups could reveal identities.
 
-## Velg mål og metode
+## Choose a comparison
 
-| Spørsmål | Første beregning | Hva kan endre analysen? |
+| Question | Start with | Check |
 | --- | --- | --- |
-| Hvor mange valgte A? | Antall og andel med oppgitt nevner. Vis ubesvarte for seg. | Flervalg, utvalgsvekter og hvem som faktisk fikk spørsmålet. |
-| Hva er en typisk verdi? | Vis fordelingen. Bruk for eksempel median og kvartiler ved skjevhet, gjennomsnitt og standardavvik ved spørsmål om gjennomsnitt. | Ekstremverdier, skalanivå og mange svar på laveste eller høyeste mulige verdi. |
-| Hvordan skiller to grupper seg? | Beskriv begge gruppene og beregn en konkret forskjell i opprinnelig enhet. | Uavhengighet, ulik spredning, klynger, hvordan gruppene ble valgt og mulige bakenforliggende forhold. |
-| Hvordan endret de samme personene seg? | Beregn endringen per komplett par og oppsummer endringene. Vis antall gyldige målinger ved hvert tidspunkt i tillegg. | Feilkoblinger, frafall og fordelingen av endringene. |
-| Hvordan henger to størrelser sammen? | Vis et spredningsdiagram eller en krysstabell og undersøk mønsteret. | Ikke-lineær sammenheng, gjentatte målinger, påvirkningsrike punkter og mulige tredjevariabler. |
+| How many chose A? | Count and proportion with the denominator, plus nonresponses | Eligibility, multiple selections and survey weights |
+| What is typical? | Show the distribution. Use the median and quartiles for a skewed distribution or the mean and standard deviation for a question about averages. | Outliers, scale type and floor or ceiling effects |
+| How do two groups differ? | Describe both groups and estimate the difference in the original unit. | Independence, unequal spread, clustering, selection and confounding |
+| How did the same people change? | Calculate each complete pair's change. Report the counts at each visit and the paired count. | Mismatches, attrition and the distribution of changes |
+| How are two variables related? | Inspect a scatter plot or cross-tabulation. | Curvature, repeated observations, influential points and possible confounders |
 
-Velg en eventuell test eller modell etter design, målenivå og spørsmålet som skal besvares. Welchs t-test kan være aktuell når du sammenligner gjennomsnittet i to uavhengige grupper. For par er det differansene som analyseres i en paret t-test. Begrunn om tilnærmingen passer utvalget og fordelingen. En normalitetstest alene avgjør ikke metodevalget. Ved mange sammenligninger, oppgi hvilke som var planlagt og hvordan du håndterer risikoen for tilfeldige utslag.
+Match the method to the design, measurement scale and question. Consider Welch’s t-test for two independent group means. For a paired t-test, examine the differences. Justify the approximation using sample size and distribution. A normality test alone cannot settle the choice. For multiple comparisons, explain which were planned and how you addressed chance findings.
 
-## Fra beregning til påstand
+## Can missing scores reverse the conclusion?
 
-Rapporter antall, estimat, enhet og retning. Ved statistisk slutning, angi usikkerhet med metode og nivå, antakelser og eventuelt teststørrelse, frihetsgrader og p-verdi. Forklar den praktiske betydningen. Hvis intervallet for en differanse rommer både null og en vesentlig forskjell, kan du ikke konkludere med at effekten er fraværende. Skill prosentpoeng fra relativ endring. Fra 20 % til 25 % er fem prosentpoeng eller 25 % relativ økning.
+Use a known scale shared by both visits when every row represents an eligible participant with two meaningful potential measurements. Get the limits from the instrument or the user. Observed extremes alone cannot establish the scale. Check that people missing both visits still have rows. If the limits or roster are unknown, report the observed results and explain what is needed to assess the full group.
 
-Kontroller minst ett tall mot rågrunnlaget og bruk samme utvalg i tekst, tabell og figur når de beskriver samme resultat. Oppgi hvilke analyser som faktisk er kjørt. Ved manglende data eller verktøy, lever det som kan regnes ut og en presis plan for resten. Bruk [kildekontroll](kildekontroll.md) ved vurdering av årsakspåstander og [forskningsarbeid](forskningsarbeid.md) for å dokumentere avvik fra planen.
-
-## Oppsummer en CSV lokalt
-
-[Analyseverktøyet](../scripts/beskriv_data.py) trenger Python 3.10 eller nyere. Det leser bare den valgte UTF-8-filen og skriver JSON til skjermen. [Øvingsdataene](../assets/maalinger.csv) har én rad per enhet. Kolonnene `før` og `etter` er fiktive poengsummer.
+The [example CSV](../assets/maalinger.csv) has six fictional participants. Its headers mean ID (`enhet`), group (`gruppe`), before (`før`) and after (`etter`). Run the [local tool](../scripts/beskriv_data.py) from the skill directory with Python 3.10 or later. It reads the selected UTF-8 file and prints JSON.
 
 ~~~sh
 python -X utf8 scripts/beskriv_data.py assets/maalinger.csv --delimiter semicolon --decimal , --columns før etter
-python -X utf8 scripts/beskriv_data.py assets/maalinger.csv --delimiter semicolon --decimal , --id enhet --paired før etter
+python -X utf8 scripts/beskriv_data.py assets/maalinger.csv --delimiter semicolon --decimal , --id enhet --paired før etter --bounds 0 10
 ~~~
 
-I første kjøring er gjennomsnittene 4 og 3 poeng. Utvalgene er ulike selv om begge har fem svar. I den andre kjøringen har fire enheter begge målingene. Endringene er +1, 0, +2 og −1 poeng. Gjennomsnittet av endringene i `pairs.after_minus_before` er +0,5 poeng. Én enhet har bare førmåling og én har bare ettermåling. Uten Python kan du føre den samme kontrollen i en tabell med én differanse per komplett par.
+| Population | Calculation | Finding |
+| --- | --- | --- |
+| Respondents at each visit | Before 20/5, after 15/5 | The mean fell from 4 to 3. The five respondents differ between visits. |
+| Four people measured twice | Changes of +1, 0, +2 and −1 | Mean change was +0.5 points. |
+| All six, assuming a 0–10 scale | The person starting at 10 could change by −10 to 0. The person ending at 3 could change by −7 to +3. | Mean change could range from (2 − 10 − 7)/6 to (2 + 0 + 3)/6, or −2.50 to +0.83 points. |
 
-- Standardformatet bruker komma mellom kolonnene og punktum i desimaltall. Velg `--delimiter tab` ved tabulator. Utelat tusenskilletegn og bruk høyst 15 signifikante sifre for tall som skal gjengis i JSON. Ved behov for høyere presisjon, behold originalmålingene og bruk et egnet analyseverktøy. Kontroller formatet mot en kjent verdi før du tolker resultatene.
-- Tomme felt regnes som manglende. Oppgi andre koder eksplisitt, for eksempel `--missing NA --missing -99` når kodeboken sier det. En rad uten tegn hoppes over. En rad med tomme felt og skilletegn teller med.
-- `--id` sjekker at hver rad har en unik ID. `--paired` krever dette og to målekolonner i riktig rekkefølge. Kontroller selv at målingene tilhører samme enhet. Data med én rad per tidspunkt må først kobles med en kontrollert nøkkel.
-- Legg til `--by gruppe` for separate oppsummeringer. Grupper uten etikett vises under `null`. Bruk bare gruppenavn som kan vises. ID-kolonnen skrives ikke ut. Vurder delingsrisiko også ved aggregerte tall.
-- `n` og `missing` teller observerte og manglende verdier. Kvartilene bruker lineær interpolasjon med endepunktene inkludert. Utvalgsstandardavviket `sample_sd` bruker nevneren n − 1 i variansen. Ved færre enn to observasjoner er kvartiler og standardavvik `null`. Ved null observasjoner er alle beregnede mål `null`.
+A concise answer would be “The four participants we measured twice improved by half a point on average. With two scores missing, the six participants as a group could have improved or declined.”
 
-Skriptet gir beskrivende mål. Det utfører ingen hypotesetest. Ved kode 2, undersøk melding og radnummer og avklar format eller datagrunnlag før ny kjøring.
+For a manual check, hold observed scores fixed. To minimise change, use the highest allowed missing baseline and lowest allowed missing follow-up. Reverse the choices to maximise it. Include both extremes for a row missing both scores. Average each scenario over all eligible rows. The tool reports these limits under `pairs.all_rows_mean_change_bounds` alongside the observed `pairs.after_minus_before`. These bounds describe possible values under the scale assumptions. They carry no confidence level or probability. Omit `--bounds` for complete-pair summaries alone.
+
+## CSV conventions
+
+- The defaults are comma-separated fields and a decimal point. Use `--delimiter tab` for tabs. The decimal mark also applies to scale limits. Omit thousands separators and use up to 15 significant digits for JSON. For higher precision keep original measurements and use a suitable tool. Verify a known value before interpreting results.
+- Blanks count as missing. Declare additional codes such as `--missing NA --missing -99` only when supported by the codebook. Empty lines are skipped. Rows containing delimiters count.
+- `--id` requires a unique non-empty ID per row. `--paired` requires this option and two columns in time order. Check that values belong to the same person. Join long-format data on verified keys first.
+- Add `--by gruppe` for separate group summaries. Missing group labels appear as `null`. Group labels are disclosed, IDs are omitted. Check sharing risks even for aggregates.
+- `n` and `missing` count observed and unavailable measurements. Quartiles use inclusive linear interpolation. Sample variance uses n − 1 for `sample_sd`. Below two observations quartiles and standard deviation are `null`. With no observations all computed descriptive measures are `null`.
+
+## Report the result
+
+Give counts, estimate, unit, direction and practical meaning. For inference, report the method, assumptions, interval level and relevant test statistic, degrees of freedom and p-value. If an interval includes zero and a meaningful difference, the data leave both possibilities open. Distinguish percentage points from relative change. Moving from 20% to 25% adds five percentage points, a 25% relative increase.
+
+Check at least one number against the raw data. Keep populations consistent across prose, tables and figures describing the same result. State which analyses ran. If data or tools are missing, give feasible calculations and a precise next step. Use [source checks](kildekontroll.md) for causal claims and the [research guide](forskningsarbeid.md) to document departures from the plan.

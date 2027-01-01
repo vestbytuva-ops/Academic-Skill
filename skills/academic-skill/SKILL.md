@@ -6,7 +6,7 @@ description: >-
 
 # Academic Skill
 
-Start from the user's goal, draft, evidence and assessment criteria. Read [language, evidence and privacy](references/arbeidsgrunnlag.md). Follow the requested language even when a guide or example uses another one.
+Start from the user's goal, draft, evidence and assessment criteria. Read [language, evidence and privacy](references/arbeidsgrunnlag.md). Use English when the language is unclear. Follow the user's requested language even when a guide or example uses another one.
 
 On first use in a conversation, if Python and online checks are already allowed, run `python -B scripts/check_updates.py` from this skill's directory alongside the task. Skip routine checks for offline, source-limited or exact-output requests. Follow the [update guide](references/updates.md) for version questions. Only for `outdated` from GitHub or its cache, add one short notice in the user's language with both versions and the release link, outside the deliverable. Never auto-install, interrupt the task or request access for a routine check.
 
@@ -46,7 +46,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Design a study, keep a research log or review a manuscript | [Research](references/forskningsarbeid.md) and [source checks](references/kildekontroll.md) |
 | Search, screen, deduplicate or count reports for PRISMA | [Selection](references/litteraturutvalg.md) |
 | Synthesise selected studies or identify gaps | [Evidence matrix](references/litteraturmatrise.md) |
-| Analyse measurements, missing data, tests and uncertainty | [Quantitative analysis](references/kvantitativ-analyse.md) |
+| Analyse measurements, bound the impact of missing scores, or assess tests and uncertainty | [Quantitative analysis](references/kvantitativ-analyse.md) |
 | Design interviews, code material or identify themes | [Qualitative analysis](references/kvalitativ-analyse.md) |
 | Respond to reviewers and track revisions | [Reviewer response](references/fagfellesvar.md) |
 | Edit, compile or debug a manuscript | [LaTeX](references/latex-manuskript.md) |

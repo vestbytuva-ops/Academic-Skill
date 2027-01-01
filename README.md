@@ -175,7 +175,7 @@ Previewing a brief works offline without a token. To start a potentially billabl
 
 > Two papers report on the same cohort. Compare the findings in a matrix with source locations and explain what attrition means for the comparison.
 
-> Use the bundled `maalinger.csv` to show why the average change per participant differs from the difference between column means.
+> Use the bundled `maalinger.csv` to show why the average change per participant differs from the difference between column means. If scores range from 0 to 10, could the full group have declined?
 
 > Turn my findings into a six-slide PowerPoint with an editable chart, citations and speaker notes.
 

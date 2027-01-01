@@ -168,7 +168,7 @@ Du kan forhåndsvise oppdraget uten nett eller API-nøkkel. En økt kan koste pe
 
 > Disse to artiklene er fra samme kurs. Lag en litteraturmatrise som viser funnene, hvor de står og hva frafallet betyr for sammenligningen.
 
-> Bruk den medfølgende `maalinger.csv` og vis hvorfor gjennomsnittlig endring per deltaker skiller seg fra forskjellen mellom kolonnenes gjennomsnitt.
+> Bruk den medfølgende `maalinger.csv` og vis hvorfor gjennomsnittlig endring per deltaker skiller seg fra forskjellen mellom kolonnenes gjennomsnitt. Hvis skalaen går fra 0 til 10, kan hele gruppen ha gått tilbake i snitt?
 
 > Lag en PowerPoint på seks lysbilder med funnene mine, et redigerbart diagram, kilder og talernotater.
 
