@@ -75,16 +75,22 @@ LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", 
 SOFT_WRAP = re.compile(r"(?<=[^\W\d_])\u00ad\s*(?=[^\W\d_])")
 
 
-def normalized(text, *, markdown=False):
+def normalized(text):
     """Fold layout artifacts only. Keep case, accents, punctuation and hard hyphens."""
     text = unicodedata.normalize("NFC", text).translate(LIGATURES)
     text = SOFT_WRAP.sub("", text)
-    if markdown:
-        # Blank lines can be layout spacing inside a number. Only a Markdown
-        # heading establishes a separate block for the numeric boundary guards.
-        blocks = re.split(r"(?m)^( {0,3}#{1,6}[ \t]+[^\n]*)$", text)
-        return "\n".join(" ".join(block.split()) for block in blocks if block.strip())
     return " ".join(text.split())
+
+
+def searchable_page(text, suffix):
+    """Separate structural labels while keeping layout wraps inside numeric values."""
+    if suffix not in (".txt", ".md"):
+        return normalized(text)
+    label = r"[ \t]*(?:(?:participant|speaker|interviewer|respondent)[ \t]+|P)\d+[ \t]*"
+    if suffix == ".md":
+        label += r"| {0,3}#{1,6}[ \t]+[^\n]*"
+    blocks = re.split(rf"^({label})$", text, flags=re.MULTILINE | re.IGNORECASE)
+    return "\n".join(normalized(block) for block in blocks if block.strip())
 
 
 def quote_pattern(quote, *, paragraphs=False):
@@ -208,9 +214,9 @@ def page_hits(raw, searchable, pattern, needle, quote, lines):
 class Document:
     """Normalize each physical page once per document, never across page breaks."""
 
-    def __init__(self, pages, *, markdown=False):
+    def __init__(self, pages, *, suffix=None):
         self.pages = pages
-        self.searchable = tuple(normalized(page, markdown=markdown) for page in pages)
+        self.searchable = tuple(searchable_page(page, suffix) for page in pages)
         self.gaps = [i for i, page in enumerate(self.pages, 1) if text_layer_warnings(page)]
 
     def locate(self, quote, page_number=None, lines=None):

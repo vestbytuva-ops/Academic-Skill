@@ -118,6 +118,17 @@ class TranscriptLines(unittest.TestCase):
                     self.evidence.update(quote=prefix + " " + amount, lines=[1, 3])
                     self.assertEqual(self.report()["matches"][0]["status"], "normalized")
 
+    def test_standalone_numbered_speaker_starts_a_turn(self):
+        for label in ("Participant 2", "Speaker 12", "Interviewer 3", "P2"):
+            with self.subTest(label=label):
+                self.path.write_text(label + "\n\n500 people attended.", encoding="utf-8")
+                self.evidence.update(quote="500 people attended.", lines=[3, 3])
+                match = self.report()["matches"][0]
+                self.assertEqual(match["status"], "exact")
+                self.assertEqual(match["line"], 3)
+        self.path.write_text("The total for participant 2\n\n500 people attended.", encoding="utf-8")
+        self.assertEqual(self.report()["matches"][0]["status"], "not_found")
+
     def test_numbered_heading_is_separate_from_markdown_paragraph(self):
         self.path = self.path.with_suffix(".md")
         self.path.write_text("500 people attended.\n\n## Participant 2\n  \n500 people attended.", encoding="utf-8")
