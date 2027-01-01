@@ -162,22 +162,31 @@ class Document:
         if not needle:
             raise ValueError("Expected a non-empty quote")
         if lines is not None:
-            if page_number is None or len(lines) != 2 or any(type(line) is not int for line in lines):
-                raise ValueError("Line range needs a physical page and two integer endpoints")
+            if (page_number is None or not isinstance(lines, (list, tuple)) or len(lines) != 2
+                    or any(type(line) is not int for line in lines)):
+                raise ValueError("lines require a physical page and two integer endpoints")
             start, end = lines
-            if start < 1 or end < start or page_number > len(self.pages):
-                raise ValueError("Invalid line range or physical page")
-            page_lines = self.pages[page_number - 1].splitlines()
+            if start < 1 or end < start:
+                raise ValueError("Invalid lines range")
+            full = self.locate(quote, page_number)
+            full["lines"] = [start, end]
+            if full["status"] in ("out_of_range", "incomplete_text") or page_number in self.gaps:
+                return full
+            page_lines = self.pages[page_number - 1].split("\n")
+            if not page_lines[-1]:
+                page_lines.pop()
             if end > len(page_lines):
                 raise ValueError("Line range extends beyond the source page")
-            selected_lines = "\n".join(page_lines[start - 1:end])
-            subset = Document((selected_lines,)).locate(quote)
-            full = self.locate(quote, page_number)
-            if subset["status"] in ("exact", "normalized") and full["status"] != "incomplete_text":
+            selected = "\n".join(page_lines[start - 1:end])
+            subset = Document((selected,)).locate(quote)
+            if subset["occurrences"] and full["occurrences"]:
+                if "line" in subset:
+                    subset["line"] += start - 1
                 return {**subset, "pages": [page_number], "requested_page": page_number,
                         "lines": [start, end], "unreadable_pages": self.gaps}
-            return {**full, "status": "wrong_lines" if full["status"] in ("exact", "normalized") else full["status"],
-                    "lines": [start, end]}
+            if full["occurrences"]:
+                full["status"] = "wrong_lines"
+            return full
         # A lookahead also counts overlapping matches, e.g. "go go" in "go go go".
         pattern = re.compile("(?=" + quote_pattern(needle).pattern + ")")
         matches = {}

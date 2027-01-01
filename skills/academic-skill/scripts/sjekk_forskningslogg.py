@@ -78,7 +78,8 @@ def report(data, selection=None, *, bindings=()):
         metadata[key] = source
 
     documents, coverage, review = {}, {}, []
-    for key, path in source_paths(bindings, sources).items():
+    paths = source_paths(bindings, sources)
+    for key, path in paths.items():
         if path.suffix.lower() == ".json":
             try:
                 reading = ReviewedScan(record(read_json(path), "Visual review"), key)
@@ -149,12 +150,11 @@ def report(data, selection=None, *, bindings=()):
             if "page" in evidence and (type(page) is not int or page < 1 or not quote):
                 raise ValueError(f"{key}: page requires a positive integer and a quote")
             lines = evidence.get("lines")
-            if lines is not None:
-                if (type(lines) is not list or len(lines) != 2 or
-                        any(type(line) is not int for line in lines) or lines[0] < 1 or lines[1] < lines[0] or
-                        page is None or not quote or source not in documents or
-                        isinstance(documents[source], (ReviewedScan, Captions))):
-                    raise ValueError(f"{key}: lines require a bound text source, page and valid range")
+            if "lines" in evidence and (
+                not isinstance(lines, list) or page is None or source not in paths
+                or paths[source].suffix.lower() not in (".txt", ".md")
+            ):
+                raise ValueError(f"{key}: lines require a bound text source, page and valid range")
             interval = None
             region = text(evidence, "region", key) if "region" in evidence else None
             visual = isinstance(documents.get(source), ReviewedScan)

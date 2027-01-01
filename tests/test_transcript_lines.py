@@ -1,6 +1,5 @@
 """Line ranges bind quotes to the cited passage on a known physical page."""
 
-import json
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -57,7 +56,7 @@ class TranscriptLines(unittest.TestCase):
         self.path.write_text("I read on. I read on.\nOne more line", encoding="utf-8")
         self.evidence["lines"] = [1, 1]
         self.assertEqual(self.report()["matches"][0]["status"], "ambiguous")
-        for lines in ([0, 1], [2, 1], [True, 1], [1], "1-2"):
+        for lines in (None, [0, 1], [2, 1], [True, 1], [1], "1-2"):
             with self.subTest(lines=lines), self.assertRaisesRegex(ValueError, "lines"):
                 self.evidence["lines"] = lines
                 self.report()
@@ -69,6 +68,14 @@ class TranscriptLines(unittest.TestCase):
         del self.evidence["page"]
         with self.assertRaisesRegex(ValueError, "lines"):
             self.report()
+
+    def test_range_disambiguates_repeated_words_and_preserves_page_line(self):
+        self.path.write_text("I read on.\n\nI read on.\nOther", encoding="utf-8")
+        self.evidence["lines"] = [2, 3]
+        match = self.report()["matches"][0]
+        self.assertEqual((match["status"], match["line"]), ("exact", 3))
+        self.evidence["lines"] = [4, 4]
+        self.assertEqual(self.report()["matches"][0]["status"], "wrong_lines")
 
     def test_requires_bound_text_source(self):
         self.assertRaisesRegex(ValueError, "lines", ledger.report, self.data)

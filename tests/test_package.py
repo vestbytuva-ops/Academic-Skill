@@ -356,6 +356,21 @@ class AcademicPackages(unittest.TestCase):
                 )
                 self.assertEqual(result.stdout.splitlines(), [expected for _, expected in cases])
 
+    def test_transcript_locations_in_all_archives(self):
+        for archive in (CHATGPT_ZIP, CLAUDE_ZIP, SKILL_ZIP):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(directory)
+                skill = Path(directory) / (NAME if archive == SKILL_ZIP else "skills/" + NAME)
+                examples = skill / "assets/research"
+                command = [sys.executable, "-B", "-S", "-X", "utf8", skill / "scripts/sjekk_forskningslogg.py",
+                           examples / "qualitative-ledger.json", "--json"]
+                for source in ("P1", "P2", "P3"):
+                    command.extend(["--source", source, examples / "qualitative-transcript.txt"])
+                report = json.loads(subprocess.check_output(command, cwd=directory))
+                self.assertEqual([m["line"] for m in report["matches"]], [2, 4, 6])
+                self.assertEqual(report["review"], [])
+
     def test_research_tools_work_offline_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:

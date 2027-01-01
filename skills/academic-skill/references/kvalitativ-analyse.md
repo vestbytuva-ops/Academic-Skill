@@ -33,8 +33,8 @@ These are the complete **fictional** excerpts for this exercise. The interviewer
 | Location | Original excerpt | Initial code |
 | --- | --- | --- |
 | P1, line 2 | “I looked the word up immediately. Otherwise I lost the thread.” | Looked up a term to maintain comprehension |
-| P2, line 2 | “I underlined it and kept reading. Looking it up breaks the flow.” | Deferred lookup to maintain reading flow |
-| P3, line 2 | “We had to submit five words. I chose the shortest ones.” | Selected terms to meet an assignment requirement |
+| P2, line 4 | “I underlined it and kept reading. Looking it up breaks the flow.” | Deferred lookup to maintain reading flow |
+| P3, line 6 | “We had to submit five words. I chose the shortest ones.” | Selected terms to meet an assignment requirement |
 
 The first proposal, “looking up words helps reading flow”, meets a counterexample in P2. A narrower theme is **different strategies for maintaining the thread of reading**. P1 and P2 report a shared concern and opposite actions. P3 suggests a further question about assignment requirements. These excerpts do not establish an effect on reading comprehension, how common either strategy was or whether enough interviews have been collected.
 
