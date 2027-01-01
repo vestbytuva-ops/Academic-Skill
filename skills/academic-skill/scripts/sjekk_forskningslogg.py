@@ -8,7 +8,7 @@ import sjekk_litteraturutvalg
 import sokespor
 import tallbelegg
 from forskningsdata import entries, read_json, record, text, unique_id
-from kildetekst import Document, direct_quotes, read_pages, source_paths, wording_cues
+from kildetekst import Document, direct_quotes, read_pages, source_paths, validate_lines, wording_cues
 from videotekst import Captions, window
 from scan_evidence import ReviewedScan
 
@@ -59,8 +59,10 @@ def compare_claim(key, statement, passages, review, comparisons, quotations):
     return {name: value for name, value in checks.items() if value}
 
 
-def report(data, selection=None, *, bindings=()):
+def report(data, selection=None, *, bindings=(), historical=False):
     """Check the ledger and optionally open only files explicitly bound by the caller."""
+    if historical and bindings:
+        raise ValueError("Historical snapshots cannot use current source files")
     log = record(data, "Ledger")
     text(log, "question", "Ledger")
     sources = {}
@@ -150,14 +152,17 @@ def report(data, selection=None, *, bindings=()):
             if "page" in evidence and (type(page) is not int or page < 1 or not quote):
                 raise ValueError(f"{key}: page requires a positive integer and a quote")
             lines = evidence.get("lines")
-            if "lines" in evidence and (
-                not isinstance(lines, list) or page is None or source not in paths
-                or paths[source].suffix.lower() not in (".txt", ".md")
-            ):
-                raise ValueError(f"{key}: lines require a bound text source, page and valid range")
+            if "lines" in evidence:
+                validate_lines(lines, page)
+                if historical:
+                    review.append(f"{key}: {source} historical lines unverified")
+                elif source not in paths or paths[source].suffix.lower() not in (".txt", ".md"):
+                    raise ValueError(f"{key}: lines require a bound text source")
             interval = None
             region = text(evidence, "region", key) if "region" in evidence else None
             visual = isinstance(documents.get(source), ReviewedScan)
+            if region and lines:
+                raise ValueError(f"{key}: transcript lines cannot specify a visual region")
             if region and (page is None or source in documents and not visual):
                 raise ValueError(f"{key}: a visual region requires a page, quote and matching review file")
             if region and not visual:
@@ -185,6 +190,9 @@ def report(data, selection=None, *, bindings=()):
                     review.append(f"{key}: {source} evidence {index} ({result['status']})")
                     if result["status"] != "normalized":
                         quote = None
+            if historical and lines:
+                matches.append({"claim": key, "source": source, "evidence": index, "status": "no_file"})
+                quote = None
             used.add(source)
             if (region or visual) and (not visual or result["status"] != "exact"):
                 review.append(f"{key}: {source} needs the exact manually checked region")

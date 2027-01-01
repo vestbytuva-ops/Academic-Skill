@@ -371,7 +371,7 @@ def compare(data, claims, findings, sources):
 
 def changes(previous, current, current_findings):
     """Compare local snapshots without losing past attempts or exposing research text."""
-    old_findings = {row["claim"]: row for row in investigate(previous)["claims"]}
+    old_findings = {row["claim"]: row for row in investigate(previous, historical=True)["claims"]}
     if text(previous, "question", "Previous") != text(current, "question", "Ledger"):
         raise ValueError("Use the same research question when resuming")
     old = {key: indexed(previous, key) for key in ("sources", "claims", "searches", "comparisons")}
@@ -425,9 +425,9 @@ def changes(previous, current, current_findings):
     }
 
 
-def investigate(data, *, bindings=(), selection=None, previous=None, queries=None):
+def investigate(data, *, bindings=(), selection=None, previous=None, queries=None, historical=False):
     """Read only explicitly bound files and expose references by ID and evidence position."""
-    checked = report(data, selection, bindings=bindings)
+    checked = report(data, selection, bindings=bindings, historical=historical)
     if "search_trace" not in checked:
         raise ValueError("Use a search ledger with searches and source roles. Mark supplied material explicitly.")
     sources, claims, searches = (indexed(data, name) for name in ("sources", "claims", "searches"))
