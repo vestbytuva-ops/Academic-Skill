@@ -43,22 +43,22 @@ In one experiment, students answered **53%** of questions correctly a week after
 
 ## Install
 
-**6.0 is a development build.** Use this checkout to try the changes. Its version marker reads `6.0.0`. The published [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0) has source archives only. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
+**[Download Academic Skill 6.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v6.0.0)** and choose the ZIP for your client below. Upload it directly. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
 
-**Upload a ZIP** from a reviewed checkout. With Python 3.10 or later, run these commands at the repository root. Building the three files uses only the standard library.
+| Your import screen | Choose this file |
+| --- | --- |
+| Upload a skill | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill.zip) |
+| ChatGPT → New plugin | [academic-skill-chatgpt-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill-chatgpt-plugin.zip) |
+| Claude → Plugins → Upload a plugin | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill-claude-plugin.zip) |
+
+If ChatGPT reports **Expected a single plugin archive**, use the ChatGPT download above. GitHub’s **Source code** ZIP contains the whole project. [Package layouts](docs/Release.md#build-the-uploads)
+
+**Build from source (optional).** With Python 3.10 or later, run these commands at the repository root. Building the three files uses only the standard library.
 
 ```sh
 python tools/build.py
 python tools/build.py --check
 ```
-
-| Your import screen | Choose this file |
-| --- | --- |
-| Upload a skill | `dist/academic-skill.zip` |
-| ChatGPT → New plugin | `dist/academic-skill-chatgpt-plugin.zip` |
-| Claude → Plugins → Upload a plugin | `dist/academic-skill-claude-plugin.zip` |
-
-If ChatGPT reports **Expected a single plugin archive**, extract the GitHub source ZIP, run the commands above and upload the ChatGPT ZIP directly. [Package layouts](docs/Release.md#build-the-uploads)
 
 **Codex** users with Node.js and npm can install this checkout locally. Review the installer before running it.
 

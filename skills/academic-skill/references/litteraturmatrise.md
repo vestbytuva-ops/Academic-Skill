@@ -1,38 +1,44 @@
-# Litteraturmatrise og faglig syntese
+# Evidence matrix and synthesis
 
-Bruk en matrise når brukeren vil sammenligne studier eller finne et kunnskapshull. Ved screening og telling, bruk først [litteraturutvalg](litteraturutvalg.md). Ved kontroll av én påstand holder det ofte med [kildekontroll](kildekontroll.md).
+Use a matrix to compare studies, reconcile multiple reports of a cohort or identify a gap. Start with [study selection](litteraturutvalg.md) for screening and counts. For a single claim, use [source checks](kildekontroll.md).
 
-## Bygg sammenligningen
+## Build the comparison
 
-1. Gjør forskningsspørsmålet om til noen få kolonner. For hver studie, registrer utvalg, metode, hva som ble målt, sammenligningsgrunnlag og tidspunkt. Legg til funn, usikkerhet og feilkilder som har betydning for svaret. Bruk rapport-ID og tekststed ved hvert funn.
-2. Hold én studie samlet. Bruk delrader for flere utfall, måletidspunkter eller rapporter. Hvis du er usikker på om noen deltakere går igjen, vis hvordan dette kan påvirke tolkningen. Registrer versjon og tilgang, også ved sammendrag alene.
-3. Skill mellom «målt til null», «ikke undersøkt» og «ikke oppgitt i utdraget». Et usikkert estimat er fortsatt et estimat. Sjekk retning på skalaen, enhet, nevner og tidsrom før du sammenligner. Behold originaltallet ved omregning.
-4. Skriv på tvers av studiene. Forklar hva som går igjen, hva som spriker og hvilken forskjell i metode, utvalg eller måling som kan ha betydning. Vurder svakheter som frafall og selvrapportering i lys av påstanden de berører. Unngå å telle signifikante funn som stemmer for eller imot et tiltak.
-5. Avgrens en kunnskapsmangel til gjennomgått materiale. Si hvilken observasjon som kunne avklart den. En metaanalyse krever i tillegg sammenlignbare effektmål, et mål på usikkerhet og håndtering av avhengige estimater.
+1. Turn the question into a few columns. Record sample, design, outcome, comparator, time, estimate, uncertainty and limitations relevant to the conclusion. Give the report ID and location for each finding.
+2. Group reports by study. Add subrows for separate outcomes, visits or versions. Document possible participant overlap and access limits such as an abstract alone. If overlap is unclear, explain how treating reports as independent could change the conclusion.
+3. Distinguish a measured zero, an outcome never measured and an outcome absent from the excerpt. Preserve original values alongside conversions. Align scale direction, unit, denominator and follow-up period.
+4. Write across studies. Explain agreements and conflicts in terms of methods, samples and measurements. Connect each limitation to the conclusion it affects. Counting statistically significant results gives no estimate of a combined effect.
+5. Limit gaps to material actually reviewed. Name an observation that could resolve each gap. Pooling requires compatible effects, uncertainty estimates and a plan for dependent observations.
 
-## Øving med to fiktive rapporter
+## Could nonresponse change the conclusion?
 
-I [eksempelutvalget](../assets/litteraturutvalg.json) beskriver A1 og B3 samme kurs. Her er hele tekstgrunnlaget for øvelsen.
+Two fictional reports cover one course. The table paraphrases the Norwegian excerpts in English.
 
-- **A1, tabell 1**. «I første semester oppga 9 av 14 studenter at de hadde brukt ordlisten siste uke.»
-- **B3, metode s. 4**. «Åtte av de opprinnelige 14 studentene svarte i andre semester.»
-- **B3, tabell 2**. «Fem av de åtte oppga at de hadde brukt ordlisten siste uke.»
-
-| Studie og rapport | Tid og måling | Funn | Begrensning |
+| Study and source | Outcome | Result | Interpretation |
 | --- | --- | --- | --- |
-| kurs1, A1, tabell 1 | Første semester, oppgitt bruk siste uke | 9 av 14 | Selvrapportert |
-| kurs1, B3, s. 4 og tabell 2 | Andre semester, oppgitt bruk siste uke | 5 av 8 | Seks svarte ikke ved oppfølgingen. Vi mangler individuelle svarpar. |
+| kurs1 · [A1, Table 1](../assets/ordliste-A1.txt) | Reported glossary use in the previous week, first term | 9 of 14 (64.3%) | All original students answered. |
+| kurs1 · [B3, Methods p. 4 and Table 2](../assets/ordliste-B3.txt) | Same question, second term | 5 of 8 (62.5%) | Six original students did not answer. Individual pairs are unavailable. |
 
-**Mulig syntese.** «I første semester oppga 9 av 14 at de hadde brukt ordlisten siste uke. I andre semester oppga 5 av 8 det samme. Utdragene viser ikke hvem som endret bruk.»
+**Did use fall?** The percentage among respondents was 1.8 percentage points lower. For the original class, the direction remains uncertain. If none of the six missing students used the glossary, 5 of 14 used it. If all six did, 11 of 14 used it. That gives a change from −28.6 to +14.3 percentage points. Four additional yes responses would match the original count and five would exceed it.
 
-Bruk [forskningsloggen](forskningsarbeid.md) til å kontrollere de enkelte påstandene. Hvis spørsmålet gjelder bedre læring, mangler det et mål på læring i disse utdragene.
+**Did the glossary improve learning?** Both reports measure self-reported use. To assess learning, look for an achievement measure and a credible comparison. To describe who changed use, request linked responses or a transition table.
 
-### Sammenhold utvalg og belegg
+## Check the counts
 
-Når loggen gjelder hele utvalget, bruk rapport-ID-ene fra utvalget som kilde-ID-er. [Eksempelloggen](../assets/ordlistebelegg.json) bruker utdragene ovenfor. Kjør [loggkontrollen](../scripts/sjekk_forskningslogg.py) fra skillmappen.
+Use the [follow-up calculator](../scripts/follow_up.py) for a binary question with complete baseline data and a known subset of the same eligible cohort assessed again. Confirm that the outcome definition is stable and everyone missing could meaningfully answer either way. For replacement participants, changing eligibility, survey weights or independent samples, describe the relevant populations separately. For paired numeric scores, use [quantitative analysis](kvantitativ-analyse.md).
+
+~~~sh
+python scripts/follow_up.py --cohort 14 --baseline-yes 9 --respondents 8 --follow-up-yes 5
+~~~
+
+Without Python, add zero and then all missing responses to the follow-up yes count. Subtract the baseline count from each endpoint, divide by the original cohort size and multiply by 100. These are possible changes in percentage points under the stated assumptions. There is no confidence level attached. Use the exact counts to determine direction before rounding. A null threshold means that outcome is impossible. Zero means the condition already holds with zero additional yes responses.
+
+## Trace the sources
+
+When the [research ledger](forskningsarbeid.md) covers the whole selection, use report IDs as source IDs. Run the [ledger check](../scripts/sjekk_forskningslogg.py) against the [fictional claims](../assets/ordlistebelegg.json) and [selection](../assets/litteraturutvalg.json) from the skill directory.
 
 ~~~sh
 python -X utf8 scripts/sjekk_forskningslogg.py assets/ordlistebelegg.json --selection assets/litteraturutvalg.json
 ~~~
 
-Gjennomgå treff utenfor utvalget, inkluderte rapporter som mangler eller er ubrukte, og åpne saker i begge logger. Når samme ID har ulike titler, kontroller at den faktisk gjelder samme rapport og utgave. Kilder utenfor utvalget teller ikke som støtte i denne kontrollen. For bakgrunnskilder eller en logg som bare dekker deler av materialet, utelat `--selection`. Les alltid tekststedene selv. En gyldig kobling mellom ID-er avgjør ikke om tolkningen er riktig.
+Review reports outside the selection, missing or unused inclusions and open issues in both logs. Resolve inconsistent titles against the original edition. Sources outside the selection cannot support claims in this check. Omit `--selection` for a partial ledger or background sources. Read the passages yourself to judge support.

@@ -152,6 +152,7 @@ def distributions(generated):
         "scripts/doidata.py",
         "scripts/doioppslag.py",
         "scripts/beskriv_data.py",
+        "scripts/follow_up.py",
         "scripts/rens_kildelenker.py",
         "scripts/animate_powerpoint.py",
         "scripts/lag_fagpresentasjon.py",

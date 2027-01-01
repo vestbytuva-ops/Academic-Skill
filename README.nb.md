@@ -43,22 +43,22 @@ En uke senere svarte gruppen som så forelesningene i dobbel hastighet, riktig p
 
 ## Installer
 
-**6.0 er en utviklingsutgave.** Bygg fra denne prosjektkopien for å prøve endringene. Versjonsfilen viser `6.0.0`. Den publiserte [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v5.0.0) har bare kildekodearkiver. [Endringslogg](CHANGELOG.md) · [Nettside](https://academic-skill.netlify.app)
+**[Last ned Academic Skill 6.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v6.0.0)** og velg ZIP-filen for klienten din i tabellen nedenfor. Last opp filen direkte. [Endringslogg](CHANGELOG.md) · [Nettside](https://academic-skill.netlify.app)
 
-**For opplasting** kan du bygge alle tre pakkene med standardbiblioteket i Python 3.10 eller nyere. Kjør fra roten av en gjennomgått prosjektkopi.
+| I denne opplastingsdialogen | Velg denne filen |
+| --- | --- |
+| Upload a skill | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill.zip) |
+| ChatGPT → Ny plugin | [academic-skill-chatgpt-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill-chatgpt-plugin.zip) |
+| Claude → Plugins → Upload a plugin | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill-claude-plugin.zip) |
+
+Viser ChatGPT **Expected a single plugin archive**? Velg ChatGPT-pakken i tabellen og last opp direkte under **Ny plugin → Velg fil → Legg til plugin**. GitHubs kildekodearkiv inneholder hele prosjektet. [Pakkestruktur](docs/Release.md#build-the-uploads)
+
+**Bygg fra kildekoden (valgfritt).** Kjør disse kommandoene fra prosjektmappen med Python 3.10 eller nyere.
 
 ```sh
 python tools/build.py
 python tools/build.py --check
 ```
-
-| I denne opplastingsdialogen | Velg denne filen |
-| --- | --- |
-| Upload a skill | `dist/academic-skill.zip` |
-| ChatGPT → Ny plugin | `dist/academic-skill-chatgpt-plugin.zip` |
-| Claude → Plugins → Upload a plugin | `dist/academic-skill-claude-plugin.zip` |
-
-Viser ChatGPT **Expected a single plugin archive**? Pakk ut `Academic-Skill-main.zip` fra GitHub, kjør kommandoene over og last opp ChatGPT-pakken direkte under **Ny plugin → Velg fil → Legg til plugin**. [Slik er opplastingspakkene satt sammen](docs/Release.md#build-the-uploads)
 
 **I Codex** kan du installere fra denne mappen med Node.js og npm. Se gjennom installasjonsverktøyet før du kjører det.
 

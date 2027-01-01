@@ -2,9 +2,15 @@
 
 [Latest published release](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) · [Build the development version](docs/Release.md) · [Validation record](docs/Validation.md)
 
-## Unreleased
+## 6.0.0 · 1 January 2027
 
-### 6.0 development build
+### Installation and analysis
+
+- Download a single-plugin ZIP for ChatGPT, a Claude plugin or a standalone skill. Each release ZIP has a SHA-256 checksum.
+- Use English by default when the requested language is unclear. Follow the user's language for feedback and the assignment's language for deliverables.
+- Check whether missing observations could reverse a conclusion using [paired scores](skills/academic-skill/references/kvantitativ-analyse.md) or [published follow-up counts](skills/academic-skill/references/litteraturmatrise.md).
+
+### Teaching and writing
 
 - Compare sentence rhythm, preferred openings and protected wording against a writer's [own genre samples](skills/academic-skill/references/personlig-stemme.md). Carry only reviewed preferences, feedback and goals in an optional [local record](skills/academic-skill/references/learning-profile.md).
 - Teach from a given chapter, ask a diagnostic question and rehearse an oral exam. The [practice selector](skills/academic-skill/references/laering-og-eksamen.md) checks prerequisite objectives and distinguishes a helped response from an independent attempt.
