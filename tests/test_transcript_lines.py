@@ -77,5 +77,32 @@ class TranscriptLines(unittest.TestCase):
         self.evidence["lines"] = [4, 4]
         self.assertEqual(self.report()["matches"][0]["status"], "wrong_lines")
 
+    def test_wrapped_number_cannot_borrow_a_match_elsewhere_on_page(self):
+        self.path.write_text("Last year they recruited 500 people.\nThey recruited 2\n500 people this year.",
+                             encoding="utf-8")
+        self.evidence.update(quote="500 people", lines=[3, 3])
+        result = self.report()
+        self.assertEqual(result["matches"][0]["status"], "wrong_lines")
+        self.assertEqual(result["matches"][0]["line"], 1)
+        self.assertEqual(result["quantities"], [])
+        self.evidence.update(quote="2 500 people", lines=[2, 3])
+        self.assertEqual(self.report()["matches"][0]["status"], "normalized")
+
+    def test_actual_normalized_match_controls_literal_status(self):
+        self.path.write_text("They recruited 2\n500 people.\nThey recruited 500  people.", encoding="utf-8")
+        self.evidence.update(quote="500 people", lines=[1, 3])
+        match = self.report()["matches"][0]
+        self.assertEqual(match["status"], "normalized")
+        self.assertNotIn("line", match)
+
+    def test_wrap_at_end_and_soft_hyphen_join(self):
+        self.path.write_text("2 participants\n2\n500 participants\nA re\u00ad\nport", encoding="utf-8")
+        self.evidence.update(quote="2", lines=[2, 2])
+        self.assertEqual(self.report()["matches"][0]["status"], "wrong_lines")
+        self.evidence.update(quote="report", lines=[4, 5])
+        self.assertEqual(self.report()["matches"][0]["status"], "normalized")
+        self.evidence["lines"] = [4, 4]
+        self.assertEqual(self.report()["matches"][0]["status"], "wrong_lines")
+
     def test_requires_bound_text_source(self):
         self.assertRaisesRegex(ValueError, "lines", ledger.report, self.data)

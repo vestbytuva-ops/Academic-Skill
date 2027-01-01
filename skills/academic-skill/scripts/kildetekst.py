@@ -1,5 +1,6 @@
 """Read local passages chosen by the caller. Never resolve a path in a ledger."""
 
+from bisect import bisect_left
 import re
 import unicodedata
 from pathlib import Path
@@ -71,10 +72,13 @@ def load_sources(bindings, known):
 LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", "ﬄ": "ffl"})
 
 
+SOFT_WRAP = re.compile(r"(?<=[^\W\d_])\u00ad\s*(?=[^\W\d_])")
+
+
 def normalized(text):
     """Fold layout artifacts only. Keep case, accents, punctuation and hard hyphens."""
     text = unicodedata.normalize("NFC", text).translate(LIGATURES)
-    text = re.sub(r"(?<=[^\W\d_])\u00ad\s*(?=[^\W\d_])", "", text)
+    text = SOFT_WRAP.sub("", text)
     return " ".join(text.split())
 
 
@@ -147,6 +151,52 @@ def text_layer_warnings(raw):
     return warnings
 
 
+def validate_lines(lines, page_number):
+    if (page_number is None or not isinstance(lines, (list, tuple)) or len(lines) != 2
+            or any(type(line) is not int for line in lines) or not 1 <= lines[0] <= lines[1]):
+        raise ValueError("lines require a physical page and two ordered positive integers")
+
+
+def page_hits(raw, searchable, pattern, needle, quote, lines):
+    """Filter full-page matches in a common coordinate system without layout whitespace."""
+    # Keep newlines for counting, even when a soft hyphen joins two lines.
+    folded = unicodedata.normalize("NFC", raw).translate(LIGATURES)
+    folded = SOFT_WRAP.sub(lambda match: match.group()[1:], folded)
+    rows = folded.split("\n")
+    if not rows[-1]:
+        rows.pop()
+    if lines and lines[1] > len(rows):
+        raise ValueError("Line range extends beyond the source page")
+    ends = []
+    offset = 0
+    for row in rows:
+        offset += len("".join(row.split()))
+        ends.append(offset)
+
+    spaces = [i for i, char in enumerate(searchable) if char == " "]
+    width = len(needle.replace(" ", ""))
+    hits = []
+    for match in pattern.finditer(searchable):
+        start = match.start() - bisect_left(spaces, match.start())
+        first = bisect_left(ends, start + 1) + 1
+        last = bisect_left(ends, start + width) + 1
+        hits.append((start, first, last))
+    selected = [hit for hit in hits if not lines or lines[0] <= hit[1] and hit[2] <= lines[1]]
+    candidates = selected or hits
+    literal_line = None
+    if len(candidates) == 1:
+        offset, first, _ = candidates[0]
+        # A literal elsewhere (e.g. inside a wrapped number) cannot upgrade this hit.
+        for literal in quote_pattern(quote).finditer(raw):
+            if raw.count("\n", 0, literal.start()) + 1 != first:
+                continue
+            prefix = normalized(raw[:literal.start()])
+            if len(prefix.replace(" ", "")) == offset:
+                literal_line = first
+                break
+    return len(hits), len(selected), literal_line
+
+
 class Document:
     """Normalize each physical page once per document, never across page breaks."""
 
@@ -162,38 +212,21 @@ class Document:
         if not needle:
             raise ValueError("Expected a non-empty quote")
         if lines is not None:
-            if (page_number is None or not isinstance(lines, (list, tuple)) or len(lines) != 2
-                    or any(type(line) is not int for line in lines)):
-                raise ValueError("lines require a physical page and two integer endpoints")
-            start, end = lines
-            if start < 1 or end < start:
-                raise ValueError("Invalid lines range")
-            full = self.locate(quote, page_number)
-            full["lines"] = [start, end]
-            if full["status"] in ("out_of_range", "incomplete_text") or page_number in self.gaps:
-                return full
-            page_lines = self.pages[page_number - 1].split("\n")
-            if not page_lines[-1]:
-                page_lines.pop()
-            if end > len(page_lines):
-                raise ValueError("Line range extends beyond the source page")
-            selected = "\n".join(page_lines[start - 1:end])
-            subset = Document((selected,)).locate(quote)
-            if subset["occurrences"] and full["occurrences"]:
-                if "line" in subset:
-                    subset["line"] += start - 1
-                return {**subset, "pages": [page_number], "requested_page": page_number,
-                        "lines": [start, end], "unreadable_pages": self.gaps}
-            if full["occurrences"]:
-                full["status"] = "wrong_lines"
-            return full
+            validate_lines(lines, page_number)
         # A lookahead also counts overlapping matches, e.g. "go go" in "go go go".
         pattern = re.compile("(?=" + quote_pattern(needle).pattern + ")")
         matches = {}
+        wrong_lines = False
+        literal_line = None
         for i, page in enumerate(self.searchable, 1):
-            if needle not in page:
+            if i == page_number and lines and i not in self.gaps:
+                hits, contained, literal_line = page_hits(self.pages[i - 1], page, pattern, needle, quote, lines)
+                wrong_lines = bool(hits and not contained)
+                hits = contained or hits
+            elif needle in page:
+                hits = sum(1 for _ in pattern.finditer(page))
+            else:
                 continue
-            hits = sum(1 for _ in pattern.finditer(page))
             if hits:
                 matches[i] = hits
         selected = matches
@@ -203,6 +236,8 @@ class Document:
         result = {"pages": list(selected), "occurrences": count, "unreadable_pages": self.gaps}
         if page_number is not None:
             result["requested_page"] = page_number
+        if lines:
+            result["lines"] = list(lines)
         if page_number is not None and page_number > len(self.pages):
             status = "out_of_range"
         elif not count:
@@ -212,14 +247,19 @@ class Document:
                 result["other_pages"] = list(matches)
                 if not incomplete:
                     status = "wrong_page"
+        elif wrong_lines:
+            status = "wrong_lines"
+            if literal_line:
+                result["line"] = literal_line
         elif count > 1:
             status = "ambiguous"
         elif next(iter(selected)) in self.gaps:
             status = "incomplete_text"
         else:
             index = next(iter(selected)) - 1
-            literal = quote_pattern(quote).search(self.pages[index])
-            status = "exact" if literal else "normalized"
-            if literal:
-                result["line"] = self.pages[index].count("\n", 0, literal.start()) + 1
+            if not lines:
+                _, _, literal_line = page_hits(self.pages[index], self.searchable[index], pattern, needle, quote, None)
+            status = "exact" if literal_line else "normalized"
+            if literal_line:
+                result["line"] = literal_line
         return {"status": status, **result}
