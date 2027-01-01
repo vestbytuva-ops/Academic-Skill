@@ -52,13 +52,13 @@ En uke senere svarte gruppen som så forelesningene i dobbel hastighet, riktig p
 | Claude → Plugins → Upload a plugin | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill-claude-plugin.zip) |
 
 Viser ChatGPT **Expected a single plugin archive**? Velg ChatGPT-pakken i tabellen og last opp direkte under **Ny plugin → Velg fil → Legg til plugin**. GitHubs kildekodearkiv inneholder hele prosjektet. [Pakkestruktur](docs/Release.md#build-the-uploads)
+
 **Bygg fra kildekoden (valgfritt).** Kjør disse kommandoene fra prosjektmappen med Python 3.10 eller nyere.
 
 ```sh
 python tools/build.py
 python tools/build.py --check
 ```
-
 
 **I Codex** kan du installere fra denne mappen med Node.js og npm. Se gjennom installasjonsverktøyet før du kjører det.
 

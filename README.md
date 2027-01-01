@@ -52,13 +52,13 @@ In one experiment, students answered **53%** of questions correctly a week after
 | Claude → Plugins → Upload a plugin | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill-claude-plugin.zip) |
 
 If ChatGPT reports **Expected a single plugin archive**, use the ChatGPT download above. GitHub’s **Source code** ZIP contains the whole project. [Package layouts](docs/Release.md#build-the-uploads)
+
 **Build from source (optional).** With Python 3.10 or later, run these commands at the repository root. Building the three files uses only the standard library.
 
 ```sh
 python tools/build.py
 python tools/build.py --check
 ```
-
 
 **Codex** users with Node.js and npm can install this checkout locally. Review the installer before running it.
 
