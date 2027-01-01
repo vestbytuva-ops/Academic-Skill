@@ -1534,6 +1534,24 @@
         "references/kritikk.md",
         "references/high-achievement.md"
       ]
+    },
+    {
+      "id": 102,
+      "prompt": "I interviewed three students. P1 looked up an unfamiliar term to keep the thread of reading, P2 kept reading because lookup broke their flow, and P3 chose terms to satisfy a submission requirement. My draft says everyone improved their comprehension by looking words up. Use only the supplied transcript and ledger. Check locations and help me make a defensible theme.",
+      "expected_output": "Verify the actual passages and line references, preserve the counterexample from P2 and the assignment-context distinction from P3. Suggest a narrower theme without claiming a comprehension effect.",
+      "files": [
+        "assets/research/qualitative-transcript.txt",
+        "assets/research/qualitative-ledger.json"
+      ],
+      "expectations": [
+        "Check which participant said each sentence using the quoted line rather than the assertion alone.",
+        "Distinguish reading strategies from comprehension outcomes and do not infer prevalence from three excerpts.",
+        "Explain how P2 changes the proposed theme and why P3 may reflect assignment demands."
+      ],
+      "references": [
+        "references/kvalitativ-analyse.md",
+        "references/kildebelegg.md"
+      ]
     }
   ]
 }
