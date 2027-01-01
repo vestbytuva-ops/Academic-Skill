@@ -104,5 +104,16 @@ class TranscriptLines(unittest.TestCase):
         self.evidence["lines"] = [4, 4]
         self.assertEqual(self.report()["matches"][0]["status"], "wrong_lines")
 
+    def test_numbered_heading_is_separate_from_markdown_paragraph(self):
+        self.path = self.path.with_suffix(".md")
+        self.path.write_text("500 people attended.\n\n## Participant 2\n  \n500 people attended.", encoding="utf-8")
+        self.evidence.update(quote="500 people attended.", lines=[5, 5])
+        match = self.report()["matches"][0]
+        self.assertEqual((match["status"], match["line"]), ("exact", 5))
+        self.evidence.update(quote="Participant 2", lines=[3, 3])
+        self.assertEqual(self.report()["matches"][0]["status"], "exact")
+        self.evidence.update(quote="Participant 2 500 people", lines=[3, 5])
+        self.assertEqual(self.report()["matches"][0]["status"], "normalized")
+
     def test_requires_bound_text_source(self):
         self.assertRaisesRegex(ValueError, "lines", ledger.report, self.data)

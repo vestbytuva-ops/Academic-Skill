@@ -75,14 +75,17 @@ LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", 
 SOFT_WRAP = re.compile(r"(?<=[^\W\d_])\u00ad\s*(?=[^\W\d_])")
 
 
-def normalized(text):
+def normalized(text, *, paragraphs=False):
     """Fold layout artifacts only. Keep case, accents, punctuation and hard hyphens."""
     text = unicodedata.normalize("NFC", text).translate(LIGATURES)
     text = SOFT_WRAP.sub("", text)
+    if paragraphs:
+        # Numeric boundary guards see a space for a wrap and a newline for a paragraph.
+        return re.sub(r"\s+", lambda m: "\n" if m.group().count("\n") >= 2 else " ", text.strip())
     return " ".join(text.split())
 
 
-def quote_pattern(quote):
+def quote_pattern(quote, *, paragraphs=False):
     """Do not find a word inside another word or a value inside a larger number."""
     left = r"(?<!\w)" if quote[0].isalnum() else ""
     right = r"(?!\w)" if quote[-1].isalnum() else ""
@@ -92,7 +95,10 @@ def quote_pattern(quote):
             left += r"(?<!\d )"
     if quote[-1].isdigit():
         right += r"(?![.,]\d| \d{3}(?!\d))"
-    return re.compile(left + re.escape(quote) + right)
+    body = re.escape(quote)
+    if paragraphs:
+        body = body.replace(r"\ ", r"[ \n]")
+    return re.compile(left + body + right)
 
 
 # In a single-quoted passage an apostrophe between letters is part of the text.
@@ -173,7 +179,7 @@ def page_hits(raw, searchable, pattern, needle, quote, lines):
         offset += len("".join(row.split()))
         ends.append(offset)
 
-    spaces = [i for i, char in enumerate(searchable) if char == " "]
+    spaces = [i for i, char in enumerate(searchable) if char.isspace()]
     width = len(needle.replace(" ", ""))
     hits = []
     for match in pattern.finditer(searchable):
@@ -202,7 +208,7 @@ class Document:
 
     def __init__(self, pages):
         self.pages = pages
-        self.searchable = tuple(normalized(page) for page in pages)
+        self.searchable = tuple(normalized(page, paragraphs=True) for page in pages)
         self.gaps = [i for i, page in enumerate(self.pages, 1) if text_layer_warnings(page)]
 
     def locate(self, quote, page_number=None, lines=None):
@@ -214,7 +220,7 @@ class Document:
         if lines is not None:
             validate_lines(lines, page_number)
         # A lookahead also counts overlapping matches, e.g. "go go" in "go go go".
-        pattern = re.compile("(?=" + quote_pattern(needle).pattern + ")")
+        pattern = re.compile("(?=" + quote_pattern(needle, paragraphs=True).pattern + ")")
         matches = {}
         wrong_lines = False
         literal_line = None
@@ -223,7 +229,7 @@ class Document:
                 hits, contained, literal_line = page_hits(self.pages[i - 1], page, pattern, needle, quote, lines)
                 wrong_lines = bool(hits and not contained)
                 hits = contained or hits
-            elif needle in page:
+            elif needle in page.replace("\n", " "):
                 hits = sum(1 for _ in pattern.finditer(page))
             else:
                 continue
