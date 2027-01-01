@@ -29,13 +29,13 @@ In one experiment, students answered **53%** of questions correctly a week after
 
 ## Install
 
-**[Download Academic Skill 6.1.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v6.1.0)** and choose the ZIP for your client below. Upload it directly. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
+**[Download Academic Skill 6.2.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v6.2.0)** and choose the ZIP for your client below. Upload it directly. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
 
 | Your import screen | Choose this file |
 | --- | --- |
-| Upload a skill | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.1.0/academic-skill.zip) |
-| ChatGPT → New plugin | [academic-skill-chatgpt-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.1.0/academic-skill-chatgpt-plugin.zip) |
-| Claude → Plugins → Upload a plugin | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.1.0/academic-skill-claude-plugin.zip) |
+| Upload a skill | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.2.0/academic-skill.zip) |
+| ChatGPT → New plugin | [academic-skill-chatgpt-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.2.0/academic-skill-chatgpt-plugin.zip) |
+| Claude → Plugins → Upload a plugin | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.2.0/academic-skill-claude-plugin.zip) |
 
 If ChatGPT reports **Expected a single plugin archive**, use the ChatGPT download above. GitHub’s **Source code** ZIP contains the whole project. [Package layouts](docs/Release.md#build-the-uploads)
 

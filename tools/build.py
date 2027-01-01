@@ -130,6 +130,8 @@ def distributions(generated):
         "scripts/sjekk_innlevering.py",
         "scripts/sjekk_uttrykk.py",
         "scripts/videotekst.py",
+        "assets/research/qualitative-transcript.txt",
+        "assets/research/qualitative-ledger.json",
         "assets/research/evidence-talk.json",
         "assets/research/close-reading.json",
         "assets/research/video-ledger.json",

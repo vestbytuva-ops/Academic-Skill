@@ -39,6 +39,34 @@ class Investigation(unittest.TestCase):
     def setUp(self):
         self.data = ledger()
 
+    def test_previous_transcript_is_validated_without_current_file_bindings(self):
+        item = self.data["claims"][0]["evidence"][0]
+        item.update(quote="Private passage", page=1, lines=[2, 2])
+        previous = deepcopy(self.data)
+        old = previous["claims"][0]["evidence"][0]
+        old["lines"] = [9, 9]
+        history = investigate(previous, historical=True)
+        self.assertNotIn(1, history["claims"][0]["direct"])
+        self.assertGreater(history["ledger_review_count"], 0)
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            transcript = root / "current.txt"
+            transcript.write_text("Title\nPrivate passage", encoding="utf-8")
+            current = root / "current.json"
+            current.write_text(json.dumps(self.data), encoding="utf-8")
+            before = root / "before.json"
+            before.write_text(json.dumps(previous), encoding="utf-8")
+            output = subprocess.check_output([sys.executable, "-S", SKILL / "scripts/dybdesok.py", current,
+                                              "--previous", before, "--source", "A", transcript])
+            result = json.loads(output)
+            self.assertEqual(result["changes"]["recheck_claims"], ["C"])
+            self.assertIn(1, result["claims"][0]["direct"])
+            self.assertNotIn(b"Private passage", output)
+            for invalid in ([2, 1], [True, 2], [0, 1], [1], None):
+                old["lines"] = invalid
+                with self.assertRaisesRegex(ValueError, "lines"):
+                    investigate(self.data, bindings=[("A", transcript)], previous=previous)
+
     def test_new_report_is_not_a_new_study_and_an_empty_search_is_not_a_block(self):
         self.data["searches"].extend([
             search("s3", [], number=2),

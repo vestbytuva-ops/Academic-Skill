@@ -2,6 +2,11 @@
 
 [Latest published release](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) · [Build the development version](docs/Release.md) · [Validation record](docs/Validation.md)
 
+## 6.2.0 · 1 January 2027
+
+- Check quoted transcript evidence against explicit line ranges on the cited physical page. Report a `wrong_lines` finding when a passage appears outside its claimed lines.
+- Teach qualitative analysis in English with a fictional interview transcript and ledger. Work through a counterexample to a proposed theme before drafting a conclusion.
+
 ## 6.1.0 · 1 January 2027
 
 - [Calculate a weighted subtotal](skills/academic-skill/references/kritikk.md#check-a-weighted-subtotal) for a partially reviewed assignment. See which criteria still need evidence and the range of totals possible under the supplied weights.

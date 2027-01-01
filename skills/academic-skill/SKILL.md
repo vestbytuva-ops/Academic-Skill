@@ -47,7 +47,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Search, screen, deduplicate or count reports for PRISMA | [Selection](references/litteraturutvalg.md) |
 | Synthesise studies, compare follow-up counts with missing responses or identify gaps | [Evidence matrix](references/litteraturmatrise.md) |
 | Analyse measurements, bound the impact of missing scores, or assess tests and uncertainty | [Quantitative analysis](references/kvantitativ-analyse.md) |
-| Design interviews, code material or identify themes | [Qualitative analysis](references/kvalitativ-analyse.md) |
+| Design interviews, verify transcript locations, code material or identify themes | [Qualitative analysis](references/kvalitativ-analyse.md) |
 | Respond to reviewers and track revisions | [Reviewer response](references/fagfellesvar.md) |
 | Edit, compile or debug a manuscript | [LaTeX](references/latex-manuskript.md) |
 | Explain a concept, quiz, check an answer key, export practice sheets or flashcards, or plan spaced review | [Learning and exams](references/laering-og-eksamen.md). Ask one question and wait in quiz mode. Save observations only on request. |
