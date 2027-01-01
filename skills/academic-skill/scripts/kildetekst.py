@@ -75,16 +75,32 @@ LIGATURES = str.maketrans({"ﬀ": "ff", "ﬁ": "fi", "ﬂ": "fl", "ﬃ": "ffi", 
 SOFT_WRAP = re.compile(r"(?<=[^\W\d_])\u00ad\s*(?=[^\W\d_])")
 
 
-def normalized(text, *, markdown=False):
-    """Fold layout artifacts only. Keep case, accents, punctuation and hard hyphens."""
+def fold_layout(text, *, keep_lines=False):
+    """Apply the same character transformations for searching and physical offsets."""
     text = unicodedata.normalize("NFC", text).translate(LIGATURES)
-    text = SOFT_WRAP.sub("", text)
-    if markdown:
-        # Blank lines can be layout spacing inside a number. Only a Markdown
-        # heading establishes a separate block for the numeric boundary guards.
-        blocks = re.split(r"(?m)^( {0,3}#{1,6}[ \t]+[^\n]*)$", text)
-        return "\n".join(" ".join(block.split()) for block in blocks if block.strip())
-    return " ".join(text.split())
+    if keep_lines:
+        return SOFT_WRAP.sub(lambda match: match.group()[1:], text)
+    return SOFT_WRAP.sub("", text)
+
+
+def normalized(text):
+    """Fold layout artifacts only. Keep case, accents, punctuation and hard hyphens."""
+    return " ".join(fold_layout(text).split())
+
+
+def searchable_page(text, suffix, numbered_speaker_labels):
+    """Separate declared structural labels after joining soft-wrapped words."""
+    text = fold_layout(text)
+    patterns = []
+    if numbered_speaker_labels and suffix in (".txt", ".md"):
+        patterns.append(r"[ \t]*(?:(?:participant|speaker|interviewer|respondent)[ \t]+|P)\d+[ \t]*")
+    if suffix == ".md":
+        patterns.append(r" {0,3}#{1,6}[ \t]+[^\n]*")
+    if not patterns:
+        return " ".join(text.split())
+    labels = "|".join(patterns)
+    blocks = re.split(rf"^({labels})$", text, flags=re.MULTILINE | re.IGNORECASE)
+    return "\n".join(" ".join(block.split()) for block in blocks if block.strip())
 
 
 def quote_pattern(quote, *, paragraphs=False):
@@ -167,10 +183,7 @@ def validate_lines(lines, page_number):
 
 def page_hits(raw, searchable, pattern, needle, quote, lines):
     """Filter full-page matches in a common coordinate system without layout whitespace."""
-    # Keep newlines for counting, even when a soft hyphen joins two lines.
-    folded = unicodedata.normalize("NFC", raw).translate(LIGATURES)
-    folded = SOFT_WRAP.sub(lambda match: match.group()[1:], folded)
-    rows = folded.split("\n")
+    rows = fold_layout(raw, keep_lines=True).split("\n")
     if not rows[-1]:
         rows.pop()
     if lines and lines[1] > len(rows):
@@ -208,9 +221,9 @@ def page_hits(raw, searchable, pattern, needle, quote, lines):
 class Document:
     """Normalize each physical page once per document, never across page breaks."""
 
-    def __init__(self, pages, *, markdown=False):
+    def __init__(self, pages, *, suffix=None, numbered_speaker_labels=False):
         self.pages = pages
-        self.searchable = tuple(normalized(page, markdown=markdown) for page in pages)
+        self.searchable = tuple(searchable_page(page, suffix, numbered_speaker_labels) for page in pages)
         self.gaps = [i for i, page in enumerate(self.pages, 1) if text_layer_warnings(page)]
 
     def locate(self, quote, page_number=None, lines=None):

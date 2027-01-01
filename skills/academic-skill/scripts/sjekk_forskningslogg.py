@@ -76,12 +76,17 @@ def report(data, selection=None, *, bindings=(), historical=False):
         access = text(source, "access", key)
         if access not in ACCESS:
             raise ValueError(f"{key}: access must be one of {', '.join(ACCESS)}")
+        if type(source.get("numbered_speaker_labels", False)) is not bool:
+            raise ValueError(f"{key}: numbered_speaker_labels must be a boolean")
         sources[key] = access
         metadata[key] = source
 
     documents, coverage, review = {}, {}, []
     paths = source_paths(bindings, sources)
     for key, path in paths.items():
+        labels = metadata[key].get("numbered_speaker_labels", False)
+        if labels and path.suffix.lower() not in (".txt", ".md"):
+            raise ValueError(f"{key}: numbered_speaker_labels requires a text or Markdown transcript")
         if path.suffix.lower() == ".json":
             try:
                 reading = ReviewedScan(record(read_json(path), "Visual review"), key)
@@ -105,7 +110,7 @@ def report(data, selection=None, *, bindings=(), historical=False):
             if captions.overlaps:
                 review.append(f"{key}: overlapping cues, check timing and speakers")
         else:
-            document = Document(read_pages(path), markdown=path.suffix.lower() == ".md")
+            document = Document(read_pages(path), suffix=path.suffix.lower(), numbered_speaker_labels=labels)
             documents[key] = document
             coverage[key] = {"pages": len(document.pages), "unreadable_pages": document.gaps}
     matches = []
