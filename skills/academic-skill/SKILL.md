@@ -45,7 +45,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Check Crossref, OpenAlex, corrections or retractions | [DOI and publication status](references/doi-kontroll.md) |
 | Design a study, keep a research log or review a manuscript | [Research](references/forskningsarbeid.md) and [source checks](references/kildekontroll.md) |
 | Search, screen, deduplicate or count reports for PRISMA | [Selection](references/litteraturutvalg.md) |
-| Synthesise selected studies or identify gaps | [Evidence matrix](references/litteraturmatrise.md) |
+| Synthesise studies, compare follow-up counts with missing responses or identify gaps | [Evidence matrix](references/litteraturmatrise.md) |
 | Analyse measurements, bound the impact of missing scores, or assess tests and uncertainty | [Quantitative analysis](references/kvantitativ-analyse.md) |
 | Design interviews, code material or identify themes | [Qualitative analysis](references/kvalitativ-analyse.md) |
 | Respond to reviewers and track revisions | [Reviewer response](references/fagfellesvar.md) |
