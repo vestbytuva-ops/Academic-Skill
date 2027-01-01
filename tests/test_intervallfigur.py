@@ -40,7 +40,7 @@ class IntervalFigure(unittest.TestCase):
             dot = group.find("{*}circle")
             for field, coordinate in (("low", bar.get("x1")), ("estimate", dot.get("cx")), ("high", bar.get("x2"))):
                 self.assertAlmostEqual(float(coordinate), zero + float(row[field]) * step, places=3)
-        self.assertIn("−0,4 [−1,5 til 0,8]", " ".join(svg.find("{*}desc").text.split()))
+        self.assertIn("−0.4 [−1.5 to 0.8]", " ".join(svg.find("{*}desc").text.split()))
         self.assertEqual(svg.find("{*}title").text, self.data["title"])
         self.assertEqual(svg.get("aria-labelledby"), "heading details")
         self.assertEqual(svg.findall(".//{*}image"), [])

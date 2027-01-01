@@ -116,7 +116,7 @@ These changes were developed after 4.8.0 and are included here. There was no sep
 - Created Word, Excel and PDF reports from the same data. Preserved Excel category labels such as `001`. Added print styles, grayscale checks and writing space.
 - Added editable Fade and Wipe effects, Morph with a Fade fallback, and guidance on [readable code](skills/academic-skill/references/enkel-programmering.md).
 - Expanded [UML](skills/academic-skill/references/uml-notasjon.md) to cover class members, visibility, signatures, abstraction, inheritance, associations, aggregation, composition and multiplicity at both ends. Validated one model for editable PlantUML, Mermaid and draw.io output.
-- Extended installation checks to seven CLI clients. Updated the [English](README.md) and [Norwegian](README.nb.md) guides with examples and previews.
+- Extended installation checks to seven CLI clients. Updated the [English](README.md) and [Norwegian](https://github.com/vestbytuva-ops/Academic-Skill/blob/v6.0.0/README.nb.md) guides with examples and previews.
 
 ## 4.6.0 · 27 November 2026
 

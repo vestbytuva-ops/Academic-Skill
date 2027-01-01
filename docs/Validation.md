@@ -89,7 +89,7 @@ The base revision at [v5.0.0](https://github.com/vestbytuva-ops/Academic-Skill/t
 | [Both uploads](../tests/test_package.py) | Built and extracted both ZIPs. Ran search, ledger, caption and editable slide workflows from each extracted skill. No signed-in service import was attempted. |
 | [Selection cases](../tests/workflows.json) and [evaluation prompts](../skills/academic-skill/evals/evals.json) | 57 explicit cases in seven languages, 43 selection cases including four negatives, and 70 packaged evaluation prompts. Structural checks cover references and fixtures. They do not score every model response. |
 | Independent offline trial | A separate agent used the supplied seminar files. It found both English occurrences, distinguished responses from grades, identified limits of the caption evidence and proposed two editable slides with a static alternative. This was one trial. |
-| [English](../README.md) and [Norwegian](../README.nb.md) READMEs | Checked local destinations and navigation anchors. Inspected local Pandoc and Edge previews at desktop and 360-pixel content widths in light and dark layouts. GitHub's rendering can differ. See the [source register](Kilderegister.md) for the README workflow and alternatives reviewed. |
+| [English](../README.md) and [Norwegian](https://github.com/vestbytuva-ops/Academic-Skill/blob/v6.0.0/README.nb.md) READMEs | Checked local destinations and navigation anchors. Inspected local Pandoc and Edge previews at desktop and 360-pixel content widths in light and dark layouts. GitHub's rendering can differ. See the [source register](Kilderegister.md) for the README workflow and alternatives reviewed. |
 
 ## 5.0.0 development checks
 

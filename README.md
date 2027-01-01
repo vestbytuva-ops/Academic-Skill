@@ -14,22 +14,8 @@
   <a href="#stronger-answers">Reasoning</a>&nbsp;· <a href="#deep-research">Deep research</a>&nbsp;·
   <a href="docs/Practice.md">Practice</a>&nbsp;· <a href="docs/Lessons.md">PowerPoint</a>&nbsp;·
   <a href="#choose-the-right-curriculum">Curricula</a>&nbsp;·
-  <a href="docs/Validation.md">Checks</a>&nbsp;· <a href="README.nb.md">Norsk bokmål</a>
+  <a href="docs/Validation.md">Checks</a>
 </p>
-
-## Try two interactive lessons
-
-<p align="center">
-  <a href="docs/lessons/reading.pptx"><img src="docs/lessons/reading-4.png" width="48%" alt="Close reading in Nynorsk. The highlighted word enno means still in a short text about two cups." /></a>
-  <a href="docs/lessons/search.pptx"><img src="docs/lessons/search-4.png" width="48%" alt="A binary search marker at index three in a sorted array containing three fours." /></a>
-</p>
-
-| Open in PowerPoint and start the slide show | What to try |
-| --- | --- |
-| [One cup remains · 7 slides in Nynorsk](docs/lessons/reading.pptx) | Choose between two readings of a passage. Examine what a single word changes, then try the technique on a new line. |
-| [Which four comes first? · 11 slides in Bokmål](docs/lessons/search.pptx) | Pick a search strategy. Predict which boundary moves before clicking to reveal the next step. |
-
-[Watch the short preview](docs/lessons/search-preview.mp4) · [Adapt and verify both decks](docs/Lessons.md) · [Try the coding exercise](skills/academic-skill/references/academic-programming.md)
 
 ## What do students remember at double speed?
 
@@ -147,18 +133,17 @@ The [practice example](docs/Practice.md) turns the same material into a workshee
 
 ### Choose the right curriculum
 
-> Please answer in English. I’m reviewing a Year 10 Norwegian assignment from spring 2026. My teacher asked me to compare two poems. Which Udir aim applied then, and what does my paragraph still need?
+> I’m preparing for my GCSE English Literature exam. My teacher asked me to compare two poems. Which criteria apply to my component, and what does my paragraph still need?
 
-The skill uses the course, level, subject and school year you give it. A location you have already shared can help identify the system. Your programme takes priority. For example, a student in Oslo taking IB Biology needs the IB guide. If a detail changes the outcome, the skill can ask which province, board or programme applies. No address is needed.
+The skill uses the course, level, subject and school year you give it. A location you have already shared can help identify the system. Your programme takes priority. For example, a student taking IB Biology should use the IB guide for their assessment session. If a detail changes the outcome, the skill can ask which province, board or programme applies. No address is needed.
 
 | When you ask about | Where the skill starts |
 | --- | --- |
-| A national course in Norway | [Udir](skills/academic-skill/references/norsk-skole.md), with the subject code, pathway and dates checked |
 | A Canadian course | The relevant province or territory, then the grade or course code |
 | A GCSE or IB assessment | The board or programme, syllabus, assessment session and component |
 | A university assignment | The module handbook, lecturer’s rubric and institutional rules |
 
-The [directory](skills/academic-skill/assets/curriculum.json) includes 27 official starting points. The [Norwegian index](skills/academic-skill/assets/udir.json) links to 90 assessment sections across six subjects and eleven curriculum versions. The assignment date, stage and pathway determine which section to inspect. Verify the source before attributing a national requirement. For higher education, start with the module handbook and assignment criteria. [Curriculum guide](skills/academic-skill/references/curriculum.md)
+The [directory](skills/academic-skill/assets/curriculum.json) includes 27 official starting points. The assignment date, stage and pathway determine which section to inspect. Verify the source before attributing a national requirement. For higher education, start with the module handbook and assignment criteria. [Curriculum guide](skills/academic-skill/references/curriculum.md)
 
 ### Use Devin for a coding task
 
@@ -222,7 +207,7 @@ The [submission check](skills/academic-skill/references/innleveringskontroll.md)
 
 > Use the Markdown and CSL JSON files in `assets/referansestil`. Show me why 2024b comes before 2024a in the text and save the APA 7 references as a new Word file.
 
-Try [APA 7, Cite Them Right Harvard, IEEE or Vancouver](skills/academic-skill/references/referansestiler.md). The [local examples](docs/Compatibility.md#review-a-submission-and-export-references) cover checking a draft, previewing citations and exporting an editable bibliography. Both packages include four styles from [Citation Style Language](https://citationstyles.org/) under [CC BY-SA 3.0](skills/academic-skill/assets/csl/ATTRIBUTION.md).
+Try [APA 7, Cite Them Right Harvard, IEEE or Vancouver](skills/academic-skill/references/referansestiler.md). The [local examples](docs/Compatibility.md#review-a-submission-and-export-references) cover checking a draft, previewing citations and exporting an editable bibliography. The packages include four styles from [Citation Style Language](https://citationstyles.org/) under [CC BY-SA 3.0](skills/academic-skill/assets/csl/ATTRIBUTION.md).
 
 ## From estimates to a figure
 
@@ -230,11 +215,9 @@ Try [APA 7, Cite Them Right Harvard, IEEE or Vancouver](skills/academic-skill/re
 
 [![Fictional reading score differences. The largest estimate is 1.8 points at eight weeks with a 95% confidence interval from 0.9 to 3.4.](assets/readme/intervallfigur.svg)](assets/readme/intervallfigur.svg)
 
-This Norwegian example uses [fictional estimates and interval bounds](skills/academic-skill/assets/intervallfigur.json). Set `language` to `en` and supply English labels for an English plot. [Build and check an editable SVG](skills/academic-skill/references/forskningsfigurer.md)
+The example uses [fictional estimates and interval bounds](skills/academic-skill/assets/intervallfigur.json). [Build and check an editable SVG](skills/academic-skill/references/forskningsfigurer.md)
 
 ## What the tests show
-
-[Download the blank Norwegian reviewer form](docs/review-form.nb.pdf) to assess the eight anonymized pairs before reading the results.
 
 In a [blind comparison of 6.0](docs/Blind-review.md), both versions met **31 of 32 criteria on eight fictional tasks**. The new version asked a more diagnostic oral question. The earlier version made source visibility clearer on both branches of a presentation plan. A model rated the responses. The exercise did not measure student learning.
 
@@ -251,4 +234,4 @@ python -m unittest discover -s tests
 python tools/build.py --check
 ~~~
 
-The two upload ZIPs appear in `dist/`. After reviewing the pinned npm installer, run `python tools/smoke_install.py` to test project and user installation for seven CLI clients. [Release packages](docs/Release.md) · [Validation record](docs/Validation.md) · [Source credits](docs/Kilderegister.md)
+The three upload ZIPs appear in `dist/`. After reviewing the pinned npm installer, run `python tools/smoke_install.py` to test project and user installation for seven CLI clients. [Release packages](docs/Release.md) · [Validation record](docs/Validation.md) · [Source credits](docs/Kilderegister.md)
