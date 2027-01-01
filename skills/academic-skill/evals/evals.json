@@ -1517,6 +1517,23 @@
         "references/powerpoint-design.md",
         "references/fagpresentasjon.md"
       ]
+    },
+    {
+      "id": 101,
+      "prompt": "My teacher gave me 80% for argument (40% weight) and 60% for evidence (35%). The remaining 25% is a reflection that I have not submitted yet. Can I say my overall mark is 70.7%? Point out one improvement I can make using only the evidence feedback in the example.",
+      "expected_output": "Report 53 points toward the final 100 from reviewed criteria and a possible total of 53–78, assuming linear weights and no other rules. Recommend interpreting the second article in paragraph 3.",
+      "files": [
+        "assets/rubric-example.json"
+      ],
+      "expectations": [
+        "Explain what 53/75 measures and keep the unreviewed reflection open.",
+        "Separate arithmetic from the instructor's final grading rules.",
+        "Use the named evidence passage and give a concrete next move."
+      ],
+      "references": [
+        "references/kritikk.md",
+        "references/high-achievement.md"
+      ]
     }
   ]
 }

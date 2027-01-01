@@ -2,6 +2,11 @@
 
 [Latest published release](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) · [Build the development version](docs/Release.md) · [Validation record](docs/Validation.md)
 
+## 6.1.0 · 1 January 2027
+
+- [Calculate a weighted subtotal](skills/academic-skill/references/kritikk.md#check-a-weighted-subtotal) for a partially reviewed assignment. See which criteria still need evidence and the range of totals possible under the supplied weights.
+- Use one English README, with an English figure example and direct download links for all three packages.
+
 ## 6.0.0 · 1 January 2027
 
 ### Installation and analysis
@@ -116,7 +121,7 @@ These changes were developed after 4.8.0 and are included here. There was no sep
 - Created Word, Excel and PDF reports from the same data. Preserved Excel category labels such as `001`. Added print styles, grayscale checks and writing space.
 - Added editable Fade and Wipe effects, Morph with a Fade fallback, and guidance on [readable code](skills/academic-skill/references/enkel-programmering.md).
 - Expanded [UML](skills/academic-skill/references/uml-notasjon.md) to cover class members, visibility, signatures, abstraction, inheritance, associations, aggregation, composition and multiplicity at both ends. Validated one model for editable PlantUML, Mermaid and draw.io output.
-- Extended installation checks to seven CLI clients. Updated the [English](README.md) and [Norwegian](README.nb.md) guides with examples and previews.
+- Extended installation checks to seven CLI clients. Updated the [English](README.md) and [Norwegian](https://github.com/vestbytuva-ops/Academic-Skill/blob/v6.0.0/README.nb.md) guides with examples and previews.
 
 ## 4.6.0 · 27 November 2026
 

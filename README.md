@@ -14,22 +14,8 @@
   <a href="#stronger-answers">Reasoning</a>&nbsp;· <a href="#deep-research">Deep research</a>&nbsp;·
   <a href="docs/Practice.md">Practice</a>&nbsp;· <a href="docs/Lessons.md">PowerPoint</a>&nbsp;·
   <a href="#choose-the-right-curriculum">Curricula</a>&nbsp;·
-  <a href="docs/Validation.md">Checks</a>&nbsp;· <a href="README.nb.md">Norsk bokmål</a>
+  <a href="docs/Validation.md">Checks</a>
 </p>
-
-## Try two interactive lessons
-
-<p align="center">
-  <a href="docs/lessons/reading.pptx"><img src="docs/lessons/reading-4.png" width="48%" alt="Close reading in Nynorsk. The highlighted word enno means still in a short text about two cups." /></a>
-  <a href="docs/lessons/search.pptx"><img src="docs/lessons/search-4.png" width="48%" alt="A binary search marker at index three in a sorted array containing three fours." /></a>
-</p>
-
-| Open in PowerPoint and start the slide show | What to try |
-| --- | --- |
-| [One cup remains · 7 slides in Nynorsk](docs/lessons/reading.pptx) | Choose between two readings of a passage. Examine what a single word changes, then try the technique on a new line. |
-| [Which four comes first? · 11 slides in Bokmål](docs/lessons/search.pptx) | Pick a search strategy. Predict which boundary moves before clicking to reveal the next step. |
-
-[Watch the short preview](docs/lessons/search-preview.mp4) · [Adapt and verify both decks](docs/Lessons.md) · [Try the coding exercise](skills/academic-skill/references/academic-programming.md)
 
 ## What do students remember at double speed?
 
@@ -43,13 +29,13 @@ In one experiment, students answered **53%** of questions correctly a week after
 
 ## Install
 
-**[Download Academic Skill 6.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v6.0.0)** and choose the ZIP for your client below. Upload it directly. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
+**[Download Academic Skill 6.1.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v6.1.0)** and choose the ZIP for your client below. Upload it directly. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
 
 | Your import screen | Choose this file |
 | --- | --- |
-| Upload a skill | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill.zip) |
-| ChatGPT → New plugin | [academic-skill-chatgpt-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill-chatgpt-plugin.zip) |
-| Claude → Plugins → Upload a plugin | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill-claude-plugin.zip) |
+| Upload a skill | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.1.0/academic-skill.zip) |
+| ChatGPT → New plugin | [academic-skill-chatgpt-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.1.0/academic-skill-chatgpt-plugin.zip) |
+| Claude → Plugins → Upload a plugin | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.1.0/academic-skill-claude-plugin.zip) |
 
 If ChatGPT reports **Expected a single plugin archive**, use the ChatGPT download above. GitHub’s **Source code** ZIP contains the whole project. [Package layouts](docs/Release.md#build-the-uploads)
 
@@ -86,7 +72,7 @@ Start with **Academic-Skill** and a task. Add your draft, syllabus or criteria i
 | [Keep your voice](skills/academic-skill/references/personlig-stemme.md) | “Here are two reports I wrote and a teacher comment. Revise the introduction in my rhythm. Show one change that makes the claim more precise.” |
 | [Copyedit only](skills/academic-skill/references/sprakvask.md) | “Fix the language only. Keep technical terms, quotes and uncertainty. Return just the paragraph.” |
 | [Understand a chapter](skills/academic-skill/references/teaching.md) | “Explain the main idea in chapter 3 with an example. Then practise an oral exam with me. Ask one question at a time and wait.” |
-| [Apply teacher feedback](skills/academic-skill/references/kritikk.md) | “Compare these two versions of my paragraph. What is clearer now? Give me one question to work on myself.” |
+| [Apply teacher feedback](skills/academic-skill/references/kritikk.md) | “Which criterion needs work in this revision? Use the rubric I provided and leave the missing section ungraded.” |
 | [Justify an algorithm](skills/academic-skill/references/academic-programming.md) | “Here is my Java code. Find a failing case. Let me repair it before we discuss time and space complexity.” |
 
 By default the work stays in the conversation. To carry an observation into another task, choose a [private local learning record](skills/academic-skill/references/learning-profile.md). Review the wording and scope before approving a change. The file is plain text. You can edit an entry, pause reuse or delete the record. All examples work without a profile.
@@ -147,18 +133,17 @@ The [practice example](docs/Practice.md) turns the same material into a workshee
 
 ### Choose the right curriculum
 
-> Please answer in English. I’m reviewing a Year 10 Norwegian assignment from spring 2026. My teacher asked me to compare two poems. Which Udir aim applied then, and what does my paragraph still need?
+> I’m preparing for my GCSE English Literature exam. My teacher asked me to compare two poems. Which criteria apply to my component, and what does my paragraph still need?
 
-The skill uses the course, level, subject and school year you give it. A location you have already shared can help identify the system. Your programme takes priority. For example, a student in Oslo taking IB Biology needs the IB guide. If a detail changes the outcome, the skill can ask which province, board or programme applies. No address is needed.
+The skill uses the course, level, subject and school year you give it. A location you have already shared can help identify the system. Your programme takes priority. For example, a student taking IB Biology should use the IB guide for their assessment session. If a detail changes the outcome, the skill can ask which province, board or programme applies. No address is needed.
 
 | When you ask about | Where the skill starts |
 | --- | --- |
-| A national course in Norway | [Udir](skills/academic-skill/references/norsk-skole.md), with the subject code, pathway and dates checked |
 | A Canadian course | The relevant province or territory, then the grade or course code |
 | A GCSE or IB assessment | The board or programme, syllabus, assessment session and component |
 | A university assignment | The module handbook, lecturer’s rubric and institutional rules |
 
-The [directory](skills/academic-skill/assets/curriculum.json) includes 27 official starting points. The [Norwegian index](skills/academic-skill/assets/udir.json) links to 90 assessment sections across six subjects and eleven curriculum versions. The assignment date, stage and pathway determine which section to inspect. Verify the source before attributing a national requirement. For higher education, start with the module handbook and assignment criteria. [Curriculum guide](skills/academic-skill/references/curriculum.md)
+The [directory](skills/academic-skill/assets/curriculum.json) includes 27 official starting points. The assignment date, stage and pathway determine which section to inspect. Verify the source before attributing a national requirement. For higher education, start with the module handbook and assignment criteria. [Curriculum guide](skills/academic-skill/references/curriculum.md)
 
 ### Use Devin for a coding task
 
@@ -167,7 +152,7 @@ The [directory](skills/academic-skill/assets/curriculum.json) includes 27 offici
 Previewing a brief works offline without a token. To start a potentially billable session, review the repository, revision, task, checks and ACU limit first. The optional API integration uses `DEVIN_ORG_ID` and a secret `DEVIN_API_KEY` in the host environment. It can also check a session’s status. Keep student work and credentials out of the brief. [Example, setup and approval steps](skills/academic-skill/references/devin.md)
 
 <details>
-<summary>More prompts and a LaTeX preview</summary>
+<summary>More prompts</summary>
 
 > Check “9 of 14 students got better grades” against the bundled report A1. What did the students report? Suggest a sentence the source supports.
 
@@ -182,10 +167,6 @@ Previewing a brief works offline without a token. To start a potentially billabl
 > Read my class diagram, check multiplicity at both ends and export the corrected model to draw.io.
 
 > Academic-Skill, use only UML to explain this relationship.
-
-[![An academic slide with an editable chart alongside a compiled LaTeX manuscript](assets/readme/workflows.webp)](assets/readme/workflows.webp)
-
-The preview uses the bundled [PowerPoint plan](skills/academic-skill/assets/fagpresentasjon.json) and [LaTeX manuscript](skills/academic-skill/assets/latex/manuskript.tex). Both use fictional observations.
 
 </details>
 
@@ -222,7 +203,7 @@ The [submission check](skills/academic-skill/references/innleveringskontroll.md)
 
 > Use the Markdown and CSL JSON files in `assets/referansestil`. Show me why 2024b comes before 2024a in the text and save the APA 7 references as a new Word file.
 
-Try [APA 7, Cite Them Right Harvard, IEEE or Vancouver](skills/academic-skill/references/referansestiler.md). The [local examples](docs/Compatibility.md#review-a-submission-and-export-references) cover checking a draft, previewing citations and exporting an editable bibliography. Both packages include four styles from [Citation Style Language](https://citationstyles.org/) under [CC BY-SA 3.0](skills/academic-skill/assets/csl/ATTRIBUTION.md).
+Try [APA 7, Cite Them Right Harvard, IEEE or Vancouver](skills/academic-skill/references/referansestiler.md). The [local examples](docs/Compatibility.md#review-a-submission-and-export-references) cover checking a draft, previewing citations and exporting an editable bibliography. The packages include four styles from [Citation Style Language](https://citationstyles.org/) under [CC BY-SA 3.0](skills/academic-skill/assets/csl/ATTRIBUTION.md).
 
 ## From estimates to a figure
 
@@ -230,11 +211,9 @@ Try [APA 7, Cite Them Right Harvard, IEEE or Vancouver](skills/academic-skill/re
 
 [![Fictional reading score differences. The largest estimate is 1.8 points at eight weeks with a 95% confidence interval from 0.9 to 3.4.](assets/readme/intervallfigur.svg)](assets/readme/intervallfigur.svg)
 
-This Norwegian example uses [fictional estimates and interval bounds](skills/academic-skill/assets/intervallfigur.json). Set `language` to `en` and supply English labels for an English plot. [Build and check an editable SVG](skills/academic-skill/references/forskningsfigurer.md)
+The example uses [fictional estimates and interval bounds](skills/academic-skill/assets/intervallfigur.json). [Build and check an editable SVG](skills/academic-skill/references/forskningsfigurer.md)
 
 ## What the tests show
-
-[Download the blank Norwegian reviewer form](docs/review-form.nb.pdf) to assess the eight anonymized pairs before reading the results.
 
 In a [blind comparison of 6.0](docs/Blind-review.md), both versions met **31 of 32 criteria on eight fictional tasks**. The new version asked a more diagnostic oral question. The earlier version made source visibility clearer on both branches of a presentation plan. A model rated the responses. The exercise did not measure student learning.
 
@@ -251,4 +230,4 @@ python -m unittest discover -s tests
 python tools/build.py --check
 ~~~
 
-The two upload ZIPs appear in `dist/`. After reviewing the pinned npm installer, run `python tools/smoke_install.py` to test project and user installation for seven CLI clients. [Release packages](docs/Release.md) · [Validation record](docs/Validation.md) · [Source credits](docs/Kilderegister.md)
+The three upload ZIPs appear in `dist/`. After reviewing the pinned npm installer, run `python tools/smoke_install.py` to test project and user installation for seven CLI clients. [Release packages](docs/Release.md) · [Validation record](docs/Validation.md) · [Source credits](docs/Kilderegister.md)

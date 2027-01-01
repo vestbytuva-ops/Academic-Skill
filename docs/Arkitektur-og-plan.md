@@ -2,7 +2,7 @@
 
 ## Én ferdighet med flere arbeidsmåter
 
-[SKILL.md](../skills/academic-skill/SKILL.md) styrer språk, arbeidsform og hvilke referanser som leses. Oppgaven kan kreve én arbeidsmåte eller flere i rekkefølge. Et fireminutters foredrag om en undersøkelse kan for eksempel kreve kildekontroll før lysbildene planlegges. [Oversikt over arbeidsmåtene](../README.nb.md)
+[SKILL.md](../skills/academic-skill/SKILL.md) styrer språk, arbeidsform og hvilke referanser som leses. Oppgaven kan kreve én arbeidsmåte eller flere i rekkefølge. Et fireminutters foredrag om en undersøkelse kan for eksempel kreve kildekontroll før lysbildene planlegges. [Oversikt over arbeidsmåtene](../README.md)
 
 | Trinn | Hva som skjer |
 | --- | --- |
