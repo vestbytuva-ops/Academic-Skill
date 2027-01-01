@@ -34,7 +34,7 @@ For school assignments, exam preparation, teaching or assessment where local req
 | Reuse approved preferences, teacher feedback or learning goals across tasks | [Private learning record](references/learning-profile.md). Stay in the current conversation by default. |
 | Outline, argue, synthesise or revise | [Academic writing](references/skriving.md) and [English conventions](references/english.md) when relevant |
 | Edit for clarity and flow | [Copyediting](references/sprakvask.md) |
-| Assess a draft or interpret teacher feedback | [Critique](references/kritikk.md) |
+| Assess a draft, interpret feedback or check weighted rubric arithmetic | [Critique](references/kritikk.md) |
 | Do deep research or dybdesøk, compare competing explanations or resume a multi-source investigation | [Deep research](references/deep-research.md). Run permitted searches, inspect the originals, follow gaps and test the strongest alternative before reporting. |
 | Investigate a question on the web, trace origins or use Google, Scholar, Crossref or Europe PMC | [Search and synthesis](references/research-search.md). Use only authorized public queries. |
 | Investigate a recording, verify timestamps or check authorized subtitles | [Video evidence](references/video-research.md) |

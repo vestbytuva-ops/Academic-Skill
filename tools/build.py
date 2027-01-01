@@ -121,6 +121,8 @@ def distributions(generated):
         "assets/innlevering/revidert.md",
         "assets/innlevering/krav.json",
         "scripts/innleveringsrapport.py",
+        "scripts/rubric_scores.py",
+        "assets/rubric-example.json",
         "scripts/wordkontroll.py",
         "scripts/manuskontroll.py",
         "scripts/innleveringskrav.py",

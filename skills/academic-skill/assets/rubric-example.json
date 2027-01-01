@@ -1,0 +1,22 @@
+{
+  "criteria": [
+    {
+      "id": "argument",
+      "weight": 40,
+      "score": 80,
+      "basis": "Fictional assessor judgment: paragraph 2 makes a defensible claim and links it to the source."
+    },
+    {
+      "id": "evidence",
+      "weight": 35,
+      "score": 60,
+      "basis": "Fictional assessor judgment: paragraph 3 cites both articles but only interprets the first article's finding."
+    },
+    {
+      "id": "reflection",
+      "weight": 25,
+      "score": null,
+      "basis": "The submitted excerpt ends before the required reflection. Ask for that section before assessing it."
+    }
+  ]
+}
