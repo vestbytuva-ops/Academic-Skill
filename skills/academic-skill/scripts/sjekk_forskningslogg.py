@@ -21,7 +21,7 @@ def comparison_title(item, key):
     return " ".join(text(item, "title", key).split()).casefold()
 
 
-def locate(documents, source, quote, page, interval=None, region=None):
+def locate(documents, source, quote, page, interval=None, region=None, lines=None):
     if not quote:
         return {"status": "no_quote"}
     if source not in documents:
@@ -31,7 +31,7 @@ def locate(documents, source, quote, page, interval=None, region=None):
         return document.locate(quote, page, region)
     if isinstance(document, Captions):
         return document.locate(quote, interval)
-    return document.locate(quote, page)
+    return document.locate(quote, page, lines)
 
 
 def compare_claim(key, statement, passages, review, comparisons, quotations):
@@ -148,6 +148,13 @@ def report(data, selection=None, *, bindings=()):
             page = evidence.get("page")
             if "page" in evidence and (type(page) is not int or page < 1 or not quote):
                 raise ValueError(f"{key}: page requires a positive integer and a quote")
+            lines = evidence.get("lines")
+            if lines is not None:
+                if (type(lines) is not list or len(lines) != 2 or
+                        any(type(line) is not int for line in lines) or lines[0] < 1 or lines[1] < lines[0] or
+                        page is None or not quote or source not in documents or
+                        isinstance(documents[source], (ReviewedScan, Captions))):
+                    raise ValueError(f"{key}: lines require a bound text source, page and valid range")
             interval = None
             region = text(evidence, "region", key) if "region" in evidence else None
             visual = isinstance(documents.get(source), ReviewedScan)
@@ -172,7 +179,7 @@ def report(data, selection=None, *, bindings=()):
             elif assessment == "supports":
                 missing_quotes.append(f"{key}: {source} evidence {index} has no recorded quote")
             if documents:
-                result = locate(documents, source, quote, page, interval, region)
+                result = locate(documents, source, quote, page, interval, region, lines)
                 matches.append({"claim": key, "source": source, "evidence": index, **result})
                 if result["status"] != "exact":
                     review.append(f"{key}: {source} evidence {index} ({result['status']})")
@@ -256,6 +263,8 @@ def main():
                 where += f" {interval['start']}–{interval['end']}"
             if "other_pages" in match:
                 where += f" found elsewhere on page(s) {match['other_pages']}"
+            if "lines" in match:
+                where += f", requested lines {match['lines']}"
             if "line" in match:
                 where += f", extracted line {match['line']}"
             print(f"{match['claim']}: {match['source']} evidence {match['evidence']} {match['status']}{where}")

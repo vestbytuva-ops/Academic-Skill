@@ -1,0 +1,34 @@
+{
+  "question": "What strategies do participants describe when reading unfamiliar terms?",
+  "sources": [
+    {"id": "P1", "title": "Fictional interview P1", "locator": "line 2", "access": "excerpt"},
+    {"id": "P2", "title": "Fictional interview P2", "locator": "line 4", "access": "excerpt"},
+    {"id": "P3", "title": "Fictional interview P3", "locator": "line 6", "access": "excerpt"}
+  ],
+  "claims": [
+    {
+      "id": "lookup", "text": "One participant looked a term up to avoid losing the thread.",
+      "evidence": [{
+        "source": "P1", "assessment": "supports", "location": "line 2",
+        "page": 1, "lines": [2, 2],
+        "quote": "I looked the word up immediately. Otherwise I lost the thread."
+      }]
+    },
+    {
+      "id": "defer", "text": "Another participant underlined a term and continued reading.",
+      "evidence": [{
+        "source": "P2", "assessment": "supports", "location": "line 4",
+        "page": 1, "lines": [4, 4],
+        "quote": "I underlined it and kept reading. Looking it up breaks the flow."
+      }]
+    },
+    {
+      "id": "requirement", "text": "A third participant chose terms to meet a submission requirement.",
+      "evidence": [{
+        "source": "P3", "assessment": "supports", "location": "line 6",
+        "page": 1, "lines": [6, 6],
+        "quote": "We had to submit five words. I chose the shortest ones."
+      }]
+    }
+  ]
+}

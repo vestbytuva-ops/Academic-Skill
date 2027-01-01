@@ -155,12 +155,29 @@ class Document:
         self.searchable = tuple(normalized(page) for page in pages)
         self.gaps = [i for i, page in enumerate(self.pages, 1) if text_layer_warnings(page)]
 
-    def locate(self, quote, page_number=None):
+    def locate(self, quote, page_number=None, lines=None):
         if page_number is not None and (type(page_number) is not int or page_number < 1):
             raise ValueError("Expected a positive physical page number")
         needle = normalized(quote)
         if not needle:
             raise ValueError("Expected a non-empty quote")
+        if lines is not None:
+            if page_number is None or len(lines) != 2 or any(type(line) is not int for line in lines):
+                raise ValueError("Line range needs a physical page and two integer endpoints")
+            start, end = lines
+            if start < 1 or end < start or page_number > len(self.pages):
+                raise ValueError("Invalid line range or physical page")
+            page_lines = self.pages[page_number - 1].splitlines()
+            if end > len(page_lines):
+                raise ValueError("Line range extends beyond the source page")
+            selected_lines = "\n".join(page_lines[start - 1:end])
+            subset = Document((selected_lines,)).locate(quote)
+            full = self.locate(quote, page_number)
+            if subset["status"] in ("exact", "normalized") and full["status"] != "incomplete_text":
+                return {**subset, "pages": [page_number], "requested_page": page_number,
+                        "lines": [start, end], "unreadable_pages": self.gaps}
+            return {**full, "status": "wrong_lines" if full["status"] in ("exact", "normalized") else full["status"],
+                    "lines": [start, end]}
         # A lookahead also counts overlapping matches, e.g. "go go" in "go go go".
         pattern = re.compile("(?=" + quote_pattern(needle).pattern + ")")
         matches = {}

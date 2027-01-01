@@ -1,41 +1,53 @@
-# Intervju og kvalitativ analyse
+# Interviews and qualitative analysis
 
-Start der brukeren er. En intervjuguide, en kodebok og et resultatavsnitt er ulike leveranser. Bruk metodevalget og vurderingskriteriene brukeren oppgir. Når metoden er åpen, foreslå et grep som passer spørsmålet, og gjør det synlig hvor i prosessen tolkningen kommer inn.
+Start with the requested outcome. An interview guide, codebook and results section answer different needs. Use the user's method and assessment criteria. When the method is open, propose a choice that fits the question and make the interpretive steps visible.
 
-## Planlegg et intervju
+## Plan an interview
 
-1. Avgrens fenomen, kontekst og hvilke erfaringer som trengs for å belyse spørsmålet. Begrunn hvem det er relevant å snakke med og hvilke perspektiver som kan mangle. Vurder betydningen av forholdet mellom intervjuer og deltaker.
-2. Skriv ett åpent spørsmål om en konkret situasjon. Be om hendelsesforløp før du spør om tolkning. Gi rom for at antakelsen din er feil. Prøv guiden på én situasjon før den brukes, og noter endringer.
-3. Avklar frivillighet, opptak, formål, tilgang og lagring etter reglene som gjelder prosjektet. Beskriv hva som må avklares når dette er ukjent. Tilskriv aldri prosjektet samtykke eller godkjenning uten dokumentasjon.
+1. Define the phenomenon, setting and experiences the question needs. Explain who could speak to it and which perspectives may be absent. Consider how the interviewer's relationship to participants affects answers.
+2. Ask an open question about a concrete event. Elicit what happened before requesting an interpretation. Allow the participant to disagree with the assumption. Pilot the guide and record revisions.
+3. Check the project's consent, recording, access and retention arrangements. If approval is unknown, identify the decision still needed. Never claim consent or ethics approval without evidence.
 
-| Formål | Spørsmål til en fiktiv studie av faglig lesing |
+| Purpose | Question for a fictional study of academic reading |
 | --- | --- |
-| Åpne uten å forutsette bruk av ordliste | «Fortell om sist du møtte et ukjent ord i pensum.» |
-| Få fram handling | «Hva gjorde du da?» |
-| Undersøke variasjon | «Kan du huske en gang du håndterte et slikt ord på en annen måte?» |
-| Avrunde | «Er det noe ved lesingen din jeg ikke har spurt om, som er viktig her?» |
+| Begin without assuming glossary use | “Tell me about the last unfamiliar term you met while reading.” |
+| Elicit an action | “What did you do next?” |
+| Look for variation | “Can you remember a time you handled a term differently?” |
+| Close | “Is there anything important about your reading that I haven't asked?” |
 
-Unngå spørsmål som «Hvor mye hjalp ordlisten deg?». Det legger både bruk og nytte inn i spørsmålet.
+Avoid “How much did the glossary help you?” It assumes both use and benefit.
 
-## Beskytt deltakere og spor tolkningen
+## Protect participants and trace interpretations
 
-Bruk bare nødvendige og godkjente utdrag. Bytt ut direkte kjennetegn med lokale koder og se etter kombinasjoner av rolle, sted og hendelse som kan avsløre hvem som snakker. En kode alene gir ingen garanti for anonymitet. Hold koblingsnøkler utenfor arbeidsmaterialet. Unngå nettsøk på intervjusitater. Hvis et sitat kan røpe identiteten, gi en mer generell, tydelig merket parafrase eller utelat det i leveransen.
+Use only necessary, permitted excerpts. Replace direct identifiers with local codes, then check combinations of role, place and event for reidentification. A code alone does not make a passage anonymous. Keep the reidentification key outside the working files. Do not search interview quotations on the web. Paraphrase clearly or omit identifying detail in the deliverable when an exact quote could disclose someone.
 
-- **Les i sammenheng.** Noter hvem som snakker, hvilket spørsmål som utløste svaret og hvor i materialet passasjen står. Skill intervjuerens ord fra deltakerens. Behold et stabilt sted, for eksempel `P2, linje 8–10`. Marker utelatelser, utydelig tale og redigering.
-- **Kod det som er synlig.** Velg en meningsbærende enhet. Gi den en kort kode og begrunn koblingen. Skill koder hentet fra teori fra koder utviklet i materialet. Ett utdrag kan belyse flere forhold.
-- **Prøv tolkningen.** Sammenlign innad i hvert intervju og på tvers av intervjuer. Let etter et tilfelle som utfordrer mønsteret. Vis hvordan det endrer temaforslaget. Noter hvordan egen posisjon, intervjuguiden eller en forhåndsantakelse kan ha styrt lesingen.
-- **Tilpass kvalitetskontrollen.** For kodebokbasert analyse, definer koden med inklusjon, avgrensning og eksempel. Prøv den på et felles utdrag, beskriv uenighet og vurder tidligere koding på nytt etter endringer. Ved refleksiv tematisk analyse kan ulike lesninger brukes til å utvikle tolkningen. Beregn kodersamsvar bare når metoden og uavhengige kodinger gir grunnlag for det.
+- **Read in context.** Record who speaks, the question prompting a reply and the location in the material. Distinguish interviewer's wording from participant speech. Mark edits, omissions and unclear speech.
+- **Code visible material.** Choose a meaningful unit, name the code and explain why it fits. Distinguish theory-led codes from those developed in the material. One passage can carry multiple meanings.
+- **Test the interpretation.** Compare within and across interviews. Seek a case that challenges the proposed theme and show how it changes the interpretation. Record how the interviewer's position or question might have shaped a response.
+- **Check quality in a way that fits the method.** For codebook-based analysis, specify each code's inclusion and exclusion rules, test it on a shared excerpt and revisit earlier coding after revisions. In reflexive thematic analysis, different readings can refine interpretation. Calculate agreement only if the method and independent coding justify it.
 
-## Prøv et tema mot et moteksempel
+## Work through a counterexample
 
-Her er hele det fiktive materialet. Intervjueren spurte hva deltakerne gjorde ved ukjente ord.
+These are the complete **fictional** excerpts for this exercise. The interviewer asked what the participants did when they met unfamiliar words.
 
-| Sted | Ordrett utdrag | Foreløpig kode |
+| Location | Original excerpt | Initial code |
 | --- | --- | --- |
-| P1, linje 4 | «Jeg slo opp ordet med en gang. Ellers mistet jeg tråden.» | Slår opp for å beholde sammenhengen |
-| P2, linje 8 | «Jeg satte en strek under og leste videre. Et oppslag bryter rytmen.» | Utsetter oppslaget for å bevare flyten |
-| P3, linje 2 | «Vi måtte levere en liste med fem ord. Jeg valgte de korteste.» | Velger ord etter innleveringskrav |
+| P1, line 2 | “I looked the word up immediately. Otherwise I lost the thread.” | Looked up a term to maintain comprehension |
+| P2, line 2 | “I underlined it and kept reading. Looking it up breaks the flow.” | Deferred lookup to maintain reading flow |
+| P3, line 2 | “We had to submit five words. I chose the shortest ones.” | Selected terms to meet an assignment requirement |
 
-Et første forslag om at «oppslag hjelper leseflyten» møter motstand i P2. Et snevrere tema er **ulike strategier for å holde tråden**. P1 og P2 beskriver samme hensyn og forskjellige handlinger. P3 gir grunn til å undersøke om oppgavekrav også styrer ordvalget. Utdraget sier lite om leseflyt.
+The first proposal, “looking up words helps reading flow”, meets a counterexample in P2. A narrower theme is **different strategies for maintaining the thread of reading**. P1 and P2 report a shared concern and opposite actions. P3 suggests a further question about assignment requirements. These excerpts do not establish an effect on reading comprehension, how common either strategy was or whether enough interviews have been collected.
 
-Ved bestilt resultattekst, skriv tolkningen, vis et konkret tekststed og ta med relevant variasjon. Skill antall utsagn fra antall deltakere. Unngå slutninger om utbredelse, metning eller læringseffekt fra noen få utvalgte sitater. For blandede metoder, sammenhold den kvalitative tolkningen med [tallgrunnlaget](kvantitativ-analyse.md) på riktig nivå. Vis også det som spriker.
+For a requested results paragraph, present the interpretation with passage locations and relevant variation. Distinguish the number of quotations from the number of participants. Do not infer prevalence, saturation or learning effects from selected excerpts. For mixed methods, compare the interpretation to [quantitative evidence](kvantitativ-analyse.md) at the correct level and include discordant findings.
+
+## Check locations in a local transcript
+
+Copy the [fictional transcript](../assets/research/qualitative-transcript.txt) and [ledger](../assets/research/qualitative-ledger.json) to a private project directory. Both are training materials with no real participants. Use the existing [research ledger checker](../scripts/sjekk_forskningslogg.py) from this skill directory. Pass the files explicitly.
+
+~~~sh
+python -X utf8 scripts/sjekk_forskningslogg.py assets/research/qualitative-ledger.json --source P1 assets/research/qualitative-transcript.txt --source P2 assets/research/qualitative-transcript.txt --source P3 assets/research/qualitative-transcript.txt --json
+~~~
+
+An evidence entry can specify `page` as the one-based physical page and `lines` as an inclusive pair such as `[2, 2]`. Lines count from the start of that page in the bound UTF-8 text or Markdown file. The checker verifies that the quote occurs within that range and flags `wrong_lines` if it appears elsewhere on the cited page. Form feeds mark separate pages. Keep the exact quote in its original language and verify the surrounding dialogue yourself. A text match confirms location, not the speaker's identity, quality of transcription or validity of the theme. For PDFs or scans, inspect the original page instead of assigning transcript line numbers to extracted text.
+
+If evidence comes only from a selected excerpt, make its scope explicit. The [source guide](kildebelegg.md) explains how to record passage checks. Never send private interview material to external tools without the user's permission.
