@@ -84,7 +84,7 @@ class IntervalFigure(unittest.TestCase):
                                        (ticks["0"] + reference) / 2, places=3)
 
     def test_language_requires_a_known_code_and_defaults_to_bokmal(self):
-        original = plot.render(self.data)
+        original = plot.render(dict(self.data, language="nb"))
         self.data.pop("language")
         self.assertEqual(plot.render(self.data), original)
         for language in ("unknown", None, ["de"]):
@@ -109,7 +109,7 @@ class IntervalFigure(unittest.TestCase):
 
     def test_rejects_ambiguous_or_unrenderable_values(self):
         for change in ({"low": 3}, {"high": -4}, {"estimate": None}, {"estimate": True},
-                       {"high": float("inf")}, {"low": -1e200}, {"label": "\x00"}, {"label": "Oppfølging"}):
+                       {"high": float("inf")}, {"low": -1e200}, {"label": "\x00"}, {"label": self.data["rows"][-1]["label"]}):
             data = deepcopy(self.data)
             data["rows"][0].update(change)
             with self.subTest(change=change), self.assertRaises(ValueError):
