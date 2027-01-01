@@ -29,13 +29,13 @@ In one experiment, students answered **53%** of questions correctly a week after
 
 ## Install
 
-**[Download Academic Skill 6.0.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v6.0.0)** and choose the ZIP for your client below. Upload it directly. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
+**[Download Academic Skill 6.1.0](https://github.com/vestbytuva-ops/Academic-Skill/releases/tag/v6.1.0)** and choose the ZIP for your client below. Upload it directly. [Changelog](CHANGELOG.md) · [Website](https://academic-skill.netlify.app)
 
 | Your import screen | Choose this file |
 | --- | --- |
-| Upload a skill | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill.zip) |
-| ChatGPT → New plugin | [academic-skill-chatgpt-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill-chatgpt-plugin.zip) |
-| Claude → Plugins → Upload a plugin | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.0.0/academic-skill-claude-plugin.zip) |
+| Upload a skill | [academic-skill.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.1.0/academic-skill.zip) |
+| ChatGPT → New plugin | [academic-skill-chatgpt-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.1.0/academic-skill-chatgpt-plugin.zip) |
+| Claude → Plugins → Upload a plugin | [academic-skill-claude-plugin.zip](https://github.com/vestbytuva-ops/Academic-Skill/releases/download/v6.1.0/academic-skill-claude-plugin.zip) |
 
 If ChatGPT reports **Expected a single plugin archive**, use the ChatGPT download above. GitHub’s **Source code** ZIP contains the whole project. [Package layouts](docs/Release.md#build-the-uploads)
 
@@ -72,7 +72,7 @@ Start with **Academic-Skill** and a task. Add your draft, syllabus or criteria i
 | [Keep your voice](skills/academic-skill/references/personlig-stemme.md) | “Here are two reports I wrote and a teacher comment. Revise the introduction in my rhythm. Show one change that makes the claim more precise.” |
 | [Copyedit only](skills/academic-skill/references/sprakvask.md) | “Fix the language only. Keep technical terms, quotes and uncertainty. Return just the paragraph.” |
 | [Understand a chapter](skills/academic-skill/references/teaching.md) | “Explain the main idea in chapter 3 with an example. Then practise an oral exam with me. Ask one question at a time and wait.” |
-| [Apply teacher feedback](skills/academic-skill/references/kritikk.md) | “Compare these two versions of my paragraph. What is clearer now? Give me one question to work on myself.” |
+| [Apply teacher feedback](skills/academic-skill/references/kritikk.md) | “Which criterion needs work in this revision? Use the rubric I provided and leave the missing section ungraded.” |
 | [Justify an algorithm](skills/academic-skill/references/academic-programming.md) | “Here is my Java code. Find a failing case. Let me repair it before we discuss time and space complexity.” |
 
 By default the work stays in the conversation. To carry an observation into another task, choose a [private local learning record](skills/academic-skill/references/learning-profile.md). Review the wording and scope before approving a change. The file is plain text. You can edit an entry, pause reuse or delete the record. All examples work without a profile.
@@ -152,7 +152,7 @@ The [directory](skills/academic-skill/assets/curriculum.json) includes 27 offici
 Previewing a brief works offline without a token. To start a potentially billable session, review the repository, revision, task, checks and ACU limit first. The optional API integration uses `DEVIN_ORG_ID` and a secret `DEVIN_API_KEY` in the host environment. It can also check a session’s status. Keep student work and credentials out of the brief. [Example, setup and approval steps](skills/academic-skill/references/devin.md)
 
 <details>
-<summary>More prompts and a LaTeX preview</summary>
+<summary>More prompts</summary>
 
 > Check “9 of 14 students got better grades” against the bundled report A1. What did the students report? Suggest a sentence the source supports.
 
@@ -167,10 +167,6 @@ Previewing a brief works offline without a token. To start a potentially billabl
 > Read my class diagram, check multiplicity at both ends and export the corrected model to draw.io.
 
 > Academic-Skill, use only UML to explain this relationship.
-
-[![An academic slide with an editable chart alongside a compiled LaTeX manuscript](assets/readme/workflows.webp)](assets/readme/workflows.webp)
-
-The preview uses the bundled [PowerPoint plan](skills/academic-skill/assets/fagpresentasjon.json) and [LaTeX manuscript](skills/academic-skill/assets/latex/manuskript.tex). Both use fictional observations.
 
 </details>
 
