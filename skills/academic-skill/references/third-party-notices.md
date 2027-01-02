@@ -1,0 +1,12 @@
+# Bundled materials and notices
+
+This inventory covers material shipped with the installable skill, not every publication or project consulted while developing it. It does **not** license Academic Skill as a whole. The repository has no declared project-wide license; the maintainer must choose a license or another distribution policy before claiming general reuse rights. A public repository and an upload archive do not grant permission to reuse all their contents.
+
+| Bundled material | Origin and terms | Notice kept with the material |
+| --- | --- | --- |
+| Four CSL styles in `assets/csl/` | [Citation Style Language](https://citationstyles.org/), CC BY-SA 3.0. The styles retain their original author and rights metadata; they are shipped unmodified. | [CSL attribution and exact upstream revisions](../assets/csl/ATTRIBUTION.md), alongside the four `.csl` files. The license applies to the styles, not automatically to other skill files. |
+| Game-development references in `references/spillutvikling/` | Rewritten and reorganized with reference to [awesome-gamedev-agent-skills](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/c6ca6c41c839b68319ffc08430b99ab768debc32), Apache-2.0, as recorded by the included notice. | [Apache-2.0 license](spillutvikling/LICENSE.txt) and [upstream notice](spillutvikling/NOTICE.txt) accompany these references. Their terms are not a license grant for unrelated files. |
+
+Scripts, constructed teaching examples, LaTeX samples and print templates are distributed as part of this project; no separate license is declared for them here. The root plugin icon is part of the ChatGPT upload but not the standalone or Claude ZIP. The README images stay in the source tree, not the upload ZIPs. Before choosing a project-wide license, the maintainer should confirm authorship and reuse rights for these files (including the icon, example data, images and any contributed changes), then document any exceptions. Do not apply a new license to third-party material by implication.
+
+External projects, papers, templates and tools described in the [source register](https://github.com/vestbytuva-ops/Academic-Skill/blob/main/docs/Kilderegister.md) are background references, not bundled dependencies merely because they are cited. Runtime and test dependencies are installed separately; this package does not include their executables. Review their distribution terms independently if that changes.

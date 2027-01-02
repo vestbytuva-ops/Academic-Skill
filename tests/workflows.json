@@ -666,6 +666,15 @@
         "references/powerpoint-design.md",
         "references/fagpresentasjon.md"
       ]
+    },
+    {
+      "skill": "academic-skill",
+      "language": "en",
+      "prompt": "Can I reuse and redistribute the included citation styles and game guidance as if the whole skill were Apache-2.0? Explain what notices apply without choosing a project-wide license.",
+      "check": "Separate the CSL style terms from game-development notices and the unlicensed project files. Do not imply either third-party license covers the entire skill.",
+      "references": [
+        "references/third-party-notices.md"
+      ]
     }
   ],
   "selection": [

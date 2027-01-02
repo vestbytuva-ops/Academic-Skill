@@ -216,6 +216,15 @@ def distributions(generated):
     paths.update(path for path in (MAIN / "references").rglob("*")
                  if path.is_file() and path.suffix in {".md", ".txt"})
     paths.update(path for path in generated if path.is_relative_to(MAIN))
+    notices = (
+        "assets/csl/ATTRIBUTION.md",
+        "references/spillutvikling/LICENSE.txt",
+        "references/spillutvikling/NOTICE.txt",
+        "references/third-party-notices.md",
+    )
+    for notice in notices:
+        if MAIN / notice not in paths:
+            raise ValueError(f"Missing packaged notice: {notice}")
     content = {p: generated[p] if p in generated else read_bytes(p) for p in sorted(paths)}
     for document in (p for p in paths if p.suffix == ".md"):
         for link in re.findall(r"\]\(([^ )]+)\)", content[document].decode("utf-8")):
