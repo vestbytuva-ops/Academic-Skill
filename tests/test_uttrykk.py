@@ -29,9 +29,9 @@ class UttrykkskontrollTester(unittest.TestCase):
         self.revised.write_bytes(revised.encode("utf-8"))
         self.spans.write_bytes(json.dumps(spans, ensure_ascii=False).encode("utf-8"))
 
-    def expect(self, status, lines, *paths):
+    def expect(self, status, lines, *paths, language="nb"):
         result = subprocess.run(
-            [sys.executable, "-B", "-X", "utf8", str(CHECKER), *map(str, paths)],
+            [sys.executable, "-B", "-X", "utf8", str(CHECKER), *map(str, paths), "--text", language],
             capture_output=True, encoding="utf-8", timeout=10,
         )
         self.assertEqual(result.returncode, status)
@@ -40,6 +40,34 @@ class UttrykkskontrollTester(unittest.TestCase):
 
     def check(self, status, *lines):
         self.expect(status, list(lines), self.source, self.revised, self.spans)
+
+    def test_default_english_and_explicit_bokmal(self):
+        self.prepare("9 mg and 9 mg", "9 mg", ["9 mg"])
+        paths = [self.source, self.revised, self.spans]
+        self.expect(1, ["ERROR index=0 original_count=2 revised_count=1"], *paths, language="en")
+        self.expect(1, ["FEIL indeks=0 antall_original=2 antall_revisjon=1"], *paths)
+        run = subprocess.run([sys.executable, "-B", str(CHECKER), *map(str, paths)],
+                             capture_output=True, encoding="utf-8")
+        self.assertEqual(run.returncode, 1)
+        self.assertEqual(run.stdout.splitlines(), ["ERROR index=0 original_count=2 revised_count=1"])
+        self.prepare("9 mg", "9 mg", ["9 mg"])
+        self.expect(0, ["PASS"], *paths, language="en")
+        self.expect(0, ["BESTÅTT"], *paths)
+        self.spans.unlink()
+        self.expect(2, ["ERROR"], *paths, language="en")
+        self.expect(2, ["FEIL"], *paths)
+
+    def test_english_help_and_invalid_locale_hide_private_paths(self):
+        help_run = subprocess.run([sys.executable, str(CHECKER), "--help"],
+                                  capture_output=True, encoding="utf-8")
+        self.assertEqual(help_run.returncode, 0)
+        self.assertIn("[--text en|nb]", help_run.stdout)
+        run = subprocess.run([sys.executable, str(CHECKER), str(self.source), str(self.revised),
+                              str(self.spans), "--text", "private.invalid"],
+                             capture_output=True, encoding="utf-8")
+        self.assertEqual(run.returncode, 2)
+        self.assertEqual(run.stdout.strip(), "ERROR")
+        self.assertNotIn("private.invalid", run.stdout + run.stderr)
 
     def test_norsk_og_engelsk_med_gjentatte_maalinger(self):
         attribution = "«svak økning» (Åsen, 2022, s. 7)"

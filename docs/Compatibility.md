@@ -39,7 +39,7 @@ Use the selector in the client table above when your client needs explicit activ
 
 You can request feedback in one language on work in another. Your subject, programme, school system and assessment year determine the relevant criteria. You can also supply the complete rubric and restrict the work to it. For an unlisted system, use its official publication. In a client without internet access, share the relevant public section or an authorised excerpt.
 
-The main workflow, general guides and visual-tool diagnostics use English. Historic Norwegian filenames and guide anchors remain stable; Udir-specific guidance, original-language examples and localized output remain available. The submission checker supports `--text en` and `--text nb`, or JSON without `--text`. The agent should explain results in the requested language.
+The main workflow, general guides and visual-tool diagnostics use English. Historic Norwegian filenames and guide anchors remain stable; Udir-specific guidance, original-language examples and localized output remain available. The submission checker supports `--text en` and `--text nb`, or JSON without `--text`. The expression checker defaults to English diagnostics and supports `--text nb` for its former Bokmål messages. The agent should explain results in the requested language.
 
 | Feature | What the host needs |
 | --- | --- |
