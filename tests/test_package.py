@@ -371,6 +371,31 @@ class AcademicPackages(unittest.TestCase):
                 self.assertEqual([m["line"] for m in report["matches"]], [2, 4, 6])
                 self.assertEqual(report["review"], [])
 
+    def test_selection_flow_and_incomplete_export_in_all_archives(self):
+        for archive in (CHATGPT_ZIP, CLAUDE_ZIP, SKILL_ZIP):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / (NAME if archive == SKILL_ZIP else "skills/" + NAME)
+                source = skill / "assets/litteraturutvalg.json"
+                command = [sys.executable, "-B", "-S", "-X", "utf8", skill / "scripts/sjekk_litteraturutvalg.py"]
+                report = json.loads(subprocess.check_output([*command, source], cwd=root))
+                self.assertEqual(report["review"], [])
+                flow = report["flow"]
+                self.assertEqual((flow["identified"], flow["exported"], flow["reports_sought"],
+                                  flow["not_retrieved"], flow["reports_assessed"],
+                                  flow["included_reports"], flow["included_studies"]), (7, 7, 4, 1, 3, 2, 1))
+                changed = document(source)
+                changed["searches"][0]["hits"] = 6
+                plan = root / "incomplete.json"
+                plan.write_text(json.dumps(changed), encoding="utf-8")
+                incomplete = subprocess.run([*command, plan], cwd=root, capture_output=True, text=True)
+                self.assertEqual(incomplete.returncode, 1, incomplete.stderr)
+                result = json.loads(incomplete.stdout)
+                self.assertEqual((result["flow"]["identified"], result["flow"]["exported"]), (9, 7))
+                self.assertEqual(result["review"], ["A: 2 hits missing from export"])
+
     def test_research_tools_work_offline_from_both_upload_archives(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
@@ -843,7 +868,7 @@ class AcademicPackages(unittest.TestCase):
         available = {p.relative_to(MAIN).as_posix() for p in (MAIN / "references").rglob("*.md")}
         suite = document(MAIN / "evals/evals.json")
         self.assertEqual(suite["skill_name"], NAME)
-        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 103)))
+        self.assertEqual([case["id"] for case in suite["evals"]], list(range(1, 104)))
         for case in suite["evals"]:
             self.assertTrue(case["prompt"] and case["expected_output"] and case["expectations"])
             self.assertEqual(bool(case["references"]), case.get("expect_skill", NAME) == NAME)

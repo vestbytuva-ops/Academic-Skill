@@ -153,7 +153,7 @@ GitHub runs the [validation workflow](../.github/workflows/validate.yml) on Ubun
 
 ## Check behavior separately
 
-The [workflow cases](../tests/workflows.json) contain 67 explicit requests, 55 selection prompts including four unrelated requests, and a missing-source case. The [102 evaluation prompts](../skills/academic-skill/evals/evals.json) include expected outputs, assessment criteria and any required input files. The automated checks validate fixture structure, coverage and resource links. For actual responses and reviewer judgments, see the [earlier paired trial](Outcomes.md) and the [blind comparison](Blind-review.md).
+The [workflow cases](../tests/workflows.json) contain 67 explicit requests, 55 selection prompts including four unrelated requests, and a missing-source case. The [103 evaluation prompts](../skills/academic-skill/evals/evals.json) include expected outputs, assessment criteria and any required input files. The automated checks validate fixture structure, coverage and resource links. For actual responses and reviewer judgments, see the [earlier paired trial](Outcomes.md) and the [blind comparison](Blind-review.md).
 
 To check behavior in a client, open a fresh conversation, supply only the prompt and its listed files, then compare the answer with the expectations. Record the revision, client, tools available and any unmet criterion. For example, try the selection counts, paired measurements and disputed exam answer. Check whether the answer preserves the denominator, acknowledges missing information and follows the requested interaction format.
 
