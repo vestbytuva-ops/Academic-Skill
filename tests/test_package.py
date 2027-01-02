@@ -117,6 +117,43 @@ class AcademicPackages(unittest.TestCase):
         references = set((MAIN / "references").rglob("*.md"))
         self.assertTrue(references.issubset(reached), references - reached)
 
+    def test_shared_guides_are_english_first_in_every_upload(self):
+        guides = {
+            "forskningsarbeid.md": ("# Research from question to revision", "scripts/sjekk_forskningslogg.py"),
+            "fagfellesvar.md": ("# Respond to reviewers and advisers", "R1.2b"),
+            "doi-kontroll.md": ("# Check DOIs, bibliographic fields and publication status", "scripts/sjekk_doi.py"),
+            "referanseliste.md": ("# Audit references and citations", "scripts/sjekk_referanser.py"),
+            "innleveringskontroll.md": ("# Check a submission locally", "--text en"),
+            "latex-manuskript.md": ("# LaTeX manuscripts and local compilation", "scripts/bygg_latex.py"),
+            "office-filer.md": ("# Work with Office files", "datarapporter.md"),
+            "pdf-og-utskrift.md": ("# PDFs and print layout", "assets/utskrift.css"),
+            "presentasjoner.md": ("# Plan a presentation", "four minutes"),
+            "pikselkunst.md": ("# From reference image to pixel sprite", "scripts/pixel_art.py"),
+            "uml-notasjon.md": ("# Choose and use UML diagrams", "scripts/make_class_diagram.py"),
+            "powerpoint-design.md": ("# PowerPoint design and animation", "scripts/animate_powerpoint.py"),
+        }
+        legacy_anchors = {
+            "uml-notasjon.md": ("les-et-klassediagram", "generer-og-kontroller-diagrammet"),
+            "powerpoint-design.md": ("velg-et-visuelt-uttrykk", "lag-en-redigerbar-powerpoint-fil"),
+            "forskningsarbeid.md": ("forskningsarbeid-fra-spørsmål-til-revisjon",),
+            "referanseliste.md": ("referanseliste-og-henvisninger",),
+            "innleveringskontroll.md": ("kontroller-en-innlevering-lokalt",),
+        }
+        for archive, prefix in ((SKILL_ZIP, NAME), (CHATGPT_ZIP, "skills/" + NAME),
+                                (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), ZipFile(self.built / "dist" / archive) as package:
+                entry = package.read(prefix + "/SKILL.md").decode("utf-8")
+                for name, (heading, example) in guides.items():
+                    with self.subTest(guide=name):
+                        self.assertIn("references/" + name, entry)
+                        content = package.read(prefix + "/references/" + name).decode("utf-8")
+                        self.assertTrue(content.startswith(heading + "\n"))
+                        self.assertIn(example, content)
+                        for anchor in legacy_anchors.get(name, ()):
+                            self.assertIn(f'<a id="{anchor}"></a>', content)
+                source = package.read(prefix + "/assets/doi/kilder.json").decode("utf-8")
+                self.assertIn("Writing in pairs", source)
+
     def test_source_tree_and_git_index_are_archive_free(self):
         stray = []
         for directory, subdirs, files in os.walk(ROOT):
@@ -303,16 +340,63 @@ class AcademicPackages(unittest.TestCase):
                 self.assertLess(float(cells["relation-3-from"].find("mxGeometry").get("x")), 0)
                 self.assertGreater(float(cells["relation-3-to"].find("mxGeometry").get("x")), 0)
 
+    def test_class_diagram_english_diagnostics_in_every_upload(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CHATGPT_ZIP, "skills/" + NAME),
+                                (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                script = root / prefix / "scripts/make_class_diagram.py"
+                model = root / prefix / "assets/klassediagram.json"
+                help_result = subprocess.run([sys.executable, str(script), "--help"],
+                                             capture_output=True, text=True)
+                self.assertEqual(help_result.returncode, 0)
+                self.assertIn("Omit to validate the model", help_result.stdout)
+                valid = subprocess.run([sys.executable, str(script), str(model)],
+                                       capture_output=True, text=True)
+                self.assertEqual(valid.returncode, 0, valid.stderr)
+                self.assertRegex(valid.stdout, r"PASS: \d+ classes and \d+ relations")
+                invalid = subprocess.run([sys.executable, str(script), str(model), "invalid.svg"],
+                                         capture_output=True, text=True)
+                self.assertEqual(invalid.returncode, 2)
+                self.assertIn("Output must have a .puml, .mmd or .drawio extension", invalid.stderr)
+
+    def test_visual_tool_diagnostics_in_every_upload(self):
+        cases = (
+            ("make_drawio.py", ("unused.json", "invalid.svg"), "Output must have a .drawio extension"),
+            ("render_plantuml.py", ("unused.puml", "invalid.txt", "--jar", "unused.jar"),
+             "Output must have a .svg or .png extension"),
+            ("pixel_art.py", ("sprite", "unused.png", "invalid.gif", "--width", "32", "--height", "32"),
+             "Output must have a .png extension"),
+        )
+        for archive, prefix in ((SKILL_ZIP, NAME), (CHATGPT_ZIP, "skills/" + NAME),
+                                (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                for script, args, expected in cases:
+                    with self.subTest(script=script):
+                        result = subprocess.run([sys.executable, str(root / prefix / "scripts" / script), *args],
+                                                cwd=root, capture_output=True, text=True)
+                        self.assertEqual(result.returncode, 2, result.stderr)
+                        self.assertIn(expected, result.stderr)
+                sprite = subprocess.run([sys.executable, str(root / prefix / "scripts/pixel_art.py"), "--help"],
+                                        capture_output=True, text=True)
+                self.assertEqual(sprite.returncode, 0, sprite.stderr)
+                self.assertIn("Create one PNG sprite", sprite.stdout)
+
     def test_class_diagram_rejects_invalid_models_before_export(self):
         command = [sys.executable, "-B", str(MAIN / "scripts/make_class_diagram.py")]
         classes = [{"name": "A"}, {"name": "B"}]
         edge = {"kind": "inheritance", "from": "A", "to": "B"}
         cases = [
-            ([dict(edge, to="Ukjent")], "registrerte klasser"),
-            ([dict(edge, to_count="1")], "arv har ingen multiplisitet"),
-            ([edge, dict(edge, **{"from": "B", "to": "A"})], "sirkel"),
-            ([dict(edge, kind="association", to_count="5..2")], "nedre grense"),
-            ([dict(edge, kind="composition", from_count="1..*")], "høyst 1"),
+            ([dict(edge, to="Ukjent")], "defined classes"),
+            ([dict(edge, to_count="1")], "inheritance has no multiplicity"),
+            ([edge, dict(edge, **{"from": "B", "to": "A"})], "cycle"),
+            ([dict(edge, kind="association", to_count="5..2")], "lower bound"),
+            ([dict(edge, kind="composition", from_count="1..*")], "cannot exceed 1"),
         ]
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "model.json"
@@ -590,6 +674,26 @@ class AcademicPackages(unittest.TestCase):
                                               "words_below"} if code else set())
                     self.assertNotIn("semester", run.stdout)
                 self.assertEqual(before, {name: path.read_bytes() for name, path in inventory(sample).items()})
+
+    def test_english_and_norwegian_submission_notes_from_every_upload(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CHATGPT_ZIP, "skills/" + NAME),
+                                (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/innlevering"
+                for language, wording in (("en", "Words below the minimum"),
+                                          ("nb", "Ord under minstekravet")):
+                    with self.subTest(language=language):
+                        run = subprocess.run(
+                            [sys.executable, "-B", "-S", "-X", "utf8",
+                             str(skill / "scripts/sjekk_innlevering.py"), str(sample / "utkast.md"),
+                             "--requirements", str(sample / "krav.json"), "--complete", "--text", language],
+                            cwd=root, capture_output=True, encoding="utf-8")
+                        self.assertEqual(run.returncode, 1, run.stderr)
+                        self.assertIn(wording + " · 25", run.stdout)
 
     def test_both_installs_check_the_four_styles_without_an_external_renderer(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):

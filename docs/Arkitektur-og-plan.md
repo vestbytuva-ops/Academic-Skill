@@ -1,27 +1,30 @@
-# Arkitektur og utviklingsplan
+# Architecture and development plan
 
-## Én ferdighet med flere arbeidsmåter
+<a id="én-ferdighet-med-flere-arbeidsmåter"></a>
+## One skill, several workflows
 
-[SKILL.md](../skills/academic-skill/SKILL.md) styrer språk, arbeidsform og hvilke referanser som leses. Oppgaven kan kreve én arbeidsmåte eller flere i rekkefølge. Et fireminutters foredrag om en undersøkelse kan for eksempel kreve kildekontroll før lysbildene planlegges. [Oversikt over arbeidsmåtene](../README.md)
+[SKILL.md](../skills/academic-skill/SKILL.md) selects the response language, workflow and references. A task can require several workflows in sequence: a four-minute research talk may need source appraisal before slide planning. See the [workflow overview](../README.md).
 
-| Trinn | Hva som skjer |
+| Stage | What happens |
 | --- | --- |
-| Oppgave | Avklar leveranse, vurderingskriterier og belegg. Velg veiledning, forslag eller produksjon. |
-| Arbeid | Les de relevante filene i `references/`. Bruk skriveprøver og preferanser brukeren har oppgitt for oppgaven. |
-| Leveranse | Sammenhold utkastet med kildene. Ved en filbestilling, kontroller dokumentet med verktøy som er tilgjengelige og autoriserte. |
+| Task | Clarify the deliverable, assessment criteria and evidence. Choose tutoring, drafting or production. |
+| Work | Read relevant files under `references/`. Use only writing samples and preferences supplied for this task. |
+| Deliverable | Check the draft against its sources. For a requested file, inspect the result with available, authorized tools. |
 
-Stilobservasjoner kan godkjennes, korrigeres, fjernes eller deaktiveres i samtalen. Arbeidsprofilen gjelder den aktuelle oppgaven. Ved motstrid mellom en preferanse og et sjangerkrav, gjør konflikten synlig og la brukeren velge der oppgaven åpner for det.
+Style observations can be approved, corrected, removed or disabled in conversation. The working profile applies to the current task. If a preference conflicts with genre requirements, show the conflict and let the user choose where the task allows.
 
-## Kilder og pakking
+<a id="kilder-og-pakking"></a>
+## Sources and packaging
 
-Fagtekstene vedlikeholdes under [references](../skills/academic-skill/references). Læringsveiledning og eksamensøving deler én referanse. [Læreplan og vurdering](../skills/academic-skill/references/curriculum.md) velges ut fra skolesystem, fag, trinn og år, uavhengig av svarspråket. Den valgfrie [uttrykkskontrollen](../skills/academic-skill/scripts/sjekk_uttrykk.py) sammenligner brukerens godkjente tekstgrunnlag ved sluttkontroll.
+Academic guidance lives in [references](../skills/academic-skill/references). Teaching and exam practice share a reference. [Curriculum and assessment](../skills/academic-skill/references/curriculum.md) depend on school system, subject, level and year, independently of response language. The optional [expression checker](../skills/academic-skill/scripts/sjekk_uttrykk.py) compares text against user-approved source material at final review.
 
-[Katalogen](../tools/catalog.json) beskriver brukerens ene menyvalg. [Rotmanifestet](../plugin.json) gir identitet og metadata til klientadapterne. Byggeskriptet genererer disse og pakker skillens filer i to arkiver, ett for skillimport og ett for Claudes pluginimport. Ferdige arkiver distribueres utenfor Git-kildetreet. [Bygging og distribusjon](Release.md)
+The [catalog](../tools/catalog.json) describes the single user-facing menu choice. The [root manifest](../plugin.json) supplies identity and metadata to client adapters. The [builder](../tools/build.py) generates metadata and three archives: standalone skill, ChatGPT plugin and Claude plugin. Archives are distributed outside the tracked Git source tree. See [build and release](Release.md).
 
-## Videre prøver
+<a id="videre-prøver"></a>
+## Further validation
 
-- Kjør de samme [testoppgavene](../tests/workflows.json) før og etter endringer. Registrer hvilken referanse oppgaven krever, og vurder selve svaret mot kriteriene.
-- Prøv oppgaver der svarspråket, bostedet og læreplanen peker i ulike retninger. Ved dokumentproduksjon, åpne DOCX, XLSX eller PPTX i en uavhengig leser og sammenlign med grunnlaget.
-- Prøv retting, fjerning og deaktivering av stilvalg i en samtale. Undersøk om stemme, tall og sitater blir bevart.
+- Repeat the [workflow cases](../tests/workflows.json) before and after changes. Record which reference each task needs and evaluate the actual answer against the criteria.
+- Test tasks where response language, location and curriculum differ. For file production, open DOCX, XLSX or PPTX in an independent reader and compare with the source material.
+- Test corrections, removal and disabling of style preferences in conversation. Check that voice, numbers and quotations remain accurate.
 
-[Kilderegister](Kilderegister.md) · [Tidligere evalresultater](Testresultater.md) · [Teststatus](Validation.md) · [Endringslogg](../CHANGELOG.md)
+[Source and attribution register](Kilderegister.md) · [Historical pilot results](Testresultater.md) · [Validation](Validation.md) · [Changelog](../CHANGELOG.md)

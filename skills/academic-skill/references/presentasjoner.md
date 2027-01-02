@@ -1,18 +1,18 @@
-# Presentasjoner
+# Plan a presentation
 
-Tilpass hovedpoeng, detaljnivå og ordvalg til problemstillingen, målgruppen og taletiden. La publikum følge spørsmålet, grunnlaget, funnene og konklusjonen i en rekkefølge som passer sjangeren.
+<a id="presentasjoner"></a>
 
-1. Gi hvert lysbilde ett hovedpoeng. Foreslå en kort tittel og belegg eller en visualisering for poenget. Vis kilde, enhet og usikkerhet der det påvirker forståelsen.
-2. Hold tekst som skal vises på lysbildet, adskilt fra det brukeren skal si. Legg inn korte overganger og la avslutningen svare på problemstillingen.
-3. Summer tid til innledning, overganger og avslutning innenfor tidsgrensen. Gi mest tid til delene som trenger forklaring.
-4. Lever en disposisjon, talepunkter, manus eller fil etter bestillingen. Ved filleveranse, bruk verktøyene som finnes og kontroller rekkefølge og lesbarhet i resultatet.
+Adapt the main message, level of detail and vocabulary to the question, audience and speaking time. Let the audience follow the question, evidence, findings and conclusion in an order suited to the format.
 
-Summer sekundene før du leverer. Gi figurer aksetitler og enheter dersom du har data. Ved manglende filverktøy, lever lysbildetekst og talepunkter som kan kopieres.
+1. Give each slide one main point. Suggest a short title and supporting evidence or visualization. Show the source, unit and uncertainty where they affect interpretation.
+2. Separate visible slide content from what the speaker will say. Add brief transitions; make the conclusion answer the question.
+3. Include introduction, transitions and conclusion in the total time. Give explanatory material the time it needs.
+4. Deliver an outline, speaking notes, script or file as requested. For a file, use available tools and verify its order and readability.
 
-Ved interaktive presentasjoner skal også en ren plan beskrive hva som blir stående etter klikket. Følg hver svarvei fra publikumets ståsted. La kilde, enhet og nødvendig sammenligningsgrunnlag følge med på hvert lysbilde som bygger videre på dem. Merk nytt øvingsmateriale som et eget eksempel. Regn tiden per vei og vis hvordan den samme forklaringen kan leses på papir.
+Add up the seconds before delivery. If using data, label axes and units. Without file tools, provide slide text and notes that can be copied.
 
-Les [PowerPoint-design og animasjon](powerpoint-design.md) når brukeren ber om visuell utforming av lysbildene, en PowerPoint-fil eller bevegelse under framføringen.
+For an interactive presentation, even a plain plan must show what stays visible after each click. Follow every answer path from the audience's viewpoint. Repeat the source, unit and comparison basis on every slide that relies on them. Mark new exercise material as a separate example. Time each path and provide a readable static alternative.
 
-Les [Fagpresentasjoner](fagpresentasjon.md) for konferanseinnlegg, seminar eller oppgaveforsvar.
+Use [PowerPoint design and animation](powerpoint-design.md) for visual layout, a PowerPoint file or motion during the talk. Use [academic presentations](fagpresentasjon.md) for a conference talk, seminar or thesis defense.
 
-**Eksempel.** Til fire minutter kan du bruke 45 sekunder på spørsmålet, 2 minutter og 15 sekunder på ett belagt hovedfunn og 1 minutt på begrensning og konklusjon. Fordel overgangene innenfor de tre delene.
+**Example.** For four minutes, spend 45 seconds on the question, 2 minutes 15 seconds on one supported finding and one minute on the limitation and conclusion. Include transitions within those three segments.

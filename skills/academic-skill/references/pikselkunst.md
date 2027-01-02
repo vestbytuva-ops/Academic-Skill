@@ -1,21 +1,25 @@
-# Fra referanse til sprite
+# From reference image to pixel sprite
 
-Velg tre trekk som må kunne gjenkjennes på den ferdige størrelsen. Til et mikroskopikon kan det være okularet, armen og sokkelen. Se først på silhuetten, og bruk deretter farger for å skille delene. Klipp ut motivet i en bildeeditor dersom referansen har en bakgrunn som skal forsvinne. Verktøyet leser alfakanalen og lar en ugjennomsiktig bakgrunn følge med som del av bildet.
+<a id="fra-referanse-til-sprite"></a>
 
-Sett en fargegrense som passer størrelsen. Begynn med 6–12 farger for et lite ikon. Samle skygger i sammenhengende flater. Legg inn et lite felt med vekselvis lyse og mørke piksler hvis to fargeflater trenger en mykere overgang. Se på ikonet mot både lys og mørk bakgrunn.
+Choose three features that will remain recognizable at final size. For a microscope icon, these might be the eyepiece, arm and base. Start with the silhouette, then use color to distinguish parts. Crop the subject in an image editor if its background should disappear. The tool reads the alpha channel; an opaque background will remain part of the image.
 
-## Bevegelse
+Set a color limit appropriate to the size; start with 6–12 colors for a small icon. Keep shadows in contiguous regions. Add a small alternating light/dark pixel pattern if two color regions need a softer boundary. Inspect the icon against both light and dark backgrounds.
 
-Skisser start, utslag og retur. Bestem hva som holder seg fast mellom rutene. En gående figur kan ha et underlag ved samme y-koordinat, mens en roterende viser trenger et fast sentrum. Behold samme lerretsmål i hver rute. Tegn bevegelige deler separat når det gir bedre kontroll over skjøtene.
+<a id="bevegelse"></a>
+## Animation
 
-Se gjennom rutene ved siden av hverandre og spill av GIF-en. Kontroller at avstanden mellom nøkkelpositurene passer tempoet, og at siste rute går naturlig over i den første. En ekstra kopi av startruta på slutten gir en pause i løkka.
+Sketch anticipation, movement and return. Decide which parts stay fixed between frames. A walking figure might keep a baseline at the same y-coordinate; a turning pointer needs a fixed center. Use the same canvas size for each frame. Draw moving parts separately if that helps align their joints.
 
-## Lokale kommandoer
+Review frames side by side and play the GIF. Check that spacing between key poses fits the timing and the last frame transitions naturally into the first. Repeating the first frame at the end introduces a pause.
 
-Kjør fra skill-mappen med Python og Pillow. `sprite` tilpasser motivet proporsjonalt, sentrerer det og bruker heldekkende eller gjennomsiktige piksler. `sheet` legger like store ruter fra venstre mot høyre. `gif` lager en løkke med samme varighet per bilderute, avrundet til GIF-formatets 10 ms.
+<a id="lokale-kommandoer"></a>
+## Local commands
+
+Run these from the skill directory with Python and Pillow. `sprite` scales proportionally, centers the subject and uses opaque or transparent pixels. `sheet` places equal-sized frames from left to right. `gif` loops with an equal per-frame duration rounded to GIF's 10 ms resolution.
 
 ```sh
-python scripts/pixel_art.py sprite referanse.png ikon.png --width 32 --height 32 --colors 8
-python scripts/pixel_art.py sheet ruter.png steg-1.png steg-2.png steg-3.png
-python scripts/pixel_art.py gif bevegelse.gif steg-1.png steg-2.png steg-3.png --duration-ms 120
+python scripts/pixel_art.py sprite reference.png icon.png --width 32 --height 32 --colors 8
+python scripts/pixel_art.py sheet frames.png frame-1.png frame-2.png frame-3.png
+python scripts/pixel_art.py gif motion.gif frame-1.png frame-2.png frame-3.png --duration-ms 120
 ```
