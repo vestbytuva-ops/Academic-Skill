@@ -117,6 +117,25 @@ class AcademicPackages(unittest.TestCase):
         references = set((MAIN / "references").rglob("*.md"))
         self.assertTrue(references.issubset(reached), references - reached)
 
+    def test_research_guides_are_english_first_in_every_upload(self):
+        guides = {
+            "forskningsarbeid.md": ("# Research from question to revision", "scripts/sjekk_forskningslogg.py"),
+            "fagfellesvar.md": ("# Respond to reviewers and advisers", "R1.2b"),
+            "doi-kontroll.md": ("# Check DOIs, bibliographic fields and publication status", "scripts/sjekk_doi.py"),
+        }
+        for archive, prefix in ((SKILL_ZIP, NAME), (CHATGPT_ZIP, "skills/" + NAME),
+                                (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), ZipFile(self.built / "dist" / archive) as package:
+                entry = package.read(prefix + "/SKILL.md").decode("utf-8")
+                for name, (heading, example) in guides.items():
+                    with self.subTest(guide=name):
+                        self.assertIn("references/" + name, entry)
+                        content = package.read(prefix + "/references/" + name).decode("utf-8")
+                        self.assertTrue(content.startswith(heading + "\n"))
+                        self.assertIn(example, content)
+                source = package.read(prefix + "/assets/doi/kilder.json").decode("utf-8")
+                self.assertIn("Writing in pairs", source)
+
     def test_source_tree_and_git_index_are_archive_free(self):
         stray = []
         for directory, subdirs, files in os.walk(ROOT):
