@@ -1,7 +1,10 @@
 # Audit references and citations
 
+<a id="referanseliste-og-henvisninger"></a>
+
 Use this when the user wants to reconcile in-text citations with a reference list or find possible duplicates. Follow [reference styles](referansestiler.md) for APA 7, Harvard, IEEE, Vancouver and an editable Word bibliography. To assess what a source says, use [source appraisal](kildekontroll.md) as well.
 
+<a id="sjekk-begge-veier"></a>
 ## Check in both directions
 
 1. Identify the manuscript and the list that belongs to it. Apply the required style and edition. A whole Zotero library can intentionally include works absent from the manuscript.
@@ -14,6 +17,7 @@ Use this when the user wants to reconcile in-text citations with a reference lis
 
 For a comparison of title, authors and year with registry data or for correction and retraction notices, use [DOI checks](doi-kontroll.md). Start locally; online lookups require the user's authorization.
 
+<a id="lokal-kontroll-av-strukturerte-data"></a>
 ## Check structured data locally
 
 Use the [reference checker](../scripts/sjekk_referanser.py) with Python 3.10 or later. Export the relevant items as CSL JSON, for example from Zotero. Each entry needs an `id`. Use the same key system in the manuscript and export: numeric IDs in one library need not match BibTeX keys in another.

@@ -1,5 +1,7 @@
 # Work with Office files
 
+<a id="arbeid-med-office-filer"></a>
+
 Use the [data report workflow](datarapporter.md) to create new Word or Excel files from a numeric table, optionally with a PDF containing the same data. For edits to an existing workbook or document, start from the original and preserve its structure.
 
 Work from the file or excerpt named in the request. State which paragraph, sheet or slide you could actually inspect when access is limited.

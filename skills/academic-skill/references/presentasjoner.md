@@ -1,5 +1,7 @@
 # Plan a presentation
 
+<a id="presentasjoner"></a>
+
 Adapt the main message, level of detail and vocabulary to the question, audience and speaking time. Let the audience follow the question, evidence, findings and conclusion in an order suited to the format.
 
 1. Give each slide one main point. Suggest a short title and supporting evidence or visualization. Show the source, unit and uncertainty where they affect interpretation.

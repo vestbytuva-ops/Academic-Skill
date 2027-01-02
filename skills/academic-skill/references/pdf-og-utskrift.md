@@ -1,7 +1,10 @@
 # PDFs and print layout
 
+<a id="pdf-og-utskrift"></a>
+
 Start with what the reader needs to do on paper. A report should read coherently, a table should enable comparison and a worksheet needs room for handwritten answers. Follow any supplied teacher, journal or user template. During revision, preserve wording, numbers, captions, sources and order except where changes were requested.
 
+<a id="la-innholdet-forme-siden"></a>
 ## Let the content shape the page
 
 - **Academic text or report.** Use the actual topic or research question as the title. A short report can start directly with its first paragraph. Add headings where the reader changes questions. Use spacing, type size and weight to show related material. Avoid a summary that merely repeats a clear title and opening paragraph.
@@ -10,6 +13,7 @@ Start with what the reader needs to do on paper. A report should read coherently
 
 When a draft feels generic, identify where layout harms the task. Three identical boxes labelled “Method”, “Results” and “Interpretation” may each contain one sentence. On a short report sheet, the method can go in the opening, numbers in a table and interpretation below it. Retain a box when its content genuinely needs isolation, such as a definition used throughout an exercise.
 
+<a id="sett-dokumentet-i-riktig-format"></a>
 ## Choose the right output format
 
 Use the paper size required by the assignment. Use one reading column for continuous text and give tables the width they need. On A4 or Letter, 11–12 pt body type and about 20 mm margins are starting points, not requirements. Check line length, spacing and binding space at actual print size. Use page numbers on multi-page documents that readers may need to navigate or reorder.
@@ -18,6 +22,7 @@ In Word or LibreOffice, edit paragraph and heading styles together. Keep heading
 
 For HTML, copy the [print stylesheet](../assets/utskrift.css) beside the HTML file and add `<link rel="stylesheet" href="utskrift.css">` in its head. It uses local fonts and follows the chosen page size on export. Use semantic headings, `<thead>` for column headers and `<figcaption>` for captions. The `number` class right-aligns numeric cells; an empty `answer-space` block leaves room below a question. Adjust its height to the task.
 
+<a id="les-den-eksporterte-siden"></a>
 ## Inspect the exported pages
 
 Open the PDF after exporting, or preview every printed page of another format. Check page order, then read at actual size and inspect page breaks. Does the first paragraph follow its heading? Is the caption beside the figure? Are column headers and units still available on the next page? Look for clipped fields, orphaned lines and blank pages.

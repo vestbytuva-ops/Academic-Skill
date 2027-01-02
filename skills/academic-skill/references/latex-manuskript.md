@@ -1,7 +1,10 @@
 # LaTeX manuscripts and local compilation
 
+<a id="latex-manuskript-og-lokal-kompilering"></a>
+
 Use this workflow for academic articles, reports, theses and other LaTeX projects. Use the [research workflow](forskningsarbeid.md) for questions, evidence and substantive revision. Follow the document class and build method chosen by the user or journal.
 
+<a id="jobb-i-kildene"></a>
 ## Work in the source files
 
 Find the root file containing `\documentclass` and the files it includes. Preserve names, folder layout, citation keys and figure paths in an existing project. Use `\label` and `\ref` for figures, tables and equations. Check that `\cite` refers to the correct edition. Treat `.bib` entries as metadata; assess claims against the material actually read.
@@ -12,6 +15,7 @@ If the project uses Git, review the proposed changes with `git diff --` and the 
 
 To reconcile citation keys in a manuscript and BibTeX file before compilation, see [references and citations](referanseliste.md).
 
+<a id="bygg-og-kontroller"></a>
 ## Build and check
 
 The [builder](../scripts/bygg_latex.py) requires Python 3.10 or later and a local LaTeX engine. It tries Tectonic with locally cached packages and then Latexmk with pdfLaTeX, if installed. Choose one using `--engine`. Allow Tectonic to fetch missing packages only with `--allow-downloads`. Use the project's normal command if its template requires LuaLaTeX or a custom build rule.

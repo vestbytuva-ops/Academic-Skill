@@ -1,7 +1,10 @@
 # Respond to reviewers and advisers
 
+<a id="tilsvar-til-fagfeller-og-veiledere"></a>
+
 Use this when an author has received comments and wants to prioritize revisions, draft a response letter or check that all points were addressed. For a fresh critical reading of a manuscript, use the [research workflow](forskningsarbeid.md). For feedback on student writing, use [critique](kritikk.md).
 
+<a id="fra-kommentar-til-beslutning"></a>
 ## From comment to decision
 
 1. Identify the manuscript version, decision letter and comments actually supplied. Keep the editor's requirements separate from each reviewer's advice. Preserve the original wording; label abbreviated descriptions as summaries.
@@ -10,6 +13,7 @@ Use this when an author has received comments and wants to prioritize revisions,
 4. Distinguish a manuscript change, an explanation in the letter, a reasoned disagreement and an unresolved decision. State what is proposed, completed and verified. Request evidence if a comment calls for new data. For conflicting advice, show the conflict and justify the response against the study's purpose and evidence.
 5. If asked to draft a letter, answer point by point in the recipient's language. Explain what the authors understood, what they actually changed or why they disagree, and where the reader can verify it. Do not promise a new analysis or write “we changed” when there is only a plan.
 
+<a id="fiktivt-eksempel"></a>
 ## Fictional example
 
 A reviewer asks the authors to “state the follow-up sample size and show how many stopped using the glossary.” The [fictional excerpts](litteraturmatrise.md) say eight of the original 14 answered the follow-up. Individual paired answers are unavailable. The author supplied a proposed change but no revised manuscript.

@@ -1,7 +1,10 @@
 # Check DOIs, bibliographic fields and publication status
 
+<a id="sjekk-doi-bibliografiske-felt-og-publiseringsstatus"></a>
+
 Use this when someone needs to know whether a DOI identifies the intended publication or whether an article was corrected or retracted. For manuscript-to-bibliography links, see [references](referanseliste.md). To assess a claim, inspect the [passage in the source](kildebelegg.md).
 
+<a id="begynn-lokalt"></a>
 ## Start with local evidence
 
 Limit the check to relevant entries. Match the article, edition, language and publication form: a preprint, journal article and correction may have different DOIs. Preserve originals and explain any proposed corrections.
@@ -23,6 +26,7 @@ The full example exits with code 1: all three entries were compared, one has a f
 
 For your own snapshots, provide one work or a list of works in each JSON file. A single Crossref response with `message-type` set to `work` can be used directly. Repeat the file option for multiple files. Use one version per DOI per registry, and record the retrieval date when known.
 
+<a id="når-brukeren-har-bedt-om-nettbaserte-oppslag"></a>
 ## If the user requests online lookups
 
 Even a DOI list can disclose a research topic. Inspect `unique_dois` in the plan first; repeat `--id` to restrict entries. Without `--id`, the entire list is included. Query only the registries and entries within the request. The following command checks one real entry with the local key `Study1` in the user's own file:
@@ -33,6 +37,7 @@ python -X utf8 scripts/sjekk_doi.py sources.json --id Study1 --online crossref -
 
 The script sends each unique DOI once to each selected registry. Bibliography text, notes and author names stay local. The script does not follow redirects. You may use a local file for one registry and the network for the other. Without network access or Python, compare available title pages and notices manually; state what was actually inspected.
 
+<a id="les-rapporten"></a>
 ## Interpret the report
 
 - `scope` is `plan` before comparison and `metadata` when registry data was selected. `entry` counts from the original list. Inspect both `bibliography_review` for formatting and duplicates and `review` for findings per entry. Check missing, invalid or ambiguous DOIs manually; some publications have none.

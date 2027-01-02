@@ -1,13 +1,17 @@
 # Research from question to revision
 
+<a id="forskningsarbeid-fra-spørsmål-til-revisjon"></a>
+
 Use this for a research project, literature review or peer-style review of a manuscript. Start at the stage the user needs. Follow the [shared working principles](arbeidsgrunnlag.md) and [source appraisal](kildekontroll.md) when sources are available.
 
+<a id="avgrens-spørsmålet-og-søket"></a>
 ## Define the question and search
 
 Write a question that identifies the phenomenon, context and what can be answered. Identify which sources, measurements or observations could change the answer. For an original study, separate planned analyses from completed analyses in the research log. Date changes to the question, sample or analysis and record why they were made.
 
 Use [deep research](deep-research.md) to investigate conflicting results, compare alternatives or continue from an earlier research log. Use [research search](research-search.md) for web searches, citation trails, counterevidence and sources with a common origin. Use [study selection](litteraturutvalg.md) for search strings, eligibility criteria and counts from hits to studies. Describe a limited or incomplete search by its actual coverage.
 
+<a id="spor-belegg-fra-påstand-til-tekststed"></a>
 ## Trace a claim to the source passage
 
 Record the version read, author and year when known, and DOI, URL or local filename. If a preprint and an article describe the same study, record that relationship in the selection log. Keep metadata, abstracts, excerpts and full texts distinct. Give each numbered finding or quotation a page, section, table, figure or row locator from the material actually read.
@@ -24,6 +28,7 @@ For video, record the version, actual access and time range. Use [video evidence
 
 To check wording and numbers, add `quote` to each evidence item and bind local source files with `--source`. Follow the [quotation and quantity guide](kildebelegg.md) for the procedure and its limits.
 
+<a id="skriv-gjennomgå-og-revider"></a>
 ## Write, review and revise
 
 Outline each section's role in the argument. Connect findings to an analysis actually performed or a source actually read before interpreting them. Keep estimates, denominators, units, qualifications and alternative explanations close to the result. Follow the [writing guide](skriving.md) and the relevant subject or journal requirements.

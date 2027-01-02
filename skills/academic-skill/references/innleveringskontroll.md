@@ -1,7 +1,10 @@
 # Check a submission locally
 
+<a id="kontroller-en-innlevering-lokalt"></a>
+
 Start with the [final review](sluttkontroll.md). Read the actual response, identify the assignment's requirements and state which parts were supplied. A quick file audit is useful for multiple requirements, Word editing or a final comparison of two drafts. Preserve the original when the user requests review only.
 
+<a id="slik-gir-du-tilbakemelding"></a>
 ## Give useful feedback
 
 1. Lead with the issue that matters most for submission. Explain the first action and why. Separate requirements from your advice.
@@ -9,6 +12,7 @@ Start with the [final review](sluttkontroll.md). Read the actual response, ident
 3. For each consequential finding, give the requirement, location, assessment and one concrete next step. Use the learner's or subject's terms; omit personal information. Do not predict a grade from the number of flags.
 4. After a revision, recheck the changed passage and consequences elsewhere. Follow the same steps if working manually without Python.
 
+<a id="to-utkast-med-samme-krav"></a>
 ## Compare two drafts against the same requirements
 
 Run [sjekk_innlevering.py](../scripts/sjekk_innlevering.py) from the skill folder with Python 3.10 or later. The fictional [draft](../assets/innlevering/utkast.md) and [revision](../assets/innlevering/revidert.md) share a [requirements file and recorded judgments](../assets/innlevering/krav.json). Use `--complete` only if all relevant parts were supplied.
@@ -27,6 +31,7 @@ python -X utf8 scripts/sjekk_innlevering.py assets/innlevering/revidert.md --req
 
 The final judgment requires reading. Compare [A1](../assets/ordliste-A1.txt) and [B3](../assets/ordliste-B3.txt): a change from nine to five reported users does not reveal who changed habits. For source wording, use [quotation and quantity checks](kildebelegg.md).
 
+<a id="bruk-på-egen-fil"></a>
 ## Use your own file
 
 ~~~sh
@@ -42,6 +47,7 @@ Omit `--text en` for JSON or choose `--text nb` for Norwegian Bokmål. Files sta
 - **Word headers and notes.** With `--anonymous`, visible text in ordinary headers, footers, footnotes and endnotes is also checked but excluded from body word count. `footer1-P2` is the second paragraph in stored footer `footer1`; confirm where it appears in the document. Also check names in the body, filename, comments, tracked changes, hidden properties, links, images and attachments. Zero flags do not eliminate the need for a privacy review.
 - **Numbering.** `--cross-references` compares simple numbered figure and table captions, such as “Tabell 1. Antall”, with mentions such as “se tabell 1”. Inspect compound references, ranges and unnumbered figures manually. Examine the figure itself before judging its content.
 
+<a id="lag-en-kravfil-ved-behov"></a>
 ## Create a requirements file when needed
 
 Copy the example into a private workspace; remove irrelevant requirements and replace fictional judgments. Supply it using `--requirements`. All top-level sections are optional; use those that apply.

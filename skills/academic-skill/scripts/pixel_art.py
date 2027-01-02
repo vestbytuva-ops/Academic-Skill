@@ -65,13 +65,13 @@ def positive_int(value):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
-    convert = commands.add_parser("sprite", help="Lag én PNG-sprite fra et bilde.")
+    convert = commands.add_parser("sprite", help="Create one PNG sprite from an image.")
     convert.add_argument("source", type=Path)
     convert.add_argument("output", type=Path)
     convert.add_argument("--width", type=positive_int, required=True)
     convert.add_argument("--height", type=positive_int, required=True)
     convert.add_argument("--colors", type=int, default=8, metavar="1–256")
-    for name, help_text in (("sheet", "Lag et horisontalt PNG-ark."), ("gif", "Lag en GIF-løkke.")):
+    for name, help_text in (("sheet", "Create a horizontal PNG sprite sheet."), ("gif", "Create a looping GIF.")):
         combine = commands.add_parser(name, help=help_text)
         combine.add_argument("output", type=Path)
         combine.add_argument("frames", type=Path, nargs="+")
@@ -81,22 +81,22 @@ def main():
     args = parser.parse_args()
     suffix = ".gif" if args.command == "gif" else ".png"
     if args.output.suffix.lower() != suffix:
-        parser.error(f"Utfilen må ha endelsen {suffix}.")
+        parser.error(f"Output must have a {suffix} extension.")
     try:
         with BytesIO() as encoded:
             if args.command == "sprite":
                 if not 1 <= args.colors <= 256:
-                    parser.error("--colors må være mellom 1 og 256.")
+                    parser.error("--colors must be between 1 and 256.")
                 sprite(open_image(args.source), args.width, args.height, args.colors).save(encoded, "PNG")
             else:
                 frames = [open_image(path) for path in args.frames]
                 if any(frame.size != frames[0].size for frame in frames):
-                    parser.error("Alle bilderuter må ha samme bredde og høyde.")
+                    parser.error("All frames must have the same width and height.")
                 if args.command == "sheet":
                     sheet(frames).save(encoded, "PNG")
                 else:
                     if not 10 <= args.duration_ms <= 655_350:
-                        parser.error("--duration-ms må være mellom 10 og 655350.")
+                        parser.error("--duration-ms must be between 10 and 655350.")
                     shared_palette = sheet(frames).convert("RGB").quantize(colors=255, dither=Image.Dither.NONE)
                     first, *rest = (gif_frame(frame, shared_palette) for frame in frames)
                     first.save(
