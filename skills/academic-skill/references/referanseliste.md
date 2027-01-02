@@ -1,39 +1,39 @@
-# Referanseliste og henvisninger
+# Audit references and citations
 
-Bruk dette når brukeren vil avstemme henvisninger mot litteraturlista eller finne mulige dubletter. Les [referansestiler](referansestiler.md) for APA 7, Harvard, IEEE, Vancouver og redigerbar Word-liste. Ved en påstand om hva en kilde sier, les også [kildekontroll](kildekontroll.md).
+Use this when the user wants to reconcile in-text citations with a reference list or find possible duplicates. Follow [reference styles](referansestiler.md) for APA 7, Harvard, IEEE, Vancouver and an editable Word bibliography. To assess what a source says, use [source appraisal](kildekontroll.md) as well.
 
-## Sjekk begge veier
+## Check in both directions
 
-1. Avklar hvilken fil som er manuset og hvilken liste som hører til. Bruk kravene til stil og utgave som gjelder i oppgaven. Et helt Zotero-bibliotek kan inneholde mange kilder som med hensikt er utelatt fra manuset.
-2. Finn henvisningene i tekst, noter, figurtekster, tabeller og vedlegg som er med i kontrollen. Del en gruppehenvisning i enkeltkilder. Noter plasseringen og koble hver kilde til en oppføring ved hjelp av nøkkel eller relevante bibliografiske felt. Sjekk forvekslinger mellom utgaver og arbeider av samme forfatter samme år.
-3. Gå motsatt vei. Merk manglende oppføringer, flertydige nøkler, mulige dubletter og oppføringer uten henvisning hver for seg. Skill en referanseliste fra en bredere bibliografi med bakgrunnslesing. Bekreft dubletter mot originalen før du foreslår sammenslåing. Vis hvor eventuelle nøkkelendringer må føres videre.
-4. Sjekk så formatering, rekkefølge og tegnsetting mot den valgte veiledningen. Behold felter som virker uvanlige til de er avklart. Manglende DOI, dato eller sidetall skal ikke fylles med gjetninger. Se [engelsk akademisk skriving](english.md) ved engelskspråklig leveranse.
-5. Vis hva du leste, hva du kontrollerte ved oppslag og hva som er uavklart. Et treff på nøkkelen viser bare en kobling. For å bekrefte kilden trengs en kontroll av identitet og utgave. For å bekrefte påstanden trengs et lest kildested.
+1. Identify the manuscript and the list that belongs to it. Apply the required style and edition. A whole Zotero library can intentionally include works absent from the manuscript.
+2. Find citations in the text, notes, captions, tables and appendices within scope. Split grouped citations into individual sources. Record each location and link the source to an entry by key or bibliographic fields. Check for confused editions and same-author, same-year works.
+3. Check the other direction. Report missing entries, ambiguous keys, possible duplicates and uncited entries separately. Distinguish a reference list from a broader bibliography of background reading. Confirm duplicates against originals before deleting anything.
+4. Check formatting, ordering and punctuation against the chosen style guide. Keep unusual fields until they are resolved; do not guess a missing DOI, date or page number. See [English academic writing](english.md) for an English-language submission. Check that each cited source actually matches the claim and the edition used; a matching key alone is not evidence of support.
+5. State which documents were read, which records were looked up and what remains unresolved. Checking a citation-to-entry link is not the same as verifying a source's identity or reading the passage supporting a claim.
 
-**Eksempel.** Manuset bruker `A1` og `B3`. Lista har `A1`, `b3` og `C4`. Undersøk om `B3` og `b3` er samme verk før du retter noe. Sjekk om `C4` er avtalt bakgrunnslesing. Behold originalen under gjennomgangen.
+**Example.** The manuscript cites `A1` and `B3`; its list contains `A1`, `b3` and `C4`. Check whether `B3` and `b3` refer to the same work before changing either. Determine whether `C4` is agreed background reading. Preserve the original during review.
 
-Vil brukeren sammenligne tittel, forfattere og år med registerdata eller finne meldinger om rettelser og tilbaketrekking, følg [DOI-kontroll](doi-kontroll.md). Start med lokale data. Eksterne oppslag må være bestilt.
+For a comparison of title, authors and year with registry data or for correction and retraction notices, use [DOI checks](doi-kontroll.md). Start locally; online lookups require the user's authorization.
 
-## Lokal kontroll av strukturerte data
+## Check structured data locally
 
-Bruk [referansekontrollen](../scripts/sjekk_referanser.py) med Python 3.10 eller nyere. Eksporter utvalget som CSL JSON, for eksempel fra Zotero. Listen må ha feltet `id` for hver oppføring. Bruk samme nøkkelsystem i manus og eksport. Tall-ID-er fra ett bibliotek passer ikke nødvendigvis med BibTeX-nøklene i en annen eksport.
-
-~~~sh
-python -X utf8 scripts/sjekk_referanser.py kilder.json
-python -X utf8 scripts/sjekk_referanser.py kilder.json --document manus.json
-~~~
-
-Første kommando peker ut gjentatte ID-er og mulige DOI-dubletter etter en enkel normalisering. Nummereringen i `review` starter på 1 i eksporten. Andre kommando sammenholder også nøklene med `Cite`-elementer i Pandoc JSON før behandling med `--citeproc`. Du kan lage de to inndatafilene fra en lokal kopi av [LaTeX-eksemplet](latex-manuskript.md). Kjør fra prosjektmappen med alle delfilene og velg ledige utfilnavn. Bruk bare prosjekter du kan behandle lokalt.
+Use the [reference checker](../scripts/sjekk_referanser.py) with Python 3.10 or later. Export the relevant items as CSL JSON, for example from Zotero. Each entry needs an `id`. Use the same key system in the manuscript and export: numeric IDs in one library need not match BibTeX keys in another.
 
 ~~~sh
-pandoc --from=bibtex --to=csljson --fail-if-warnings kilder.bib -o kilder.json
-pandoc --from=latex --to=json --fail-if-warnings manuskript.tex -o manus.json
+python -X utf8 scripts/sjekk_referanser.py sources.json
+python -X utf8 scripts/sjekk_referanser.py sources.json --document manuscript.json
 ~~~
 
-Et Markdown-manus kan du gi direkte til skriptet med `--markdown manus.md` når Pandoc er tilgjengelig. Gi skriptet filstiene fra der du kjører det. LaTeX-eksemplet skal gi én henvisning til `lesesal2026`. Når referansene er innebygd i dokumentets metadata, samle dem i CSL-lista og bruk en arbeidskopi uten de innebygde oppføringene.
+The first command reports repeated IDs and possible DOI duplicates after simple normalization; `review` numbering starts at 1 in the export. The second also compares the keys with `Cite` elements in Pandoc JSON **before** `--citeproc` processing. You can generate both inputs from a local copy of the [LaTeX example](latex-manuskript.md). Run in the project directory with all included files and choose unused output filenames. Work only on projects you are allowed to process locally.
 
-- `missing` viser manglende nøkler med plassering i metadata eller nummerert hovedblokk i dokumentet. Blokknummeret er ikke et sidetall.
-- `unused` viser oppføringer som verken er sitert eller uttrykkelig tatt med via `nocite`. `@*` i `nocite` tar med hele lista. `citation_count` teller hver enkelt nøkkel i en gruppehenvisning.
-- Kode 0 betyr at skriptet ikke fant avvik i kontrollen som ble kjørt. Kode 1 viser punkter til gjennomgang og 2 betyr ugyldige eller uleselige inndata. Skriptet gjør ingen eksterne oppslag eller endringer i filene.
+~~~sh
+pandoc --from=bibtex --to=csljson --fail-if-warnings kilder.bib -o sources.json
+pandoc --from=latex --to=json --fail-if-warnings manuskript.tex -o manuscript.json
+~~~
 
-Kontroller at henvisningene faktisk kom med ved konvertering. Stikkprøv særlig egendefinerte makroer, noter og figurtekster. Manuelt skrevet «(Hansen, 2024)», en skannet PDF eller ferdig formatert tekst kan mangle maskinlesbare henvisninger. Bruk da den manuelle kontrollen ovenfor, også når Pandoc eller Python mangler.
+If Pandoc is available, supply a Markdown manuscript directly using `--markdown manuscript.md`. Give the script paths relative to the directory where it runs. The LaTeX example should yield one citation to `lesesal2026`. When references are embedded in document metadata, collect them in the CSL list and use a working copy without the embedded entries.
+
+- `missing` lists absent keys with locations in metadata or a numbered body block. A block number is not a page number.
+- `unused` lists entries neither cited nor explicitly included through `nocite`. `@*` in `nocite` includes the whole list. `citation_count` counts each separate key in a group.
+- Exit code 0 means no discrepancy was found **in the check performed**; 1 means review is required and 2 means invalid or unreadable input. The checker does not make online requests or modify files.
+
+Check that citations survived conversion. Spot-check custom macros, notes and captions. Hand-written “(Hansen, 2024)”, a scanned PDF or preformatted text can lack machine-readable citations; use the manual procedure above when needed, even if Pandoc or Python is unavailable.
