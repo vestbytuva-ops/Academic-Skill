@@ -18,6 +18,8 @@ python tools/build.py --check
 
 The package tests use the dependencies in `requirements-dev.txt`. Put Pandoc with citeproc on the command line for the Markdown, conversion, preview and bibliography export checks. All three archives are generated under the ignored `dist/` directory.
 
+Before distributing a new build, check the [bundled-material inventory](../skills/academic-skill/references/third-party-notices.md) against the actual source tree and all three archive layouts. Preserve the CSL attribution and the game-development license and notice beside their resources. Verify provenance of original scripts, graphics, templates and examples; a link to background reading is not a license for copied material. The project itself has no declared license: the maintainer must decide its license or distribution policy and any asset exceptions. Do not silently assign that decision or treat third-party terms as a blanket license. A new license is not implied by this checklist.
+
 For a build containing the [four citation styles](../skills/academic-skill/assets/csl/ATTRIBUTION.md), keep the original CSL files and their attribution together under `assets/csl/` in all three uploads. These files come from [Citation Style Language](https://citationstyles.org/) under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The Pandoc executable used by the tests stays outside the packages.
 
 | Filename | Upload screen | First relevant paths in the ZIP |

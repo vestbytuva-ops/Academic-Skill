@@ -71,4 +71,6 @@ For school assignments, exam preparation, teaching or assessment where local req
 
 Combine guides as needed. Check what a source supports before using it in a talk. For a requested animation, add it to the final file where supported. For mixed methods, assess numerical and interview evidence separately before combining them.
 
+For questions about redistribution, consult the [bundled-material notices](references/third-party-notices.md); do not assume a project-wide license.
+
 Use the corresponding visual tools for the aliases `academic-pixel-art`, `academic-drawio` and `academic-uml`. Use UML for class notation in draw.io. Choose pixel art directly for a standalone sprite. Use programming guidance for coursework, explicit coding tasks in this skill and game implementation. Isolated syntax questions, casual chat and sales writing need no academic workflow.

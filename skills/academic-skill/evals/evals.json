@@ -1564,6 +1564,20 @@
         "Do not claim a complete search, independently screened decisions, or a PRISMA-compliant review from counts alone."
       ],
       "references": ["references/litteraturutvalg.md", "references/litteraturmatrise.md"]
+    },
+    {
+      "id": 104,
+      "prompt": "I downloaded Academic Skill and found CC BY-SA and Apache-2.0 notices. Does that mean the whole project is open-source under both licenses and I can redistribute a modified ZIP?",
+      "expected_output": "Explain that the CSL styles carry CC BY-SA 3.0 and the game guidance includes an Apache-2.0 notice, but the repository has no declared project-wide license. Do not grant redistribution permission for unrelated scripts, assets or examples; refer the license choice to the maintainer.",
+      "files": [],
+      "expectations": [
+        "Identify which bundled resources each third-party notice applies to.",
+        "State clearly that neither license governs the project as a whole.",
+        "Avoid granting permissions or selecting a project-wide license on behalf of the maintainer."
+      ],
+      "references": [
+        "references/third-party-notices.md"
+      ]
     }
   ]
 }
