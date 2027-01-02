@@ -713,6 +713,30 @@ class AcademicPackages(unittest.TestCase):
                         self.assertEqual(run.returncode, 1, run.stderr)
                         self.assertIn(wording + " · 25", run.stdout)
 
+    def test_expression_diagnostics_from_every_upload(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CHATGPT_ZIP, "skills/" + NAME),
+                                (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                original, revision, phrases = (root / name for name in
+                                               ("private-original.txt", "private-revision.txt", "private-phrases.json"))
+                original.write_text("9 mg and 9 mg", encoding="utf-8")
+                revision.write_text("9 mg", encoding="utf-8")
+                phrases.write_text('["9 mg"]', encoding="utf-8")
+                cmd = [sys.executable, "-B", "-S", "-X", "utf8", str(skill / "scripts/sjekk_uttrykk.py"),
+                       str(original), str(revision), str(phrases)]
+                for options, expected in (([], "ERROR index=0 original_count=2 revised_count=1"),
+                                          (["--text", "en"], "ERROR index=0 original_count=2 revised_count=1"),
+                                          (["--text", "nb"], "FEIL indeks=0 antall_original=2 antall_revisjon=1")):
+                    with self.subTest(options=options):
+                        result = subprocess.run(cmd + options, cwd=root, capture_output=True, encoding="utf-8")
+                        self.assertEqual(result.returncode, 1, result.stderr)
+                        self.assertEqual(result.stdout.strip(), expected)
+                        self.assertNotIn("private", result.stdout + result.stderr)
+
     def test_both_installs_check_the_four_styles_without_an_external_renderer(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):
             with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:

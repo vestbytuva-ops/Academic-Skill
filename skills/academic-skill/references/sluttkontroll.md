@@ -37,14 +37,17 @@ Run the [local comparison](../scripts/sjekk_uttrykk.py) from the skill directory
 python3 scripts/sjekk_uttrykk.py \
   /mnt/user-data/uploads/original.txt \
   /mnt/user-data/outputs/revision.txt \
-  /mnt/user-data/uploads/expressions.json
+  /mnt/user-data/uploads/expressions.json \
+  --text en
 ```
 
 | Exit code | Interpretation |
 | --- | --- |
-| 0 | `BESTÅTT` means the counts match. |
-| 1 | A mismatch such as `FEIL indeks=0 antall_original=2 antall_revisjon=1`. Indices start at zero. |
-| 2 | `FEIL` indicates invalid input. An index may identify a phrase absent from the original. |
+| 0 | `PASS` means the counts match. |
+| 1 | A mismatch such as `ERROR index=0 original_count=2 revised_count=1`. Indices start at zero. |
+| 2 | `ERROR` indicates invalid input. An index may identify a phrase absent from the original. |
+
+English is the default. Use `--text nb` for the former Bokmål diagnostics (`BESTÅTT`, `FEIL indeks=... antall_original=... antall_revisjon=...`); the same exit codes and counting rules apply.
 
 Read each expression in context as well. A citation can move to a different claim with no change in count.
 
