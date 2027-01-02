@@ -1,61 +1,63 @@
-# Litteratursøk og utvalg
+# Literature search and study selection
 
-Start med det brukeren trenger. Ved et søkeforslag leverer du søkestrenger og en måte å prøve dem på. Har brukeren valgt artiklene selv, avgrenser du gjennomgangen til disse. Bruk [kildekontroll](kildekontroll.md) for enkeltpåstander og [forskningsarbeid](forskningsarbeid.md) for manuset og koblingen til forskningsloggen.
+Start with the requested deliverable. If the user needs a search proposal, provide testable search strings rather than claiming the search was run. If the user supplied a fixed set of articles, limit the selection assessment to those articles. For a single claim, use [source checking](kildekontroll.md); for a manuscript and its claim ledger, use [research workflow](forskningsarbeid.md).
 
-## Fra spørsmål til søk
+## From question to search
 
-1. Skriv ned hvem eller hva spørsmålet gjelder, konteksten og hva en studie må ha undersøkt for å gi svar. Fastsett inklusjonskriterier, grunner for utelatelse og hvordan grensetilfeller skal avgjøres. Dater endringer og vurder berørte treff på nytt.
-2. Lag ett sett med synonymer per begrep. Kombiner synonymer med `OR` og begreper med `AND`. Tilpass emneord, søkefelt, fraser og trunkering til hver database. Prøv en bredere variant hvis et utfall eller filter kan skjule relevante treff.
-3. Skill et forslag fra et utført søk. For hvert faktisk søk registrerer du database og plattform, dato, nøyaktig streng, filtre, antall treff og eksporterte poster. Et planlagt søk har ukjent antall treff. Ved oppdatering beholder du tidligere søk og registrerer den nye eksporten for seg.
-4. Kontroller om kjente relevante arbeider finnes i eksporten når du har slike eksempler. Sjekk om deler av resultatlista er eksportert to ganger eller mangler. Når du finner nye artikler via referanser eller siteringer, registrer hvilken artikkel du startet med.
+1. Define the population or phenomenon, setting, and eligible study design or evidence. Record inclusion and exclusion criteria before screening. Date any amendment and reassess affected records.
+2. List synonyms for each concept: join alternatives with `OR` and concepts with `AND`. Adapt subject headings, fields, phrases and truncation to each database. Test a broader variant when a required outcome term could hide studies that measure the phenomenon differently.
+3. Separate a proposed search from an executed search. For each executed search record database and platform, date, exact query, filters, number of hits and exported records. A proposed search has **unknown** hit count, not zero. On updates, preserve earlier runs and log the new export separately.
+4. If known eligible studies exist, test whether the search/export retrieves them. Check for incomplete or duplicate exports. When citation chasing finds another report, record the seed article and direction of the citation link.
 
-**Eksempel på et uprøvd søk.** For spørsmålet om hvordan studenter bruker ordlister i fagtekster, prøv `("word list" OR glossary OR ordliste) AND (student OR undergraduate)`. Sjekk om flertallsformer og lokale faguttrykk gir andre treff. Hvis du også krever ordet «læringsutbytte», kan du gå glipp av studier om bruk alene.
+**Unrun example.** For how students use glossaries while reading academic texts, try `("word list" OR glossary OR ordliste) AND (student OR undergraduate)` in an appropriate database. Check local synonyms and plural forms. Requiring “learning outcome” might exclude useful accounts of *use* alone. This is a draft, not evidence of a complete search.
 
-## Følg treffet til riktig studie
+## From records to reports and studies
 
-- Gi hver eksporterte post en stabil ID og behold kilde og originalpost. Kontroller mulige dubletter mot identifikator, tittel, forfattere, år og utgave. Koble en bekreftet dublett til den beholdte posten. Lik tittel alene er utilstrekkelig.
-- Vurder tittel og sammendrag mot kriteriene. Ved tvil går treffet videre til fulltekst eller står åpent. Skill en rapport du ennå leter etter fra en du har forsøkt å hente uten å lykkes.
-- For hver fulltekst som utelates, noter én primær grunn og hvor den framgår. Ved uenighet, vis vurderingene og hva som avgjør saken. Oppgi hvem som faktisk vurderte materialet. To gjennomlesinger med samme agent teller ikke som uavhengig dobbeltvurdering.
-- Bruk felles studie-ID for rapporter fra samme undersøkelse når sammenhengen er dokumentert. Deltakeroverlapp alene kan også skyldes at flere studier bygger på samme datasett. Behold rapportenes egne ID-er. Sjekk også om én rapport inneholder flere selvstendige studier. La tvil om overlapp stå synlig.
-- Vis antall per trinn, uavklarte treff og eventuelle hull i eksporten. Når oppgaven krever et [PRISMA-flytdiagram](https://www.prisma-statement.org/prisma-2020-flow-diagram), velg malen for ny eller oppdatert oversikt. Skill søk i databaser og registre fra andre kilder. En oversikt over tellingene alene dokumenterer verken fullstendig dekning eller kvalitet.
+- Keep the unaltered export and a stable ID for each record. Compare candidate duplicates by identifier, title, authors, year and edition. A shared title alone does not prove duplication. Link confirmed duplicates directly to the retained record.
+- Screen titles and abstracts against the recorded criteria. A doubtful record remains open or advances to full text. Distinguish a report still being sought from a documented unsuccessful retrieval attempt.
+- For an excluded full text, give one primary reason and its location. Make disagreement and its resolution visible. Name the actual reviewers: two passes by one agent are not independent double screening.
+- Link multiple reports to one study ID only when the relationship is documented. Shared participants can also reflect several studies using one dataset. Retain separate report IDs; one report can describe several studies. Leave uncertain overlap unresolved.
+- Show counts by stage, missing exports and open decisions. If [PRISMA 2020 flow](https://www.prisma-statement.org/prisma-2020-flow-diagram) is required, choose the correct new/update template and distinguish database and register searches from other sources. A reconciled count alone does not establish search completeness or study quality.
 
-## Start fra en Zotero-eksport
+## Import a Zotero export
 
-Har du mange treff, kan [importverktøyet](../scripts/klargjor_utvalg.py) opprette en lokal utvalgslogg fra CSL JSON. Har du bare noen få treff, gå direkte til den manuelle loggen nedenfor.
+For larger exports, the [local importer](../scripts/klargjor_utvalg.py) prepares a selection log from CSL JSON. For a few records, use the manual log below.
 
-1. Eksporter én liste per søk. Behold originalene. Kontroller at eksportene har `id` og `title` og at de inneholder de opprinnelige treffene. Hvis biblioteket allerede er ryddet for dubletter, beskriv dekningen som den er.
-2. Kopier [øvingsloggen](../assets/litteraturutvalg.json) til et eget arbeidsområde som `plan.json`. Bytt ut spørsmålet, kriteriene og søkene. Start en ny logg med tom `records`-liste. Ved en oppdatering, legg nye søk med nye ID-er til en kopi av forrige logg og behold de tidligere vurderingene.
-3. Kjør fra skillmappen med de faktiske filstiene. Eksemplet bruker søke-ID-ene A og B og et ledig utfilnavn.
+1. Export a separate list for each search and keep the originals. Check that records have `id` and `title`, and that the export covers the actual hits. If the library already deduplicated records, document that scope.
+2. Copy the [fictional screening log](../assets/litteraturutvalg.json) outside the skill directory as `plan.json`. Replace the question, criteria and searches. For a new log, start with empty `records`. For an update, copy the earlier log, add searches under new IDs and retain prior decisions.
+3. From the skill directory, supply your actual file paths. This example uses search IDs A and B and an unused output path.
 
 ~~~sh
-python -X utf8 scripts/klargjor_utvalg.py plan.json --export A a.json --export B b.json --output utvalg.json
+python -X utf8 scripts/klargjor_utvalg.py plan.json --export A a.json --export B b.json --output selection.json
 ~~~
 
-Nye rader får `pending_screen` og en ID satt sammen av søke-ID og plass i eksporten. `original_id` viser til posten i den aktuelle filen. Tittel og eventuell DOI følger med. Notater og sammendrag blir igjen i originalen. Bruk den til selve vurderingen. `possible_duplicates` viser treff med sammenfallende DOI blant postene som ennå ikke er merket som dubletter. Vurder også treff uten DOI.
+Imported rows receive `pending_screen` and an ID composed of the search ID and export position. `original_id` identifies the item in its source export. The title and any DOI transfer; review abstracts and notes in the original files. `possible_duplicates` reports matching DOIs among records not yet marked duplicate. Investigate possible duplicates with no DOI as well.
 
-Se etter manglende poster i `export_gaps` før du begynner. Ved avbrutt eksport, rett eksporten og lag en ny fil fra planen du startet med. Ikke importer samme søk en gang til i en logg som allerede har poster for søket. Kontroller antall og opphav mot de uendrede eksportene.
+Resolve `export_gaps` before screening: if the export was truncated, repair it and rerun from the starting plan, not the partially imported output. Do not import the same search twice into a log that already includes its records. Reconcile each search against the preserved original export.
 
-## Kontroller tellingene lokalt
+## Audit a local selection log
 
-Bruk [øvingsloggen](../assets/litteraturutvalg.json) som mal for et gjennomført søk. Arbeid på en kopi utenfor skillmappen. Før `question` og `criteria` som tekst. Hvert søk trenger en unik `id`, `database`, `date` (ÅÅÅÅ-MM-DD), `query`, `filters` og det opprinnelige antallet `hits`. Registrer hvert eksporterte treff på en egen rad i `records` med unik `id`, søkets ID i `search`, `title` og én `status`. ID-er kan bestå av `a–z`, `A–Z` og sifre. Etter første tegn er også punktum, bindestrek og understrek tillatt, som i `A.1` og `kurs1`.
+Use the [fictional log](../assets/litteraturutvalg.json) as a structure template. Work on a copy outside the skill directory. `question` and `criteria` must be text. Each executed search needs unique `id`, `database`, `date` (YYYY-MM-DD), `query`, `filters` and original nonnegative integer `hits`. For each exported record, enter a unique `id`, source search ID in `search`, `title` and a `status`. IDs may contain ASCII letters and digits; after the first character, dots, dashes and underscores also work (for example `A.1` and `study1`).
 
-| Status | Hva som er gjort | Andre felt |
+| Status | Meaning | Additional fields |
 | --- | --- | --- |
-| `duplicate` | Bekreftet dobbeltføring | `duplicate_of` peker direkte på beholdt ID. Oppgi `reason`. |
-| `pending_screen` | Vurdering av tittel og sammendrag er åpen | |
-| `excluded_screen` | Utelatt på tittel eller sammendrag | `reason` |
-| `pending_retrieval` | Henting av rapport er påbegynt | |
-| `not_retrieved` | Henteforsøket er avsluttet uten fulltekst | `reason` |
-| `pending_full_text` | Rapporten er hentet, vurderingen er åpen | |
-| `excluded_full_text` | Utelatt etter fulltekstlesing | `reason` og `location` |
-| `included` | Inkludert etter fulltekstlesing | `location` og en liste med én eller flere `study_ids` |
+| `duplicate` | Confirmed duplicate | `duplicate_of` points directly to a retained record; add `reason` |
+| `pending_screen` | Title and abstract screening still open | — |
+| `excluded_screen` | Excluded on title or abstract | `reason` |
+| `pending_retrieval` | Retrieval attempted or in progress | — |
+| `not_retrieved` | Retrieval concluded without full text | `reason` |
+| `pending_full_text` | Report obtained; eligibility still open | — |
+| `excluded_full_text` | Excluded after reading full text | `reason` and `location` |
+| `included` | Included after full-text assessment | `location` and one or more `study_ids` |
 
-Kjør [utvalgskontrollen](../scripts/sjekk_litteraturutvalg.py) fra skillmappen med Python 3.10 eller nyere.
+Run the [local audit](../scripts/sjekk_litteraturutvalg.py) from the skill directory using Python 3.10+:
 
 ~~~sh
 python -X utf8 scripts/sjekk_litteraturutvalg.py assets/litteraturutvalg.json
 ~~~
 
-Les `review` før du bruker tallene i `flow`. Kode 0 betyr at tellingen går opp, 1 viser åpne saker eller treff som mangler i eksporten og 2 betyr ugyldig logg. `not_retrieved` vises også når tellingen går opp. Skriptet forutsetter én rapport per treff som går videre til fulltekst. Hvis et treff viser til flere rapporter, må du avstemme dem separat. Skriptet leser bare loggen. Det kan ikke bekrefte identitet, kontrollere vurderingene eller fylle ut hele PRISMA-skjemaet.
+Read `review` **before** quoting `flow`. Exit code 0 means its recorded counts reconcile, 1 signals open decisions or missing exports, and 2 means an invalid log. A non-retrieved report is counted separately even when the log reconciles. The checker assumes one report per record advancing to full text; reconcile multi-report records outside the checker. It cannot verify record identity, eligibility decisions, search coverage or every PRISMA field.
 
-Med eller uten Python, avstem hver overgang. I eksemplet gjenstår seks av sju treff etter én dublett. To utgår på tittel. Fire rapporter søkes opp i fulltekst. Én er utilgjengelig. Tre fulltekster vurderes og én utelates. De to inkluderte rapportene gjelder samme studie. Bruk `reports_by_study` som utgangspunkt for sammenligningen.
+**Reconcile the fictional example.** Seven hits from two executed searches yield seven exported records. One is a confirmed duplicate, so six unique records remain. Two are excluded at title/abstract screening, leaving four reports sought; one is not retrieved, so three full texts are assessed. One is excluded, leaving **two included reports** describing **one study**. Do not report “two studies.” The full-text exclusion reason is recorded in its original language. Keep the missing full text visible as a limitation rather than interpreting it as ineligible. For interpretation of the two linked reports, continue with the [evidence matrix](litteraturmatrise.md).
+
+**Incomplete-export exercise.** In a copy of the example, change the first search's `hits` from 4 to 6 without adding records. The audit reports `identified: 9`, `exported: 7`, and `A: 2 hits missing from export` in `review`; it exits with code 1. Do not fill those two missing entries with invented studies, call the seven records a complete retrieval or compare outcomes as if the absent records had been screened. Recover the original export or report its incompleteness.
