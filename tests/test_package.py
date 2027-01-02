@@ -117,11 +117,18 @@ class AcademicPackages(unittest.TestCase):
         references = set((MAIN / "references").rglob("*.md"))
         self.assertTrue(references.issubset(reached), references - reached)
 
-    def test_research_guides_are_english_first_in_every_upload(self):
+    def test_shared_guides_are_english_first_in_every_upload(self):
         guides = {
             "forskningsarbeid.md": ("# Research from question to revision", "scripts/sjekk_forskningslogg.py"),
             "fagfellesvar.md": ("# Respond to reviewers and advisers", "R1.2b"),
             "doi-kontroll.md": ("# Check DOIs, bibliographic fields and publication status", "scripts/sjekk_doi.py"),
+            "referanseliste.md": ("# Audit references and citations", "scripts/sjekk_referanser.py"),
+            "innleveringskontroll.md": ("# Check a submission locally", "--text en"),
+            "latex-manuskript.md": ("# LaTeX manuscripts and local compilation", "scripts/bygg_latex.py"),
+            "office-filer.md": ("# Work with Office files", "datarapporter.md"),
+            "pdf-og-utskrift.md": ("# PDFs and print layout", "assets/utskrift.css"),
+            "presentasjoner.md": ("# Plan a presentation", "four minutes"),
+            "pikselkunst.md": ("# From reference image to pixel sprite", "scripts/pixel_art.py"),
         }
         for archive, prefix in ((SKILL_ZIP, NAME), (CHATGPT_ZIP, "skills/" + NAME),
                                 (CLAUDE_ZIP, "skills/" + NAME)):
@@ -609,6 +616,26 @@ class AcademicPackages(unittest.TestCase):
                                               "words_below"} if code else set())
                     self.assertNotIn("semester", run.stdout)
                 self.assertEqual(before, {name: path.read_bytes() for name, path in inventory(sample).items()})
+
+    def test_english_and_norwegian_submission_notes_from_every_upload(self):
+        for archive, prefix in ((SKILL_ZIP, NAME), (CHATGPT_ZIP, "skills/" + NAME),
+                                (CLAUDE_ZIP, "skills/" + NAME)):
+            with self.subTest(archive=archive), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory)
+                with ZipFile(self.built / "dist" / archive) as package:
+                    package.extractall(root)
+                skill = root / prefix
+                sample = skill / "assets/innlevering"
+                for language, wording in (("en", "Words below the minimum"),
+                                          ("nb", "Ord under minstekravet")):
+                    with self.subTest(language=language):
+                        run = subprocess.run(
+                            [sys.executable, "-B", "-S", "-X", "utf8",
+                             str(skill / "scripts/sjekk_innlevering.py"), str(sample / "utkast.md"),
+                             "--requirements", str(sample / "krav.json"), "--complete", "--text", language],
+                            cwd=root, capture_output=True, encoding="utf-8")
+                        self.assertEqual(run.returncode, 1, run.stderr)
+                        self.assertIn(wording + " · 25", run.stdout)
 
     def test_both_installs_check_the_four_styles_without_an_external_renderer(self):
         for archive, prefix in ((SKILL_ZIP, NAME), (CLAUDE_ZIP, "skills/" + NAME)):

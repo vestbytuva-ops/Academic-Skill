@@ -1,25 +1,25 @@
-# PDF og utskrift
+# PDFs and print layout
 
-Begynn med det leseren skal gjøre på papiret. En rapport skal kunne leses sammenhengende, en tabell skal gjøre sammenligning enkel, og et arbeidsark må ha plass til hånden som skal skrive. Følg lærerens, publikasjonens eller brukerens mal når en slik finnes. Ved revisjon, behold ordlyd, tall, bildetekster, kilder og rekkefølge innenfor endringene brukeren har bedt om.
+Start with what the reader needs to do on paper. A report should read coherently, a table should enable comparison and a worksheet needs room for handwritten answers. Follow any supplied teacher, journal or user template. During revision, preserve wording, numbers, captions, sources and order except where changes were requested.
 
-## La innholdet forme siden
+## Let the content shape the page
 
-- **Fagtekst og rapport.** Bruk den faktiske problemstillingen eller emnet som tittel. Start gjerne en kort rapport rett på første avsnitt. Bruk mellomtitler der leseren skifter spørsmål. Bruk avstand, skriftgrad og vekt til å vise hva som hører sammen. Hvis tittelen og første avsnitt allerede orienterer leseren, er det sjelden grunn til å legge til en ingress som gjentar dem.
-- **Arbeidsark og skjema.** Plasser hver instruks like ved feltet som skal fylles ut. Prøv selv å få et realistisk svar inn på plassen. Et tall trenger en kort linje, en begrunnelse på tre setninger trenger flere. Hold spørsmålet og svarplassen på samme side.
-- **Resultater og figurer.** To tall kan ofte stå i samme setning. Bruk tabell når leseren skal sammenligne flere verdier langs samme akse. Sett enheten i kolonneoverskriften, høyrestill sammenlignbare tall og legg eventuell kildenote til tabellen. Gi kurver, stolper og symboler etiketter som også kan leses i gråtoner.
+- **Academic text or report.** Use the actual topic or research question as the title. A short report can start directly with its first paragraph. Add headings where the reader changes questions. Use spacing, type size and weight to show related material. Avoid a summary that merely repeats a clear title and opening paragraph.
+- **Worksheet or form.** Place each instruction beside its answer field. Try fitting a realistic answer: a number needs a short line, while three sentences need more space. Keep the question and writing area on the same page.
+- **Results or figures.** Two numbers may fit in one sentence; a table is useful when several values share a comparison axis. Put units in column headings, right-align comparable numbers and attach source notes to the table. Label curves, bars and symbols so the figure also works in grayscale.
 
-Hvis et utkast virker masseprodusert, se etter et konkret sted der formen går i veien. Tre like bokser med «Metode», «Resultat» og «Tolkning» kan hver ha én setning. På et kort rapportark kan metoden stå i innledningen, tallene i en tabell og tolkningen i avsnittet rett under. Behold en boks når innholdet faktisk må skilles ut, for eksempel en definisjon eleven skal bruke gjennom hele øvelsen.
+When a draft feels generic, identify where layout harms the task. Three identical boxes labelled “Method”, “Results” and “Interpretation” may each contain one sentence. On a short report sheet, the method can go in the opening, numbers in a table and interpretation below it. Retain a box when its content genuinely needs isolation, such as a definition used throughout an exercise.
 
-## Sett dokumentet i riktig format
+## Choose the right output format
 
-Velg papirformatet oppgaven krever. Bruk én lesespalte for sammenhengende tekst og gi tabeller den bredden de trenger. Som utgangspunkt på A4 eller Letter kan du prøve 11–12 punkt brødtekst og rundt 20 mm marg. Vurder linjelengde, linjeavstand og plass til innbinding ved faktisk utskriftsstørrelse. På flersidige dokumenter der leseren skal slå opp eller arkene kan komme fra hverandre, bruk sidetall.
+Use the paper size required by the assignment. Use one reading column for continuous text and give tables the width they need. On A4 or Letter, 11–12 pt body type and about 20 mm margins are starting points, not requirements. Check line length, spacing and binding space at actual print size. Use page numbers on multi-page documents that readers may need to navigate or reorder.
 
-I Word eller LibreOffice kan du endre avsnitts- og overskriftsstilene samlet. Bruk «hold sammen med neste» på overskrifter og gjenta overskriftsraden i lange tabeller. I regneark kan du sette utskriftsområdet, gjenta radetiketter og sjekke skaleringen. Hvis en bred tabell blir for liten, prøv liggende format eller del den ved et meningsfullt kolonneskille.
+In Word or LibreOffice, edit paragraph and heading styles together. Keep headings with the following paragraph and repeat header rows in long tables. In a spreadsheet, set the print area, repeat row labels and check scaling. If a wide table becomes unreadable, try landscape or divide it at a meaningful column boundary.
 
-For HTML kan du kopiere [utskriftsstilen](../assets/utskrift.css) ved siden av HTML-filen og legge `<link rel="stylesheet" href="utskrift.css">` i dokumenthodet. Den bruker lokale skrifter og følger papirvalget ved eksport. Bruk vanlige overskrifter, `<thead>` for kolonneoverskrifter og `<figcaption>` for bildetekster. Klassen `number` høyrestiller tallceller. En tom blokk med klassen `answer-space` gir skriveplass under et spørsmål. Tilpass høyden etter oppgaven.
+For HTML, copy the [print stylesheet](../assets/utskrift.css) beside the HTML file and add `<link rel="stylesheet" href="utskrift.css">` in its head. It uses local fonts and follows the chosen page size on export. Use semantic headings, `<thead>` for column headers and `<figcaption>` for captions. The `number` class right-aligns numeric cells; an empty `answer-space` block leaves room below a question. Adjust its height to the task.
 
-## Les den eksporterte siden
+## Inspect the exported pages
 
-Åpne PDF-en etter eksport eller se alle sidene i utskriftsvisningen for en annen filtype. Se først på sidefølgen og deretter i lesestørrelse. Sjekk særlig overgangen mellom sider. Følger første avsnitt med overskriften? Står bildeteksten ved figuren? Kan tabellen leses med kolonnenavn og enheter på neste side? Ser du noen avkuttede felt, foreldreløse linjer eller blanke sider?
+Open the PDF after exporting, or preview every printed page of another format. Check page order, then read at actual size and inspect page breaks. Does the first paragraph follow its heading? Is the caption beside the figure? Are column headers and units still available on the next page? Look for clipped fields, orphaned lines and blank pages.
 
-Prøv en tekstmarkering i PDF-en og sjekk at tall, fotnoter og norske tegn følger med. Kontroller kontrast og figurmerking i gråtoner når arket skal kopieres. Rett feil i kildefilen, eksporter på nytt og se på de berørte sidene på nytt. Hvis økten bare gir tilgang til kildeteksten, oppgi hva du kunne kontrollere der.
+Try selecting text in the PDF; check numbers, footnotes and characters from the document's language. For copied handouts, verify contrast and labels in grayscale. Fix the source, export again and reinspect affected pages. If only source text is available, state what could be checked there and what requires a rendered page.
