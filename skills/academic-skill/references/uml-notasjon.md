@@ -1,86 +1,93 @@
-# Velg og bruk UML-diagram
+# Choose and use UML diagrams
 
-Gå til [lesing](#les-et-klassediagram), [modellering](#lag-et-klassediagram), [notasjon](#notasjon-for-klassebokser-og-forbindelser) eller [generering og eksport](#generer-og-kontroller-diagrammet).
+<a id="velg-og-bruk-uml-diagram"></a>
 
-| Spørsmål | Velg | Kontroller |
+Go to [reading](#les-et-klassediagram), [modeling](#lag-et-klassediagram), [notation](#notasjon-for-klassebokser-og-forbindelser) or [generation](#generer-og-kontroller-diagrammet). These legacy anchors remain valid for existing links.
+
+| Question | Choose | Check |
 | --- | --- | --- |
-| Hvilke klasser inngår, hva lagrer de, og hvordan henger de sammen? | Klassediagram | Sjekk klassens medlemmer, hva som arves og multiplisiteten ved begge ender. |
-| Hva skjer når noen utfører én bestemt handling? | Sekvensdiagram | La tiden gå nedover. Følg meldingene, og vis viktige avvik i en `alt`-blokk. |
-| Når går et objekt fra én tilstand til en annen? | Tilstandsdiagram | Navngi tilstander med status og merk overganger med hendelse og eventuelt vilkår. |
-| Hvilke handlinger og valg inngår i arbeidsflyten? | Aktivitetsdiagram | Gi handlingene verb og sjekk at greinene har tydelige vilkår. |
-| Hva vil hver aktør oppnå med systemet? | Brukstilfellediagram | Plasser systemets brukstilfeller innenfor systemgrensen og aktørene utenfor. |
+| Which classes exist, what do they store, and how are they related? | Class diagram | Members, inheritance and multiplicity at both ends. |
+| What happens during one action? | Sequence diagram | Time runs down the page; follow messages and put important alternatives in an `alt` block. |
+| When does an object change state? | State diagram | Name states by status and label transitions with events and, where needed, guards. |
+| What actions and choices make up a workflow? | Activity diagram | Name actions with verbs and label branch conditions. |
+| What does each actor want to accomplish? | Use-case diagram | Place use cases inside the system boundary and actors outside. |
 
-## Les et klassediagram
+<a id="les-et-klassediagram"></a>
+## Read a class diagram
 
-1. Forklar kort hvilken del av systemet diagrammet modellerer. Bruk klassene til å navngi typene objekter systemet håndterer. Knytt gjerne klassen `Kursressurs` til et konkret objekt, som en bestemt videoleksjon med sin egen tittel.
-2. Les klassens navn øverst, attributtene i midten og operasjonene nederst. Bruk parentesene til å identifisere en operasjon. Forklar hva de viste parameterne, returtypene og synlighetssymbolene forteller.
-3. Følg arvepilen mot superklassen. Forklar hva underklassen har felles med superklassen, og hvilke medlemmer underklassen selv tilfører eller omdefinerer. En abstrakt klasse kan ha attributter og implementerte metoder. Opprett objektene fra konkrete underklasser. Se etter kursiv eller tydelig abstraktmarkering.
-4. Oversett hver forbindelse til regler for virkelige objekter. Velg ett objekt ved den ene enden, les tallet ved den andre og bytt så retning. I `Henvisning "0..*" -- "1" Kilde` viser hver henvisning til én kilde, og hver kilde kan ha null eller flere henvisninger. Ved en diamant må du også forklare hva som skjer med delene når helheten opphører.
-5. Skill det du kan lese direkte fra det du antar om koden eller fagområdet. Oppgi hvilke ender eller symboler som er umerket eller uleselige. I veiledning, la eleven prøve å lese én forbindelse eller plassere én multiplisitet før du gir fasit når eleven ber om å øve selv.
+1. Say which part of the system it models. Relate each class to a kind of object; a `Kursressurs` might be a particular video lesson with its own title.
+2. Read the class name at the top, attributes in the middle and operations at the bottom. Parentheses identify an operation. Interpret shown parameters, return types and visibility markers.
+3. Follow the inheritance arrow toward the superclass. Distinguish inherited members from those added or overridden by the subclass. An abstract class may have attributes and implemented methods; instantiate its concrete subclasses. Look for italics or an explicit abstract marker.
+4. Translate every connection into rules for real objects. Choose an object at one end, read the number at the other, then reverse direction. In `Henvisning "0..*" -- "1" Kilde`, each reference has one source and each source may have zero or more references. Explain what happens to parts when a whole is removed if there is a diamond.
+5. Distinguish what the diagram states from assumptions about code or the domain. Flag unreadable or unlabeled ends and symbols. When teaching, let the student try reading a connection or placing a multiplicity before giving the answer if they want practice.
 
-## Lag et klassediagram
+<a id="lag-et-klassediagram"></a>
+## Model a class diagram
 
-1. Ta utgangspunkt i oppgaveteksten, koden eller den eksisterende figuren. Velg et passende detaljnivå. I en oversiktsmodell er relevante typer, forbindelser og regler ofte nok. Legg til signaturer og innsynskontroll når modellen skal beskrive en implementasjon eller oppgaven ber om det.
-2. Gi hver klasse ett tydelig substantiv som navn. Bruk attributter for enkle opplysninger om objektet og egne klasser for begreper med selvstendig identitet, ansvar eller forbindelser. Bruk navnestilen i oppgaven eller koden. Gi operasjoner navn som beskriver hva de gjør. Velg typer som passer verdiene, for eksempel `String` for en kode med ledende nuller og `Boolean` for ja/nei.
-3. Bruk arv når underklassen faktisk er en type av superklassen. Flytt felles medlemmer opp én gang, og vis egne eller omdefinerte medlemmer i underklassen. Merk superklassen som abstrakt når modellen krever at bare spesialiseringene kan instansieres.
-4. Bruk en vanlig assosiasjon når objektene er knyttet til hverandre. Velg aggregasjon når det er relevant å vise en helhet med selvstendige deler. Velg komposisjon ved eksklusivt eierskap og når delobjektene som fortsatt tilhører helheten, slettes sammen med den. La krav til eierskap og livsløp avgjøre symbolet.
-5. Fastsett minimum og maksimum i begge retninger uavhengig av hverandre. Undersøk om et objekt kan stå uten partner, om ett objekt kan knyttes til flere, og om det finnes en øvre grense. Synliggjør antakelser om uavklarte regler. Velg vanlige fagbegreper for forbindelser, for eksempel `behandler` eller `består av`.
+1. Start with the task, code or existing figure and choose an appropriate detail level. A conceptual model may need only relevant types, relationships and rules. Add signatures and visibility when modeling an implementation or when requested.
+2. Give each class a clear noun. Use attributes for simple properties; use separate classes for concepts with independent identity, responsibilities or relationships. Follow the naming conventions of the task or code. Name operations for what they do. Choose types suited to values, such as `String` for a code with leading zeroes and `Boolean` for yes/no.
+3. Use inheritance only when the subclass really is a kind of superclass. Move shared members into the superclass once and show added or overridden members on the subclass. Mark a superclass abstract when only its specializations may be instantiated.
+4. Use an association for related objects, aggregation for an independent part/whole relationship worth showing, and composition for exclusive ownership where parts still belonging to the whole are removed with it. Let ownership and lifecycle rules determine the symbol.
+5. Set minimum and maximum in both directions independently. Ask whether either object may exist without a partner, whether one may link to several, and whether there is an upper limit. State assumptions about unresolved rules. Use the domain's terms for relationship labels, such as `behandler` or `består av` in the Norwegian example.
 
-## Notasjon for klassebokser og forbindelser
+<a id="notasjon-for-klassebokser-og-forbindelser"></a>
+## Class boxes and relationship notation
 
-Et attributt kan skrives som `-tittel: String`. En operasjon kan skrives som `+endreTittel(nyTittel: String): void` eller `+tellSeksjoner(): Integer`. Vis `void` når modellen eller språket bruker det for en operasjon uten returverdi. Følg oppgavens konvensjon når den bruker forenklede klassebokser.
+An attribute may be `-tittel: String`; an operation may be `+endreTittel(nyTittel: String): void` or `+tellSeksjoner(): Integer`. Show `void` when the model or language uses it for no return value. Follow the task's convention for simplified class boxes.
 
-| Synlighet | Betydning |
+| Visibility | Meaning |
 | --- | --- |
-| `+` | Offentlig |
-| `-` | Privat for klassen |
-| `#` | Beskyttet for klassen og dens underklasser |
-| `~` | Synlig innenfor pakken |
+| `+` | Public |
+| `-` | Private to the class |
+| `#` | Protected for the class and subclasses |
+| `~` | Package visibility |
 
-Ved modellering fra kode skal synligheten gjenspeile språkets faktiske regler eller uttrykt design. I Python er en innledende understrek en konvensjon for intern bruk. Hvis synlighet er ukjent eller utelatt i en forenklet oppgave, kan symbolet stå tomt.
+When modeling code, follow the language's actual rules or the stated design. In Python a leading underscore is a convention for internal use. Leave visibility unspecified if the task omits it.
 
-| Forbindelse | Tegn og retning | Tolkning |
+| Relationship | Symbol and direction | Interpretation |
 | --- | --- | --- |
-| Generalisering (arv) | Heltrukken linje med hul trekant ved superklassen | En `Artikkel` er en `Kursressurs`. Multiplisitet hører til forbindelser mellom instanser. |
-| Assosiasjon | Heltrukken linje, eventuelt med navn | En `Redaktør` følger opp en `Kursressurs`. Vis navigerbarhet bare når det er relevant. Les multiplisitet begge veier uansett. |
-| Aggregasjon (delt aggregering) | Hul diamant ved helheten | En `Samling` grupperer kursressurser som også kan eksistere uavhengig. Grupperingen i seg selv sier lite om hvor mange samlinger ressursen kan tilhøre. |
-| Komposisjon (sammensetning) | Fylt diamant ved helheten | En `Seksjon` har høyst én samling som eier om gangen. Sletting av en samling fjerner seksjonene den fortsatt eier. |
+| Generalization (inheritance) | Solid line with a hollow triangle at the superclass | An `Artikkel` is a `Kursressurs`. Multiplicity belongs on links between instances. |
+| Association | Solid line, optionally named | A `Redaktør` follows up a `Kursressurs`. Show navigability only where relevant; still read multiplicity in both directions. |
+| Aggregation (shared) | Hollow diamond at the whole | A `Samling` groups resources that may also exist independently. The diamond alone says little about how many collections a resource may belong to. |
+| Composition | Filled diamond at the whole | A `Seksjon` has at most one owning collection at a time. Removing the collection also removes the sections it still owns. |
 
-| Multiplisitet | Antall objekter ved enden der tallet står |
+| Multiplicity | Number of objects at the end where the label appears |
 | --- | --- |
-| `0..1` | Null eller én |
-| `1` | Nøyaktig én |
-| `2` | Nøyaktig to. Bruk tallet du trenger. |
-| `*` eller `0..*` | Null eller flere |
-| `1..*` | Én eller flere |
-| `2..5` | To til fem, begge grenser med |
+| `0..1` | Zero or one |
+| `1` | Exactly one |
+| `2` | Exactly two; use the actual number needed |
+| `*` or `0..*` | Zero or more |
+| `1..*` | One or more |
+| `2..5` | Two through five, inclusive |
 
-## Generer og kontroller diagrammet
+<a id="generer-og-kontroller-diagrammet"></a>
+## Generate and check the diagram
 
-Bruk én modell for alle ønskede formater. For vanlige klassediagrammer, fyll ut [JSON-eksemplet for digitale kurssamlinger](../assets/klassediagram.json) med oppgavens egne klasser og forbindelser. `attributes` bruker `name`, `type` og `visibility`. `operations` bruker `name`, `visibility`, `parameters` med navn og type, og `returns`. Bruk `abstract: true` for en abstrakt klasse. `position: [x, y]` er valgfritt for manuell plassering i draw.io.
+Use one model for all requested formats. For a typical class diagram, adapt the [JSON example of digital course collections](../assets/klassediagram.json). `attributes` uses `name`, `type` and `visibility`; `operations` uses `name`, `visibility`, `parameters` (name and type) and `returns`. Set `abstract: true` for abstract classes. `position: [x, y]` is optional for manual draw.io placement.
 
-For `inheritance` er `from` underklassen og `to` superklassen. For `aggregation` og `composition` er `from` helheten. `from_count` står ved `from`, og `to_count` står ved `to`. Bruk tekstverdier som `"0..8"` for antall. La umerkede ender, typer og synlighet stå tomme når oppgaven utelater dem.
+For `inheritance`, `from` is the subclass and `to` is the superclass. For `aggregation` and `composition`, `from` is the whole. `from_count` appears at `from` and `to_count` at `to`. Use strings such as `"0..8"` for counts. Leave unlabeled ends, types and visibility blank where the task does not specify them.
 
-Kjør [generatoren](../scripts/make_class_diagram.py) fra skillmappen med Python 3.10 eller nyere. Velg utfilen brukeren trenger. Uten utfil sjekker skriptet modellen.
+Run the [generator](../scripts/make_class_diagram.py) from the skill directory with Python 3.10 or later. Supply the required output file; without one, it validates the model.
 
 ```sh
 python scripts/make_class_diagram.py assets/klassediagram.json
-python scripts/make_class_diagram.py assets/klassediagram.json kurs.puml
-python scripts/make_class_diagram.py assets/klassediagram.json kurs.mmd
-python scripts/make_class_diagram.py assets/klassediagram.json kurs.drawio
+python scripts/make_class_diagram.py assets/klassediagram.json course.puml
+python scripts/make_class_diagram.py assets/klassediagram.json course.mmd
+python scripts/make_class_diagram.py assets/klassediagram.json course.drawio
 ```
 
-Hvis Python er utilgjengelig eller diagrammet trenger notasjon utover generatorens felter, skriv redigerbar UML-kilde direkte etter de samme reglene. Bruk PlantUML for mer presis UML-notasjon eller Mermaid for forhåndsvisning i Markdown. Se også [kort PlantUML-eksempel](../assets/klassediagram.puml).
+Without Python, or if the diagram needs notation beyond the generator's fields, write editable UML source using the same rules. Use PlantUML for more precise UML notation or Mermaid for Markdown previews. See the [short PlantUML example](../assets/klassediagram.puml).
 
-Sjekk modellen mot oppgaveteksten selv om JSON-kontrollen består. Les forbindelsene begge veier, prøv et tilfelle med null når enden er valgfri, og prøv øvre grense når den er endelig. Prøv å slette helheten i et tenkt eksempel hvis det er viktig å skille aggregasjon fra komposisjon. Åpne diagrammet når du kan, og sjekk at klassefeltene, linjene, symbolene og tallene er lesbare. Ved feil i et eksisterende diagram, vis hvilket symbol eller hvilken ende som skal korrigeres og hva regelen blir med korrigeringen.
+Check the model against the task even when JSON validation succeeds. Read relationships both ways; try zero at optional ends and the upper bound where finite. If aggregation versus composition matters, consider what happens on deleting the whole. Open the rendered diagram when possible to check that compartments, lines, symbols and numbers are readable. For an error in an existing diagram, show which symbol or end needs correction and what the corrected rule means.
 
-## Lokal eksport
+<a id="lokal-eksport"></a>
+## Local export
 
-Kjør fra skill-mappen. PlantUML-verktøyet leser en selvstendig `@startuml`-blokk og velger bildeformat fra endelsen på utfilen. Sett inn stien til din PlantUML-JAR. Har du Mermaid i Markdown-editoren, kan du lime inn innholdet fra `.mmd`-filen i en kodeblokk merket `mermaid`. Med Mermaid CLI kan du også eksportere den lokalt.
+Run from the skill directory. The PlantUML renderer reads a self-contained `@startuml` block and selects the image format from the output extension. Supply the path to your PlantUML JAR. You can paste a `.mmd` file into a Markdown `mermaid` code block or use Mermaid CLI for local export.
 
 ```sh
-python scripts/render_plantuml.py assets/klassediagram.puml klassediagram.svg --jar /sti/til/plantuml.jar
-mmdc -i assets/utkast-tilstand.mmd -o utkast-tilstand.svg
+python scripts/render_plantuml.py assets/klassediagram.puml class-diagram.svg --jar /path/to/plantuml.jar
+mmdc -i assets/utkast-tilstand.mmd -o draft-state.svg
 ```
 
-[Video om klassediagrammer fra Lucid Software](https://www.youtube.com/watch?v=6XrL5jXmTwM) · [OMG UML 2.5.1](https://www.omg.org/spec/UML/2.5.1) · [PlantUML](https://plantuml.com/class-diagram) · [Mermaid](https://mermaid.js.org/syntax/classDiagram.html)
+[Lucid Software class diagram video](https://www.youtube.com/watch?v=6XrL5jXmTwM) · [OMG UML 2.5.1](https://www.omg.org/spec/UML/2.5.1) · [PlantUML](https://plantuml.com/class-diagram) · [Mermaid](https://mermaid.js.org/syntax/classDiagram.html)

@@ -8,7 +8,7 @@ import subprocess
 def render(source, jar, image_format):
     markers = re.findall(r"(?im)^[ \t]*(@(?:start|end)\w+)\b", source)
     if [marker.lower() for marker in markers] != ["@startuml", "@enduml"]:
-        raise ValueError("Kildefilen må inneholde én @startuml-blokk med @enduml.")
+        raise ValueError("Source must contain one @startuml block ending with @enduml.")
     result = subprocess.run(
         ["java", "-Djava.awt.headless=true", "-DPLANTUML_SECURITY_PROFILE=SANDBOX",
          "-jar", str(jar), "-pipe", "-charset", "UTF-8", "-nometadata", f"-t{image_format}"],
@@ -16,7 +16,7 @@ def render(source, jar, image_format):
     )
     if result.returncode or not result.stdout:
         error = result.stderr.decode("utf-8", errors="replace").strip()
-        raise ValueError(error or f"PlantUML ga ingen figur. Returkode: {result.returncode}.")
+        raise ValueError(error or f"PlantUML produced no image. Exit code: {result.returncode}.")
     return result.stdout
 
 
@@ -28,9 +28,9 @@ def main():
     args = parser.parse_args()
     image_format = args.output.suffix.lower().removeprefix(".")
     if image_format not in {"svg", "png"}:
-        parser.error("Utfilen må ha endelsen .svg eller .png.")
+        parser.error("Output must have a .svg or .png extension.")
     if not args.jar.is_file():
-        parser.error(f"Fant ingen PlantUML-JAR på {args.jar}.")
+        parser.error(f"No PlantUML JAR found at {args.jar}.")
     try:
         data = render(args.source.read_text(encoding="utf-8-sig"), args.jar, image_format)
         with args.output.open("xb") as output:

@@ -1,81 +1,88 @@
-# PowerPoint-design og animasjon
+# PowerPoint design and animation
 
-Bruk denne arbeidsflyten for PowerPoint-filer, visuell revisjon av en presentasjon og bestillinger om animasjon. Bruk [presentasjonsveiledningen](presentasjoner.md) for innhold og taletid. Bruk [Office-veiledningen](office-filer.md) for filtilgang og håndtering av originalen.
+<a id="powerpoint-design-og-animasjon"></a>
 
-## Velg et visuelt uttrykk
+Use this workflow for PowerPoint files, visual revision and animation requests. Use the [presentation guide](presentasjoner.md) for content and speaking time and [Office files](office-filer.md) for access and preserving an original.
 
-1. Finn ut hva publikum skal se, forstå eller sammenligne. Ta utgangspunkt i målgruppe, visningsflate, taletid og eventuell mal. Bruk bredformat når det passer visningsflaten og brukeren ikke har valgt format.
-2. Velg typografi, farger, marger og bildestil som passer emnet. Bruk en tydelig komposisjon med et hovedmotiv, en figur eller et hierarki i teksten. Varier layout etter innholdet, for eksempel en typografisk åpning, et bredt kildebilde eller en graf med plass til å lese aksene.
-3. Hold tekster, diagrammer og tabeller redigerbare når verktøyet støtter det. Bruk motiver som forklarer innholdet eller gir det en sammenheng. Bruk tilgjengelige bilder med kjent opphav når de trengs. Behold kilde, enhet og forbehold der publikum trenger dem.
-4. Planlegg bevegelsen sammen med talepunktene. Bestem hva publikum ser ved start, hva hvert klikk tilfører og hva som er synlig etterpå. Skriv navn på konkrete objekter og velg effekter før eksport.
-5. Følg hver vei fra et elevvalg til en forklaring. Når et svar fortsatt tolker den samme figuren eller teksten, skal kilde og nødvendig kontekst være synlige på svarlysbildet. Ta med dette i en plan også når brukeren ikke ber om fil.
+<a id="velg-et-visuelt-uttrykk"></a>
+## Choose a visual approach
 
-| Innhold | Visuell utforming |
+1. Decide what the audience should see, understand or compare. Consider audience, display, speaking time and supplied template. Use widescreen only when appropriate and not otherwise specified.
+2. Choose typography, colors, margins and imagery for the subject. Give each composition a clear focal point: a main image, a figure or a text hierarchy. Vary layouts to fit content, such as a typographic opening, a wide source image or a chart with room to read axes.
+3. Keep text, diagrams and tables editable where tools permit. Use imagery that explains or contextualizes content, with a known provenance. Keep source, unit and qualification where the audience needs them.
+4. Plan motion with the speaking notes: what appears initially, what each click adds and what remains afterward. Name concrete objects and choose effects before exporting.
+5. Follow every path from an audience choice to its explanation. If an answer still interprets the same source or figure, keep the source and essential context on the answer slide. Include this even in a plan without a file.
+
+| Content | Visual treatment |
 | --- | --- |
-| Tekst- eller bildeanalyse | Bruk en tydelig åpning med bilde eller sitat. La kilden få hovedplassen når publikum skal undersøke en detalj. Plasser tolkningen langs én marg med klar avstand til kildematerialet. |
-| Data og resultater | Legg hovedgrafen på et rolig felt med god plass til akser og etiketter. Bruk en aksentfarge på funnet taleren omtaler. Behold samme skala og fargebetydning på neste lysbilde når publikum skal sammenligne. |
-| Prosess eller forklaring | Bygg opp én figur med faste ankerpunkter. Bruk samme flytretning på tvers av lysbildene. Gi en viktig overgang, årsak eller endring mest plass. |
+| Text or image analysis | Start with an image or quotation. Give the source room when the audience must examine a detail; place interpretation beside it with clear separation. |
+| Data and results | Give the main graph room for axes and labels. Highlight the finding discussed. Keep scale and color meanings consistent on slides being compared. |
+| Process or explanation | Build one figure with fixed anchors and a consistent flow direction. Emphasize the important transition, cause or change. |
 
-Vurder lysbildene både som miniatyrer og i visningsstørrelse. Se etter tydelig rytme mellom rolige og innholdstunge lysbilder. Hold samme marger der publikum skal sammenligne, og prøv et kortere tekstutdrag hvis lesbarheten krever mindre skrift.
+Review thumbnails and full-size slides. Check pacing between sparse and dense slides. Align margins across comparisons; shorten text instead of shrinking it beyond readability.
 
-### Velg et fortellergrep før du velger tema
+<a id="velg-et-fortellergrep-før-du-velger-tema"></a>
+### Choose the story before the theme
 
-Skisser to mulige forløp med samme kildemateriale. Prøv gjerne en av disse kombinasjonene.
+Sketch two possible narratives for the same evidence. Options include:
 
-- **Spørsmål og avsløring.** Vis én verdi med enhet, gruppe og tidspunkt. La publikum foreslå et sammenligningsgrunnlag. Flytt verdien til siden, legg til sammenligningen og forklar usikkerheten. Bruk [den redigerbare eksempelplanen](../assets/research/evidence-talk.json) når ett tall skal følge resonnementet.
-- **Påstand og moteksempel.** La tittelen si hva materialet viser. Bruk et diagram i full bredde. Vis deretter den viktigste innvendingen med samme akser og enheter. Gjør datagrunnlag og usikkerhet synlig før du trekker en smalere konklusjon.
-- **Nærlesing.** Sett et kort, kontrollert sitat eller et tillatt utsnitt i sentrum. Skill kildens ord fra egen tekst med plassering og skriftstørrelse. Oppgi side eller [tidsintervall og versjon](video-research.md). La publikum se konteksten før du tolker. Tilby en tekstbeskrivelse når bildet bærer informasjon.
-- **Valg og ny prøve.** La publikum begrunne ett av to eller tre forslag, og koble hvert forslag til et eget lysbilde i PowerPoint. Gi en vei tilbake etter et moteksempel. I [søkeøvelsen](../assets/code/search-talk.json) følger markøren beregningen, og klassen får prøve en ny verdi etterpå. Se [veiledningen for klikk og overganger](fagpresentasjon.md#let-the-audience-choose-and-predict).
+- **Question and reveal.** Show one value with its unit, group and time. Ask for a comparison; move the value aside, add that comparison and explain uncertainty. The [editable example plan](../assets/research/evidence-talk.json) follows one number through the argument.
+- **Claim and counterexample.** State what the material shows, then use a full-width chart. Show the strongest objection with the same axes and units. Expose the data basis and uncertainty before narrowing the conclusion.
+- **Close reading.** Center a checked short quotation or authorized excerpt. Distinguish source words from interpretation by position and type size. Include page or [time range and version](video-research.md); show context before interpretation and provide a text description when an image carries meaning.
+- **Choice and retry.** Have the audience justify one of two or three options, with a separate PowerPoint slide for each and a path back after a counterexample. In the [search exercise](../assets/code/search-talk.json), a marker follows a calculation and the class tries another value. See [clicks and transitions](fagpresentasjon.md#let-the-audience-choose-and-predict).
 
-Vurder forslagene etter lesbarhet, hvor tydelig de viser belegget, og hva publikum kan gjenfortelle etterpå. Velg det enkleste som oppfyller formålet. Behold meningen også i utskrift. Marker et viktig datapunkt både med kontur og farge. Unngå at et diagram eller et sitat framstår sikrere enn kilden gir grunnlag for. Se [planfelter og kommandoer](fagpresentasjon.md) for tema, sitat, alternativ tekst, kildelenker og valg av bevegelse.
+Choose the clearest approach that remains legible and conveys the evidence. Keep meaning in print too. Mark important data by shape as well as color. Do not make a graph or quotation appear more certain than its source permits. See the [academic presentation guide](fagpresentasjon.md) for plan fields, quotations, alt text, source links and motion choices.
 
-## Velg bevegelse etter innholdet
+<a id="velg-bevegelse-etter-innholdet"></a>
+## Match motion to the content
 
-| Mål | Grep |
+| Goal | Technique |
 | --- | --- |
-| La taleren forklare ett trinn av gangen | Bruk innfading på klikk. Vis forklaringen sammen med elementet den gjelder. |
-| Vis en tidsretning eller en kolonne som vokser | Bruk retningsvis avsløring i leseretningen eller langs verdiaksen. La akse, enhet og sammenligningsgrunnlag være synlige først. |
-| Flytt oppmerksomheten fra en oversikt til en detalj | Bruk Morph mellom to lysbilder. La et felles objekt skifte posisjon eller størrelse, og vis nye forklaringer etter overgangen. |
-| Bytt ut en foreløpig figur eller formulering | La den tones ut før den neste kommer inn. Legg inn klikket på tidspunktet i manus der publikum skal se endringen. |
+| Explain one step at a time | Fade in on click, with the explanation beside its object. |
+| Show time direction or a growing column | Reveal along the reading direction or value axis. Show axis, unit and comparison first. |
+| Focus from overview to detail | Morph between two slides. Retain a common object that moves or resizes; reveal new explanations afterward. |
+| Replace a provisional statement or figure | Fade it out before introducing the next. Place the click where the spoken explanation changes. |
 
-Start gjerne med 250–500 ms for innfading, 400–650 ms for retningsvis avsløring og 600–900 ms for Morph. Juster etter lesetid, avstand på skjermen og hvor mye som endrer seg. Der brukeren ønsker mindre bevegelse, velg rolig Fade eller en statisk komposisjon med klare markeringer. Bruk klikkstyring ved muntlig framføring når taleren trenger å bestemme tempoet. [Start, varighet og forsinkelse i PowerPoint](https://support.microsoft.com/en-us/powerpoint/set-the-start-time-and-speed-of-an-animation-effect)
+Try 250–500 ms for a fade in, 400–650 ms for a directional reveal and 600–900 ms for Morph, then adjust for reading time and movement. Use a quiet Fade or static emphasis when the user prefers less motion. For a live talk, clicks let the speaker control pace. See Microsoft's [animation timing guide](https://support.microsoft.com/en-us/powerpoint/set-the-start-time-and-speed-of-an-animation-effect).
 
-## Lag en redigerbar PowerPoint-fil
+<a id="lag-en-redigerbar-powerpoint-fil"></a>
+## Create an editable PowerPoint file
 
-Lag eller åpne grunnpresentasjonen med tilgjengelige presentasjonsverktøy. Hvis verktøyet kan legge til de ønskede PowerPoint-effektene og eksportere dem i den endelige filen, bruk det. Ellers eksporter en vanlig redigerbar `.pptx`, bruk [animasjonsskriptet](../scripts/animate_powerpoint.py) med Python 3.10 eller nyere og lever den animerte kopien. Skriptet kjører med standardbiblioteket og kan brukes på en PowerPoint-fil fra ulike eksportverktøy.
+Create or open the deck with available presentation tools. If they can add the requested effects and export them in the final file, use them. Otherwise export a normal editable `.pptx` and apply the [animation script](../scripts/animate_powerpoint.py) with Python 3.10 or later, delivering the animated copy. The script uses the standard library and can process decks exported by different tools.
 
-1. Navngi objektene i markeringsruten eller i presentasjonsverktøyet. Kjør `inspect` etter eksport for å finne de faktiske objektnavnene og ID-ene i filen. Nummereringen følger presentasjonsrekkefølgen.
-2. Legg én oppføring per animert lysbilde i `slides` i en JSON-plan. Bruk [eksempelplanen](../assets/powerpoint-animasjonsplan.json) som utgangspunkt. For Morph, lag to påfølgende lysbilder med samme objekttype og samme unike navn som begynner med `!!`, for eksempel `!!Utvalg`. Flytt objektet eller endre størrelse på det på lysbildet som får overgangen. La objektet være synlig på begge. Morph legges på det andre lysbildet. [Objektnavn og Morph](https://support.microsoft.com/en-gb/powerpoint/morph-transition-tips-and-tricks)
-3. Kjør `apply` med en egen utfil. Bruk `--replace-existing` når brukeren har bedt om å erstatte hele animasjons- eller overgangsblokken for et lysbilde i planen. Inspiser eksisterende effekter, overgangslyd og automatisk lysbildeframdrift før en slik erstatning.
-4. Kontroller plassering og lesbarhet før og etter filbehandlingen. Åpne animasjonsruten og kjør den endelige filen som lysbildefremvisning dersom PowerPoint er tilgjengelig. Kontroller hva som vises ved start, hvilke effekter som går samtidig, klikkrekkefølgen og at Morph kobler de riktige objektene. Oppgi bare de kontrollene du faktisk fikk gjort. Filen inneholder også en Fade-overgang for visning uten Morph-støtte. [PowerPoint-versjoner med Morph-støtte](https://support.microsoft.com/en-us/powerpoint/training/use-the-morph-transition-in-powerpoint)
+1. Name objects in the selection pane or editor. Run `inspect` after export to find actual names and IDs in the file; slide numbers follow presentation order.
+2. Add one entry for each animated slide under `slides` in a JSON plan. Start with the [sample plan](../assets/powerpoint-animasjonsplan.json). For Morph, make two consecutive slides with the same object type and unique name beginning `!!`, for example `!!Utvalg`. Move or resize the object on the slide receiving the transition; keep it visible on both. Morph belongs on the second slide. See Microsoft's [Morph naming guide](https://support.microsoft.com/en-gb/powerpoint/morph-transition-tips-and-tricks).
+3. Run `apply` to a separate output file. Use `--replace-existing` only when asked to replace a slide's whole animation or transition block. Inspect existing effects, transition sound and automatic advance before replacing them.
+4. Inspect layout and legibility before and after processing. If PowerPoint is available, open the animation pane and play the final slideshow: verify initial state, concurrent effects, click order and Morph object matching. State only checks actually performed. The file also includes a Fade fallback for viewers without Morph support. See [supported versions](https://support.microsoft.com/en-us/powerpoint/training/use-the-morph-transition-in-powerpoint).
 
-Kjør kommandoene fra skillmappen, eller bruk de faktiske stiene i økten.
+Run from the skill directory or supply actual paths:
 
 ```sh
-python scripts/animate_powerpoint.py inspect grunnlag.pptx
-python scripts/animate_powerpoint.py apply grunnlag.pptx plan.json animert.pptx
+python scripts/animate_powerpoint.py inspect source.pptx
+python scripts/animate_powerpoint.py apply source.pptx plan.json animated.pptx
 ```
 
-| Felt i planen | Verdi |
+| Plan field | Value |
 | --- | --- |
-| `slide` | Lysbildenummer fra 1 i presentasjonsrekkefølgen |
-| `transition.effect` | `fade` eller `morph`. Morph krever et foregående lysbilde. |
-| `transition.option` | Valgfritt for Morph. `byObject` er standard. Velg `byWord` eller `byChar` hvis ord eller tegn skal flytte seg. |
-| `transition.match` | Valgfri liste over unike `!!Navn` for Morph som skal finnes på begge lysbilder. |
-| `transition.duration_ms` | Valgfri varighet i millisekunder. Standard er 650. |
-| `animations[].target` | Nøyaktig objektnavn eller numerisk form-ID fra `inspect`. Bruk ID hvis flere objekter har samme navn. |
-| `animations[].effect` | `fade-in` (standard), `fade-out`, `wipe-from-left`, `wipe-from-right`, `wipe-from-top` eller `wipe-from-bottom` |
-| `animations[].start` | `on-click` (standard) åpner en ny klikksekvens. `with-previous` deler tidsgruppen til forrige effekt. `after-previous` venter til hele den forrige tidsgruppen er ferdig. Hvis første effekt bruker en av de to sistnevnte verdiene, starter sekvensen ved lysbildeinngang. |
-| `animations[].duration_ms` | Valgfri varighet i millisekunder. Standard er 400. |
-| `animations[].delay_ms` | Valgfri forskyvning fra starten av tidsgruppen, i millisekunder. Standard er 0. |
+| `slide` | One-based slide number in presentation order |
+| `transition.effect` | `fade` or `morph`; Morph needs a preceding slide |
+| `transition.option` | Optional for Morph; defaults to `byObject`. Use `byWord` or `byChar` for moving words or characters. |
+| `transition.match` | Optional unique `!!Name` entries expected on both Morph slides |
+| `transition.duration_ms` | Optional milliseconds; default 650 |
+| `animations[].target` | Exact object name or numeric shape ID from `inspect`; use ID for duplicate names |
+| `animations[].effect` | `fade-in` (default), `fade-out`, `wipe-from-left`, `wipe-from-right`, `wipe-from-top`, `wipe-from-bottom` |
+| `animations[].start` | `on-click` (default) starts a click group; `with-previous` shares the prior effect's timing group; `after-previous` waits for the preceding group. Either of the latter as the first effect starts on slide entry. |
+| `animations[].duration_ms` | Optional milliseconds; default 400 |
+| `animations[].delay_ms` | Optional offset from the start of the timing group; default 0 |
 
-Eksempelplanen bruker tre lysbilder. Navngi spørsmålet `Spørsmål` på det første. Bruk `!!Utvalg` på begge de to første lysbildene for å flytte hovedfiguren. På lysbilde to vises `Måleserie` og `Måleenhet` i samme gruppe, før `Funn` tones inn. På lysbilde tre tones `Foreløpig utsagn` ut før `Avgrenset konklusjon` vises.
+The sample plan uses three slides. Name the question `Spørsmål` on slide one, and the main image `!!Utvalg` on both of the first two slides so it can move. On slide two, `Måleserie` and `Måleenhet` appear together before `Funn` fades in. On slide three, `Foreløpig utsagn` fades out before `Avgrenset konklusjon` appears. These names match the Norwegian example assets and must not be translated without changing the assets too.
 
-Hvis verktøyene bare kan lage en statisk fil eller et manus, lever det brukeren kan bruke videre. Skriv en kort animasjonsplan med objekt, effekt, start og varighet når animasjon var bestilt.
+If available tools can make only a static file or script, deliver what the user can use. Include a short plan listing object, effect, start and duration if animation was requested.
 
-### Sjekk hva som faktisk passer sammen
+<a id="sjekk-hva-som-faktisk-passer-sammen"></a>
+### Check what can actually Morph
 
-Dupliser lysbildet og endre bare det som forklarer forskjellen. Hvis du vil kontrollere navneparet i filen, bruk en plan som denne for [eksempelfilen](../assets/research/evidence-talk.json) eksportert uten bevegelse.
+Duplicate a slide and change only the elements needed to explain a difference. To verify the matched names in a file, use a plan like this for the [example deck](../assets/research/evidence-talk.json) exported without motion:
 
 ```json
 {
@@ -93,8 +100,8 @@ Dupliser lysbildet og endre bare det som forklarer forskjellen. Hvis du vil kont
 }
 ```
 
-Med `match` avbryter verktøyet hvis et oppgitt navn mangler, forekommer flere ganger, viser til ulike typer eller trenger manuell vurdering. Kontrollen gjelder de navngitte objektene. PowerPoint kan også koble andre objekter automatisk. Uten `match` virker eldre planer som før. Bruk [objekter, ord eller tegn](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-pptx/22e711ee-35a7-42cb-b87c-1c277ec11070) etter hva publikum skal følge. Ved faglige sitater må ordlyden alltid kunne leses samlet.
+With `match`, the script stops if a name is missing, duplicated, refers to different object types or needs manual review. This check covers named objects only; PowerPoint may match other objects automatically. Older plans without `match` still work. Choose [objects, words or characters](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-pptx/22e711ee-35a7-42cb-b87c-1c277ec11070) according to what the audience should follow. Keep an academic quotation readable as a whole.
 
-`inspect` viser `transition_info` og `morph_pairs`. `candidate` betyr at navnet og typen ser ut til å passe. Se etter `missing`, `duplicate`, `type_mismatch`, `inspect_manually` og `chart_cross_fades`. Et redigerbart diagram kan tones over i et annet. Vil du følge et bestemt funn, lar du diagrammet stå og flytter en separat, navngitt markør.
+`inspect` shows `transition_info` and `morph_pairs`. `candidate` means the name and type appear to match. Look for `missing`, `duplicate`, `type_mismatch`, `inspect_manually` and `chart_cross_fades`. Editable charts may crossfade; if one finding should be followed, keep the chart and move a separately named marker.
 
-Kontroller tre ting hver for seg. Finn riktig overgang og reserve i filen. Åpne og lagre en kopi i målprogrammet, og sjekk tekst, diagramdata, lenker og notater. Spill så av overgangen og følg objektet mellom start og slutt. Fortell hvilke trinn du har kontrollert. Hvis mottakerens program er ukjent, kan du levere en egen statisk kopi. En innebygd Fade-reserve garanterer ikke at alle programmer bruker den.
+Check three stages separately: inspect the transition and fallback in the file; open and save a copy in the target application and check text, chart data, links and notes; then play the transition and follow the object. Say which stages you actually checked. If the recipient's application is unknown, offer a static copy. An embedded Fade fallback does not guarantee every application uses it.

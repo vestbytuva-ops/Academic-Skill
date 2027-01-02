@@ -1,53 +1,59 @@
-# Kontroller en innlevering lokalt
+# Check a submission locally
 
-Ta utgangspunkt i [sluttkontrollen](sluttkontroll.md). Les selve besvarelsen, identifiser hva oppgaven krever og avklar hvilke deler du faktisk har fått. En rask filkontroll er særlig nyttig ved flere krav, redigering i Word eller en siste sammenligning av to utkast. Behold originalen ved bestilling av kontroll alene.
+<a id="kontroller-en-innlevering-lokalt"></a>
 
-## Slik gir du tilbakemelding
+Start with the [final review](sluttkontroll.md). Read the actual response, identify the assignment's requirements and state which parts were supplied. A quick file audit is useful for multiple requirements, Word editing or a final comparison of two drafts. Preserve the original when the user requests review only.
 
-1. Start med avviket som betyr mest for innleveringen. Forklar kort hva brukeren bør gjøre først og hvorfor. Skill krav fra dine forslag.
-2. Oppgi grunnlaget, for eksempel «Jeg har lest del 2 og vedlegg A. Oppgaveteksten krever også en litteraturliste, som ikke var med i utdraget.»
-3. Vis krav, plassering, vurdering og ett konkret grep per vesentlig funn. Bruk elevens eller fagets begreper. Utelat personopplysninger. Gi ingen karakterprognose basert på antall avvik.
-4. Etter en revisjon, kontroller stedet som ble endret og eventuelle følger for andre deler. Ved manuell gjennomgang uten Python kan du følge samme oppskrift.
+<a id="slik-gir-du-tilbakemelding"></a>
+## Give useful feedback
 
-## To utkast med samme krav
+1. Lead with the issue that matters most for submission. Explain the first action and why. Separate requirements from your advice.
+2. State the scope: for example, “I read section 2 and appendix A. The assignment also requires a reference list, which was not in the excerpt.”
+3. For each consequential finding, give the requirement, location, assessment and one concrete next step. Use the learner's or subject's terms; omit personal information. Do not predict a grade from the number of flags.
+4. After a revision, recheck the changed passage and consequences elsewhere. Follow the same steps if working manually without Python.
 
-Kjør [sjekk_innlevering.py](../scripts/sjekk_innlevering.py) fra skillmappen med Python 3.10 eller nyere. Det fiktive [utkastet](../assets/innlevering/utkast.md) og [revisjonen](../assets/innlevering/revidert.md) har samme [krav og registrerte vurderinger](../assets/innlevering/krav.json). Bruk `--complete` bare når alle relevante deler foreligger.
+<a id="to-utkast-med-samme-krav"></a>
+## Compare two drafts against the same requirements
+
+Run [sjekk_innlevering.py](../scripts/sjekk_innlevering.py) from the skill folder with Python 3.10 or later. The fictional [draft](../assets/innlevering/utkast.md) and [revision](../assets/innlevering/revidert.md) share a [requirements file and recorded judgments](../assets/innlevering/krav.json). Use `--complete` only if all relevant parts were supplied.
 
 ~~~sh
-python -X utf8 scripts/sjekk_innlevering.py assets/innlevering/utkast.md --requirements assets/innlevering/krav.json --complete --text nb
-python -X utf8 scripts/sjekk_innlevering.py assets/innlevering/revidert.md --requirements assets/innlevering/krav.json --complete --text nb
+python -X utf8 scripts/sjekk_innlevering.py assets/innlevering/utkast.md --requirements assets/innlevering/krav.json --complete --text en
+python -X utf8 scripts/sjekk_innlevering.py assets/innlevering/revidert.md --requirements assets/innlevering/krav.json --complete --text en
 ~~~
 
-| Kontroll | Før | Etter |
+| Check | Draft | Revision |
 | --- | --- | --- |
-| 80–115 ord med eksemplets unntak | 55 ord, 25 under kravet | 94 ord |
-| Tabellhenvisning | L7 viser til tabell 2. Bildeteksten på L9 gjelder tabell 1. | L7 og L9 viser samme nummer |
-| Uferdig tekst | TODO på L18 | Markøren er fjernet |
-| Faglig vurdering etter lesing | Påstanden om at fire sluttet, krever svar på individnivå. | Revisjonen oppgir frafallet og avgrenser konklusjonen. |
+| 80–115 words with the example's exclusions | 55 words, 25 below the minimum | 94 words |
+| Table reference | L7 cites table 2; caption L9 is for table 1 | L7 and L9 use the same number |
+| Unfinished text | TODO at L18 | Marker removed |
+| Judgment after reading | The claim that four stopped needs individual-level responses | The revision reports nonresponse and narrows the conclusion |
 
-Det siste punktet krever lesing. Sjekk [A1](../assets/ordliste-A1.txt) og [B3](../assets/ordliste-B3.txt). At antallet som oppga bruk endret seg fra ni til fem, forteller ikke hvem som endret vane. Ved spørsmål om kildeteksten, bruk [kontroll av sitater og tall](kildebelegg.md).
+The final judgment requires reading. Compare [A1](../assets/ordliste-A1.txt) and [B3](../assets/ordliste-B3.txt): a change from nine to five reported users does not reveal who changed habits. For source wording, use [quotation and quantity checks](kildebelegg.md).
 
-## Bruk på egen fil
+<a id="bruk-på-egen-fil"></a>
+## Use your own file
 
 ~~~sh
-python -X utf8 scripts/sjekk_innlevering.py besvarelse.docx --cross-references --anonymous --text nb
+python -X utf8 scripts/sjekk_innlevering.py submission.docx --cross-references --anonymous --text en
 ~~~
 
-Utelat `--text nb` for JSON, eller bruk `--text en` for engelsk. Filen leses lokalt. Kode 0 betyr ingen varsler innenfor valgt omfang, 1 betyr funn eller hull i uttrekket og 2 betyr ugyldige inndata eller lesefeil. En rapport med delvis dekning kan ha null varsler.
+Omit `--text en` for JSON or choose `--text nb` for Norwegian Bokmål. Files stay local. Exit code 0 means no alerts **within the selected scope**; 1 means findings or extraction gaps and 2 means invalid input or a read error. A partial report can have zero alerts.
 
-- **Tekst og Markdown.** `L5` betyr linje 5 i UTF-8-filen. Markdown støtter vanlige overskrifter, enkle tabeller med loddrette streker og avgrensede kodeblokker. Et enkelt dokumenthode med feltnavn og verdier mellom `---` og `---` eller `...` holdes utenfor tellingen, sammen med avgrenset kode. Mangler slutten på et slikt dokumenthode, regnes dekningen som delvis. Kontroller andre utvidelser manuelt.
-- **Word.** `P5` betyr femte avsnitt i dokumentkroppen, inkludert tomme avsnitt og avsnitt i tabeller. Det er ingen sideangivelse. Kontrollen leser lagrede feltverdier, tar med innsatt tekst og utelater slettet og direkte skjult tekst. Kontroller sporede endringer, kommentarer, topptekst, bunntekst, noter og tekstbokser i Word. Les [Office-filer](office-filer.md) ved redigering.
-- **PDF.** `PDF2-L5` viser til linje 5 i uttrekket fra fysisk side 2, med forsiden medregnet. Krever `pypdf`. Ingen OCR. Se på tabeller, leserekkefølge og sider uten lesbart tekstlag i originalen. For ren tekst og PDF må du kontrollere overskrifter og unntak fra ordtellingen manuelt.
-- **Anonym innlevering.** `--anonymous` ser etter utvalgte mønstre for studentnummer, e-post og ORCID i filnavn og lest tekst, og etter forfatterfelt i Word og PDF samt siste redaktør i Word. I Markdown får du linjenumre for vanlige felt som `author`, `email`, `orcid` og `affiliation` i dokumenthodet. Et feltnavn kan gi treff også når feltet er tomt.
-- **Topptekst og noter i Word.** Ved `--anonymous` sjekkes også synlig tekst i vanlige topp- og bunntekster, fotnoter og sluttnoter. Disse avsnittene holdes utenfor ordtellingen. `footer1-P2` betyr andre avsnitt i den lagrede bunnteksten `footer1`. Sjekk selv hvor bunnteksten vises i dokumentet. Se også etter navn i dokumentet, filnavnet, kommentarer, sporede endringer, skjulte egenskaper, lenker, bilder og vedlegg. Selv null treff krever en egen vurdering.
-- **Nummerering.** `--cross-references` sammenholder enkle nummererte figur- og tabelltekster som «Tabell 1. Antall» med omtaler som «se tabell 1». Kontroller sammensatte henvisninger, intervaller og unummererte figurer manuelt. Se på selve figuren før du vurderer innholdet.
+- **Plain text and Markdown.** `L5` means line 5 in the UTF-8 file. Markdown supports common headings, simple pipe tables and fenced code blocks. A simple front matter block between `---` and `---` or `...` is excluded from the word count along with fenced code. If the front matter is unterminated, coverage is partial. Check other extensions manually.
+- **Word.** `P5` means the fifth body paragraph, including empty and table paragraphs; it is not a page number. The checker reads saved field values, includes inserted text and excludes deleted and directly hidden text. Review tracked changes, comments, headers, footers, notes and text boxes in Word itself. See [Office files](office-filer.md) before editing.
+- **PDF.** `PDF2-L5` means extraction line 5 on physical page 2, counting the cover. This requires `pypdf` and has no OCR. Inspect tables, reading order and pages without a readable text layer in the original. Check headings and word-count exclusions manually for plain text and PDF.
+- **Anonymous submission.** `--anonymous` scans selected patterns for student numbers, email and ORCID in filenames and read text, and author fields in Word and PDF (plus last editor in Word). In Markdown it reports line numbers for common front matter keys such as `author`, `email`, `orcid` and `affiliation`. A key can trigger a finding even if its value is blank.
+- **Word headers and notes.** With `--anonymous`, visible text in ordinary headers, footers, footnotes and endnotes is also checked but excluded from body word count. `footer1-P2` is the second paragraph in stored footer `footer1`; confirm where it appears in the document. Also check names in the body, filename, comments, tracked changes, hidden properties, links, images and attachments. Zero flags do not eliminate the need for a privacy review.
+- **Numbering.** `--cross-references` compares simple numbered figure and table captions, such as “Tabell 1. Antall”, with mentions such as “se tabell 1”. Inspect compound references, ranges and unnumbered figures manually. Examine the figure itself before judging its content.
 
-## Lag en kravfil ved behov
+<a id="lag-en-kravfil-ved-behov"></a>
+## Create a requirements file when needed
 
-Kopier eksemplet til et privat arbeidsområde. Fjern krav som ikke gjelder, og erstatt de fiktive vurderingene. Oppgi filen med `--requirements`. Alle hoveddelene er valgfrie. Bruk én eller flere.
+Copy the example into a private workspace; remove irrelevant requirements and replace fictional judgments. Supply it using `--requirements`. All top-level sections are optional; use those that apply.
 
-- `words` har valgfrie heltallsgrenser `min` og `max`. Overskrifter og tabeller teller med med mindre du setter `include_headings` eller `include_tables` til `false`. I `exclude_sections` oppgir du en liste med overskrifter. Utelatelsen omfatter underavsnitt fram til neste overskrift på samme eller høyere nivå. Tvetydige treff gir uavklart ordgrense. Telling av sammensatte ord, tegn, desimaler og henvisninger kan avvike fra innleveringssystemet. Avgjør grensetilfeller med institusjonens egen teller.
-- `cross_references` aktiverer nummerkontroll. Her kan du angi egne unntak med `exclude_sections`, for eksempel litteraturlisten.
-- `sections` inneholder en unik `id` og alternative `titles` per del. `located` viser hvor en overskrift med innhold finnes. Les deretter om teksten gjør det oppgaven ber om.
-- `criteria` inneholder én leservurdering per `id` og `requirement`. Bruk `met` eller `partial` med `location` og gjerne et kort `quote` fra samme avsnitt. Uten sitat kontrolleres bare at plasseringen finnes. Oppgi `reason` for `missing` eller `not_applicable`. Bruk `unknown` ved tvil. Skriv eventuelt neste grep i `action`. Bruk nøytrale ID-er uten navn.
-- I JSON viser `recorded` leserens vurdering og `status` om den kan beholdes innenfor kontrollens omfang. Uten full dekning blir `missing` stående som `unknown`. Flyttede eller endrede sitater krever ny kontroll. Rapporten tar ikke med teksten i kravene, sitatene eller tiltakene. Bruk ID-en til å finne dem i din egen fil.
+- `words` accepts optional integer `min` and `max`. Headings and tables count unless `include_headings` or `include_tables` is `false`. `exclude_sections` lists headings; the exclusion includes subsections until the next heading at the same or higher level. Ambiguous matches leave the limit unresolved. Compound words, characters, decimals and citations may count differently in the submission system; decide boundary cases with the institution's counter.
+- `cross_references` enables number checks and can set its own `exclude_sections`, for example the bibliography.
+- `sections` has a unique `id` and alternative `titles` for each part. `located` reports where a nonempty section was found; read it to see whether it does what the task requires.
+- `criteria` records one reader judgment per `id` and `requirement`. Use `met` or `partial` with a `location` and ideally a brief `quote` from the same paragraph. Without a quote, only the location is checked. Give a `reason` for `missing` or `not_applicable`; choose `unknown` when uncertain. Put an optional next step in `action`. Use neutral IDs without names.
+- In JSON, `recorded` is the reader's judgment and `status` indicates whether it can stand within the check's scope. Without full coverage, `missing` remains `unknown`. Moved or edited quotations require renewed review. The output does not copy requirements, quotes or actions; use the ID to locate them in your private file.

@@ -42,35 +42,35 @@ class Relation:
 
 def fields(value, context, *allowed):
     if not isinstance(value, dict):
-        raise ValueError(f"{context}: forventet et JSON-objekt.")
+        raise ValueError(f"{context}: expected a JSON object.")
     unknown = value.keys() - set(allowed)
     if unknown:
-        raise ValueError(f"{context}: ukjent felt {', '.join(sorted(unknown))}.")
+        raise ValueError(f"{context}: unknown field {', '.join(sorted(unknown))}.")
     return value
 
 
 def records(record, key, context):
     value = record.get(key, [])
     if not isinstance(value, list):
-        raise ValueError(f"{context}: {key} må være en liste.")
+        raise ValueError(f"{context}: {key} must be a list.")
     return value
 
 
 def identifier(value, context):
     if not isinstance(value, str) or not value.isidentifier():
-        raise ValueError(f"{context}: bruk et gyldig navn med bokstaver, sifre eller understrek.")
+        raise ValueError(f"{context}: use a valid identifier with letters, digits or underscores.")
     return value
 
 
 def visibility(value, context):
     if value not in ("", "+", "-", "#", "~"):
-        raise ValueError(f"{context}: visibility må være +, -, #, ~ eller tom.")
+        raise ValueError(f"{context}: visibility must be +, -, #, ~ or empty.")
     return value
 
 
 def data_type(value, context):
     if not isinstance(value, str) or (value and not DATA_TYPE.fullmatch(value)):
-        raise ValueError(f"{context}: skriv et typenavn, for eksempel String, int eller list[Bok].")
+        raise ValueError(f"{context}: enter a type name such as String, int or list[Book].")
     return value.strip()
 
 
@@ -85,7 +85,7 @@ def read_parameters(values, context):
     for value in values:
         name, kind = typed_name(fields(value, context, "name", "type"), context)
         if name in entries:
-            raise ValueError(f"{context}: parameteren {name!r} er oppgitt flere ganger.")
+            raise ValueError(f"{context}: parameter {name!r} is repeated.")
         entries[name] = kind
     return entries
 
@@ -95,23 +95,23 @@ def with_type(name, kind, separator=": "):
 
 
 def parse_class(raw, number):
-    context = f"Klasse {number}"
+    context = f"Class {number}"
     entry = fields(raw, context, "name", "abstract", "attributes", "operations", "position")
     name = identifier(entry.get("name"), context)
     abstract = entry.get("abstract", False)
     if not isinstance(abstract, bool):
-        raise ValueError(f"{name}: abstract må være true eller false.")
+        raise ValueError(f"{name}: abstract must be true or false.")
     position = entry.get("position")
     if position is not None and (not isinstance(position, list) or len(position) != 2
                                  or any(type(coord) is not int or coord < 0 for coord in position)):
-        raise ValueError(f"{name}: position må være [x, y] med to ikke-negative heltall.")
+        raise ValueError(f"{name}: position must be [x, y] with two nonnegative integers.")
 
     attributes = {}
     for raw_attribute in records(entry, "attributes", name):
         item = fields(raw_attribute, name, "name", "type", "visibility")
         attr, kind = typed_name(item, name)
         if attr in attributes:
-            raise ValueError(f"{name}: attributtet {attr!r} er oppgitt flere ganger.")
+            raise ValueError(f"{name}: attribute {attr!r} is repeated.")
         prefix = visibility(item.get("visibility", ""), f"{name}.{attr}")
         attributes[attr] = with_type(prefix + attr, kind)
 
@@ -123,7 +123,7 @@ def parse_class(raw, number):
         parameters = read_parameters(records(item, "parameters", context), context)
         overload = (operation, tuple(parameters.values()))
         if overload in operations:
-            raise ValueError(f"{context}: denne operasjonen er oppgitt flere ganger.")
+            raise ValueError(f"{context}: this operation is repeated.")
         prefix = visibility(item.get("visibility", ""), context)
         arguments = ", ".join(with_type(param, kind) for param, kind in parameters.items())
         operations[overload] = f"{prefix}{operation}({arguments})", data_type(item.get("returns", ""), context)
@@ -132,56 +132,56 @@ def parse_class(raw, number):
 
 def multiplicity(value, context):
     if not isinstance(value, str) or (value and not MULTIPLICITY.fullmatch(value)):
-        raise ValueError(f"{context}: bruk et antall som 1, 0..1, *, 1..* eller 2..5.")
+        raise ValueError(f"{context}: use a multiplicity such as 1, 0..1, *, 1..* or 2..5.")
     if ".." in value:
         lower, upper = value.split("..")
         if upper != "*" and int(lower) > int(upper):
-            raise ValueError(f"{context}: nedre grense er større enn øvre grense.")
+            raise ValueError(f"{context}: lower bound exceeds upper bound.")
     return value
 
 
 def read_label(value, context, *, required=False):
     if (not isinstance(value, str) or (required and not value.strip())
             or any(ord(char) < 32 or char in '<>{}"' for char in value) or len(value.splitlines()) > 1):
-        raise ValueError(f"{context}: bruk vanlig tekst på én linje.")
+        raise ValueError(f"{context}: use plain text on one line.")
     return value.strip()
 
 
 def parse_relation(raw, number, classes):
-    context = f"Relasjon {number}"
+    context = f"Relation {number}"
     entry = fields(raw, context, "kind", "from", "to", "from_count", "to_count", "label")
     kind = entry.get("kind")
     if not isinstance(kind, str) or kind not in RELATION_ARROW:
-        raise ValueError(f"{context}: velg inheritance, association, aggregation eller composition.")
+        raise ValueError(f"{context}: choose inheritance, association, aggregation or composition.")
     source = identifier(entry.get("from"), f"{context}, from")
     target = identifier(entry.get("to"), f"{context}, to")
     if source not in classes or target not in classes:
-        raise ValueError(f"{context}: {source!r} og {target!r} må vise til registrerte klasser.")
-    source_count = multiplicity(entry.get("from_count", ""), f"{context} ved {source}")
-    target_count = multiplicity(entry.get("to_count", ""), f"{context} ved {target}")
+        raise ValueError(f"{context}: {source!r} and {target!r} must refer to defined classes.")
+    source_count = multiplicity(entry.get("from_count", ""), f"{context} at {source}")
+    target_count = multiplicity(entry.get("to_count", ""), f"{context} at {target}")
     if kind == "inheritance" and (source_count or target_count):
-        raise ValueError(f"{context}: arv har ingen multiplisitet.")
+        raise ValueError(f"{context}: inheritance has no multiplicity.")
     if kind == "composition" and source_count:
         upper = source_count.split("..")[-1]
         if upper == "*" or int(upper) > 1:
-            raise ValueError(f"{context}: multiplisiteten ved helheten {source!r} kan være høyst 1.")
+            raise ValueError(f"{context}: multiplicity at the whole {source!r} cannot exceed 1.")
     label = read_label(entry.get("label", ""), f"{context}, label")
     return Relation(kind, source, target, source_count, target_count, label)
 
 
 def parse_model(raw):
-    model = fields(raw, "Modell", "title", "classes", "relations")
-    title = read_label(model.get("title", "Klassediagram"), "Tittel", required=True)
+    model = fields(raw, "Model", "title", "classes", "relations")
+    title = read_label(model.get("title", "Class diagram"), "Title", required=True)
     classes = {}
-    for index, raw_class in enumerate(records(model, "classes", "Modell"), start=1):
+    for index, raw_class in enumerate(records(model, "classes", "Model"), start=1):
         item = parse_class(raw_class, index)
         if item.name in classes:
-            raise ValueError(f"Klassen {item.name!r} er oppgitt flere ganger.")
+            raise ValueError(f"Class {item.name!r} is repeated.")
         classes[item.name] = item
     if not classes:
-        raise ValueError("Modellen trenger minst én klasse.")
+        raise ValueError("The model needs at least one class.")
     relations = [parse_relation(value, index, classes)
-                 for index, value in enumerate(records(model, "relations", "Modell"), start=1)]
+                 for index, value in enumerate(records(model, "relations", "Model"), start=1)]
     inheritance = TopologicalSorter()
     for relation in relations:
         if relation.kind == "inheritance":
@@ -189,7 +189,7 @@ def parse_model(raw):
     try:
         inheritance.prepare()
     except CycleError as exc:
-        raise ValueError(f"Arv danner en sirkel mellom {' → '.join(exc.args[1])}.") from exc
+        raise ValueError(f"Inheritance forms a cycle among {' → '.join(exc.args[1])}.") from exc
     return title, list(classes.values()), relations
 
 
@@ -309,12 +309,12 @@ def render_drawio(title, classes, relations, aliases):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("model", type=Path)
-    parser.add_argument("output", type=Path, nargs="?", help=".puml, .mmd eller .drawio. Utelat for å sjekke modellen.")
+    parser.add_argument("output", type=Path, nargs="?", help=".puml, .mmd or .drawio. Omit to validate the model.")
     args = parser.parse_args()
     try:
         title, classes, relations = parse_model(json.loads(args.model.read_text(encoding="utf-8-sig")))
         if args.output is None:
-            print(f"BESTÅTT: {len(classes)} klasser og {len(relations)} relasjoner.")
+            print(f"PASS: {len(classes)} classes and {len(relations)} relations.")
             return
         aliases = {item.name: f"UML_C{index}" for index, item in enumerate(classes, start=1)}
         suffix = args.output.suffix.lower()
@@ -323,7 +323,7 @@ def main():
         elif suffix in {".puml", ".mmd"}:
             content = render_text(classes, relations, aliases, mermaid=(suffix == ".mmd"))
         else:
-            parser.error("Utfilen må ha endelsen .puml, .mmd eller .drawio.")
+            parser.error("Output must have a .puml, .mmd or .drawio extension.")
         with args.output.open("xb") as output:
             output.write(content)
     except (OSError, ValueError, ET.ParseError) as exc:

@@ -1,24 +1,28 @@
-# Tilsvar til fagfeller og veiledere
+# Respond to reviewers and advisers
 
-Bruk dette når forfatteren har mottatt kommentarer og vil prioritere endringer, skrive et svarbrev eller kontrollere at alt er fulgt opp. Ved en ny, kritisk lesing av et manus, bruk [forskningsarbeid](forskningsarbeid.md). For respons på en skoletekst, se [kritikk](kritikk.md).
+<a id="tilsvar-til-fagfeller-og-veiledere"></a>
 
-## Fra kommentar til beslutning
+Use this when an author has received comments and wants to prioritize revisions, draft a response letter or check that all points were addressed. For a fresh critical reading of a manuscript, use the [research workflow](forskningsarbeid.md). For feedback on student writing, use [critique](kritikk.md).
 
-1. Finn manusversjonen, beslutningsbrevet og de faktiske kommentarene som er delt. Hold redaktørens krav og hver fagfelles råd adskilt. Bevar det ordrette grunnlaget. Merk korte gjengivelser som sammendrag.
-2. Gi hvert punkt en fast ID, for eksempel `R2.3a` og `R2.3b` når kommentar 3 har to bestillinger. Flere kommentarer kan vise til samme endring. Behold en kobling fra hver av dem.
-3. Prioriter feil som påvirker utvalg, metode, belegg eller konklusjon. Synliggjør avhengigheter. Hvis utvalget må beregnes på nytt, må også figurer, sammendrag og tekst kontrolleres før du oppgir endelige tall.
-4. Skill endret manus, oppklaring i svarbrevet, begrunnet uenighet og uavklarte valg. Oppgi hva som er foreslått, utført og kontrollert. Be om dokumentasjon når en kommentar krever nye data. Ved motstridende råd, vis konflikten og begrunn løsningen med formål og belegg.
-5. Ved bestilling av brev, svar punktvis på mottakerens språk. Si hva du har forstått, hva forfatterne faktisk har gjort eller hvorfor rådet ikke følges, og hvor det kan kontrolleres. Unngå å love nye analyser eller å skrive «vi har endret» på grunnlag av en plan.
+<a id="fra-kommentar-til-beslutning"></a>
+## From comment to decision
 
-## Fiktivt eksempel
+1. Identify the manuscript version, decision letter and comments actually supplied. Keep the editor's requirements separate from each reviewer's advice. Preserve the original wording; label abbreviated descriptions as summaries.
+2. Give each actionable point a stable ID, such as `R2.3a` and `R2.3b` when comment 3 contains two requests. Several comments may lead to the same change, but retain a link from each one.
+3. Prioritize errors that affect the sample, method, evidence or conclusion. Show dependencies: if the sample is recalculated, recheck figures, abstract and text before presenting final numbers.
+4. Distinguish a manuscript change, an explanation in the letter, a reasoned disagreement and an unresolved decision. State what is proposed, completed and verified. Request evidence if a comment calls for new data. For conflicting advice, show the conflict and justify the response against the study's purpose and evidence.
+5. If asked to draft a letter, answer point by point in the recipient's language. Explain what the authors understood, what they actually changed or why they disagree, and where the reader can verify it. Do not promise a new analysis or write “we changed” when there is only a plan.
 
-En fagfelle ber om å «oppgi antall ved oppfølging og vise hvor mange som sluttet å bruke ordlisten». I [eksempelutdragene](litteraturmatrise.md) står det at åtte av de opprinnelige 14 svarte. Individuelle svarpar er ikke tilgjengelige. Forfatteren har delt et forslag til endring, men ingen revidert manusfil.
+<a id="fiktivt-eksempel"></a>
+## Fictional example
 
-| ID | Delspørsmål | Grunnlag | Beslutning og kontroll |
+A reviewer asks the authors to “state the follow-up sample size and show how many stopped using the glossary.” The [fictional excerpts](litteraturmatrise.md) say eight of the original 14 answered the follow-up. Individual paired answers are unavailable. The author supplied a proposed change but no revised manuscript.
+
+| ID | Question | Evidence | Decision and check |
 | --- | --- | --- | --- |
-| R1.2a | Antall ved oppfølging | B3, metode s. 4 | Foreslå å oppgi 8 av 14 i resultatdelen. Kontroller plasseringen når revisjonen foreligger. |
-| R1.2b | Hvor mange sluttet? | A1 og B3 gir bare samletall | Forklar hvorfor individuelle endringer ikke kan utledes. Foreslå å beskrive begrensningen i drøftingen. |
+| R1.2a | Follow-up sample size | B3, Methods p. 4 | Propose reporting 8 of 14 in Results. Check its location when the revision is available. |
+| R1.2b | How many stopped? | A1 and B3 give aggregate counts only | Explain why individual changes cannot be inferred. Propose describing this limitation in Discussion. |
 
-**Brevutkast før revisjon.** «Ved oppfølgingen svarte åtte av de opprinnelige 14 studentene. Vi foreslår å presisere dette i resultatdelen. Vi har bare tilgang til samlede svarfordelinger og kan derfor ikke fastslå hvor mange som sluttet å bruke ordlisten.»
+**Letter draft before revision, in the recipient's language:** “Eight of the original 14 students answered at follow-up. We propose clarifying this in Results. We have only aggregate responses and therefore cannot establish how many stopped using the glossary.” This is illustrative wording, not a claim that the change has already been made. Preserve any original-language source quotations in the manuscript rather than silently translating them.
 
-Sammenhold brevet med den ferdige revisjonen. Kontroller hvert punkt mot faktisk avsnitt, tabell eller figur i den nye versjonen. Bruk nye side- og linjenumre bare når du har dem. Lever oversikten over åpne punkter til forfatteren separat fra brevet. Avslutt med [sluttkontroll](sluttkontroll.md) når en full revisjon er bestilt.
+Compare the letter with the completed revision. Check each point against an actual paragraph, table or figure in the new version. Use new page and line numbers only if available. Give the author the list of open items separately from the letter. End with the [final review](sluttkontroll.md) when a full revision was requested.

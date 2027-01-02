@@ -1,25 +1,29 @@
-# LaTeX-manuskript og lokal kompilering
+# LaTeX manuscripts and local compilation
 
-Bruk denne arbeidsflyten for artikler, rapporter, avhandlinger og andre faglige LaTeX-prosjekter. Bruk [forskningsarbeid](forskningsarbeid.md) for problemstilling, belegg og faglig revisjon. Følg dokumentklassen og byggemetoden brukeren eller tidsskriftet har valgt.
+<a id="latex-manuskript-og-lokal-kompilering"></a>
 
-## Jobb i kildene
+Use this workflow for academic articles, reports, theses and other LaTeX projects. Use the [research workflow](forskningsarbeid.md) for questions, evidence and substantive revision. Follow the document class and build method chosen by the user or journal.
 
-Identifiser rotfilen som inneholder `\documentclass`, og finn filene den inkluderer. Behold navn, mappestruktur, sitatnøkler og figurstier i et eksisterende prosjekt. Bruk `\label` og `\ref` for figurer, tabeller og ligninger. Sjekk at `\cite` viser til riktig utgave av arbeidet. Behandle en `.bib`-oppføring som bibliografiske metadata og bruk det leste materialet til å vurdere påstander.
+<a id="jobb-i-kildene"></a>
+## Work in the source files
 
-For et nytt manus uten oppgitt mal, kopier [hovedfilen](../assets/latex/manuskript.tex), [resultatdelen](../assets/latex/resultater.tex) og [bibliografien](../assets/latex/kilder.bib) til samme prosjektmappe. Eksemplet viser en flerdelt fil med tabellreferanse, sitatnøkkel og bibliografi. Bytt ut øvingsmaterialet med brukerens eget materiale.
+Find the root file containing `\documentclass` and the files it includes. Preserve names, folder layout, citation keys and figure paths in an existing project. Use `\label` and `\ref` for figures, tables and equations. Check that `\cite` refers to the correct edition. Treat `.bib` entries as metadata; assess claims against the material actually read.
 
-Se over endringsforslaget i `git diff --` med de berørte filene hvis prosjektet allerede bruker Git. Gjør en endring som er avgrenset til bestillingen, og forklar hvilke deler i manuset den endrer. Kjør analyse i prosjektets eksisterende miljø når data og tillatelser finnes. Registrer datagrunnlag, kommando og filen som tabellen eller figuren bruker.
+For a new manuscript without a specified template, copy the [main file](../assets/latex/manuskript.tex), [results section](../assets/latex/resultater.tex) and [bibliography](../assets/latex/kilder.bib) into one project folder. The example has multiple files, a table reference, a citation key and a bibliography. Replace the exercise content with the user's own work.
 
-For å avstemme nøklene i et manus og en BibTeX-fil før bygg, se [referanseliste og henvisninger](referanseliste.md).
+If the project uses Git, review the proposed changes with `git diff --` and the affected paths. Keep edits within the request and explain their effect on the manuscript. Run analyses in the project's existing environment when data and permission are available. Record the input data, command and file used by each table or figure.
 
-## Bygg og kontroller
+To reconcile citation keys in a manuscript and BibTeX file before compilation, see [references and citations](referanseliste.md).
 
-[Byggeren](../scripts/bygg_latex.py) trenger Python 3.10 eller nyere og en lokal LaTeX-motor. Den prøver Tectonic med lokalt bufrede pakker og deretter Latexmk med pdfLaTeX, dersom de er installert. Bruk `--engine` for å velge én motor. Bruk `--allow-downloads` når Tectonic kan hente manglende pakker. Bruk prosjektets vanlige kommando dersom malen trenger for eksempel LuaLaTeX eller en tilpasset byggeregel.
+<a id="bygg-og-kontroller"></a>
+## Build and check
+
+The [builder](../scripts/bygg_latex.py) requires Python 3.10 or later and a local LaTeX engine. It tries Tectonic with locally cached packages and then Latexmk with pdfLaTeX, if installed. Choose one using `--engine`. Allow Tectonic to fetch missing packages only with `--allow-downloads`. Use the project's normal command if its template requires LuaLaTeX or a custom build rule.
 
 ~~~sh
 python scripts/bygg_latex.py artikkel/manuskript.tex artikkel/utkast.pdf
 ~~~
 
-Kjør bygg mot kildefiler du kan bruke lokalt. Skriptet slår av shell escape og hopper over Latexmk-konfigurasjonsfiler. Tectonic kjøres med `--untrusted`. Bruk et eget prosjektmiljø for materiale som krever særskilt isolasjon.
+Compile only source files you may handle locally. The script disables shell escape, ignores Latexmk configuration files and runs Tectonic with `--untrusted`. Use a separate project environment for materials requiring stronger isolation.
 
-Åpne PDF-en etter bygg. Se etter uavklarte referanser, bibliografi, avkuttede tabeller, matematikk og norske tegn. Rett årsaken i kilden og bygg igjen til et nytt filnavn. Hvis lokal motor, pakker eller mal mangler, lever kildefilene med en konkret forklaring på hva som mangler for å fullføre bygget. Se [PDF og utskrift](pdf-og-utskrift.md) for siste sidekontroll.
+Open the resulting PDF. Check unresolved references, bibliography, clipped tables, equations and characters in the document's language. Fix the source and rebuild to a new filename. If an engine, package or template is missing, supply the source files and identify what is needed to finish the build. See [PDF and print](pdf-og-utskrift.md) for final page review.

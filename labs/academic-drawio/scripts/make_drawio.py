@@ -17,14 +17,14 @@ EDGE_STYLE = "edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=1;strokeColor
 def required_text(record, key, context):
     value = record.get(key)
     if not isinstance(value, str) or not value.strip():
-        raise ValueError(f"{context}: {key} må være en tekstverdi.")
+        raise ValueError(f"{context}: {key} must be nonempty text.")
     return value
 
 
 def records(model, key, default=None):
     items = model.get(key, default)
     if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
-        raise ValueError(f"{key} må være en liste med JSON-objekter.")
+        raise ValueError(f"{key} must be a list of JSON objects.")
     return items
 
 
@@ -32,13 +32,13 @@ def add_node(root, node, node_id, context):
     label = required_text(node, "label", context)
     kind = node.get("kind", "process")
     if not isinstance(kind, str) or kind not in NODE_STYLE:
-        raise ValueError(f"{context}: bruk process, decision eller terminal for kind.")
+        raise ValueError(f"{context}: choose process, decision or terminal for kind.")
 
     geometry = {"as": "geometry"}
     for key, default in (("x", None), ("y", None), ("width", 180), ("height", 64)):
         value = node.get(key, default)
         if type(value) is not int or (key in {"width", "height"} and value <= 0):
-            raise ValueError(f"{context}: {key} må være et gyldig heltall.")
+            raise ValueError(f"{context}: {key} must be a valid integer.")
         geometry[key] = str(value)
     cell = ET.SubElement(root, "mxCell", id=node_id, value=label,
                          vertex="1", parent="1", style=NODE_STYLE[kind] + TEXT_STYLE)
@@ -47,11 +47,11 @@ def add_node(root, node, node_id, context):
 
 def build(model):
     if not isinstance(model, dict):
-        raise ValueError("Modellen må være et JSON-objekt.")
+        raise ValueError("The model must be a JSON object.")
     title = required_text(model, "title", "Diagram")
     nodes = records(model, "nodes")
     if not nodes:
-        raise ValueError("Diagrammet trenger minst én node.")
+        raise ValueError("The diagram needs at least one node.")
 
     page_file = ET.Element("mxfile", compressed="false")
     page = ET.SubElement(page_file, "diagram", id="page-1", name=title)
@@ -64,19 +64,19 @@ def build(model):
     for index, node in enumerate(nodes, start=1):
         identifier = required_text(node, "id", f"Node {index}")
         if identifier in node_ids:
-            raise ValueError(f"ID-en {identifier!r} er brukt flere ganger.")
+            raise ValueError(f"ID {identifier!r} is repeated.")
         node_ids[identifier] = f"node-{identifier}"
         add_node(root, node, node_ids[identifier], f"Node {identifier!r}")
 
     for index, edge in enumerate(records(model, "edges", []), start=1):
-        context = f"Pil {index}"
+        context = f"Arrow {index}"
         source = required_text(edge, "from", context)
         target = required_text(edge, "to", context)
         if source not in node_ids or target not in node_ids:
-            raise ValueError(f"{context}: {source!r} og {target!r} må vise til kjente noder.")
+            raise ValueError(f"{context}: {source!r} and {target!r} must refer to defined nodes.")
         label = edge.get("label", "")
         if not isinstance(label, str):
-            raise ValueError(f"{context}: label må være en tekstverdi.")
+            raise ValueError(f"{context}: label must be text.")
         cell = ET.SubElement(root, "mxCell", id=f"edge-{index}", value=label,
                              edge="1", parent="1", source=node_ids[source], target=node_ids[target],
                              style=EDGE_STYLE + TEXT_STYLE)
@@ -94,7 +94,7 @@ def main():
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
     if args.output.suffix.lower() != ".drawio":
-        parser.error("Utfilen må ha endelsen .drawio.")
+        parser.error("Output must have a .drawio extension.")
     try:
         content = build(json.loads(args.model.read_text(encoding="utf-8-sig")))
         with args.output.open("xb") as output:
