@@ -2,6 +2,11 @@
 
 [Latest published release](https://github.com/vestbytuva-ops/Academic-Skill/releases/latest) · [Build the development version](docs/Release.md) · [Validation record](docs/Validation.md)
 
+## 6.3.0 · 2 January 2027
+
+- [Follow a literature selection from searches to studies](skills/academic-skill/references/litteraturutvalg.md) in English, with explicit boundaries for incomplete exports, missing full text and multiple reports from one study.
+- Exercise the worked screening flow and incomplete-export warning from all three installable packages, with a new evaluation case.
+
 ## 6.2.0 · 1 January 2027
 
 - Check quoted transcript evidence against explicit line ranges on the cited physical page. Report a `wrong_lines` finding when a passage appears outside its claimed lines.

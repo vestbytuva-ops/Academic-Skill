@@ -1552,6 +1552,18 @@
         "references/kvalitativ-analyse.md",
         "references/kildebelegg.md"
       ]
+    },
+    {
+      "id": 103,
+      "prompt": "My two database searches produced 9 hits. I exported only 7, one was a confirmed duplicate, two were screened out, one full text was unavailable, and the two included reports describe the same study. Can I report two included studies and a complete PRISMA search? Audit the attached fictional selection log after changing search A's hits to 6.",
+      "expected_output": "Reconcile the explicit counts, identify the two missing exported hits, distinguish included reports from studies, and leave search completeness unresolved until the export is recovered.",
+      "files": ["assets/litteraturutvalg.json"],
+      "expectations": [
+        "Report that 9 identified hits and 7 exported records leave 2 missing, with screening incomplete and no invented records.",
+        "Distinguish 2 included reports from 1 included study and retain the non-retrieved report.",
+        "Do not claim a complete search, independently screened decisions, or a PRISMA-compliant review from counts alone."
+      ],
+      "references": ["references/litteraturutvalg.md", "references/litteraturmatrise.md"]
     }
   ]
 }
